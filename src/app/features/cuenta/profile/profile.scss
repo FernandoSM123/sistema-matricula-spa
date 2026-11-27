@@ -1,0 +1,83 @@
+// A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+.subtitle,
+.note {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}
+
+sm-content-state {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+.box {
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.box + .box {
+  margin-top: var(--sm-space-3);
+}
+
+h2 {
+  margin: 0 0 var(--sm-space-3);
+  font-size: 1.125rem;
+}
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sm-space-3);
+  margin: 0;
+}
+
+dt {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin-top: var(--sm-space-3);
+}
+
+@media (max-width: 599.98px) {
+  .page {
+    padding: var(--sm-space-3) var(--sm-space-3) var(--sm-space-5);
+  }
+
+  .box {
+    padding: var(--sm-space-3);
+  }
+}

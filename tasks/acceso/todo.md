@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. `V-03` Cambio obligatorio | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-04` Olvido de contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-05` Registro de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-06` Mi perfil | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-06` Mi perfil | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-07` Cambiar contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-08` Datos de contacto | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. Verificaciones con una sesión real | Pendiente | ➖ | ➖ | ⬜ | ⬜ |
@@ -135,7 +135,12 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: el reemplazo del formulario con el mensaje de la API, el `429`.
   - A mano: con un correo existente y uno inexistente, la misma respuesta (RN-28); la temporal llega por correo (o al registro de la API, según su configuración) y sirve para T4; el sexto envío en 15 minutos da `429` con la cuenta regresiva. Contra `V-04-olvido-contrasena.html`.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/forgot-password/` (+ `.spec.ts`)
-- **Resultado (2026-11-27):**  - `ForgotPassword` en `/olvido-contrasena`, con `guestGuard`, como el wireframe: el correo, "Enviar contraseña temporal" y "← Volver a iniciar sesión". Con la respuesta, el formulario y el subtítulo se reemplazan por el mensaje de la API destacado y la lista fija del frontend.  - Pruebas (4): el reemplazo con el mensaje y la lista, el `429` con la cuenta regresiva y el envío deshabilitado, el correo inválido y el enlace de vuelta. Y en las rutas: `V-04` sin sesión, y con sesión al inicio del rol.  - Build: `forgot-password` es un chunk diferido de 4,22 kB; la carga inicial queda en 492,03 kB.  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (49 archivos, 478 pruebas) y `pnpm build` en verde.
+- **Resultado (2026-11-27):**
+  - `ForgotPassword` en `/olvido-contrasena`, con `guestGuard`, como el wireframe: el correo, "Enviar contraseña temporal" y "← Volver a iniciar sesión". Con la respuesta, el formulario y el subtítulo se reemplazan por el mensaje de la API destacado y la lista fija del frontend.
+  - Pruebas (4): el reemplazo con el mensaje y la lista, el `429` con la cuenta regresiva y el envío deshabilitado, el correo inválido y el enlace de vuelta. Y en las rutas: `V-04` sin sesión, y con sesión al inicio del rol.
+  - Build: `forgot-password` es un chunk diferido de 4,22 kB; la carga inicial queda en 492,03 kB.
+  - Verificación a mano del usuario, con la API y smtp4dev: con un correo existente y uno inexistente, la misma respuesta (RN-28), y solo el existente recibe la temporal; la temporal lleva a `V-03`; el sexto envío en 15 minutos da `429` con la cuenta regresiva. En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (49 archivos, 478 pruebas) y `pnpm build` en verde.
 
 ### T6. `V-05` Registro de estudiante
 - Acceptance:
@@ -149,17 +154,32 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `toRequest()` (espacios, `null`, una fecha cercana a la medianoche); con `201`, la navegación con el estado; `RN-21` con los dos enlaces; un `400` con `Cedula`; `hasUnsavedChanges()`.
   - A mano: registrar un estudiante nuevo, llegar a `V-02` con el correo escrito y el mensaje, e iniciar sesión; repetir con la misma cédula (`RN-21`); salir con datos escritos (pregunta) y recargar (aviso del navegador). Contra `V-05-registro.html`, a 360 px en una columna.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/sign-up/` (componente, `sign-up-request.ts` y sus `.spec.ts`)
-- **Resultado (2026-11-27):**  - `SignUp` en `/registro`, con `guestGuard` y `unsavedChangesGuard`, como el wireframe: los grupos "Datos personales", "Contacto" y "Contraseña" (con la política visible), "Cancelar" a `/oferta` y "Crear cuenta". El selector de fecha abre en la vista de años.  - Con `201`: el formulario se vacía (sin cambios pendientes ni contraseñas), el mensaje de la API con `NotificationService.success()` y `/iniciar-sesion` con el correo en el estado.  - `409 RN-21`: el mensaje de la API en `ActionError`, con "Iniciar sesión" y "Recuperar contraseña". El wireframe agrega un segundo párrafo ("Si es suya…"); no se agrega, porque el texto lo pone la API.  - La cédula y el correo con espacios en los extremos no pasan sus validadores, igual que en la API (`400`); `toRequest()` los quita de todas formas.  - Pruebas: `toRequest()` (3) y la vista (6): el `201` con el cuerpo, el aviso y el estado; `RN-21` con los dos enlaces; el `400` con `Cedula` en su campo y otro arriba; el formulario inválido; `hasUnsavedChanges()`, y "Cancelar". Y en las rutas: `V-05` sin sesión, y con sesión al inicio del rol.  - Build: `sign-up` es un chunk diferido de 9,07 kB; la carga inicial queda en 491,92 kB.  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (51 archivos, 489 pruebas) y `pnpm build` en verde.
+- **Resultado (2026-11-27):**
+  - `SignUp` en `/registro`, con `guestGuard` y `unsavedChangesGuard`, como el wireframe: los grupos "Datos personales", "Contacto" y "Contraseña" (con la política visible), "Cancelar" a `/oferta` y "Crear cuenta". El selector de fecha abre en la vista de años.
+  - Con `201`: el formulario se vacía (sin cambios pendientes ni contraseñas), el mensaje de la API con `NotificationService.success()` y `/iniciar-sesion` con el correo en el estado.
+  - `409 RN-21`: el mensaje de la API en `ActionError`, con "Iniciar sesión" y "Recuperar contraseña". El wireframe agrega un segundo párrafo ("Si es suya…"); no se agrega, porque el texto lo pone la API.
+  - La cédula y el correo con espacios en los extremos no pasan sus validadores, igual que en la API (`400`); `toRequest()` los quita de todas formas.
+  - Pruebas: `toRequest()` (3) y la vista (6): el `201` con el cuerpo, el aviso y el estado; `RN-21` con los dos enlaces; el `400` con `Cedula` en su campo y otro arriba; el formulario inválido; `hasUnsavedChanges()`, y "Cancelar". Y en las rutas: `V-05` sin sesión, y con sesión al inicio del rol.
+  - Build: `sign-up` es un chunk diferido de 9,07 kB; la carga inicial queda en 491,92 kB.
+  - Verificación a mano del usuario, con la API: el registro nuevo llega a `V-02` con el correo y el aviso, y el inicio de sesión funciona; la misma cédula da `RN-21` con los dos enlaces; salir con datos escritos pregunta y recargar muestra el aviso del navegador; las validaciones del teléfono, la confirmación y la fecha futura. En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (51 archivos, 489 pruebas) y `pnpm build` en verde.
 
 ### T7. `V-06` Mi perfil
 - Acceptance:
   - Ruta `/mi-perfil` con `authGuard` y su título.
-  - `Profile` (RFF-08): `ContentState` sobre `ProfileApi.profileResource()`. Bloque "Cuenta" (correo, rol con `smLabel`, fecha de creación, último ingreso y último cambio de contraseña con `smDateTime`, "—" si es nulo) y "Datos personales" según el rol (cédula, nombre, apellidos y teléfono; el estudiante, además, fecha de nacimiento con `smDate`, dirección y fecha de registro; el profesor, especialidad y fecha de contratación).
+  - `Profile` (RFF-08): `ContentState` sobre `MeApi.profileResource()`. Bloque "Cuenta" (correo, rol con `smLabel`, fecha de creación, último ingreso y último cambio de contraseña con `smDateTime`, "—" si es nulo) y "Datos personales" según el rol (cédula, nombre, apellidos y teléfono; el estudiante, además, fecha de nacimiento con `smDate`, dirección y fecha de registro; el profesor, especialidad y fecha de contratación).
   - Acciones: "Cambiar contraseña" (`/cambiar-contrasena`) para todos; "Editar mis datos de contacto" (`/mis-datos-contacto`) y la indicación de que el resto lo cambia la administración, para el estudiante; la indicación para el profesor. El lugar de "Editar mis datos" del administrador queda sin mostrar (decisión 1).
 - Verify:
   - Pruebas: los datos y las acciones de cada rol, y "—" en un nulo.
   - A mano, con una cuenta de cada rol: los datos coinciden con la API y las fechas siguen RUI-15 y RUI-16. Contra `V-06-mi-perfil.html`.
 - Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/profile/` (+ `.spec.ts`)
+- **Resultado (2026-11-27):**
+  - `Profile` en `/mi-perfil`, con `authGuard`, como el wireframe: "Cuenta" y "Datos personales" según el rol, con `ContentState` sobre `MeApi.profileResource()` y "—" en los nulos. Las acciones van en el encabezado cuando hay datos: "Cambiar contraseña" para todos y "Editar mis datos de contacto" para el estudiante. Si la cuenta no tiene datos personales, solo se muestra "Cuenta".
+  - Pruebas (4): estudiante, profesor, administrador y una cuenta sin datos personales. Y en las rutas: `V-06` con sesión, y sin sesión al inicio de sesión con `volver`.
+  - **Carga inicial: de 491,92 kB a 492,78 kB.** Al comparar las entradas del build (`--stats-json`), casi todo es `@angular/common/http` (+2,97 kB): es un solo módulo, y esbuild no lo divide entre chunks, así que el primer uso de `httpResource` en cualquier vista suma su código al chunk inicial, donde ya está `HttpClient`. Separar `ProfileApi` de `MeApi` (T1) solo aplazó ese costo hasta la primera vista con `httpResource`; no lo evita.
+  - **`ProfileApi` se une a `MeApi`** (decidido por el usuario): `profileResource()` pasa a `MeApi` con su prueba, se borran `profile-api.ts` y su prueba, y se corrigen §2.2 y §3.3 de la arquitectura y el alcance de la spec. La carga inicial queda en 492,98 kB (+0,2 kB: `profileResource()` va ahora en `MeApi`, que está en la carga inicial). El resultado de T1 queda como registro de lo que se creyó entonces.
+  - Verificación a mano del usuario, con la API y una cuenta de cada rol: los datos coinciden con `GET /me`, las fechas siguen RUI-15 y RUI-16, y las acciones y notas son las de cada rol. En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (51 archivos, 495 pruebas) y `pnpm build` en verde.
 
 ### T8. `V-07` Cambiar contraseña
 - Acceptance:
@@ -175,7 +195,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 ### T9. `V-08` Datos de contacto
 - Acceptance:
   - Ruta `/mis-datos-contacto` con `rolGuard('Estudiante')`, `unsavedChangesGuard` y su título.
-  - `ContactoForm` (RFF-10): teléfono (`required`, `telefono`) y dirección (`maxLength(250)`), llenos con `toForm()` desde `ProfileApi.profileResource()` (con `ContentState`).
+  - `ContactoForm` (RFF-10): teléfono (`required`, `telefono`) y dirección (`maxLength(250)`), llenos con `toForm()` desde `MeApi.profileResource()` (con `ContentState`).
   - `toRequest()`: espacios y la dirección vacía a `null`.
   - Con éxito: `markAsPristine()`, `NotificationService.success('Datos de contacto actualizados')` y navegación a `/mi-perfil`, que pide el perfil de nuevo (decisión 3).
   - "Cancelar" a `/mi-perfil`. `HasUnsavedChanges` y `warnBeforeUnload`.
@@ -219,3 +239,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T4 completada, verificada por el usuario. "Cerrar sesión" queda en el encabezado del marco mínimo, como el wireframe (supuesto 5).
 - 2026-11-27: T5 completada, verificada por el usuario.
 - 2026-11-27: T6 completada, verificada por el usuario. En el `409 RN-21` se muestra solo el mensaje de la API, sin el segundo párrafo del wireframe.
+- 2026-11-27: T7 completada, verificada por el usuario. `ProfileApi` se une a `MeApi` (decidido por el usuario): separarla no evitaba el costo de `httpResource` en la carga inicial. Se separan en líneas los resultados de T5 y T6, que habían quedado en una sola, y se agregan sus verificaciones a mano.

@@ -4,13 +4,13 @@ Módulo `acceso` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 6/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 7/11 tareas completadas |
 
 **Historial:**
 - 2026-11-27: v1 en revisión, en la rama `acceso`.
 - 2026-11-27: el usuario resuelve las preguntas abiertas 1 y 3: "Editar mis datos" del administrador llega con `personas` (decisión 1) y se aprueban los nombres de los componentes (decisión 2). Queda la pregunta 2.
 - 2026-11-27: v1 aprobada por el usuario, que resuelve la pregunta 2: `V-06` vuelve a pedir `GET /me` (decisión 3). Al planificar se ajusta el mecanismo del supuesto 2 (la marca del login en `rolGuard`), porque las rutas diferidas no se pueden consultar antes de cargarlas. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3). T4 completada: `V-03` Cambio obligatorio, con "Cerrar sesión" en el encabezado del marco mínimo (supuesto 5, ajustado). T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante.
+- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3). T4 completada: `V-03` Cambio obligatorio, con "Cerrar sesión" en el encabezado del marco mínimo (supuesto 5, ajustado). T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi`, porque separarla no evitaba el costo de `httpResource` en la carga inicial (decidido por el usuario).
 
 ## Objetivo
 
@@ -29,7 +29,7 @@ Es el primer módulo con vistas de negocio y formularios contra la API: después
 1. **Clientes de `api/`** (supuesto 1 de `SPEC-nucleo`: crecen por módulo), con sus alias en `models.ts` y los nombres de esquema del OpenAPI:
    - `AuthApi`: `login()` (`POST /auth/login`, `LoginRequest` → `TokenResponse`), `changeRequiredPassword()` (`POST /auth/cambio-obligatorio`, `RequiredPasswordChangeRequest`), `changePassword()` (`POST /auth/cambiar-contrasena`, `ChangePasswordRequest`) y `forgotPassword()` (`POST /auth/olvido-contrasena`, `ForgotPasswordRequest` → `MessageResponse`).
    - `MeApi`: `updateContacto()` (`PUT /me/datos-contacto`, `UpdateContactoRequest` → `ProfileResponse`).
-   - `ProfileApi` (archivo nuevo, `profile-api.ts`): `profileResource()` (`GET /me` como `httpResource`, para `V-06` y `V-08`). Va separada de `MeApi` por la carga inicial (T1, decidido por el usuario; §3.3 de la arquitectura).
+   - `MeApi`: también `profileResource()` (`GET /me` como `httpResource`, para `V-06` y `V-08`). En T1 iba en un cliente aparte, `ProfileApi`, por la carga inicial; en T7 se unió a `MeApi`, porque separarla no evitaba el costo (decidido por el usuario; §3.3 de la arquitectura).
    - `EstudiantesApi` (archivo nuevo, `estudiantes-api.ts`): `signUp()` (`POST /estudiantes/registro`, `SignUpRequest` → `MessageResponse`, `201`). `personas` le agrega el resto.
 2. **Rutas** (§2.4 de la arquitectura), cada área con `loadChildren` en `app.routes.ts` y `provideMaterialDefaults()` en su ruta raíz (§2.5):
    - `acceso`: `/iniciar-sesion` (`V-02`), `/olvido-contrasena` (`V-04`) y `/registro` (`V-05`) con `guestGuard`; `/cambio-obligatorio` (`V-03`) con `passwordChangeGuard`. `V-05` con `unsavedChangesGuard`.
@@ -104,8 +104,7 @@ pnpm audit
 src/app/
   api/
     auth-api.ts                + login, changeRequiredPassword, changePassword, forgotPassword
-    me-api.ts                  + updateContacto
-    profile-api.ts             nuevo: profileResource (la consulta de GET /me, fuera de la carga inicial)
+    me-api.ts                  + updateContacto y profileResource
     estudiantes-api.ts         nuevo: signUp
     models.ts                  + los alias de los requests y MessageResponse
   features/

@@ -129,6 +129,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect((await go('/registro')).url).toBe('/mis-matriculas');
     });
   });
+  describe('área cuenta', () => {
+    it('/mi-perfil con sesión muestra V-06', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect(await go('/mi-perfil')).toEqual({ url: '/mi-perfil', heading: 'Mi perfil' });
+    });
+    it('/mi-perfil sin sesión lleva al inicio de sesión (authGuard)', async () => {
+      expect((await go('/mi-perfil')).url).toBe('/iniciar-sesion?volver=%2Fmi-perfil');
+    });
+  });
 });
 
 describe('áreas sin prefijo común (§2.5)', () => {

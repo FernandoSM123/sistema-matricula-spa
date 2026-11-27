@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
+import { authGuard } from '../../core/guards/auth-guard';
+
+const APP_NAME = 'Sistema de Matrícula';
 
 /**
  * Área `cuenta` (§2.4): `V-06` a `V-08`. Se carga en diferido desde `app.routes.ts` con el matcher
@@ -10,6 +13,13 @@ export default [
   {
     path: '',
     providers: [provideMaterialDefaults()],
-    children: [],
+    children: [
+      {
+        path: 'mi-perfil',
+        title: `Mi perfil · ${APP_NAME}`,
+        canActivate: [authGuard],
+        loadComponent: () => import('./profile/profile').then((m) => m.Profile),
+      },
+    ],
   },
 ] satisfies Routes;

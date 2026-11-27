@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
 import { guestGuard } from '../../core/guards/guest-guard';
+import { passwordChangeGuard } from '../../core/guards/password-change-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
 
@@ -19,6 +20,13 @@ export default [
         title: `Iniciar sesión · ${APP_NAME}`,
         canActivate: [guestGuard],
         loadComponent: () => import('./login/login').then((m) => m.Login),
+      },
+      {
+        path: 'cambio-obligatorio',
+        title: `Defina su contraseña · ${APP_NAME}`,
+        canActivate: [passwordChangeGuard],
+        loadComponent: () =>
+          import('./required-password-change/required-password-change').then((m) => m.RequiredPasswordChange),
       },
     ],
   },

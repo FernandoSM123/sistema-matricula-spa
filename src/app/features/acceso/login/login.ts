@@ -6,9 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { ApiError } from '../../../api/api-error';
 import { AuthApi } from '../../../api/auth-api';
-import { AFTER_LOGIN_STATE } from '../../../core/guards/after-login';
 import { safeReturnUrl } from '../../../core/guards/return-url';
-import { APP_PATHS, homeRoute } from '../../../core/session/home-route';
 import { SessionService } from '../../../core/session/session-service';
 import { FieldError } from '../../../shared/forms/field-error/field-error';
 import { focusFirstError } from '../../../shared/forms/focus-first-error';
@@ -20,6 +18,7 @@ import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { Banner } from '../../../shared/ui/banner/banner';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { navigateAfterLogin } from '../after-login-navigation';
 
 /** Lo que `V-05` deja en el estado de la navegación después del registro (supuesto 3 de SPEC-acceso). */
 export interface LoginState {
@@ -95,7 +94,7 @@ export class Login {
       // Guarda la sesión al instante; el nombre del menú llega después con GET /me.
       void this.session.start(token);
       this.form.reset();
-      await this.navigateAfterLogin(token.debeCambiarContrasena);
+      await navigateAfterLogin(this.router, this.session, this.volver);
     } catch (e) {
       const error = e as ApiError;
       this.error.set(error);
@@ -104,20 +103,6 @@ export class Login {
       this.form.controls.contrasena.reset();
     } finally {
       this.submitting.set(false);
-    }
-  }
-
-  /** RFF-01: el cambio obligatorio, la vista pedida si el rol puede usarla, o el inicio del rol. */
-  private async navigateAfterLogin(passwordChangePending: boolean): Promise<void> {
-    if (passwordChangePending) {
-      await this.router.navigate([APP_PATHS.passwordChange], {
-        queryParams: this.volver ? { volver: this.volver } : {},
-      });
-    } else if (this.volver) {
-      // Si el rol no puede abrirla, rolGuard lleva al inicio del rol (AFTER_LOGIN_STATE).
-      await this.router.navigateByUrl(this.volver, { state: AFTER_LOGIN_STATE });
-    } else {
-      await this.router.navigateByUrl(homeRoute(this.session));
     }
   }
 }

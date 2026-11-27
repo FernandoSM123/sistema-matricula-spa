@@ -106,6 +106,14 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN);
       expect((await go('/iniciar-sesion')).url).toBe('/mis-matriculas');
     });
+    it('/cambio-obligatorio con un cambio pendiente muestra V-03', async () => {
+      withSession(PASSWORD_CHANGE_TOKEN);
+      expect(await go('/cambio-obligatorio')).toEqual({ url: '/cambio-obligatorio', heading: 'Defina su contraseña' });
+    });
+    it('/cambio-obligatorio sin un cambio pendiente lleva al inicio del rol (passwordChangeGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/cambio-obligatorio')).url).toBe('/mis-matriculas');
+    });
   });
 });
 

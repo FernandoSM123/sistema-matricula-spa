@@ -4,13 +4,13 @@ Módulo `acceso` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 3/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 4/11 tareas completadas |
 
 **Historial:**
 - 2026-11-27: v1 en revisión, en la rama `acceso`.
 - 2026-11-27: el usuario resuelve las preguntas abiertas 1 y 3: "Editar mis datos" del administrador llega con `personas` (decisión 1) y se aprueban los nombres de los componentes (decisión 2). Queda la pregunta 2.
 - 2026-11-27: v1 aprobada por el usuario, que resuelve la pregunta 2: `V-06` vuelve a pedir `GET /me` (decisión 3). Al planificar se ajusta el mecanismo del supuesto 2 (la marca del login en `rolGuard`), porque las rutas diferidas no se pueden consultar antes de cargarlas. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3).
+- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3). T4 completada: `V-03` Cambio obligatorio, con "Cerrar sesión" en el encabezado del marco mínimo (supuesto 5, ajustado).
 
 ## Objetivo
 
@@ -46,7 +46,7 @@ Es el primer módulo con vistas de negocio y formularios contra la API: después
    - El texto que explica la temporal, la política de RN-26 visible antes de escribir, nueva contraseña y confirmación (`passwordPolicy`, `fieldsMatch`, `autocomplete="new-password"`).
    - `409 RN-25` en el campo de la nueva (`applyServerErrors` con el mapa de `code`); `400` en sus campos.
    - Con éxito, `SessionService.start()` con el par nuevo, el aviso "Se envió un aviso a su correo" (RN-33, `NotificationService`) y la navegación de RFF-01 (a `volver` o al inicio del rol).
-   - "Cerrar sesión" (RFF-04) en la vista, además del marco mínimo de `nucleo`.
+   - "Cerrar sesión" (RFF-04) es el del encabezado del marco mínimo de `nucleo`, como en el wireframe; la vista lo indica (supuesto 5).
    - La sesión con temporal no se renueva y dura 15 minutos (RN-52): si vence mientras escribe, aplica RFF-03 como cualquier vista.
 5. **`V-04` Olvido de contraseña** (RFF-05):
    - Solo el correo. Con la respuesta, el formulario se reemplaza por el mensaje de la API (siempre el mismo, RN-28) y la lista fija del frontend: la temporal vence en 1 hora, al ingresar con ella definirá una nueva, y su contraseña actual sigue funcionando (RF-11, RN-32).
@@ -157,7 +157,7 @@ protected async submit(): Promise<void> {
 - **Unitarias (Vitest, `TestBed`)**:
   - **Clientes de `api/`** (`HttpTestingController`): cada método nuevo con su método HTTP, URL y cuerpo.
   - **`V-02`:** con `debeCambiarContrasena` va a `/cambio-obligatorio` con `volver`; sin él, a `volver` si el rol puede abrirla, al inicio del rol si no, y al inicio del rol si `volver` es externa (`//otro.sitio`); el `401` muestra el `detail` arriba y limpia la contraseña; `403 RN-29`; `429` deshabilita el envío; el `Banner` con `aviso=sesion-terminada`; el correo y el mensaje que llegan del registro.
-  - **`V-03`:** `409 RN-25` en el campo de la nueva; con éxito, `start()` con el par nuevo, el aviso y la navegación; "Cerrar sesión" llama a `SessionService.logout()`.
+  - **`V-03`:** `409 RN-25` en el campo de la nueva; con éxito, `start()` con el par nuevo, el aviso y la navegación; el `500` junto a la acción.
   - **`V-04`:** con la respuesta, el formulario se reemplaza por el mensaje de la API y la lista fija; `429`.
   - **`V-05`:** `toRequest()` (espacios, opcionales a `null`, la fecha `'yyyy-MM-dd'` sin `new Date`); con `201` navega a `V-02` con el correo y el mensaje; `409 RN-21` con los dos enlaces; `400` en sus campos; `hasUnsavedChanges()`.
   - **`V-06`:** los datos de cada rol (estudiante, profesor, administrador) y sus acciones; el `—` de los nulos.
@@ -203,7 +203,7 @@ protected async submit(): Promise<void> {
 2. **"Si su rol puede usarla" (RFF-01, §2.5).** `rolGuard` recibe los roles como argumento, y las rutas de las áreas se cargan en diferido, así que el login no puede consultar antes de navegar quién puede abrir `volver`. Por eso el login navega a `volver` con una marca en el estado de la navegación, y `rolGuard`, cuando el rol no puede abrir la ruta y la navegación lleva esa marca, devuelve la página de inicio del rol en lugar de `/sin-permiso`. Es un cambio pequeño en `core/guards/`, con su prueba, y no duplica la lista de roles (plan, T2). Antes se proponía declarar los roles en `data` y buscarlos en la configuración del router, pero la configuración de un área diferida no está disponible hasta que se carga.
 3. **El correo del registro viaja en el estado de la navegación** (`router.navigate(..., { state })`), no en la dirección: el correo es un dato personal y no debe quedar en el historial ni en los registros del servidor. Al recargar `V-02` se pierde, y el formulario queda vacío. El mensaje de la API no viaja: `V-05` lo muestra como aviso temporal antes de navegar, y el aviso sigue visible en `V-02` (T3: así lo muestra el wireframe). En cambio, `volver` va como parámetro de la dirección también cuando el login lleva a `V-03`, como lo dejó `nucleo`, porque es solo una ruta.
 4. **El aviso de `V-02` por la sesión terminada se quita al iniciar sesión**, y no se repite si se recarga después del login (la dirección de destino no lleva `aviso`).
-5. **`V-03` incluye su propio "Cerrar sesión"**, además del del marco mínimo, porque el wireframe lo pone junto al formulario y RFF-02 lo nombra. Los dos llaman a `SessionService.logout()`.
+5. **El "Cerrar sesión" de `V-03` es el del encabezado** (ajustado en T4, como el wireframe): el marco mínimo de `nucleo` ya lo ofrece, y el wireframe no pone otro junto al formulario, sino el texto "Puede cerrar sesión desde el encabezado". Así RFF-02 y RFF-04 se cumplen sin un segundo botón. Al planificar se suponía un botón propio en la vista.
 6. **Después de `V-03` y `V-07`, el nombre del menú de la cuenta** se vuelve a pedir con `GET /me`, porque `start()` lo hace así. Es una petición más, pero no cambia `SessionService`.
 
 ## Decisiones

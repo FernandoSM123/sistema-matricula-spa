@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ➖ | ✅ |
 | T2. Rutas de las áreas y vuelta después del login | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-02` Inicio de sesión | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. `V-03` Cambio obligatorio | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `V-03` Cambio obligatorio | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-04` Olvido de contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-05` Registro de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-06` Mi perfil | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -109,13 +109,22 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 ### T4. `V-03` Cambio obligatorio
 - Acceptance:
   - Ruta `/cambio-obligatorio` con `passwordChangeGuard` y su título.
-  - `RequiredPasswordChange` (RFF-02): el texto de la temporal, la política de RN-26 visible antes de escribir, nueva contraseña y confirmación con `passwordPolicy` y `fieldsMatch` (`autocomplete="new-password"`), y "Cerrar sesión" (supuesto 5).
+  - `RequiredPasswordChange` (RFF-02): el texto de la temporal, la política de RN-26 visible antes de escribir, nueva contraseña y confirmación con `passwordPolicy` y `fieldsMatch` (`autocomplete="new-password"`), y el texto que indica cerrar sesión desde el encabezado (supuesto 5).
   - `409 RN-25` en el campo de la nueva (`applyServerErrors` con `{ 'RN-25': 'nuevaContrasena' }`); `400` en sus campos; lo demás en `ActionError`.
   - Con éxito: `SessionService.start()` con el par nuevo, `NotificationService.success()` con el aviso al correo (RN-33) y la navegación de T3 (a `volver` con la marca, o al inicio del rol). El formulario se limpia.
 - Verify:
-  - Pruebas: `RN-25` en su campo, el éxito (sesión, aviso, navegación con y sin `volver`), "Cerrar sesión" llama a `logout()`.
+  - Pruebas: `RN-25` en su campo, el éxito (sesión, aviso, navegación con y sin `volver`), el `500` junto a la acción, y que no envía con la confirmación distinta o la nueva fuera de RN-26.
   - A mano: con una cuenta con temporal (de `datos-prueba` o de `V-04`), el login lleva a `V-03` con el marco mínimo (verificación heredada); cualquier otra dirección vuelve a `V-03`; la nueva igual a la temporal da `RN-25`; el cambio correcto lleva al inicio del rol. Contra `V-03-cambio-obligatorio.html`.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/required-password-change/` (+ `.spec.ts`)
+- **Resultado (2026-11-27):**
+  - `RequiredPasswordChange` en `/cambio-obligatorio`, con `passwordChangeGuard`, como el wireframe: la política de RN-26 dentro del formulario antes de los campos, "Guardar contraseña" y el texto "Puede cerrar sesión desde el encabezado".
+  - **Sin un "Cerrar sesión" propio** (supuesto 5, ajustado): el wireframe lo deja en el encabezado del marco mínimo, que ya lo tiene desde `nucleo`.
+  - La navegación después del inicio de sesión pasa a `features/acceso/after-login-navigation.ts` (`navigateAfterLogin`), que usan `V-02` y `V-03`.
+  - El `409 RN-25` va solo a su campo: `ActionError` no lo repite arriba. El resto de los errores, junto a la acción.
+  - Pruebas (6): la política visible, el éxito (cuerpo, token de la temporal en la petición, sesión reemplazada, aviso del correo y navegación al inicio), el éxito con `volver`, `RN-25` en su campo, el `500` y que no envía un formulario inválido. Y en las rutas: `V-03` con un cambio pendiente, y sin él, al inicio del rol.
+  - Build: `required-password-change` es un chunk diferido de 4,15 kB; la carga inicial sigue en 492,08 kB.
+  - Verificación a mano del usuario, con la API y `datos-prueba`: el login con una temporal lleva a `V-03` con el marco mínimo (verificación heredada de `nucleo`) y otra dirección vuelve a `V-03`; `RN-25` en el campo de la nueva; el cambio correcto lleva al inicio con el menú completo; cerrar sesión desde el encabezado. En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (48 archivos, 472 pruebas) y `pnpm build` en verde.
 
 ### T5. `V-04` Olvido de contraseña
 - Acceptance:
@@ -205,3 +214,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T1 completada. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi` (decidido por el usuario).
 - 2026-11-27: T2 completada, verificada por el usuario.
 - 2026-11-27: T3 completada, verificada por el usuario, con la separación del nombre y el rol en el menú de la cuenta.
+- 2026-11-27: T4 completada, verificada por el usuario. "Cerrar sesión" queda en el encabezado del marco mínimo, como el wireframe (supuesto 5).

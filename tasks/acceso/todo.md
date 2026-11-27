@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `V-04` Olvido de contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-05` Registro de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-06` Mi perfil | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. `V-07` Cambiar contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-07` Cambiar contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-08` Datos de contacto | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. Verificaciones con una sesión real | Pendiente | ➖ | ➖ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -191,6 +191,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `RF-09` y `RN-25` en sus campos; con éxito, `start()`, el `Banner` y el formulario vacío.
   - A mano: con la actual incorrecta, con la nueva igual a la actual, y el cambio correcto; después, la sesión sigue funcionando y otra pestaña con la misma cuenta aplica RFF-03 en su siguiente petición. Contra `V-07-cambiar-contrasena.html`.
 - Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/change-password/` (+ `.spec.ts`)
+- **Resultado (2026-11-27):**
+  - `ChangePassword` en `/cambiar-contrasena`, con `authGuard`, como el wireframe: las migas "Mi perfil / Cambiar contraseña", la actual, la política, la nueva y la confirmación, "Cancelar" a `/mi-perfil` y "Cambiar contraseña".
+  - Con éxito: `start()` con el par nuevo, el formulario se vacía y se reemplaza por el `Banner` de éxito ("Contraseña actualizada.", el aviso al correo y el cierre de las otras sesiones) con "Volver a mi perfil".
+  - `409 RF-09` va a la actual y `409 RN-25` a la nueva, sin repetirse arriba; el resto, junto a la acción.
+  - Pruebas (5): el éxito (cuerpo, sesión con el par nuevo, aviso y formulario reemplazado), `RF-09` y `RN-25` en sus campos, el `500` y la confirmación distinta. Y en las rutas: `V-07` con sesión.
+  - Build: la carga inicial sigue en 492,98 kB.
+  - Verificación a mano del usuario, con la API y smtp4dev: la actual incorrecta y la nueva igual a la actual en sus campos; el cambio correcto muestra el aviso y la sesión sigue; otra pestaña con la misma cuenta va al inicio de sesión en su siguiente petición (RFF-03); llega el aviso al correo (RN-33). En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (52 archivos, 501 pruebas) y `pnpm build` en verde.
 
 ### T9. `V-08` Datos de contacto
 - Acceptance:
@@ -240,3 +248,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T5 completada, verificada por el usuario.
 - 2026-11-27: T6 completada, verificada por el usuario. En el `409 RN-21` se muestra solo el mensaje de la API, sin el segundo párrafo del wireframe.
 - 2026-11-27: T7 completada, verificada por el usuario. `ProfileApi` se une a `MeApi` (decidido por el usuario): separarla no evitaba el costo de `httpResource` en la carga inicial. Se separan en líneas los resultados de T5 y T6, que habían quedado en una sola, y se agregan sus verificaciones a mano.
+- 2026-11-27: T8 completada, verificada por el usuario.

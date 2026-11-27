@@ -137,6 +137,10 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     it('/mi-perfil sin sesión lleva al inicio de sesión (authGuard)', async () => {
       expect((await go('/mi-perfil')).url).toBe('/iniciar-sesion?volver=%2Fmi-perfil');
     });
+    it('/cambiar-contrasena con sesión muestra V-07', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect(await go('/cambiar-contrasena')).toEqual({ url: '/cambiar-contrasena', heading: 'Cambiar contraseña' });
+    });
   });
 });
 

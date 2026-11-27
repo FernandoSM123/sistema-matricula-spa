@@ -20,6 +20,12 @@ export default [
         canActivate: [authGuard],
         loadComponent: () => import('./profile/profile').then((m) => m.Profile),
       },
+      {
+        path: 'cambiar-contrasena',
+        title: `Cambiar contraseña · ${APP_NAME}`,
+        canActivate: [authGuard],
+        loadComponent: () => import('./change-password/change-password').then((m) => m.ChangePassword),
+      },
     ],
   },
 ] satisfies Routes;

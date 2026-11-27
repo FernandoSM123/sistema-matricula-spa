@@ -141,6 +141,14 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN);
       expect(await go('/cambiar-contrasena')).toEqual({ url: '/cambiar-contrasena', heading: 'Cambiar contraseña' });
     });
+    it('/mis-datos-contacto con el estudiante muestra V-08', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/mis-datos-contacto')).heading).toBe('Editar mis datos de contacto');
+    });
+    it('/mis-datos-contacto con el profesor lleva a /sin-permiso (rolGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Profesor');
+      expect((await go('/mis-datos-contacto')).url).toBe('/sin-permiso');
+    });
   });
 });
 

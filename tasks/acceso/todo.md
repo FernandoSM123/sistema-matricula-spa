@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `V-05` Registro de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-06` Mi perfil | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-07` Cambiar contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
-| T9. `V-08` Datos de contacto | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-08` Datos de contacto | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. Verificaciones con una sesión real | Pendiente | ➖ | ➖ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -211,6 +211,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `toForm()` y `toRequest()`; con éxito, el aviso y la navegación; un `400` en su campo; `hasUnsavedChanges()`.
   - A mano: un estudiante cambia su teléfono y lo ve en `V-06`; borra la dirección; sale con cambios (pregunta). Un profesor en `/mis-datos-contacto` ve `V-09` (verificación heredada de `nucleo`). Contra `V-08-datos-contacto.html`.
 - Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/contacto-form/` (componente, `toForm`/`toRequest` y sus `.spec.ts`)
+- **Resultado (2026-11-27):**
+  - `ContactoForm` en `/mis-datos-contacto`, con `rolGuard('Estudiante')` y `unsavedChangesGuard`, como el wireframe: las migas, el subtítulo, el teléfono, la dirección con su ayuda ("Opcional, hasta 250 caracteres."), "Cancelar" a `/mi-perfil` y "Guardar cambios".
+  - El formulario está dentro de `ContentState` sobre `MeApi.profileResource()`, y un `effect` lo llena con `toForm()` cuando llega el perfil, solo si el usuario no lo cambió todavía.
+  - `toForm()` y `toRequest()` en `contacto-mapping.ts`.
+  - Con éxito: `markAsPristine()`, el aviso "Datos de contacto actualizados" y `/mi-perfil`, que pide el perfil de nuevo (decisión 2).
+  - Pruebas: `toForm()` y `toRequest()` (2) y la vista (5): el formulario lleno sin cambios pendientes, el éxito (cuerpo, `hasUnsavedChanges()`, aviso y navegación), el `400` con `Telefono` en su campo, el teléfono inválido y "Cancelar". Y en las rutas: `V-08` con el estudiante, y el profesor a `/sin-permiso`.
+  - Build: `contacto-form` es un chunk diferido de 5,90 kB; la carga inicial queda en 492,77 kB.
+  - Verificación a mano del usuario, con la API: el estudiante cambia su teléfono y lo ve en `V-06`; borra la dirección y ve "—"; el teléfono corto no se envía; salir con cambios pregunta y recargar muestra el aviso del navegador; el profesor en `/mis-datos-contacto` ve `V-09` (verificación heredada de `nucleo`). En escritorio, a 360 px y con el teclado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (54 archivos, 510 pruebas) y `pnpm build` en verde.
 
 ### T10. Verificaciones con una sesión real
 - Acceptance: las verificaciones heredadas del mapa, con la API en marcha y `datos-prueba`. Lo que falle se corrige en esta tarea (con su prueba) o, si es de la API, se anota como brecha (decisión 4 del mapa).
@@ -249,3 +258,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T6 completada, verificada por el usuario. En el `409 RN-21` se muestra solo el mensaje de la API, sin el segundo párrafo del wireframe.
 - 2026-11-27: T7 completada, verificada por el usuario. `ProfileApi` se une a `MeApi` (decidido por el usuario): separarla no evitaba el costo de `httpResource` en la carga inicial. Se separan en líneas los resultados de T5 y T6, que habían quedado en una sola, y se agregan sus verificaciones a mano.
 - 2026-11-27: T8 completada, verificada por el usuario.
+- 2026-11-27: T9 completada, verificada por el usuario.

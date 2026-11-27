@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
 import { authGuard } from '../../core/guards/auth-guard';
+import { rolGuard } from '../../core/guards/rol-guard';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
 
@@ -25,6 +27,13 @@ export default [
         title: `Cambiar contraseña · ${APP_NAME}`,
         canActivate: [authGuard],
         loadComponent: () => import('./change-password/change-password').then((m) => m.ChangePassword),
+      },
+      {
+        path: 'mis-datos-contacto',
+        title: `Editar mis datos de contacto · ${APP_NAME}`,
+        canActivate: [rolGuard('Estudiante')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./contacto-form/contacto-form').then((m) => m.ContactoForm),
       },
     ],
   },

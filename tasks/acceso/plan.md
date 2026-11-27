@@ -39,7 +39,7 @@ Cada tarea termina con:
 
 | # | Componente | Depende de | Notas |
 |---|---|---|---|
-| 1 | **Clientes de la API:** `AuthApi`, `MeApi`, `EstudiantesApi`, los alias de `models.ts` y los datos de prueba (`TokenResponse` y `ProfileResponse` por rol) | — | Sin vista. Pruebas con `HttpTestingController` |
+| 1 | **Clientes de la API:** `AuthApi`, `MeApi`, `ProfileApi`, `EstudiantesApi`, los alias de `models.ts` y los datos de prueba (`TokenResponse` y `ProfileResponse` por rol) | — | Sin vista. Pruebas con `HttpTestingController` |
 | 2 | **Rutas de las áreas y la vuelta después del login:** los matchers, `acceso.routes.ts` y `cuenta.routes.ts` vacíos de vistas, la marca en `rolGuard` y la arquitectura (§2.5, §4.3) | 1 | Las rutas de cada vista las agrega su tarea |
 | 3 | **`V-02` Inicio de sesión** | 2 | Desde aquí, las pruebas manuales inician sesión desde la aplicación |
 | 4 | **`V-03` Cambio obligatorio** | 3 | Con una cuenta con temporal de `datos-prueba` o una temporal del olvido |

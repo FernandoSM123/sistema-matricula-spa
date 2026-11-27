@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T1. Clientes de la API | Completada | ✅ | ✅ | ➖ | ✅ |
 | T2. Rutas de las áreas y vuelta después del login | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. `V-02` Inicio de sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. `V-03` Cambio obligatorio | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -51,11 +51,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - Acceptance:
   - `api/models.ts`: alias de `LoginRequest`, `RequiredPasswordChangeRequest`, `ChangePasswordRequest`, `ForgotPasswordRequest`, `SignUpRequest`, `UpdateContactoRequest` y `MessageResponse`.
   - `AuthApi`: `login(request)`, `changeRequiredPassword(request)`, `changePassword(request)` (los tres → `TokenResponse`) y `forgotPassword(request)` (→ `MessageResponse`). El comentario de la clase deja de decir que `acceso` agrega el resto.
-  - `MeApi`: `profileResource()` (`httpResource<ProfileResponse>` de `GET /me`) y `updateContacto(request)` (`PUT /me/datos-contacto` → `ProfileResponse`).
+  - `MeApi`: `updateContacto(request)` (`PUT /me/datos-contacto` → `ProfileResponse`).
+  - `api/profile-api.ts`: `ProfileApi.profileResource()` (`httpResource<ProfileResponse>` de `GET /me`), separada de `MeApi` para que `httpResource` no entre en la carga inicial.
   - `api/estudiantes-api.ts`: `EstudiantesApi.signUp(request)` (`POST /estudiantes/registro` → `MessageResponse`).
   - `src/testing/`: un `TokenResponse` de cada rol, uno con `debeCambiarContrasena` (sin refresh token, RN-52), y un `ProfileResponse` de cada rol con los datos personales que le corresponden.
 - Verify: pruebas con `HttpTestingController` de cada método nuevo (método HTTP, URL y cuerpo) y del recurso (`GET /me` al leerlo).
-- Files: `src/app/api/models.ts`, `auth-api.ts` (+ `.spec.ts`), `me-api.ts` (+ `.spec.ts`), `estudiantes-api.ts` (+ `.spec.ts`), `src/testing/` (sesión y perfil)
+- Files: `src/app/api/models.ts`, `auth-api.ts` (+ `.spec.ts`), `me-api.ts` (+ `.spec.ts`), `profile-api.ts` (+ `.spec.ts`), `estudiantes-api.ts` (+ `.spec.ts`), `src/testing/` (sesión y perfil), `docs/arquitectura.md` (§2.2, §3.3)
+- **Resultado (2026-11-27):**
+  - Los clientes y los alias, como en la lista. Datos de prueba nuevos: `PROFESOR_TOKEN`, `ADMINISTRADOR_TOKEN`, `PROFESOR_PROFILE` y `ADMINISTRADOR_PROFILE`; el del estudiante y el de la temporal ya estaban.
+  - **La consulta de `GET /me` va en `ProfileApi`, no en `MeApi`** (decidido por el usuario). Con `profileResource()` en `MeApi`, la carga inicial pasaba de 490,50 kB a 493,38 kB: `MeApi` está en la carga inicial porque la usa `SessionService`, y `httpResource` le suma 2,5 kB. Se probó primero cargar `MeApi` con `import()` desde `SessionService.start()`, pero dio 494,07 kB: el build partía el código principal en dos archivos (`main` y un fragmento compartido de 220 kB), y esa división cuesta más que lo que ahorra. Se revirtió. Se anota en §3.3 de la arquitectura como excepción a "un cliente por recurso", y en §2.2.
+  - Build: la carga inicial pasa de 490,50 kB a 490,86 kB (los métodos nuevos de `AuthApi` y `MeApi`). Quedan 9,1 kB hasta la meta.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (46 archivos, 442 pruebas) y `pnpm build` en verde.
 
 ### T2. Rutas de las áreas y vuelta después del login
 - Acceptance:
@@ -120,7 +126,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 ### T7. `V-06` Mi perfil
 - Acceptance:
   - Ruta `/mi-perfil` con `authGuard` y su título.
-  - `Profile` (RFF-08): `ContentState` sobre `MeApi.profileResource()`. Bloque "Cuenta" (correo, rol con `smLabel`, fecha de creación, último ingreso y último cambio de contraseña con `smDateTime`, "—" si es nulo) y "Datos personales" según el rol (cédula, nombre, apellidos y teléfono; el estudiante, además, fecha de nacimiento con `smDate`, dirección y fecha de registro; el profesor, especialidad y fecha de contratación).
+  - `Profile` (RFF-08): `ContentState` sobre `ProfileApi.profileResource()`. Bloque "Cuenta" (correo, rol con `smLabel`, fecha de creación, último ingreso y último cambio de contraseña con `smDateTime`, "—" si es nulo) y "Datos personales" según el rol (cédula, nombre, apellidos y teléfono; el estudiante, además, fecha de nacimiento con `smDate`, dirección y fecha de registro; el profesor, especialidad y fecha de contratación).
   - Acciones: "Cambiar contraseña" (`/cambiar-contrasena`) para todos; "Editar mis datos de contacto" (`/mis-datos-contacto`) y la indicación de que el resto lo cambia la administración, para el estudiante; la indicación para el profesor. El lugar de "Editar mis datos" del administrador queda sin mostrar (decisión 1).
 - Verify:
   - Pruebas: los datos y las acciones de cada rol, y "—" en un nulo.
@@ -141,7 +147,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 ### T9. `V-08` Datos de contacto
 - Acceptance:
   - Ruta `/mis-datos-contacto` con `rolGuard('Estudiante')`, `unsavedChangesGuard` y su título.
-  - `ContactoForm` (RFF-10): teléfono (`required`, `telefono`) y dirección (`maxLength(250)`), llenos con `toForm()` desde `MeApi.profileResource()` (con `ContentState`).
+  - `ContactoForm` (RFF-10): teléfono (`required`, `telefono`) y dirección (`maxLength(250)`), llenos con `toForm()` desde `ProfileApi.profileResource()` (con `ContentState`).
   - `toRequest()`: espacios y la dirección vacía a `null`.
   - Con éxito: `markAsPristine()`, `NotificationService.success('Datos de contacto actualizados')` y navegación a `/mi-perfil`, que pide el perfil de nuevo (decisión 3).
   - "Cancelar" a `/mi-perfil`. `HasUnsavedChanges` y `warnBeforeUnload`.
@@ -179,3 +185,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 
 - 2026-11-27: lista en revisión.
 - 2026-11-27: lista aprobada por el usuario. Empieza T1.
+- 2026-11-27: T1 completada. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi` (decidido por el usuario).

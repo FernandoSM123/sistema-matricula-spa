@@ -1,9 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from './api-url';
-import { ProfileResponse } from './models';
+import { ProfileResponse, UpdateContactoRequest } from './models';
 
-/** `/me`: lo de quien inició sesión. El cliente nunca envía el id del usuario (RN-18, §3.3). */
+/**
+ * `/me`: lo de quien inició sesión. El cliente nunca envía el id del usuario (RN-18, §3.3).
+ * Solo las acciones: la consulta de `GET /me` para las vistas está en `ProfileApi`, porque esta
+ * clase está en la carga inicial (la usa `SessionService`) y `httpResource` la haría crecer (§3.3).
+ */
 @Injectable({ providedIn: 'root' })
 export class MeApi {
   private readonly http = inject(HttpClient);
@@ -11,9 +15,14 @@ export class MeApi {
 
   /**
    * `GET /me`, como acción: la usa `SessionService` para el nombre del menú de la cuenta, fuera de
-   * una vista. La consulta para `V-06` (un `httpResource`) la agrega `acceso`.
+   * una vista.
    */
   getProfile() {
     return this.http.get<ProfileResponse>(this.url);
+  }
+
+  /** `PUT /me/datos-contacto`: el estudiante cambia su teléfono y su dirección. Devuelve el perfil. */
+  updateContacto(body: UpdateContactoRequest) {
+    return this.http.put<ProfileResponse>(`${this.url}/datos-contacto`, body);
   }
 }

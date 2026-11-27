@@ -104,7 +104,7 @@ src/
 - `api-error.ts`: `ApiError`, el error ya interpretado: `status`, `code`, `detail`, `errors` por campo, `traceId` y `retryAfter` (§3).
 - `api-url.ts`: el `InjectionToken` con la URL base, que `app.config.ts` toma de `environments/`.
 - `http-context.ts`: `NO_SESSION`, la marca de las peticiones que no usan la sesión (la renovación, §4.2).
-- Un cliente por recurso de la API: `auth-api.ts`, `me-api.ts`, `administradores-api.ts`, `estudiantes-api.ts`, `profesores-api.ts`, `usuarios-api.ts`, `cursos-api.ts`, `periodos-api.ts`, `aulas-api.ts`, `grupos-api.ts`, `matriculas-api.ts`, `oferta-api.ts`, `auditoria-api.ts` y `errores-api.ts`. Cada uno tiene un método por endpoint y devuelve tipos de `models.ts`. No tiene lógica ni estado.
+- Un cliente por recurso de la API: `auth-api.ts`, `me-api.ts` (y `profile-api.ts`, §3.3), `administradores-api.ts`, `estudiantes-api.ts`, `profesores-api.ts`, `usuarios-api.ts`, `cursos-api.ts`, `periodos-api.ts`, `aulas-api.ts`, `grupos-api.ts`, `matriculas-api.ts`, `oferta-api.ts`, `auditoria-api.ts` y `errores-api.ts`. Cada uno tiene un método por endpoint y devuelve tipos de `models.ts`. No tiene lógica ni estado.
 
 **`core/`**: piezas que existen una sola vez. Las vistas usan sus servicios, pero no sus componentes.
 - `session/`: `SessionService`, con la sesión como signal (token, refresh token, rol, nombre, cambio pendiente) y su renovación. Es el único que lee y escribe `sessionStorage` (§4).
@@ -254,7 +254,7 @@ export class CursosApi {
 - Los métodos de consulta terminan en `Resource` y reciben una función con los parámetros. Así el recurso se vuelve a pedir solo cuando cambian.
 - **Las acciones se consumen con `await firstValueFrom(...)`** dentro de un `try/catch` que recibe un `ApiError` (§3.5). Así se lee en orden: enviar, esperar y presentar.
 - `toParams()` (en `api/pagination.ts`) quita los valores vacíos y convierte los booleanos y los números a texto.
-- Los endpoints "lo mío" (`/me/...`) están en `me-api.ts`, y el cliente nunca envía el id del usuario de la sesión (RN-18).
+- Los endpoints "lo mío" (`/me/...`) están en `me-api.ts`, y el cliente nunca envía el id del usuario de la sesión (RN-18). **Excepción por la carga inicial** (`acceso` T1, decidido por el usuario): `MeApi` está en la carga inicial porque `SessionService` la usa para el nombre del menú, así que la consulta de `GET /me` para las vistas (`profileResource()`, un `httpResource`) va en `profile-api.ts` (`ProfileApi`), que solo usan vistas diferidas. En `MeApi`, `httpResource` sumaba 2,5 kB a la carga inicial, y cargar `MeApi` con `import()` desde `SessionService` la hacía crecer más (el build partía el código principal en dos).
 
 ### 3.4 Listados: paginación y filtros en la URL
 

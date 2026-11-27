@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-06` Mi perfil | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-07` Cambiar contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-08` Datos de contacto | Completada | ✅ | ✅ | ✅ | ✅ |
-| T10. Verificaciones con una sesión real | Pendiente | ➖ | ➖ | ⬜ | ⬜ |
+| T10. Verificaciones con una sesión real | Completada | ➖ | ➖ | ✅ | ✅ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -236,6 +236,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - El `429` del inicio de sesión (11 intentos en un minuto): la cuenta regresiva usa el valor de `Retry-After`, y `ApiError.retryAfter` lo trae (COR-02).
 - Verify: cada punto anotado en el resultado, con lo observado.
 - Files: los que requieran las correcciones, si las hay; `tasks/acceso/todo.md`
+- **Resultado (2026-11-27):** verificado a mano por el usuario, con la API, `datos-prueba` y smtp4dev; todo salió como se esperaba y no hubo correcciones. Las páginas de inicio de los roles y `/oferta` todavía no existen, así que en esas navegaciones se revisó la dirección (la vista muestra `V-10`).
+  1. Sin sesión, `/mi-perfil` lleva a `/iniciar-sesion?volver=%2Fmi-perfil` sin el aviso, y después del login vuelve a `V-06`.
+  2. Con sesión, `V-02`, `V-04` y `V-05` llevan a `/mis-matriculas`.
+  3. Con una temporal, el login lleva a `V-03` con el marco mínimo, y cualquier otra dirección vuelve a `V-03`. "Cerrar sesión" del encabezado lleva a `/oferta?aviso=sesion-cerrada`, y después `/mi-perfil` pide iniciar sesión.
+  4. El profesor en `/mis-datos-contacto` ve `V-09` con la dirección intacta; con `volver=%2Fmis-datos-contacto`, el login lo lleva a `/mis-grupos` (supuesto 2).
+  5. Cerrar sesión en otra pestaña con la misma cuenta, y también cambiar la contraseña en ella, lleva a la primera, en su siguiente petición, a `V-02` con el aviso, y después del login de vuelta a `V-08`.
+  6. `/no-existe` muestra `V-10`, con sesión y sin ella.
+  7. El `404` de un registro queda para `catalogos`, la primera con vistas de detalle (anotado en el mapa).
+  - Cierre de sesión desde el menú de la cuenta y desde `V-03`: correcto.
+  - Renovación, con `Jwt:AccessTokenMinutes = 1` (restaurado al terminar): `V-08` guarda después de vencido el token sin el aviso de RFF-03; en la red, el `PUT` con `401`, el `refresh` con `200` y el `PUT` repetido con `200`, sin errores de la renovación en la consola.
+  - El `429` del inicio de sesión, al intento 11 en un minuto: la cuenta regresiva empieza en el valor de `Retry-After` y el botón vuelve a habilitarse al llegar a 0 (COR-02).
 
 ### T11. Cierre
 - Acceptance:
@@ -259,3 +270,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T7 completada, verificada por el usuario. `ProfileApi` se une a `MeApi` (decidido por el usuario): separarla no evitaba el costo de `httpResource` en la carga inicial. Se separan en líneas los resultados de T5 y T6, que habían quedado en una sola, y se agregan sus verificaciones a mano.
 - 2026-11-27: T8 completada, verificada por el usuario.
 - 2026-11-27: T9 completada, verificada por el usuario.
+- 2026-11-27: T10 completada: las verificaciones heredadas con una sesión real, sin correcciones. El `404` de un registro queda para `catalogos`.

@@ -4,13 +4,13 @@ Módulo `acceso` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 9/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 10/11 tareas completadas |
 
 **Historial:**
 - 2026-11-27: v1 en revisión, en la rama `acceso`.
 - 2026-11-27: el usuario resuelve las preguntas abiertas 1 y 3: "Editar mis datos" del administrador llega con `personas` (decisión 1) y se aprueban los nombres de los componentes (decisión 2). Queda la pregunta 2.
 - 2026-11-27: v1 aprobada por el usuario, que resuelve la pregunta 2: `V-06` vuelve a pedir `GET /me` (decisión 3). Al planificar se ajusta el mecanismo del supuesto 2 (la marca del login en `rolGuard`), porque las rutas diferidas no se pueden consultar antes de cargarlas. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3). T4 completada: `V-03` Cambio obligatorio, con "Cerrar sesión" en el encabezado del marco mínimo (supuesto 5, ajustado). T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi`, porque separarla no evitaba el costo de `httpResource` en la carga inicial (decidido por el usuario). T8 completada: `V-07` Cambiar contraseña. T9 completada: `V-08` Datos de contacto.
+- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3). T4 completada: `V-03` Cambio obligatorio, con "Cerrar sesión" en el encabezado del marco mínimo (supuesto 5, ajustado). T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi`, porque separarla no evitaba el costo de `httpResource` en la carga inicial (decidido por el usuario). T8 completada: `V-07` Cambiar contraseña. T9 completada: `V-08` Datos de contacto. T10 completada: las verificaciones con una sesión real, sin correcciones.
 
 ## Objetivo
 

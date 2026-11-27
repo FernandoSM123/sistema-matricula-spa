@@ -30,7 +30,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-27: `componentes` completado (10/10 tareas, versión 0.3.0), en la rama `componentes`; el pull request a `main` lo abre el usuario. El catálogo de componentes se revisó en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la duración de 5 s de los avisos y Lighthouse de `componentes` (LCP 0,8 s). Se agregan dos: el margen de la carga inicial (9,5 kB) para todos los módulos, y `withComponentInputBinding()` para `oferta`. Siguiente módulo: `acceso`.
 - 2026-11-27: `componentes` integrado a `main` (PR #5). Empieza `acceso`, en la rama `acceso`, con su spec en revisión.
 - 2026-11-27: spec de `acceso` aprobada, con tres decisiones del usuario: "Editar mis datos" del administrador en `V-06` llega con `personas` (anotado en la decisión 2), los nombres de los componentes, y `V-06` vuelve a pedir `GET /me` después de `V-08`. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas). T1 completada: los clientes de la API; la consulta de `GET /me` va en `ProfileApi` para que `httpResource` no entre en la carga inicial (490,86 kB). T2 completada: las rutas de las áreas `acceso` y `cuenta` y la vuelta después del login (491,69 kB). T3 completada: `V-02` Inicio de sesión (492,08 kB). T4 completada: `V-03` Cambio obligatorio. T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi` (492,98 kB). T8 completada: `V-07` Cambiar contraseña. T9 completada: `V-08` Datos de contacto.
+- 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas). T1 completada: los clientes de la API; la consulta de `GET /me` va en `ProfileApi` para que `httpResource` no entre en la carga inicial (490,86 kB). T2 completada: las rutas de las áreas `acceso` y `cuenta` y la vuelta después del login (491,69 kB). T3 completada: `V-02` Inicio de sesión (492,08 kB). T4 completada: `V-03` Cambio obligatorio. T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi` (492,98 kB). T8 completada: `V-07` Cambiar contraseña. T9 completada: `V-08` Datos de contacto. T10 completada: las verificaciones con una sesión real, sin correcciones; el `404` de un registro pasa a `catalogos`.
 
 ## Módulos
 
@@ -59,7 +59,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `fundacion` | [Aprobada](SPEC-fundacion.md) | [Aprobado](../tasks/fundacion/plan.md) | [Aprobadas](../tasks/fundacion/todo.md) | 6/6 | Completado |
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
-| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 9/11 | En implementación |
+| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 10/11 | En implementación |
 | `oferta` | — | — | — | — | Sin empezar |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |
@@ -94,6 +94,7 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
 | `componentes` | `oferta` | El router todavía no tiene `withComponentInputBinding()`, que §3.4 pide para que los listados reciban sus parámetros de la URL como `input()`. Se agrega con la primera vista de listado (`V-01`) |
 | `nucleo`, `sesiones` | `acceso` | Con una sesión real: las 7 situaciones de §2.5 de los requerimientos (sin sesión, rol sin permiso, `401` que vuelve a `V-02` con el aviso y regresa a la vista, cambio pendiente…) y el cierre de sesión desde el menú de la cuenta (RFF-04). De la corrección `sesiones` (RF-60): un formulario sigue funcionando después de que vence el token de acceso, sin el aviso de RFF-03 (con `Jwt:AccessTokenMinutes` acortado en la API y restaurado al terminar); un `401` por una sesión invalidada desde otro dispositivo aplica RFF-03 después de intentar renovar; la renovación no aparece como `401` en la consola del navegador. En `nucleo` no se probaron a mano, por decisión del usuario (2026-11-24): el `401` con un token invalidado, porque ninguna petición con sesión lo provoca todavía, y el layout del cambio pendiente con una cuenta real, porque la temporal de `estudiante2` había vencido (se revisó con una sesión ficticia). Los cubren las pruebas automáticas |
 | COR-02 (backend) | `acceso` | Desde el navegador, el `429` del inicio de sesión llena `ApiError.retryAfter` con el valor de `Retry-After` (RUI-03) |
+| `nucleo` | `catalogos` | Con una sesión real, la situación 7 de §2.5 de los requerimientos: el `404` de un registro (una dirección de detalle con un id que no existe) muestra el mensaje de `ContentState` con el enlace al listado. `acceso` no tiene vistas de detalle (T10 de `acceso`) |
 
 ## Decisiones aprobadas
 

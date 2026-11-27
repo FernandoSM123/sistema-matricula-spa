@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
 import { guestGuard } from '../../core/guards/guest-guard';
 import { passwordChangeGuard } from '../../core/guards/password-change-guard';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
 
@@ -33,6 +34,13 @@ export default [
         title: `¿Olvidó su contraseña? · ${APP_NAME}`,
         canActivate: [guestGuard],
         loadComponent: () => import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
+      },
+      {
+        path: 'registro',
+        title: `Registrarse como estudiante · ${APP_NAME}`,
+        canActivate: [guestGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./sign-up/sign-up').then((m) => m.SignUp),
       },
     ],
   },

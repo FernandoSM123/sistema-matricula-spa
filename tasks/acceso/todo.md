@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. `V-02` Inicio de sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-03` Cambio obligatorio | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-04` Olvido de contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `V-05` Registro de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-05` Registro de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-06` Mi perfil | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-07` Cambiar contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-08` Datos de contacto | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -149,6 +149,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `toRequest()` (espacios, `null`, una fecha cercana a la medianoche); con `201`, la navegación con el estado; `RN-21` con los dos enlaces; un `400` con `Cedula`; `hasUnsavedChanges()`.
   - A mano: registrar un estudiante nuevo, llegar a `V-02` con el correo escrito y el mensaje, e iniciar sesión; repetir con la misma cédula (`RN-21`); salir con datos escritos (pregunta) y recargar (aviso del navegador). Contra `V-05-registro.html`, a 360 px en una columna.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/sign-up/` (componente, `sign-up-request.ts` y sus `.spec.ts`)
+- **Resultado (2026-11-27):**  - `SignUp` en `/registro`, con `guestGuard` y `unsavedChangesGuard`, como el wireframe: los grupos "Datos personales", "Contacto" y "Contraseña" (con la política visible), "Cancelar" a `/oferta` y "Crear cuenta". El selector de fecha abre en la vista de años.  - Con `201`: el formulario se vacía (sin cambios pendientes ni contraseñas), el mensaje de la API con `NotificationService.success()` y `/iniciar-sesion` con el correo en el estado.  - `409 RN-21`: el mensaje de la API en `ActionError`, con "Iniciar sesión" y "Recuperar contraseña". El wireframe agrega un segundo párrafo ("Si es suya…"); no se agrega, porque el texto lo pone la API.  - La cédula y el correo con espacios en los extremos no pasan sus validadores, igual que en la API (`400`); `toRequest()` los quita de todas formas.  - Pruebas: `toRequest()` (3) y la vista (6): el `201` con el cuerpo, el aviso y el estado; `RN-21` con los dos enlaces; el `400` con `Cedula` en su campo y otro arriba; el formulario inválido; `hasUnsavedChanges()`, y "Cancelar". Y en las rutas: `V-05` sin sesión, y con sesión al inicio del rol.  - Build: `sign-up` es un chunk diferido de 9,07 kB; la carga inicial queda en 491,92 kB.  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (51 archivos, 489 pruebas) y `pnpm build` en verde.
 
 ### T7. `V-06` Mi perfil
 - Acceptance:
@@ -217,3 +218,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T3 completada, verificada por el usuario, con la separación del nombre y el rol en el menú de la cuenta.
 - 2026-11-27: T4 completada, verificada por el usuario. "Cerrar sesión" queda en el encabezado del marco mínimo, como el wireframe (supuesto 5).
 - 2026-11-27: T5 completada, verificada por el usuario.
+- 2026-11-27: T6 completada, verificada por el usuario. En el `409 RN-21` se muestra solo el mensaje de la API, sin el segundo párrafo del wireframe.

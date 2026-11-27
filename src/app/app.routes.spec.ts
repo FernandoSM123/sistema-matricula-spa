@@ -121,6 +121,13 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN);
       expect((await go('/olvido-contrasena')).url).toBe('/mis-matriculas');
     });
+    it('/registro sin sesión muestra V-05', async () => {
+      expect((await go('/registro')).heading).toBe('Registrarse como estudiante');
+    });
+    it('/registro con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/registro')).url).toBe('/mis-matriculas');
+    });
   });
 });
 

@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Rutas de las áreas y vuelta después del login | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-02` Inicio de sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-03` Cambio obligatorio | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `V-04` Olvido de contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-04` Olvido de contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-05` Registro de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-06` Mi perfil | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-07` Cambiar contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -135,6 +135,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: el reemplazo del formulario con el mensaje de la API, el `429`.
   - A mano: con un correo existente y uno inexistente, la misma respuesta (RN-28); la temporal llega por correo (o al registro de la API, según su configuración) y sirve para T4; el sexto envío en 15 minutos da `429` con la cuenta regresiva. Contra `V-04-olvido-contrasena.html`.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/forgot-password/` (+ `.spec.ts`)
+- **Resultado (2026-11-27):**  - `ForgotPassword` en `/olvido-contrasena`, con `guestGuard`, como el wireframe: el correo, "Enviar contraseña temporal" y "← Volver a iniciar sesión". Con la respuesta, el formulario y el subtítulo se reemplazan por el mensaje de la API destacado y la lista fija del frontend.  - Pruebas (4): el reemplazo con el mensaje y la lista, el `429` con la cuenta regresiva y el envío deshabilitado, el correo inválido y el enlace de vuelta. Y en las rutas: `V-04` sin sesión, y con sesión al inicio del rol.  - Build: `forgot-password` es un chunk diferido de 4,22 kB; la carga inicial queda en 492,03 kB.  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (49 archivos, 478 pruebas) y `pnpm build` en verde.
 
 ### T6. `V-05` Registro de estudiante
 - Acceptance:
@@ -215,3 +216,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T2 completada, verificada por el usuario.
 - 2026-11-27: T3 completada, verificada por el usuario, con la separación del nombre y el rol en el menú de la cuenta.
 - 2026-11-27: T4 completada, verificada por el usuario. "Cerrar sesión" queda en el encabezado del marco mínimo, como el wireframe (supuesto 5).
+- 2026-11-27: T5 completada, verificada por el usuario.

@@ -114,6 +114,13 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN);
       expect((await go('/cambio-obligatorio')).url).toBe('/mis-matriculas');
     });
+    it('/olvido-contrasena sin sesión muestra V-04', async () => {
+      expect((await go('/olvido-contrasena')).heading).toBe('¿Olvidó su contraseña?');
+    });
+    it('/olvido-contrasena con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/olvido-contrasena')).url).toBe('/mis-matriculas');
+    });
   });
 });
 

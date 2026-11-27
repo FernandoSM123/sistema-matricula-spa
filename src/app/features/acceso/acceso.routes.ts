@@ -28,6 +28,12 @@ export default [
         loadComponent: () =>
           import('./required-password-change/required-password-change').then((m) => m.RequiredPasswordChange),
       },
+      {
+        path: 'olvido-contrasena',
+        title: `¿Olvidó su contraseña? · ${APP_NAME}`,
+        canActivate: [guestGuard],
+        loadComponent: () => import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
+      },
     ],
   },
 ] satisfies Routes;

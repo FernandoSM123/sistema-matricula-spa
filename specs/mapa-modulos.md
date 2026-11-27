@@ -28,6 +28,9 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-27: spec de `componentes` aprobada, con dos decisiones del usuario: un catálogo de componentes permanente en `/componentes`, sin sesión y sin enlaces, para la revisión visual; y los validadores de un solo formulario llegan con su módulo (`catalogos`, `grupos`). Plan y tareas en revisión.
 - 2026-11-27: plan y tareas de `componentes` aprobados. T1 completada: el catálogo de componentes en `/componentes` (decisión 7). T2 completada: la lógica de los formularios. T3 completada: avisos y confirmaciones. T4 completada: cambios sin guardar. T5 completada: controles de formulario. T6 completada: errores de una acción. T7 completada: estados de contenido. T8 completada: listados. T9 completada: detalle y selección.
 - 2026-11-27: `componentes` completado (10/10 tareas, versión 0.3.0), en la rama `componentes`; el pull request a `main` lo abre el usuario. El catálogo de componentes se revisó en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la duración de 5 s de los avisos y Lighthouse de `componentes` (LCP 0,8 s). Se agregan dos: el margen de la carga inicial (9,5 kB) para todos los módulos, y `withComponentInputBinding()` para `oferta`. Siguiente módulo: `acceso`.
+- 2026-11-27: `componentes` integrado a `main` (PR #5). Empieza `acceso`, en la rama `acceso`, con su spec en revisión.
+- 2026-11-27: spec de `acceso` aprobada, con tres decisiones del usuario: "Editar mis datos" del administrador en `V-06` llega con `personas` (anotado en la decisión 2), los nombres de los componentes, y `V-06` vuelve a pedir `GET /me` después de `V-08`. Plan y tareas en revisión.
+- 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas).
 
 ## Módulos
 
@@ -56,7 +59,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `fundacion` | [Aprobada](SPEC-fundacion.md) | [Aprobado](../tasks/fundacion/plan.md) | [Aprobadas](../tasks/fundacion/todo.md) | 6/6 | Completado |
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
-| `acceso` | — | — | — | — | Sin empezar |
+| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 0/11 | En implementación |
 | `oferta` | — | — | — | — | Sin empezar |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |
@@ -103,6 +106,7 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
      - a `V-19`, los grupos y el horario;
      - a `V-22` y `V-30`, la acción "Matricular";
      - a `V-30`, los estudiantes inscritos (§3.7 de los requerimientos).
+   - `personas` agrega a `V-06` la acción "Editar mis datos" del administrador, que lleva a `V-12` (decisión 1 de [`SPEC-acceso`](SPEC-acceso.md)).
    - `sistema` agrega "Ver historial de cambios" a `V-13`, `V-16`, `V-19`, `V-22`, `V-27` y `V-30`.
 3. **Pruebas:** las unitarias de `docs/arquitectura.md` §9 en cada módulo. Cada módulo se verifica también a mano, con la API en marcha y la base de desarrollo sembrada por el módulo `datos-prueba` del backend, revisando sus vistas contra los wireframes. Las pruebas e2e siguen diferidas.
 4. **La API no se modifica desde el SPA.** Si un módulo encuentra algo que la API no ofrece, se detiene, lo anota como brecha en `docs/requerimientos.md` §8 y se decide aparte, como B-05 (COR-02).

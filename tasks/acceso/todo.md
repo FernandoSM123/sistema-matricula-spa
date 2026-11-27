@@ -1,0 +1,181 @@
+# Tareas: acceso
+
+Módulo `acceso` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-acceso.md`](../../specs/SPEC-acceso.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-11-27)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada;
+- un solo commit en la rama `acceso`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T2. Rutas de las áreas y vuelta después del login | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-02` Inicio de sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `V-03` Cambio obligatorio | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-04` Olvido de contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-05` Registro de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-06` Mi perfil | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-07` Cambiar contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-08` Datos de contacto | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. Verificaciones con una sesión real | Pendiente | ➖ | ➖ | ⬜ | ⬜ |
+| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `nucleo`, `sesiones` | Con una sesión real: las 7 situaciones de §2.5 de los requerimientos (sin sesión, rol sin permiso, `401` que vuelve a `V-02` con el aviso y regresa a la vista, cambio pendiente…) y el cierre de sesión desde el menú de la cuenta (RFF-04). Un formulario sigue funcionando después de que vence el token de acceso, sin el aviso de RFF-03 (con `Jwt:AccessTokenMinutes` acortado en la API y restaurado al terminar); un `401` por una sesión invalidada desde otro dispositivo aplica RFF-03 después de intentar renovar; la renovación no aparece como `401` en la consola del navegador. El `401` con un token invalidado y el layout del cambio pendiente con una cuenta real, que `nucleo` no probó a mano | T10 (el marco del cambio pendiente, también en T4) |
+| COR-02 (backend) | Desde el navegador, el `429` del inicio de sesión llena `ApiError.retryAfter` con el valor de `Retry-After` (RUI-03) | T10 (y T3, si se alcanza el límite) |
+| `componentes` | La carga inicial quedó en 490,50 kB, a 9,5 kB de la meta de 500 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 500 kB, se decide antes de seguir | Cada tarea; T11 |
+| `nucleo` (criterio 5) | `rolGuard` con una ruta real de otro rol lleva a `/sin-permiso` | T9 y T10 |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `api/models.ts`: alias de `LoginRequest`, `RequiredPasswordChangeRequest`, `ChangePasswordRequest`, `ForgotPasswordRequest`, `SignUpRequest`, `UpdateContactoRequest` y `MessageResponse`.
+  - `AuthApi`: `login(request)`, `changeRequiredPassword(request)`, `changePassword(request)` (los tres → `TokenResponse`) y `forgotPassword(request)` (→ `MessageResponse`). El comentario de la clase deja de decir que `acceso` agrega el resto.
+  - `MeApi`: `profileResource()` (`httpResource<ProfileResponse>` de `GET /me`) y `updateContacto(request)` (`PUT /me/datos-contacto` → `ProfileResponse`).
+  - `api/estudiantes-api.ts`: `EstudiantesApi.signUp(request)` (`POST /estudiantes/registro` → `MessageResponse`).
+  - `src/testing/`: un `TokenResponse` de cada rol, uno con `debeCambiarContrasena` (sin refresh token, RN-52), y un `ProfileResponse` de cada rol con los datos personales que le corresponden.
+- Verify: pruebas con `HttpTestingController` de cada método nuevo (método HTTP, URL y cuerpo) y del recurso (`GET /me` al leerlo).
+- Files: `src/app/api/models.ts`, `auth-api.ts` (+ `.spec.ts`), `me-api.ts` (+ `.spec.ts`), `estudiantes-api.ts` (+ `.spec.ts`), `src/testing/` (sesión y perfil)
+
+### T2. Rutas de las áreas y vuelta después del login
+- Acceptance:
+  - `app.routes.ts`: `firstSegmentIn(...segmentos)`, un `UrlMatcher` que acepta la dirección si su primer segmento está en la lista, sin consumir segmentos. Las áreas `acceso` (`iniciar-sesion`, `cambio-obligatorio`, `olvido-contrasena`, `registro`) y `cuenta` (`mi-perfil`, `cambiar-contrasena`, `mis-datos-contacto`), con `loadChildren`, antes de `**`.
+  - `features/acceso/acceso.routes.ts` y `features/cuenta/cuenta.routes.ts`: la ruta raíz con `provideMaterialDefaults()` y, por ahora, sin vistas.
+  - `rolGuard`: si el rol no puede abrir la ruta y la navegación lleva `state.afterLogin`, devuelve la página de inicio del rol (`homeRoute`); si no, `/sin-permiso`, como hoy. La constante de la marca vive en `core/guards/` y la usan `V-02` y `V-03`.
+  - Arquitectura: §2.5 (las áreas sin prefijo común, con su matcher) y §4.3 (la vuelta después del login en `rolGuard`).
+- Verify:
+  - Pruebas del matcher: acepta `/iniciar-sesion` y `/mi-perfil?x=1`, rechaza `/oferta` y `/iniciar-sesion-x`, no consume segmentos.
+  - Prueba de que cada ruta hija de `acceso.routes.ts` y `cuenta.routes.ts` está en la lista de su matcher (se completa al agregar cada vista).
+  - Pruebas de `rolGuard` con y sin la marca, como `canActivate` y como `canMatch`; las pruebas actuales de las guardas siguen en verde.
+  - `pnpm build`: un chunk por área y la carga inicial con a lo sumo 1 kB más (490,50 kB).
+  - A mano: `/iniciar-sesion` muestra `V-10` (aún sin vista) sin errores en la consola, y `/oferta` no descarga los chunks de las áreas.
+- Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/acceso/acceso.routes.ts`, `src/app/features/cuenta/cuenta.routes.ts`, `src/app/core/guards/rol-guard.ts`, `src/app/core/guards/guards.spec.ts`, `docs/arquitectura.md`
+
+### T3. `V-02` Inicio de sesión
+- Acceptance:
+  - Ruta `/iniciar-sesion` con `guestGuard` y el título "Iniciar sesión · Sistema de Matrícula".
+  - `Login` (RFF-01), como el wireframe: correo (`required`, `email`, `maxLength(256)`, `autocomplete="email"`), contraseña con `PasswordField` (`autocomplete="current-password"`), `SubmitButton`, y los enlaces "¿Olvidó su contraseña?" (`/olvido-contrasena`) y "Registrarse" (`/registro`).
+  - Con éxito: `SessionService.start()`; con `debeCambiarContrasena`, a `/cambio-obligatorio` con `volver`; si no, a `safeReturnUrl(volver)` con la marca `afterLogin`, o a `homeRoute()` sin `volver` válido.
+  - Errores arriba del formulario con `ActionError` y `retryCountdown`: `401` y `403 RN-29` con el `detail`, `429` con la cuenta regresiva y `SubmitButton` deshabilitado, `500` y sin respuesta. Después de un error, la contraseña se limpia y el correo se conserva.
+  - `Banner` sobre el formulario: "Su sesión terminó. Inicie sesión de nuevo" con `aviso=sesion-terminada`; el mensaje de la API y el correo escrito si llegan en el estado de la navegación desde `V-05` (supuesto 3).
+- Verify:
+  - Pruebas: cada camino de éxito (temporal, `volver` válido, `volver` externo, sin `volver`), cada error, la contraseña limpia, los dos avisos y la ruta en la lista del matcher.
+  - A mano, con la API y `datos-prueba`: iniciar sesión con una cuenta de cada rol y llegar a su página de inicio (dirección, supuesto 1); con una contraseña incorrecta; con una cuenta inactiva; y con una sesión abierta, `/iniciar-sesion` lleva al inicio del rol. Contra `V-02-inicio-sesion.html`, en escritorio y a 360 px.
+- Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/login/` (componente, plantilla, estilos y `.spec.ts`)
+
+### T4. `V-03` Cambio obligatorio
+- Acceptance:
+  - Ruta `/cambio-obligatorio` con `passwordChangeGuard` y su título.
+  - `RequiredPasswordChange` (RFF-02): el texto de la temporal, la política de RN-26 visible antes de escribir, nueva contraseña y confirmación con `passwordPolicy` y `fieldsMatch` (`autocomplete="new-password"`), y "Cerrar sesión" (supuesto 5).
+  - `409 RN-25` en el campo de la nueva (`applyServerErrors` con `{ 'RN-25': 'nuevaContrasena' }`); `400` en sus campos; lo demás en `ActionError`.
+  - Con éxito: `SessionService.start()` con el par nuevo, `NotificationService.success()` con el aviso al correo (RN-33) y la navegación de T3 (a `volver` con la marca, o al inicio del rol). El formulario se limpia.
+- Verify:
+  - Pruebas: `RN-25` en su campo, el éxito (sesión, aviso, navegación con y sin `volver`), "Cerrar sesión" llama a `logout()`.
+  - A mano: con una cuenta con temporal (de `datos-prueba` o de `V-04`), el login lleva a `V-03` con el marco mínimo (verificación heredada); cualquier otra dirección vuelve a `V-03`; la nueva igual a la temporal da `RN-25`; el cambio correcto lleva al inicio del rol. Contra `V-03-cambio-obligatorio.html`.
+- Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/required-password-change/` (+ `.spec.ts`)
+
+### T5. `V-04` Olvido de contraseña
+- Acceptance:
+  - Ruta `/olvido-contrasena` con `guestGuard` y su título.
+  - `ForgotPassword` (RFF-05): el correo y "Enviar". Con la respuesta, el formulario se reemplaza por el mensaje de la API y la lista fija (la temporal vence en 1 hora, al ingresar definirá una nueva, su contraseña actual sigue funcionando: RF-11, RN-32). "Volver a iniciar sesión".
+  - `429` con la cuenta regresiva; los demás errores con `ActionError`.
+- Verify:
+  - Pruebas: el reemplazo del formulario con el mensaje de la API, el `429`.
+  - A mano: con un correo existente y uno inexistente, la misma respuesta (RN-28); la temporal llega por correo (o al registro de la API, según su configuración) y sirve para T4; el sexto envío en 15 minutos da `429` con la cuenta regresiva. Contra `V-04-olvido-contrasena.html`.
+- Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/forgot-password/` (+ `.spec.ts`)
+
+### T6. `V-05` Registro de estudiante
+- Acceptance:
+  - Ruta `/registro` con `guestGuard`, `unsavedChangesGuard` y su título.
+  - `SignUp` (RFF-06): los tres grupos del wireframe con los campos y validadores de §5.2 (cédula, nombre, apellidos, teléfono, correo, fecha de nacimiento con `mat-datepicker`, `notFutureDate` y `minDate('1900-01-01')`, dirección, contraseña y confirmación con la política visible). Sin rol (RN-19).
+  - `sign-up-request.ts`: `toRequest()` según §5.1 (espacios, opcionales vacíos a `null`, la fecha a `'yyyy-MM-dd'`), sin pasar la contraseña por otro lugar.
+  - Con `201`: `markAsPristine()` y navegación a `/iniciar-sesion` con el correo y el mensaje de la API en el estado (supuesto 3).
+  - `409 RN-21`: `ActionError` con los enlaces "Iniciar sesión" y "Recuperar la contraseña" proyectados (RUI-04). `400` en sus campos y `FormErrors` para los que no tienen campo; `429`.
+  - "Cancelar" a `/oferta`. `HasUnsavedChanges` y `warnBeforeUnload`.
+- Verify:
+  - Pruebas: `toRequest()` (espacios, `null`, una fecha cercana a la medianoche); con `201`, la navegación con el estado; `RN-21` con los dos enlaces; un `400` con `Cedula`; `hasUnsavedChanges()`.
+  - A mano: registrar un estudiante nuevo, llegar a `V-02` con el correo escrito y el mensaje, e iniciar sesión; repetir con la misma cédula (`RN-21`); salir con datos escritos (pregunta) y recargar (aviso del navegador). Contra `V-05-registro.html`, a 360 px en una columna.
+- Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/sign-up/` (componente, `sign-up-request.ts` y sus `.spec.ts`)
+
+### T7. `V-06` Mi perfil
+- Acceptance:
+  - Ruta `/mi-perfil` con `authGuard` y su título.
+  - `Profile` (RFF-08): `ContentState` sobre `MeApi.profileResource()`. Bloque "Cuenta" (correo, rol con `smLabel`, fecha de creación, último ingreso y último cambio de contraseña con `smDateTime`, "—" si es nulo) y "Datos personales" según el rol (cédula, nombre, apellidos y teléfono; el estudiante, además, fecha de nacimiento con `smDate`, dirección y fecha de registro; el profesor, especialidad y fecha de contratación).
+  - Acciones: "Cambiar contraseña" (`/cambiar-contrasena`) para todos; "Editar mis datos de contacto" (`/mis-datos-contacto`) y la indicación de que el resto lo cambia la administración, para el estudiante; la indicación para el profesor. El lugar de "Editar mis datos" del administrador queda sin mostrar (decisión 1).
+- Verify:
+  - Pruebas: los datos y las acciones de cada rol, y "—" en un nulo.
+  - A mano, con una cuenta de cada rol: los datos coinciden con la API y las fechas siguen RUI-15 y RUI-16. Contra `V-06-mi-perfil.html`.
+- Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/profile/` (+ `.spec.ts`)
+
+### T8. `V-07` Cambiar contraseña
+- Acceptance:
+  - Ruta `/cambiar-contrasena` con `authGuard` y su título.
+  - `ChangePassword` (RFF-09): actual (`current-password`), nueva y confirmación (`new-password`), con la política visible.
+  - `409 RF-09` en la actual y `409 RN-25` en la nueva; `400` en sus campos; lo demás en `ActionError`.
+  - Con éxito: `SessionService.start()` con el par nuevo, el formulario se limpia y se reemplaza por un `Banner` fijo con el aviso al correo (RN-33) y el cierre de las sesiones en otros dispositivos, con un enlace a "Mi perfil".
+- Verify:
+  - Pruebas: `RF-09` y `RN-25` en sus campos; con éxito, `start()`, el `Banner` y el formulario vacío.
+  - A mano: con la actual incorrecta, con la nueva igual a la actual, y el cambio correcto; después, la sesión sigue funcionando y otra pestaña con la misma cuenta aplica RFF-03 en su siguiente petición. Contra `V-07-cambiar-contrasena.html`.
+- Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/change-password/` (+ `.spec.ts`)
+
+### T9. `V-08` Datos de contacto
+- Acceptance:
+  - Ruta `/mis-datos-contacto` con `rolGuard('Estudiante')`, `unsavedChangesGuard` y su título.
+  - `ContactoForm` (RFF-10): teléfono (`required`, `telefono`) y dirección (`maxLength(250)`), llenos con `toForm()` desde `MeApi.profileResource()` (con `ContentState`).
+  - `toRequest()`: espacios y la dirección vacía a `null`.
+  - Con éxito: `markAsPristine()`, `NotificationService.success('Datos de contacto actualizados')` y navegación a `/mi-perfil`, que pide el perfil de nuevo (decisión 3).
+  - "Cancelar" a `/mi-perfil`. `HasUnsavedChanges` y `warnBeforeUnload`.
+- Verify:
+  - Pruebas: `toForm()` y `toRequest()`; con éxito, el aviso y la navegación; un `400` en su campo; `hasUnsavedChanges()`.
+  - A mano: un estudiante cambia su teléfono y lo ve en `V-06`; borra la dirección; sale con cambios (pregunta). Un profesor en `/mis-datos-contacto` ve `V-09` (verificación heredada de `nucleo`). Contra `V-08-datos-contacto.html`.
+- Files: `src/app/features/cuenta/cuenta.routes.ts`, `src/app/features/cuenta/contacto-form/` (componente, `toForm`/`toRequest` y sus `.spec.ts`)
+
+### T10. Verificaciones con una sesión real
+- Acceptance: las verificaciones heredadas del mapa, con la API en marcha y `datos-prueba`. Lo que falle se corrige en esta tarea (con su prueba) o, si es de la API, se anota como brecha (decisión 4 del mapa).
+  - Las 7 situaciones de §2.5 de los requerimientos:
+    1. Sin sesión, una vista protegida (`/mi-perfil`) lleva a `V-02` y, después del login, de vuelta a ella.
+    2. Con sesión, `V-02`, `V-04` y `V-05` llevan al inicio del rol.
+    3. Con un cambio pendiente, cualquier dirección lleva a `V-03`; el marco mínimo solo ofrece cerrar sesión.
+    4. Con sesión, una vista de otro rol (un profesor en `/mis-datos-contacto`) muestra `V-09`. Y con `volver` a esa vista, el login lleva al inicio del rol (supuesto 2).
+    5. La sesión invalidada (cerrar sesión en otra pestaña o cambiar la contraseña) lleva, en la siguiente petición, a `V-02` con el aviso, y después del login de vuelta a la vista.
+    6. Una dirección inexistente muestra `V-10`.
+    7. El `404` de un registro: sin una vista de detalle todavía, queda para `catalogos` (se anota en el mapa).
+  - Cierre de sesión desde el menú de la cuenta y desde `V-03`.
+  - Renovación, con `Jwt:AccessTokenMinutes = 1` en los user-secrets de la API (restaurado al terminar): `V-08` guarda después de vencido el token sin el aviso de RFF-03, y la consola no muestra un `401` de la renovación.
+  - El `429` del inicio de sesión (11 intentos en un minuto): la cuenta regresiva usa el valor de `Retry-After`, y `ApiError.retryAfter` lo trae (COR-02).
+- Verify: cada punto anotado en el resultado, con lo observado.
+- Files: los que requieran las correcciones, si las hay; `tasks/acceso/todo.md`
+
+### T11. Cierre
+- Acceptance:
+  - Revisión completa de las siete vistas contra sus wireframes, en escritorio y a 360 px, con el teclado, en Chrome, Edge y Brave.
+  - Versión `0.4.0` en `package.json`.
+  - Comando de cierre y `pnpm audit` sin hallazgos altos ni críticos (o anotados). La carga inicial, anotada (verificación heredada de `componentes`).
+  - Spec, mapa y este archivo al día: módulo completado y criterios de éxito revisados. En el mapa se quitan las verificaciones heredadas cumplidas y se agregan las que queden para otros módulos.
+- Verify: los 10 criterios de éxito de la spec, y la revisión de las vistas por el usuario.
+- Files: `package.json`, `tasks/acceso/todo.md`, `specs/SPEC-acceso.md`, `specs/mapa-modulos.md`
+
+## Historial
+
+- 2026-11-27: lista en revisión.
+- 2026-11-27: lista aprobada por el usuario. Empieza T1.

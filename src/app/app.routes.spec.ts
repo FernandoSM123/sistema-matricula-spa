@@ -2,16 +2,23 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NOW, PASSWORD_CHANGE_TOKEN, ESTUDIANTE_TOKEN } from '../testing/session';
 import { API_URL } from './api/api-url';
 import { Rol, TokenResponse } from './api/models';
-import { routes } from './app.routes';
+import { AREA_SEGMENTS, firstSegmentIn, routes } from './app.routes';
 import { CLOCK } from './core/session/clock';
 import { SESSION_KEY } from './core/session/session-service';
 
 describe('rutas de la aplicación (§2.4, §2.5)', () => {
+  // Las rutas de las áreas traen las opciones de Material y date-fns: en frío, su primera
+  // importación tarda más que el tiempo de una prueba (como el catálogo de componentes).
+  beforeAll(
+    () => Promise.all([import('./features/acceso/acceso.routes'), import('./features/cuenta/cuenta.routes')]),
+    30_000,
+  );
+
   beforeEach(() => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
@@ -90,5 +97,31 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
 
   it('/sin-permiso sin sesión lleva al inicio de sesión', async () => {
     expect((await go('/sin-permiso')).url).toBe('/iniciar-sesion?volver=%2Fsin-permiso');
+  });
+});
+
+describe('áreas sin prefijo común (§2.5)', () => {
+  const segments = (...paths: string[]) => paths.map((path) => new UrlSegment(path, {}));
+  const match = (url: UrlSegment[]) =>
+    firstSegmentIn(AREA_SEGMENTS.acceso)(url, new UrlSegmentGroup(url, {}), { path: undefined });
+
+  it('el matcher acepta los primeros segmentos del área sin consumirlos', () => {
+    expect(match(segments('iniciar-sesion'))).toEqual({ consumed: [] });
+    expect(match(segments('registro', 'algo'))).toEqual({ consumed: [] });
+  });
+
+  it('el matcher rechaza otras direcciones y la raíz', () => {
+    expect(match(segments('oferta'))).toBeNull();
+    expect(match(segments('iniciar-sesion-x'))).toBeNull();
+    expect(match([])).toBeNull();
+  });
+
+  it.each([
+    ['acceso', () => import('./features/acceso/acceso.routes')],
+    ['cuenta', () => import('./features/cuenta/cuenta.routes')],
+  ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
+    const [root]: Routes = (await load()).default;
+    const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);
+    for (const segment of firstSegments) expect(AREA_SEGMENTS[area]).toContain(segment);
   });
 });

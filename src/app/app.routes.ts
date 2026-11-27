@@ -1,10 +1,28 @@
 import { inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Routes, UrlMatcher } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 import { homeRoute } from './core/session/home-route';
 import { SessionService } from './core/session/session-service';
 
 const APP_NAME = 'Sistema de Matrícula';
+
+/**
+ * Los primeros segmentos de las áreas sin un prefijo común en la dirección (§2.4, §2.5). Deben
+ * coincidir con las rutas de su `<area>.routes.ts`; una prueba lo comprueba.
+ */
+export const AREA_SEGMENTS = {
+  acceso: ['iniciar-sesion', 'cambio-obligatorio', 'olvido-contrasena', 'registro'],
+  cuenta: ['mi-perfil', 'cambiar-contrasena', 'mis-datos-contacto'],
+} as const satisfies Record<string, readonly string[]>;
+
+/**
+ * Acepta la dirección si su primer segmento está en la lista, sin consumir ninguno: las rutas hijas
+ * del área la resuelven completa. Así el área se descarga solo al abrir una de sus vistas, cosa que
+ * no lograría una ruta `path: ''` con `loadChildren` (§2.5).
+ */
+export function firstSegmentIn(segments: readonly string[]): UrlMatcher {
+  return (url) => (url.length > 0 && segments.includes(url[0].path) ? { consumed: [] } : null);
+}
 
 /**
  * Rutas de la aplicación (§2.4, §2.5). Cada área agrega aquí la suya, con `loadChildren`, cuando se
@@ -25,6 +43,16 @@ export const routes: Routes = [
     path: 'componentes',
     title: `Catálogo de componentes · ${APP_NAME}`,
     loadChildren: () => import('./core/pages/component-catalog/component-catalog.routes'),
+  },
+  {
+    // Área acceso: V-02 a V-05.
+    matcher: firstSegmentIn(AREA_SEGMENTS.acceso),
+    loadChildren: () => import('./features/acceso/acceso.routes'),
+  },
+  {
+    // Área cuenta: V-06 a V-08.
+    matcher: firstSegmentIn(AREA_SEGMENTS.cuenta),
+    loadChildren: () => import('./features/cuenta/cuenta.routes'),
   },
   {
     path: '**',

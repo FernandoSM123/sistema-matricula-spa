@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ➖ | ✅ |
-| T2. Rutas de las áreas y vuelta después del login | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Rutas de las áreas y vuelta después del login | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-02` Inicio de sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. `V-03` Cambio obligatorio | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-04` Olvido de contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -76,6 +76,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: un chunk por área y la carga inicial con a lo sumo 1 kB más (490,50 kB).
   - A mano: `/iniciar-sesion` muestra `V-10` (aún sin vista) sin errores en la consola, y `/oferta` no descarga los chunks de las áreas.
 - Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/acceso/acceso.routes.ts`, `src/app/features/cuenta/cuenta.routes.ts`, `src/app/core/guards/rol-guard.ts`, `src/app/core/guards/guards.spec.ts`, `docs/arquitectura.md`
+- **Resultado (2026-11-27):**
+  - `AREA_SEGMENTS` y `firstSegmentIn()` en `app.routes.ts`, y las dos áreas antes de `**`. Las rutas de las áreas, sin vistas todavía: una dirección de un área carga su chunk, no encuentra la ruta hija y termina en `**` (`V-10`).
+  - La marca: `AFTER_LOGIN_STATE` e `isAfterLogin()` en `core/guards/after-login.ts`. `rolGuard` la revisa solo cuando el rol no puede abrir la ruta.
+  - Pruebas: el matcher (acepta, rechaza, no consume, raíz vacía), cada ruta de las áreas en su lista, y `rolGuard` con la marca (con el rol, otro rol como `canActivate` y como `canMatch`, y la marca no sigue en la navegación siguiente). Las pruebas de rutas precargan las rutas de las áreas en un `beforeAll`, porque en frío su primera importación (opciones de Material y date-fns) pasa el tiempo de una prueba, como el catálogo en `componentes` T1.
+  - Build: un chunk por área (`acceso-routes` y `cuenta-routes`, que comparten un chunk diferido con las opciones de Material) y la carga inicial pasa de 490,86 kB a 491,69 kB (+0,83 kB). El build ahora divide la carga inicial en dos archivos (`main` de 155 kB y un fragmento compartido de 326 kB): el total sin comprimir, que es la meta de §8.3, apenas cambia, y el comprimido estimado pasa de 119 kB a 123 kB, porque cada archivo se comprime por separado. Quedan 8,3 kB hasta la meta.
+  - Arquitectura: §2.5 (las áreas sin un prefijo común) y §4.3 (la vuelta después de iniciar sesión).
+  - Verificación a mano del usuario: `/iniciar-sesion` muestra `V-10` sin errores en la consola y descarga `acceso-routes`; `/oferta` no descarga los chunks de las áreas.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (46 archivos, 450 pruebas) y `pnpm build` en verde.
 
 ### T3. `V-02` Inicio de sesión
 - Acceptance:
@@ -186,3 +194,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: lista en revisión.
 - 2026-11-27: lista aprobada por el usuario. Empieza T1.
 - 2026-11-27: T1 completada. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi` (decidido por el usuario).
+- 2026-11-27: T2 completada, verificada por el usuario.

@@ -4,13 +4,13 @@ Módulo `acceso` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 2/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 3/11 tareas completadas |
 
 **Historial:**
 - 2026-11-27: v1 en revisión, en la rama `acceso`.
 - 2026-11-27: el usuario resuelve las preguntas abiertas 1 y 3: "Editar mis datos" del administrador llega con `personas` (decisión 1) y se aprueban los nombres de los componentes (decisión 2). Queda la pregunta 2.
 - 2026-11-27: v1 aprobada por el usuario, que resuelve la pregunta 2: `V-06` vuelve a pedir `GET /me` (decisión 3). Al planificar se ajusta el mecanismo del supuesto 2 (la marca del login en `rolGuard`), porque las rutas diferidas no se pueden consultar antes de cargarlas. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`.
+- 2026-11-27: plan y tareas aprobados. T1 completada: los clientes de la API. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi`, separada de `MeApi` (decidido por el usuario; §3.3 de la arquitectura). T2 completada: las rutas de las áreas (con un matcher, porque no tienen un prefijo común) y la vuelta después del login en `rolGuard`. T3 completada: `V-02` Inicio de sesión; el mensaje del registro se muestra como aviso temporal, como en el wireframe (supuesto 3).
 
 ## Objetivo
 
@@ -41,7 +41,7 @@ Es el primer módulo con vistas de negocio y formularios contra la API: después
      - con `debeCambiarContrasena`, a `/cambio-obligatorio`, conservando `volver`;
      - si no, a `volver` si es interna y el rol puede abrirla (§4.2 de la arquitectura); si no, a la página de inicio del rol (`homeRoute`). Ver supuesto 2.
    - Los errores arriba del formulario, no en un campo (nota del wireframe): `401` con el `detail` genérico, `403 RN-29` (cuenta desactivada), `429` con la cuenta regresiva y el botón deshabilitado, `500` y sin respuesta, con `ActionError`. La contraseña se limpia después de un `401`, el correo se conserva (RUI-01, §4.5).
-   - Avisos fijos sobre el formulario, con `Banner`: "Su sesión terminó. Inicie sesión de nuevo" con `aviso=sesion-terminada` (RFF-03), y el mensaje de la API después del registro, con el correo ya escrito (RFF-06, supuesto 3).
+   - "Su sesión terminó. Inicie sesión de nuevo" sobre el formulario, con `Banner`, si llega con `aviso=sesion-terminada` (RFF-03). Después del registro, el correo ya escrito (RFF-06, supuesto 3); el mensaje de la API lo muestra `V-05` como aviso temporal, como en el wireframe (`wf-toast`).
 4. **`V-03` Cambio obligatorio** (RFF-02):
    - El texto que explica la temporal, la política de RN-26 visible antes de escribir, nueva contraseña y confirmación (`passwordPolicy`, `fieldsMatch`, `autocomplete="new-password"`).
    - `409 RN-25` en el campo de la nueva (`applyServerErrors` con el mapa de `code`); `400` en sus campos.
@@ -54,7 +54,7 @@ Es el primer módulo con vistas de negocio y formularios contra la API: después
 6. **`V-05` Registro de estudiante** (RFF-06):
    - Tres grupos (datos personales, contacto, contraseña) con los campos y los validadores de RUI-06 (§5.2): cédula, nombre, apellidos, teléfono, correo, fecha de nacimiento opcional (`mat-datepicker`, `notFutureDate`, `minDate`), dirección opcional, contraseña y confirmación. Sin rol (RN-19).
    - `toRequest()`: recorta espacios, opcionales vacíos a `null`, la fecha como `'yyyy-MM-dd'` (§5.1, §7).
-   - Con `201`, a `/iniciar-sesion` con el correo escrito y el mensaje de la API (supuesto 3). No inicia sesión.
+   - Con `201`, el mensaje de la API como aviso temporal (`NotificationService`, RUI-21, como el wireframe de `V-02`) y `/iniciar-sesion` con el correo escrito (supuesto 3). No inicia sesión.
    - `409 RN-21`: el `detail` en `ActionError` con los enlaces "Iniciar sesión" y "Recuperar la contraseña" proyectados (RUI-04). `400` en sus campos, `429` con la cuenta regresiva.
    - "Cancelar" vuelve a la oferta (`/oferta`); con cambios, `unsavedChangesGuard` pregunta (RUI-09), y `warnBeforeUnload` en la recarga.
 7. **`V-06` Mi perfil** (RFF-08):
@@ -201,7 +201,7 @@ protected async submit(): Promise<void> {
 
 1. **Las páginas de inicio todavía no existen.** Después del login, el estudiante va a `/mis-matriculas`, el profesor a `/mis-grupos` y el administrador a `/grupos`, que llegan con `matricula` y `grupos`; hasta entonces muestran `V-10`. Lo mismo `/oferta` (el destino del cierre de sesión y de "Cancelar" en `V-05`), que llega con el módulo siguiente. Es lo esperado por el orden del mapa: se verifica la dirección a la que se llega, no la vista.
 2. **"Si su rol puede usarla" (RFF-01, §2.5).** `rolGuard` recibe los roles como argumento, y las rutas de las áreas se cargan en diferido, así que el login no puede consultar antes de navegar quién puede abrir `volver`. Por eso el login navega a `volver` con una marca en el estado de la navegación, y `rolGuard`, cuando el rol no puede abrir la ruta y la navegación lleva esa marca, devuelve la página de inicio del rol en lugar de `/sin-permiso`. Es un cambio pequeño en `core/guards/`, con su prueba, y no duplica la lista de roles (plan, T2). Antes se proponía declarar los roles en `data` y buscarlos en la configuración del router, pero la configuración de un área diferida no está disponible hasta que se carga.
-3. **El correo y el mensaje del registro viajan en el estado de la navegación** (`router.navigate(..., { state })`), no en la dirección: el correo es un dato personal y no debe quedar en el historial ni en los registros del servidor. Al recargar `V-02` se pierden, y el formulario queda vacío, sin aviso. Lo mismo para `volver` cuando el login lleva a `V-03`: va como parámetro, como lo dejó `nucleo`, porque es solo una ruta.
+3. **El correo del registro viaja en el estado de la navegación** (`router.navigate(..., { state })`), no en la dirección: el correo es un dato personal y no debe quedar en el historial ni en los registros del servidor. Al recargar `V-02` se pierde, y el formulario queda vacío. El mensaje de la API no viaja: `V-05` lo muestra como aviso temporal antes de navegar, y el aviso sigue visible en `V-02` (T3: así lo muestra el wireframe). En cambio, `volver` va como parámetro de la dirección también cuando el login lleva a `V-03`, como lo dejó `nucleo`, porque es solo una ruta.
 4. **El aviso de `V-02` por la sesión terminada se quita al iniciar sesión**, y no se repite si se recarga después del login (la dirección de destino no lleva `aviso`).
 5. **`V-03` incluye su propio "Cerrar sesión"**, además del del marco mínimo, porque el wireframe lo pone junto al formulario y RFF-02 lo nombra. Los dos llaman a `SessionService.logout()`.
 6. **Después de `V-03` y `V-07`, el nombre del menú de la cuenta** se vuelve a pedir con `GET /me`, porque `start()` lo hace así. Es una petición más, pero no cambia `SessionService`.

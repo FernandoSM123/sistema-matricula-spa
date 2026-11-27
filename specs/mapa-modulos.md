@@ -30,7 +30,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-27: `componentes` completado (10/10 tareas, versión 0.3.0), en la rama `componentes`; el pull request a `main` lo abre el usuario. El catálogo de componentes se revisó en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la duración de 5 s de los avisos y Lighthouse de `componentes` (LCP 0,8 s). Se agregan dos: el margen de la carga inicial (9,5 kB) para todos los módulos, y `withComponentInputBinding()` para `oferta`. Siguiente módulo: `acceso`.
 - 2026-11-27: `componentes` integrado a `main` (PR #5). Empieza `acceso`, en la rama `acceso`, con su spec en revisión.
 - 2026-11-27: spec de `acceso` aprobada, con tres decisiones del usuario: "Editar mis datos" del administrador en `V-06` llega con `personas` (anotado en la decisión 2), los nombres de los componentes, y `V-06` vuelve a pedir `GET /me` después de `V-08`. Plan y tareas en revisión.
-- 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas). T1 completada: los clientes de la API; la consulta de `GET /me` va en `ProfileApi` para que `httpResource` no entre en la carga inicial (490,86 kB). T2 completada: las rutas de las áreas `acceso` y `cuenta` y la vuelta después del login (491,69 kB).
+- 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas). T1 completada: los clientes de la API; la consulta de `GET /me` va en `ProfileApi` para que `httpResource` no entre en la carga inicial (490,86 kB). T2 completada: las rutas de las áreas `acceso` y `cuenta` y la vuelta después del login (491,69 kB). T3 completada: `V-02` Inicio de sesión (492,08 kB).
 
 ## Módulos
 
@@ -59,7 +59,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `fundacion` | [Aprobada](SPEC-fundacion.md) | [Aprobado](../tasks/fundacion/plan.md) | [Aprobadas](../tasks/fundacion/todo.md) | 6/6 | Completado |
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
-| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 2/11 | En implementación |
+| `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 3/11 | En implementación |
 | `oferta` | — | — | — | — | Sin empezar |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |

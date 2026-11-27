@@ -98,6 +98,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
   it('/sin-permiso sin sesión lleva al inicio de sesión', async () => {
     expect((await go('/sin-permiso')).url).toBe('/iniciar-sesion?volver=%2Fsin-permiso');
   });
+  describe('área acceso', () => {
+    it('/iniciar-sesion sin sesión muestra V-02', async () => {
+      expect(await go('/iniciar-sesion')).toEqual({ url: '/iniciar-sesion', heading: 'Iniciar sesión' });
+    });
+    it('/iniciar-sesion con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/iniciar-sesion')).url).toBe('/mis-matriculas');
+    });
+  });
 });
 
 describe('áreas sin prefijo común (§2.5)', () => {

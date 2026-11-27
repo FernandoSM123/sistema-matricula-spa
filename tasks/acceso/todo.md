@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ➖ | ✅ |
 | T2. Rutas de las áreas y vuelta después del login | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. `V-02` Inicio de sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-02` Inicio de sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-03` Cambio obligatorio | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-04` Olvido de contraseña | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-05` Registro de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -91,11 +91,20 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `Login` (RFF-01), como el wireframe: correo (`required`, `email`, `maxLength(256)`, `autocomplete="email"`), contraseña con `PasswordField` (`autocomplete="current-password"`), `SubmitButton`, y los enlaces "¿Olvidó su contraseña?" (`/olvido-contrasena`) y "Registrarse" (`/registro`).
   - Con éxito: `SessionService.start()`; con `debeCambiarContrasena`, a `/cambio-obligatorio` con `volver`; si no, a `safeReturnUrl(volver)` con la marca `afterLogin`, o a `homeRoute()` sin `volver` válido.
   - Errores arriba del formulario con `ActionError` y `retryCountdown`: `401` y `403 RN-29` con el `detail`, `429` con la cuenta regresiva y `SubmitButton` deshabilitado, `500` y sin respuesta. Después de un error, la contraseña se limpia y el correo se conserva.
-  - `Banner` sobre el formulario: "Su sesión terminó. Inicie sesión de nuevo" con `aviso=sesion-terminada`; el mensaje de la API y el correo escrito si llegan en el estado de la navegación desde `V-05` (supuesto 3).
+  - `Banner` sobre el formulario: "Su sesión terminó. Inicie sesión de nuevo" con `aviso=sesion-terminada`. El correo escrito si llega en el estado de la navegación desde `V-05` (supuesto 3); el mensaje del registro lo muestra `V-05` como aviso temporal.
 - Verify:
   - Pruebas: cada camino de éxito (temporal, `volver` válido, `volver` externo, sin `volver`), cada error, la contraseña limpia, los dos avisos y la ruta en la lista del matcher.
   - A mano, con la API y `datos-prueba`: iniciar sesión con una cuenta de cada rol y llegar a su página de inicio (dirección, supuesto 1); con una contraseña incorrecta; con una cuenta inactiva; y con una sesión abierta, `/iniciar-sesion` lleva al inicio del rol. Contra `V-02-inicio-sesion.html`, en escritorio y a 360 px.
 - Files: `src/app/features/acceso/acceso.routes.ts`, `src/app/features/acceso/login/` (componente, plantilla, estilos y `.spec.ts`)
+- **Resultado (2026-11-27):**
+  - `Login` en `/iniciar-sesion`, con `guestGuard`. Como el wireframe: vista angosta (hasta 700 px), el aviso de RFF-03 con la línea "Al ingresar, volverá a la página donde estaba" solo si hay `volver`, los errores arriba del formulario con `ActionError`, el correo con `autocomplete="username"` (para los gestores de contraseñas, como el wireframe) y "¿No tiene cuenta? Regístrese como estudiante" fuera del formulario.
+  - `SessionService.start()` se llama sin esperar `GET /me`: la sesión queda guardada al instante y la navegación no espera el nombre del menú, que llega después.
+  - **El mensaje del registro como aviso temporal:** el wireframe lo muestra como `wf-toast`, no como aviso fijo, así que `V-05` lo mostrará con `NotificationService` antes de navegar, y `V-02` solo recibe el correo. Se ajustan el alcance (puntos 3 y 6) y el supuesto 3 de la spec, y T6.
+  - Pruebas (13): cada camino de éxito (inicio del rol, temporal con `volver`, `volver` del rol, `volver` de otro rol, `volver` externo), `401` con la contraseña limpia y el correo conservado, `403 RN-29`, `429` con la cuenta regresiva y el envío deshabilitado, el formulario inválido, el aviso de RFF-03 y el correo del registro. Y en las rutas: `/iniciar-sesion` sin sesión muestra `V-02`, y con sesión lleva al inicio del rol.
+  - Build: `login` es un chunk diferido de 4,87 kB, y la carga inicial pasa de 491,69 kB a 492,08 kB. Quedan 7,9 kB hasta la meta.
+  - Verificación a mano del usuario, con la API y `datos-prueba`: el inicio de sesión de cada rol lleva a su página de inicio, la temporal a `/cambio-obligatorio`, la contraseña incorrecta muestra el mensaje genérico, con sesión `/iniciar-sesion` lleva al inicio, y el aviso de sesión terminada. En escritorio, a 360 px y con el teclado.
+  - Al revisar, el usuario pidió separar el nombre y el rol en el menú de la cuenta: el `gap` del botón no llegaba a ellos, porque Material los envuelve en su etiqueta (`.mdc-button__label`). El rol lleva ahora 8 px de margen después del nombre (`user-menu.scss`).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (47 archivos, 464 pruebas) y `pnpm build` en verde.
 
 ### T4. `V-03` Cambio obligatorio
 - Acceptance:
@@ -123,7 +132,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Ruta `/registro` con `guestGuard`, `unsavedChangesGuard` y su título.
   - `SignUp` (RFF-06): los tres grupos del wireframe con los campos y validadores de §5.2 (cédula, nombre, apellidos, teléfono, correo, fecha de nacimiento con `mat-datepicker`, `notFutureDate` y `minDate('1900-01-01')`, dirección, contraseña y confirmación con la política visible). Sin rol (RN-19).
   - `sign-up-request.ts`: `toRequest()` según §5.1 (espacios, opcionales vacíos a `null`, la fecha a `'yyyy-MM-dd'`), sin pasar la contraseña por otro lugar.
-  - Con `201`: `markAsPristine()` y navegación a `/iniciar-sesion` con el correo y el mensaje de la API en el estado (supuesto 3).
+  - Con `201`: `markAsPristine()`, el mensaje de la API con `NotificationService.success()` y navegación a `/iniciar-sesion` con el correo en el estado (supuesto 3).
   - `409 RN-21`: `ActionError` con los enlaces "Iniciar sesión" y "Recuperar la contraseña" proyectados (RUI-04). `400` en sus campos y `FormErrors` para los que no tienen campo; `429`.
   - "Cancelar" a `/oferta`. `HasUnsavedChanges` y `warnBeforeUnload`.
 - Verify:
@@ -195,3 +204,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: lista aprobada por el usuario. Empieza T1.
 - 2026-11-27: T1 completada. Por la carga inicial, la consulta de `GET /me` va en `ProfileApi` (decidido por el usuario).
 - 2026-11-27: T2 completada, verificada por el usuario.
+- 2026-11-27: T3 completada, verificada por el usuario, con la separación del nombre y el rol en el menú de la cuenta.

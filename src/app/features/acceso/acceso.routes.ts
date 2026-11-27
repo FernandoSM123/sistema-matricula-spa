@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
+import { guestGuard } from '../../core/guards/guest-guard';
+
+const APP_NAME = 'Sistema de Matrícula';
 
 /**
  * Área `acceso` (§2.4): `V-02` a `V-05`. Se carga en diferido desde `app.routes.ts` con el matcher
@@ -10,6 +13,13 @@ export default [
   {
     path: '',
     providers: [provideMaterialDefaults()],
-    children: [],
+    children: [
+      {
+        path: 'iniciar-sesion',
+        title: `Iniciar sesión · ${APP_NAME}`,
+        canActivate: [guestGuard],
+        loadComponent: () => import('./login/login').then((m) => m.Login),
+      },
+    ],
   },
 ] satisfies Routes;

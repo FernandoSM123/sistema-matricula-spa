@@ -23,7 +23,7 @@ Cada tarea termina con:
 | T8. `V-07` Cambiar contraseña | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-08` Datos de contacto | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. Verificaciones con una sesión real | Completada | ➖ | ➖ | ✅ | ✅ |
-| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T11. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -256,6 +256,25 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Spec, mapa y este archivo al día: módulo completado y criterios de éxito revisados. En el mapa se quitan las verificaciones heredadas cumplidas y se agregan las que queden para otros módulos.
 - Verify: los 10 criterios de éxito de la spec, y la revisión de las vistas por el usuario.
 - Files: `package.json`, `tasks/acceso/todo.md`, `specs/SPEC-acceso.md`, `specs/mapa-modulos.md`
+- **Resultado (2026-11-27):**
+  - Versión `0.4.0` en `package.json`.
+  - Comando de cierre en verde: `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (54 archivos, 510 pruebas) y `pnpm build`.
+  - **Carga inicial: 492,77 kB** (estimado comprimido 123,26 kB), a 7,2 kB de la meta de 500 kB. Al empezar el módulo era de 490,50 kB; casi todo el aumento es `httpResource` (T7). Con `--stats-json` se comprobó que ninguna entrada de `features/acceso` ni de `features/cuenta` está en la carga inicial.
+  - `pnpm audit`: 1 hallazgo moderado, el mismo que aceptaron `fundacion` y `componentes` (`minimatch` por typescript-eslint, GHSA-g3hv-75wg-m249, solo de desarrollo). Ninguno alto ni crítico.
+  - Ajuste de la revisión del usuario: los formularios de `V-07` y `V-08` ocupan todo el ancho de la página (se quita su `max-width: 40rem`). El de `V-05` ya lo ocupaba.
+  - **Revisión de las siete vistas por el usuario** en Chrome, Edge y Brave, en escritorio y a 360 px, con el teclado, contra sus wireframes, con la API en marcha: sin más observaciones que el ancho de los formularios. También la renovación en `V-07` con `Jwt:AccessTokenMinutes = 1` (criterio 6; en T10 se había probado con `V-08`).
+  - **Verificaciones heredadas:** las de `nucleo` y `sesiones` (sesión real, §2.5, cierre de sesión, renovación) y la de COR-02 (`429`) se cumplieron en T10 y se quitan del mapa. El `404` de un registro pasa a `catalogos` (T10). La del margen de la carga inicial sigue para todos, ahora con 492,77 kB.
+  - **Criterios de éxito de la spec:**
+    1. ✅ Las siete vistas en sus rutas de §2.4, en diferido en las áreas `acceso` y `cuenta`, con `guestGuard`, `passwordChangeGuard`, `authGuard` y `rolGuard('Estudiante')` (T2 a T9, y sus pruebas en `app.routes.spec.ts`).
+    2. ✅ Comando de cierre en verde; carga inicial de 492,77 kB, sin entradas de `acceso` ni `cuenta`.
+    3. ✅ Pruebas de cada respuesta de error de los RFF del módulo (`401`, `403`, `409`, `400` y `429` en `V-02`; `RN-25` en `V-03` y `V-07`; `RF-09` en `V-07`; `RN-21` en `V-05`; `400` en `V-08`).
+    4. ✅ Inicio de sesión con cada rol de `datos-prueba` y cierre de sesión desde el menú y desde `V-03` (T10).
+    5. ✅ Las 7 situaciones de §2.5 (T10; la 7, con `catalogos`).
+    6. ✅ Renovación en `V-08` (T10) y en `V-07` (T11); la sesión invalidada desde otra pestaña aplica RFF-03 y vuelve a la vista (T10).
+    7. ✅ El `429` con la cuenta regresiva de `Retry-After` (T10).
+    8. ✅ Las siete vistas contra sus wireframes, en escritorio y a 360 px sin desplazamiento horizontal, con el teclado.
+    9. ✅ `pnpm audit` sin altos ni críticos; el moderado, anotado.
+    10. ✅ Versión `0.4.0`, y el mapa quita las verificaciones heredadas cumplidas.
 
 ## Historial
 
@@ -271,3 +290,4 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 - 2026-11-27: T8 completada, verificada por el usuario.
 - 2026-11-27: T9 completada, verificada por el usuario.
 - 2026-11-27: T10 completada: las verificaciones heredadas con una sesión real, sin correcciones. El `404` de un registro queda para `catalogos`.
+- 2026-11-30: T11 completada: las siete vistas revisadas por el usuario en Chrome, Edge y Brave; los formularios de `V-07` y `V-08` pasan a todo el ancho. Módulo completado.

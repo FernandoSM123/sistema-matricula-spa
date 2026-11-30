@@ -171,6 +171,7 @@ En total son 38 vistas: 4 + 1 + 3 + 9 + 8 + 3 + 5 + 3 + 2.
 ### 2.5 Carga diferida
 
 - **Por área:** cada área se carga con `loadChildren: () => import('./features/<area>/<area>.routes')`. La carga inicial incluye solo `core` (layout, sesión, interceptores, guardas) y lo de Material que usa el marco.
+- **Áreas sin un prefijo común** (`acceso` y `cuenta`, `acceso` T2): sus rutas (`/iniciar-sesion`, `/registro`…, `/mi-perfil`…) no comparten un primer segmento. En `app.routes.ts`, el área es una ruta con `matcher: firstSegmentIn(AREA_SEGMENTS.<area>)`, que acepta la dirección si su primer segmento está en la lista sin consumir ninguno, y sus rutas hijas resuelven la dirección completa. Así el área se descarga solo al abrir una de sus vistas; una ruta con `path: ''` y `loadChildren` la descargaría al buscar cualquier otra dirección. Una prueba comprueba que cada ruta del área está en la lista de su matcher.
 - **Opciones de Material:** cada área registra `provideMaterialDefaults()` en los `providers` de su ruta raíz (`<area>.routes.ts`), para que los módulos de los campos, el paginador y el selector de fecha no entren en la carga inicial (§6.1).
 - **Por rol:** las áreas de un solo rol (`personas`, `sistema`) se protegen con `canMatch`, no con `canActivate`. Así su código ni siquiera se descarga para los demás roles. Las áreas compartidas filtran por rol en cada ruta.
 - **FullCalendar:** `WeeklySchedule` lo carga con `@defer`, y solo en pantallas anchas. Agrega unos 400 kB (T1), que solo se descargan en `V-16`, `V-19`, `V-27` y `V-34`, al mostrar la grilla. En pantallas angostas no se descarga.
@@ -254,7 +255,7 @@ export class CursosApi {
 - Los métodos de consulta terminan en `Resource` y reciben una función con los parámetros. Así el recurso se vuelve a pedir solo cuando cambian.
 - **Las acciones se consumen con `await firstValueFrom(...)`** dentro de un `try/catch` que recibe un `ApiError` (§3.5). Así se lee en orden: enviar, esperar y presentar.
 - `toParams()` (en `api/pagination.ts`) quita los valores vacíos y convierte los booleanos y los números a texto.
-- Los endpoints "lo mío" (`/me/...`) están en `me-api.ts`, y el cliente nunca envía el id del usuario de la sesión (RN-18).
+- Los endpoints "lo mío" (`/me/...`) están en `me-api.ts`, y el cliente nunca envía el id del usuario de la sesión (RN-18). `MeApi` tiene también la consulta de `GET /me` para las vistas (`profileResource()`), aunque `MeApi` está en la carga inicial porque la usa `SessionService`: el código de `httpResource` vive en `@angular/common/http`, un solo módulo que el build no divide entre chunks, así que entra en la carga inicial con el primer uso en cualquier vista, esté en el cliente que esté (`acceso` T7; en T1 se había separado en `ProfileApi` creyendo que lo evitaba).
 
 ### 3.4 Listados: paginación y filtros en la URL
 
@@ -368,6 +369,7 @@ Funciones en `core/guards/`, una por regla:
 | Sale de un formulario con cambios sin guardar (RUI-09) | `unsavedChangesGuard` | `canDeactivate` de los formularios | Confirmación "¿Descartar los cambios?" (RUI-07). No pregunta si la salida es porque la sesión terminó (RFF-03) o se cerró (RFF-04) |
 
 - **`rolGuard` aplica primero la regla de `authGuard`** (sin sesión, terminada o con un cambio pendiente), así sirve sola como `canMatch` de un área de un solo rol. Las dos toman `volver` de la navegación en curso (`router.currentNavigation()`), porque `canMatch` no recibe el `RouterStateSnapshot`, y así conservan los parámetros de la dirección (`nucleo` T4).
+- **La vuelta después de iniciar sesión** (RFF-01, supuesto 2 de `SPEC-acceso`): `V-02` y `V-03` abren `volver` con `state: AFTER_LOGIN_STATE` (`core/guards/after-login.ts`). Si el rol no puede abrir esa ruta, `rolGuard` ve la marca en la navegación en curso y lleva a la página de inicio del rol en lugar de `V-09`. La marca solo vale para esa navegación. Así el inicio de sesión no necesita conocer los roles de cada ruta, que en las áreas diferidas no están disponibles hasta cargarlas.
 - **El aviso de sesión terminada** solo aparece si la sesión termina durante el uso. Al arrancar, una sesión terminada o copiada de otra pestaña se descarta sin aviso (§4.1).
 - **Inicio (`/`):** una función de redirección envía a la página de inicio del rol, o a `/oferta` sin sesión (§2.2 de los requerimientos).
 - `unsavedChangesGuard` funciona con cualquier componente que implemente `HasUnsavedChanges` (`hasUnsavedChanges(): boolean`). Deja salir sin preguntar si `SessionService.ended()` es verdadero **y** la navegación es la del fin de la sesión (`aviso=sesion-terminada` o `aviso=sesion-cerrada`). Solo `ended()` no alcanza, porque sigue en `true` hasta el siguiente inicio de sesión, y un visitante que cerró sesión y llena el registro sí debe recibir la pregunta (`componentes` T4). El cierre de sesión tampoco pregunta: la sesión ya se descartó antes de navegar.

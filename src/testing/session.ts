@@ -46,3 +46,64 @@ export const ESTUDIANTE_PROFILE: ProfileResponse = {
     fechaContratacion: null,
   },
 };
+
+/** Respuestas del login de un profesor y de un administrador, con los mismos plazos que la del estudiante. */
+export const PROFESOR_TOKEN: TokenResponse = {
+  ...ESTUDIANTE_TOKEN,
+  accessToken: 'token-profesor',
+  rol: 'Profesor',
+  refreshToken: 'refresh-profesor',
+};
+
+export const ADMINISTRADOR_TOKEN: TokenResponse = {
+  ...ESTUDIANTE_TOKEN,
+  accessToken: 'token-administrador',
+  rol: 'Administrador',
+  refreshToken: 'refresh-administrador',
+};
+
+/** Perfil de un profesor: sus datos personales llevan la especialidad y la fecha de contratación. */
+export const PROFESOR_PROFILE: ProfileResponse = {
+  usuarioId: 12,
+  personaId: 4,
+  correo: 'profesor1@prueba.test',
+  rol: 'Profesor',
+  activo: true,
+  fechaCreacion: '2025-12-01T14:00:00Z',
+  ultimoIngreso: '2026-03-04T23:30:00Z',
+  fechaCambioContrasena: '2025-12-02T15:10:00Z',
+  datosPersonales: {
+    cedula: '2-2222-2222',
+    nombre: 'Andrés',
+    apellidos: 'Solano Vargas',
+    telefono: '8777-7777',
+    fechaNacimiento: null,
+    direccion: null,
+    fechaRegistro: null,
+    especialidad: 'Programación',
+    fechaContratacion: '2025-12-01',
+  },
+};
+
+/** Perfil de un administrador: solo los datos personales comunes. */
+export const ADMINISTRADOR_PROFILE: ProfileResponse = {
+  usuarioId: 1,
+  personaId: 1,
+  correo: 'admin@prueba.test',
+  rol: 'Administrador',
+  activo: true,
+  fechaCreacion: '2025-11-01T12:00:00Z',
+  ultimoIngreso: null,
+  fechaCambioContrasena: null,
+  datosPersonales: {
+    cedula: '3-3333-3333',
+    nombre: 'Laura',
+    apellidos: 'Jiménez Mora',
+    telefono: '8666-6666',
+    fechaNacimiento: null,
+    direccion: null,
+    fechaRegistro: null,
+    especialidad: null,
+    fechaContratacion: null,
+  },
+};

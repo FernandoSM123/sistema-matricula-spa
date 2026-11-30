@@ -15,9 +15,24 @@ export type TokenResponse = Esquemas['TokenResponse'];
 /** Cuerpo de `POST /auth/refresh` (RF-60). */
 export type RefreshTokenRequest = Esquemas['RefreshTokenRequest'];
 
+/** Cuerpos de `/auth`: login, cambio obligatorio, cambiar contraseña y olvido. */
+export type LoginRequest = Esquemas['LoginRequest'];
+export type RequiredPasswordChangeRequest = Esquemas['RequiredPasswordChangeRequest'];
+export type ChangePasswordRequest = Esquemas['ChangePasswordRequest'];
+export type ForgotPasswordRequest = Esquemas['ForgotPasswordRequest'];
+
+/** Cuerpo del registro público de un estudiante (`POST /estudiantes/registro`). */
+export type SignUpRequest = Esquemas['SignUpRequest'];
+
+/** Respuesta con solo un mensaje para el usuario: olvido de contraseña y registro público. */
+export type MessageResponse = Esquemas['MessageResponse'];
+
 /** `GET /me`. */
 export type ProfileResponse = Esquemas['ProfileResponse'];
 export type DatosPersonalesResponse = Esquemas['DatosPersonalesResponse'];
+
+/** Cuerpo de `PUT /me/datos-contacto`. */
+export type UpdateContactoRequest = Esquemas['UpdateContactoRequest'];
 
 /** Cuerpo de los errores de la API. Su forma interpretada es `ApiError` (§3.5). */
 export type ProblemDetails = Esquemas['ProblemDetails'];

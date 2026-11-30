@@ -1,0 +1,67 @@
+// A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`), también el formulario.
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-1);
+  margin-bottom: var(--sm-space-1);
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+// El separador lo pone el estilo, no el texto: los lectores de pantalla no lo leen.
+.breadcrumb > :not(:last-child)::after {
+  content: '/';
+  margin-inline-start: var(--sm-space-1);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+.subtitle,
+.required-note {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+.required-note {
+  font-size: 0.875rem;
+}
+
+.content {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+form {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sm-space-2);
+}
+
+@media (max-width: 599.98px) {
+  .page {
+    padding: var(--sm-space-3) var(--sm-space-3) var(--sm-space-5);
+  }
+
+  form {
+    padding: var(--sm-space-3);
+  }
+}

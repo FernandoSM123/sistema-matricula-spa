@@ -2,16 +2,23 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NOW, PASSWORD_CHANGE_TOKEN, ESTUDIANTE_TOKEN } from '../testing/session';
 import { API_URL } from './api/api-url';
 import { Rol, TokenResponse } from './api/models';
-import { routes } from './app.routes';
+import { AREA_SEGMENTS, firstSegmentIn, routes } from './app.routes';
 import { CLOCK } from './core/session/clock';
 import { SESSION_KEY } from './core/session/session-service';
 
 describe('rutas de la aplicación (§2.4, §2.5)', () => {
+  // Las rutas de las áreas traen las opciones de Material y date-fns: en frío, su primera
+  // importación tarda más que el tiempo de una prueba (como el catálogo de componentes).
+  beforeAll(
+    () => Promise.all([import('./features/acceso/acceso.routes'), import('./features/cuenta/cuenta.routes')]),
+    30_000,
+  );
+
   beforeEach(() => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
@@ -90,5 +97,83 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
 
   it('/sin-permiso sin sesión lleva al inicio de sesión', async () => {
     expect((await go('/sin-permiso')).url).toBe('/iniciar-sesion?volver=%2Fsin-permiso');
+  });
+  describe('área acceso', () => {
+    it('/iniciar-sesion sin sesión muestra V-02', async () => {
+      expect(await go('/iniciar-sesion')).toEqual({ url: '/iniciar-sesion', heading: 'Iniciar sesión' });
+    });
+    it('/iniciar-sesion con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/iniciar-sesion')).url).toBe('/mis-matriculas');
+    });
+    it('/cambio-obligatorio con un cambio pendiente muestra V-03', async () => {
+      withSession(PASSWORD_CHANGE_TOKEN);
+      expect(await go('/cambio-obligatorio')).toEqual({ url: '/cambio-obligatorio', heading: 'Defina su contraseña' });
+    });
+    it('/cambio-obligatorio sin un cambio pendiente lleva al inicio del rol (passwordChangeGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/cambio-obligatorio')).url).toBe('/mis-matriculas');
+    });
+    it('/olvido-contrasena sin sesión muestra V-04', async () => {
+      expect((await go('/olvido-contrasena')).heading).toBe('¿Olvidó su contraseña?');
+    });
+    it('/olvido-contrasena con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/olvido-contrasena')).url).toBe('/mis-matriculas');
+    });
+    it('/registro sin sesión muestra V-05', async () => {
+      expect((await go('/registro')).heading).toBe('Registrarse como estudiante');
+    });
+    it('/registro con sesión lleva al inicio del rol (guestGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/registro')).url).toBe('/mis-matriculas');
+    });
+  });
+  describe('área cuenta', () => {
+    it('/mi-perfil con sesión muestra V-06', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect(await go('/mi-perfil')).toEqual({ url: '/mi-perfil', heading: 'Mi perfil' });
+    });
+    it('/mi-perfil sin sesión lleva al inicio de sesión (authGuard)', async () => {
+      expect((await go('/mi-perfil')).url).toBe('/iniciar-sesion?volver=%2Fmi-perfil');
+    });
+    it('/cambiar-contrasena con sesión muestra V-07', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect(await go('/cambiar-contrasena')).toEqual({ url: '/cambiar-contrasena', heading: 'Cambiar contraseña' });
+    });
+    it('/mis-datos-contacto con el estudiante muestra V-08', async () => {
+      withSession(ESTUDIANTE_TOKEN);
+      expect((await go('/mis-datos-contacto')).heading).toBe('Editar mis datos de contacto');
+    });
+    it('/mis-datos-contacto con el profesor lleva a /sin-permiso (rolGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Profesor');
+      expect((await go('/mis-datos-contacto')).url).toBe('/sin-permiso');
+    });
+  });
+});
+
+describe('áreas sin prefijo común (§2.5)', () => {
+  const segments = (...paths: string[]) => paths.map((path) => new UrlSegment(path, {}));
+  const match = (url: UrlSegment[]) =>
+    firstSegmentIn(AREA_SEGMENTS.acceso)(url, new UrlSegmentGroup(url, {}), { path: undefined });
+
+  it('el matcher acepta los primeros segmentos del área sin consumirlos', () => {
+    expect(match(segments('iniciar-sesion'))).toEqual({ consumed: [] });
+    expect(match(segments('registro', 'algo'))).toEqual({ consumed: [] });
+  });
+
+  it('el matcher rechaza otras direcciones y la raíz', () => {
+    expect(match(segments('oferta'))).toBeNull();
+    expect(match(segments('iniciar-sesion-x'))).toBeNull();
+    expect(match([])).toBeNull();
+  });
+
+  it.each([
+    ['acceso', () => import('./features/acceso/acceso.routes')],
+    ['cuenta', () => import('./features/cuenta/cuenta.routes')],
+  ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
+    const [root]: Routes = (await load()).default;
+    const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);
+    for (const segment of firstSegments) expect(AREA_SEGMENTS[area]).toContain(segment);
   });
 });

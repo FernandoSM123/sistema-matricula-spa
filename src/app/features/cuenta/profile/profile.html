@@ -1,0 +1,107 @@
+<div class="page">
+  <header>
+    <div>
+      <h1>Mi perfil</h1>
+      <p class="subtitle">Sus datos de cuenta y personales.</p>
+    </div>
+    @if (profile.hasValue()) {
+      <div class="actions">
+        <a mat-stroked-button routerLink="/cambiar-contrasena">Cambiar contraseña</a>
+        @if (profile.value().rol === 'Estudiante') {
+          <a mat-flat-button routerLink="/mis-datos-contacto">Editar mis datos de contacto</a>
+        }
+      </div>
+    }
+  </header>
+
+  <sm-content-state [resource]="profile" loadingLabel="Cargando el perfil">
+    <ng-template [smContent]="profile" let-perfil>
+      <section class="box" aria-labelledby="account-heading">
+        <h2 id="account-heading">Cuenta</h2>
+        <dl class="data">
+          <div>
+            <dt>Correo</dt>
+            <dd>{{ perfil.correo }}</dd>
+          </div>
+          <div>
+            <dt>Rol</dt>
+            <dd>{{ perfil.rol | smLabel: 'rol' }}</dd>
+          </div>
+          <div>
+            <dt>Cuenta creada</dt>
+            <dd>{{ (perfil.fechaCreacion | smDateTime) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Último ingreso</dt>
+            <dd>{{ (perfil.ultimoIngreso | smDateTime) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Último cambio de contraseña</dt>
+            <dd>{{ (perfil.fechaCambioContrasena | smDateTime) || '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (perfil.datosPersonales; as datos) {
+        <section class="box" aria-labelledby="personal-heading">
+          <h2 id="personal-heading">Datos personales</h2>
+          <dl class="data">
+            <div>
+              <dt>Cédula</dt>
+              <dd>{{ datos.cedula }}</dd>
+            </div>
+            <div>
+              <dt>Nombre</dt>
+              <dd>{{ datos.nombre }}</dd>
+            </div>
+            <div>
+              <dt>Apellidos</dt>
+              <dd>{{ datos.apellidos }}</dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd>{{ datos.telefono }}</dd>
+            </div>
+            @switch (perfil.rol) {
+              @case ('Estudiante') {
+                <div>
+                  <dt>Fecha de nacimiento</dt>
+                  <dd>{{ (datos.fechaNacimiento | smDate) || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Dirección</dt>
+                  <dd>{{ datos.direccion || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Fecha de registro</dt>
+                  <dd>{{ (datos.fechaRegistro | smDate) || '—' }}</dd>
+                </div>
+              }
+              @case ('Profesor') {
+                <div>
+                  <dt>Especialidad</dt>
+                  <dd>{{ datos.especialidad || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Fecha de contratación</dt>
+                  <dd>{{ (datos.fechaContratacion | smDate) || '—' }}</dd>
+                </div>
+              }
+            }
+          </dl>
+          @switch (perfil.rol) {
+            @case ('Estudiante') {
+              <p class="note">
+                Solo puede cambiar su teléfono y su dirección. Para cambiar otros datos o su correo, contacte a la
+                administración del instituto.
+              </p>
+            }
+            @case ('Profesor') {
+              <p class="note">Sus datos los actualiza la administración del instituto.</p>
+            }
+          }
+        </section>
+      }
+    </ng-template>
+  </sm-content-state>
+</div>

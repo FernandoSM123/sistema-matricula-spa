@@ -11,6 +11,7 @@ import { SESSION_KEY, SessionService } from '../session/session-service';
 import { passwordChangeGuard } from './password-change-guard';
 import { guestGuard } from './guest-guard';
 import { rolGuard } from './rol-guard';
+import { AFTER_LOGIN_STATE } from './after-login';
 import { authGuard } from './auth-guard';
 
 @Component({ template: '' })
@@ -23,6 +24,7 @@ const TEST_ROUTES: Routes = [
   { path: 'sin-permiso', canActivate: [authGuard], component: View },
   { path: 'mi-perfil', canActivate: [authGuard], component: View },
   { path: 'mis-matriculas', canActivate: [rolGuard('Estudiante')], component: View },
+  { path: 'mis-grupos', canActivate: [rolGuard('Profesor')], component: View },
   { path: 'grupos', canActivate: [rolGuard('Administrador')], component: View },
   { path: 'grupos/:id', canActivate: [rolGuard('Administrador', 'Profesor', 'Estudiante')], component: View },
   // Un área de un solo rol, protegida con canMatch (§2.5).
@@ -123,6 +125,35 @@ describe('guardas (§4.3)', () => {
     it('con un cambio pendiente: al cambio obligatorio, antes de revisar el rol', async () => {
       store(PASSWORD_CHANGE_TOKEN);
       expect((await go('/grupos')).path).toBe('/cambio-obligatorio');
+    });
+
+    describe('la vuelta después de iniciar sesión (AFTER_LOGIN_STATE, RFF-01)', () => {
+      const goAfterLogin = async (url: string) => {
+        const router = TestBed.inject(Router);
+        await router.navigateByUrl(url, { state: AFTER_LOGIN_STATE });
+        return router.url;
+      };
+
+      it('con el rol: deja pasar', async () => {
+        store(ESTUDIANTE_TOKEN, 'Administrador');
+        expect(await goAfterLogin('/grupos?page=2')).toBe('/grupos?page=2');
+      });
+
+      it('con otro rol: a la página de inicio del rol, no a V-09', async () => {
+        store(ESTUDIANTE_TOKEN);
+        expect(await goAfterLogin('/grupos')).toBe('/mis-matriculas');
+      });
+
+      it('con otro rol, como canMatch: a la página de inicio del rol', async () => {
+        store(ESTUDIANTE_TOKEN, 'Profesor');
+        expect(await goAfterLogin('/auditoria')).toBe('/mis-grupos');
+      });
+
+      it('la marca no queda para la navegación siguiente: después, otro rol va a V-09', async () => {
+        store(ESTUDIANTE_TOKEN);
+        await goAfterLogin('/mis-matriculas');
+        expect((await go('/grupos')).path).toBe('/sin-permiso');
+      });
     });
 
     describe('como canMatch de un área de un solo rol (§2.5)', () => {

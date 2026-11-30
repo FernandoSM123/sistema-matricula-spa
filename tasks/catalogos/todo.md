@@ -1,0 +1,203 @@
+# Tareas: catalogos
+
+Módulo `catalogos` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-catalogos.md`](../../specs/SPEC-catalogos.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-11-30)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada;
+- un solo commit en la rama `catalogos`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
+| T2. Área y `V-20` Cursos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-22` datos y acciones | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `V-22` sección "Grupos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-21` formulario de curso | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-25` Aulas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-27` detalle de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-26` formulario de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-23` Periodos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. `V-24` formulario de periodo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `nucleo` | Con una sesión real, la situación 7 de §2.5 de los requerimientos: el `404` de un registro (una dirección de detalle con un id que no existe) muestra el mensaje de `ContentState` con el enlace al listado | T3; también T7 |
+| `componentes` | La carga inicial quedó en 496,62 kB al cerrar `oferta`, a 3,4 kB de la meta de 500 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11 |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `pnpm api:types` con la API en marcha: `GrupoResponse` trae `horarios` (COR-05). Se revisa el diff de `schema.d.ts`: no debe cambiar nada más que lo que COR-05 anuncia; si cambia otra cosa, se detiene y se pregunta.
+  - `api/models.ts`: alias de `CursoResponse`, `CreateCursoRequest`, `UpdateCursoRequest`, `NivelCurso`, `AulaResponse`, `CreateAulaRequest`, `UpdateAulaRequest`, `CreatePeriodoRequest`, `UpdatePeriodoRequest`, `GrupoResponse` y `EstadoGrupo`.
+  - `api/cursos-api.ts`: `CursosFilters` (`ListParams` + `nivel`), `CursoGruposFilters` (`page`, `pageSize`, `periodoId`, `estado`) y `CursosApi` con `listResource`, `getResource(id)`, `gruposResource(id, filters)`, `create`, `update`, `deactivate`, `reactivate` y `delete`. Los recursos con `id` no piden nada si el id es `null` (supuesto 4).
+  - `api/aulas-api.ts`: `AulasFilters` (`ListParams`) y `AulasApi` con `listResource`, `getResource(id)`, `create`, `update`, `deactivate`, `reactivate` y `delete`.
+  - `api/periodos-api.ts`: `PeriodosFilters` (`page`, `pageSize`, `search`) y `listResource`, `getResource(id)`, `create`, `update` y `delete`. Se actualiza el comentario de la clase.
+  - `src/testing/catalogos.ts`: cursos (activo, inactivo, sin descripción), aulas (activa, inactiva, sin ubicación), periodos (vigente, pasado, futuro), grupos de un curso (con y sin aula, con horarios y sin ellos, de varios estados) y sus páginas.
+- Verify:
+  - Pruebas con `HttpTestingController`: cada método con su verbo, URL, cuerpo y parámetros (sin los vacíos); los recursos con `id` `null` no piden nada.
+  - Con la API en marcha: `nivel`, `incluirInactivos`, `periodoId` y `estado` en minúscula filtran igual que con mayúscula inicial; `GET /cursos/{id}/grupos` trae `horarios`. Si algo falla, se detiene y se pregunta.
+  - Anotar lo que tiene `datos-prueba` para la revisión manual: cursos inactivos, cursos sin grupos, aulas con grupos vigentes, el periodo vigente y periodos sin grupos.
+- Files: `src/app/api/schema.d.ts` (generado), `models.ts`, `cursos-api.ts` (+ `.spec.ts`), `aulas-api.ts` (+ `.spec.ts`), `periodos-api.ts` (+ `.spec.ts`), `src/testing/catalogos.ts`
+- **Resultado (2026-11-30):**
+  - `pnpm api:types`: el único cambio de `schema.d.ts` es `horarios: HorarioResponse[]` en `GrupoResponse` (COR-05). `models.spec.ts` lo comprueba con una prueba de tipos.
+  - Los alias, `CursosApi`, `AulasApi` y `PeriodosApi`, como en la lista. Los recursos con un id `null` quedan en `idle` sin pedir nada. `gruposResource` tampoco pide mientras sus filtros sean `undefined`: así la vista puede esperar al periodo vigente (plan, "Decisiones de implementación"). Datos de prueba en `src/testing/catalogos.ts`.
+  - **Con la API en marcha** (como `profesor1@prueba.test`, que puede leer cursos, aulas, periodos y los grupos abiertos de un curso): `nivel`, `incluirInactivos`, `periodoId` y `estado` en minúscula dan los mismos resultados que con mayúscula inicial; `GET /cursos/{id}/grupos` trae `horarios`; el profesor solo recibe grupos `Abierto`; `GET /cursos/999999` responde `404`.
+  - **Cuentas:** `admin@instituto.local` y `estudiante1@prueba.test` ya no inician sesión con la contraseña de `TestData:Password` (responden `401`; probablemente se cambiaron en las pruebas manuales de `acceso`). `profesor1` sí. Las verificaciones manuales como administrador y como estudiante las hace el usuario con sus contraseñas actuales.
+  - **Datos de `datos-prueba`**, para la revisión manual:
+    - Periodo vigente: `2026-T4`. Hay tres periodos: `2027-T2` (futuro), `2026-T4` y `2026-T2`.
+    - 8 cursos, todos activos. Solo ADM-101 tiene grupos abiertos (39390 y 75208); lo que ve el profesor no muestra los grupos en otros estados. Para "Inactivo", "Reactivar" (`RN-39`) y eliminar se crean cursos con `V-21`.
+    - 5 aulas activas (A-101 a A-105), sin inactivas: igual, se crean con `V-26`.
+  - Build: la carga inicial sigue en 496,62 kB (los clientes todavía no los usa ninguna vista).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (61 archivos, 596 pruebas) y `pnpm build` en verde.
+
+### T2. Área y `V-20` Cursos
+- Acceptance:
+  - `shared/ui/paginated-list/list-query.ts`: `toPage`, `toPageSize`, `toSearch`, `toFlag`, `toOption` y `toListQueryParams` (plan, "Los parámetros de los listados"). `oferta-params.ts` pasa a usarlas sin cambiar su comportamiento.
+  - `app.routes.ts`: `AREA_SEGMENTS.catalogos` (`cursos`, `periodos`, `aulas`) y el área con `matcher: firstSegmentIn(...)`, antes de `**`.
+  - `features/catalogos/catalogos.routes.ts`: la ruta raíz con `provideMaterialDefaults()` y `/cursos` con `authGuard` y el título "Cursos · Sistema de Matrícula".
+  - `features/catalogos/curso-list/curso-params.ts`: `NIVELES`, `toCursoFilters(query, isAdmin)` (sin `incluirInactivos` si no es administrador) y `toCursoQueryParams`.
+  - `CursoList` (`V-20`):
+    - Encabezado "Cursos" con el subtítulo del wireframe y, para el administrador, "Registrar curso" (`/cursos/nuevo`).
+    - `FilterBar`: búsqueda ("Nombre o código"), el `mat-select` de nivel proyectado y, para el administrador, "Incluir inactivos".
+    - Columnas: Código (principal, `rowLink` al detalle), Nombre, Nivel (`smLabel`), Duración ("48 horas"), Costo (`smCurrency`) y, para el administrador, Estado (`StatusBadge`, `activo`).
+    - Estados de RUI-13, con "No hay cursos registrados." y, para el administrador, "Registrar curso".
+    - Filtros y página en la URL, como `V-01`.
+- Verify:
+  - Pruebas primero de `list-query.ts` y `curso-params.ts`; `oferta-params.spec.ts` sin cambios y en verde.
+  - Pruebas de `CursoList`: una fila completa; lo que ve el administrador y lo que no ven estudiante y profesor; `incluirInactivos` ignorado para ellos; los vacíos; buscar, nivel, inactivos, página y "Limpiar filtros" navegan con sus `queryParams`.
+  - Prueba de la ruta: `/cursos` con `authGuard` y su título; cada ruta del área está en `AREA_SEGMENTS.catalogos`.
+  - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
+  - A mano, con la API, contra `compartidas/V-20-cursos.html`: los tres roles, los estados del wireframe, recargar y volver atrás, escritorio y 360 px.
+- Files: `src/app/shared/ui/paginated-list/list-query.ts` (+ `.spec.ts`), `src/app/features/oferta/oferta-list/oferta-params.ts`, `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `curso-list/` (`curso-list.{ts,html,scss}`, `curso-params.ts`, con sus `.spec.ts`)
+
+### T3. `V-22` datos y acciones
+- Acceptance:
+  - Ruta `/cursos/:id` con `authGuard` y el título "Detalle de curso · Sistema de Matrícula".
+  - `features/catalogos/route-id.ts`: `toId(value)`, un entero positivo o `null` (supuesto 4).
+  - `CursoDetail`:
+    - `ContentState` con `getResource(id)`; el "no existe" ("El curso que busca no existe." con "Ir a Cursos") con `404` y con un id inválido.
+    - `DetailHeader`: "EXC-110 · Excel para la oficina", miga "Cursos / Detalle" y, para el administrador, la etiqueta de estado y las acciones según el estado (Editar a `/cursos/:id/editar`, Desactivar o Reactivar, Eliminar).
+    - "Datos del curso": código, nivel, duración, costo y descripción (o "—").
+    - Desactivar y Reactivar (simples), y Eliminar (reforzada), con `run` y los textos del wireframe. Con éxito: el aviso ("Curso desactivado", "Curso reactivado") y la recarga; eliminar vuelve a `/cursos` con "Curso eliminado". `409 RN-34`: "Desactivar en su lugar". `409 RN-37`: "Ver sus grupos", que cierra la ventana y lleva a `#grupos` (la sección llega en T4; hasta entonces, un contenedor vacío con ese id).
+- Verify:
+  - Pruebas primero de `toId`.
+  - Pruebas de `CursoDetail`: los datos y "—"; acciones según rol y estado; cada acción con éxito; `409 RN-34` con la alternativa; `409 RN-37` con "Ver sus grupos"; `404` e id inválido sin petición.
+  - A mano, con la API, contra `compartidas/V-22-curso.html`: los estados activo, inactivo, reactivado, rechazos, cargando, no existe y error; escritorio y 360 px. **Verificación heredada de `nucleo`:** `/cursos/999999` con sesión muestra "no existe" con el enlace a Cursos.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `route-id.ts` (+ `.spec.ts`), `curso-detail/curso-detail.{ts,html,scss}` (+ `.spec.ts`)
+
+### T4. `V-22` sección "Grupos"
+- Acceptance:
+  - `CursoGrupos` (componente interno de `V-22`, `curso-detail/curso-grupos/`), con `id="grupos"`:
+    - `input()` de la vista: `periodoId`, `estado`, `page` y `pageSize` de la URL del detalle; `curso-grupos-params.ts` los normaliza (`periodoId` entero positivo o `todos`; `estado` del enum, solo para el administrador).
+    - Filtro de periodo (`mat-select` con `PeriodosApi.listResource({ pageSize: 100 })`, "(vigente)" en el vigente y "Todos los periodos"), para todos; filtro de estado ("Todos" y los seis estados con `smLabel`), solo para el administrador (supuesto 2).
+    - Sin `periodoId`, empieza en el vigente; con `404` del vigente, todos.
+    - Columnas: NRC (principal, enlace a `/grupos/:id`, decisión 2), Periodo, Profesor, Modalidad ("Presencial · B-201", o solo la modalidad sin aula), Horario (`smSchedule`, "—" sin bloques), Cupos disponibles ("6 de 18") y, para el administrador, Estado (`StatusBadge`, `estadoGrupo`).
+    - Vacíos: "Este curso todavía no tiene grupos." (sin filtros o con "Todos los periodos") y "No hay grupos de este curso en <periodo>." con la sugerencia del wireframe.
+  - "Ver sus grupos" de T3 lleva a la sección con el filtro de estado vacío.
+- Verify:
+  - Pruebas primero de `curso-grupos-params.ts`.
+  - Pruebas de `CursoGrupos`: columnas y una fila; Estado y su filtro solo para el administrador; el vigente por defecto y "Todos los periodos"; sin vigente, todos; los vacíos; los filtros y la página navegan conservando la dirección del detalle.
+  - A mano, con la API: un curso con grupos en varios periodos y estados, como administrador y como estudiante (solo `Abierto`); los horarios de COR-05; el enlace del NRC lleva a `V-10` hasta `grupos` (decisión 2); escritorio y 360 px.
+- Files: `src/app/features/catalogos/curso-detail/curso-detail.{ts,html}`, `curso-detail/curso-grupos/curso-grupos.{ts,html,scss}` (+ `.spec.ts`), `curso-grupos-params.ts` (+ `.spec.ts`)
+
+### T5. `V-21` formulario de curso
+- Acceptance:
+  - Rutas `/cursos/nuevo` y `/cursos/:id/editar`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y los títulos "Registrar curso" y "Editar curso".
+  - `features/catalogos/uppercase.ts`: `uppercase(control)` (plan, "Decisiones de implementación").
+  - `CursoForm`:
+    - Campos del wireframe con sus validadores (RUI-06, `LIMITS.curso`): código (en mayúsculas al escribir), nivel ("Elija un nivel"), nombre, duración (`greaterThan(0)`, entero), costo (≥ 0, hasta dos decimales, prefijo "₡", supuesto 3) y descripción opcional.
+    - Edición: carga con `getResource(id)` (`ContentState`, con su `404`), rellena y marca limpio.
+    - Envío con `SubmitButton` ("Registrando…", "Guardando…"); el cuerpo con la descripción vacía como `null`.
+    - Éxito: el detalle con "Curso registrado" o "Cambios guardados".
+    - Rechazos: `400` con `applyServerErrors`; `409 RN-13` arriba; `409 RN-39` con la aclaración y "Reactivar curso", que llama a `reactivate(data.cursoId)` y abre el detalle con "Curso reactivado".
+    - "Cancelar" al detalle o al listado; cambios sin guardar (RUI-09).
+- Verify:
+  - Pruebas primero de `uppercase`.
+  - Pruebas de `CursoForm`: registrar y editar con el cuerpo correcto; validación en el cliente; `400` por campo; `409 RN-13`; `409 RN-39` con "Reactivar"; el destino y el aviso de cada éxito; `HasUnsavedChanges` con y sin cambios.
+  - Prueba de las rutas: guardas, `canDeactivate` y títulos.
+  - A mano, con la API, contra `admin/V-21-curso-form.html`: registrar (y eliminar después desde `V-22`), editar, código repetido, código de un curso inactivo con "Reactivar", errores por campo, salir con cambios; escritorio y 360 px. **Punto de verificación:** el ciclo completo de un curso.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `uppercase.ts` (+ `.spec.ts`), `curso-form/curso-form.{ts,html,scss}` (+ `.spec.ts`)
+
+### T6. `V-25` Aulas
+- Acceptance:
+  - `StatusBadge`: el tipo `activa` ("Activa", "Inactiva") y la marca `nuevo` (para T9), con sus ejemplos en el catálogo de componentes (decisión 7 del mapa).
+  - Ruta `/aulas` con `rolGuard('Administrador', 'Profesor')` y su título.
+  - `AulaList` (`V-25`): como `V-20`, con búsqueda ("Código o ubicación"), "Incluir inactivos" y "Registrar aula" (`/aulas/nueva`) para el administrador, y las columnas Código (principal), Ubicación (o "—"), Capacidad y, para el administrador, Estado (`activa`). Vacío: "No hay aulas registradas.".
+- Verify:
+  - Pruebas de `StatusBadge` (`activa`, `nuevo`) y de `AulaList` (las de `V-20` que aplican).
+  - Prueba de la ruta: el estudiante no entra (`V-09`).
+  - A mano, con la API, contra `compartidas/V-25-aulas.html`: administrador y profesor; el estudiante por la dirección ve `V-09`; los ejemplos nuevos en `/componentes`; escritorio y 360 px.
+- Files: `src/app/shared/ui/status-badge/status-badge.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/badges-example.ts`, `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-list/` (`aula-list.{ts,html,scss}`, `aula-params.ts`, con sus `.spec.ts`)
+
+### T7. `V-27` detalle de aula
+- Acceptance:
+  - Ruta `/aulas/:id` con `rolGuard('Administrador', 'Profesor')` y su título.
+  - `AulaDetail`: como `V-22` sin la sección "Grupos". "Aula B-201", "Datos del aula" (código, capacidad "18 estudiantes", ubicación o "—"), "El aula que busca no existe." con "Ir a Aulas". El profesor solo ve los datos. Acciones del administrador con los textos del wireframe, en femenino ("Aula desactivada", "Aula reactivada", "Aula eliminada"). `409 RN-37` solo muestra el mensaje (supuesto 8); `409 RN-34`, "Desactivar en su lugar".
+- Verify:
+  - Pruebas de `AulaDetail`: datos y "—"; el profesor sin acciones; cada acción; los dos rechazos; `404` e id inválido.
+  - A mano, con la API, contra `compartidas/V-27-aula.html` (sin la ocupación): administrador y profesor, los estados del wireframe; un id inexistente; escritorio y 360 px.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-detail/aula-detail.{ts,html,scss}` (+ `.spec.ts`)
+
+### T8. `V-26` formulario de aula
+- Acceptance:
+  - Rutas `/aulas/nueva` y `/aulas/:id/editar`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y sus títulos.
+  - `AulaForm`: como `V-21`, con código (en mayúsculas), capacidad (`greaterThan(0)`, entero, con la ayuda del wireframe) y ubicación opcional (`null` si está vacía). `409 RN-39` con "Reactivar aula" (`data.aulaId`); `409 RN-09` con el `detail`. Éxito al detalle con "Aula registrada" o "Cambios guardados".
+- Verify:
+  - Pruebas de `AulaForm`: las de `V-21` que aplican y `409 RN-09`.
+  - A mano, con la API, contra `admin/V-26-aula-form.html`: registrar, editar, código repetido, aula inactiva con "Reactivar", capacidad menor que el cupo de un grupo (`RN-09`); escritorio y 360 px. **Punto de verificación:** el ciclo completo de un aula.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-form/aula-form.{ts,html,scss}` (+ `.spec.ts`)
+
+### T9. `V-23` Periodos
+- Acceptance:
+  - Ruta `/periodos` con `rolGuard('Administrador')` y su título.
+  - `PeriodoList` (`V-23`):
+    - Encabezado "Periodos" con "Registrar periodo" (`/periodos/nuevo`).
+    - `FilterBar` con búsqueda ("Nombre"), sin "Incluir inactivos".
+    - Columnas: Nombre (principal, sin enlace: no hay detalle), con "Vigente" (`vigenteResource()`; ninguna con `404`) y "Nuevo" (el id del estado de la navegación, supuesto 7); Matrícula y Clases ("dd/mm/aaaa – dd/mm/aaaa", `smDate`) y Límite de retiro.
+    - Acciones por fila: Editar (`/periodos/:id/editar`), "Ver grupos" (`/grupos?periodoId=<id>`, decisión 2) y Eliminar (reforzada, con `run`; `409 RN-34` muestra el mensaje). Con éxito, "Periodo eliminado" y la recarga.
+    - Estados de RUI-13, con "No hay periodos registrados." y "Registrar periodo".
+- Verify:
+  - Pruebas de `PeriodoList`: una fila completa; "Vigente" y su ausencia con `404`; "Nuevo" con el estado de la navegación; los enlaces de cada fila; eliminar con éxito y con `409 RN-34`; los vacíos; búsqueda y página en la URL.
+  - A mano, con la API, contra `admin/V-23-periodos.html`: los estados del wireframe; eliminar un periodo sin grupos y uno con grupos; "Ver grupos" lleva a `V-10` hasta `grupos` (decisión 2); escritorio y 360 px.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `periodo-list/` (`periodo-list.{ts,html,scss}`, `periodo-params.ts`, con sus `.spec.ts`)
+
+### T10. `V-24` formulario de periodo
+- Acceptance:
+  - Rutas `/periodos/nuevo` y `/periodos/:id/editar`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y los títulos "Registrar periodo" y "Editar periodo".
+  - `features/catalogos/periodo-form/periodo-dates.ts`: `periodoDates`, el validador del grupo con las cuatro condiciones de RN-16 (decisión 5 de la spec de la API). Marca el error en la fecha que falla (fin de matrícula, fin de clases, límite de retiro), con los mensajes del wireframe.
+  - `PeriodoForm`: nombre (en mayúsculas, `LIMITS.periodo.nombre`) y las cinco fechas con `mat-datepicker`, agrupadas en Matrícula, Clases y Retiro, todas obligatorias. Edición: "Editar periodo 2026-III". Las fechas se envían como `'yyyy-MM-dd'` con los formateadores de `shared/formatting`. `400` por campo; `409 RN-13` arriba. Éxito: `/periodos` con "Periodo registrado" (y `state: { nuevo: id }`) o "Cambios guardados".
+- Verify:
+  - Pruebas primero de `periodoDates`: cada condición marca su fecha; los límites iguales donde la regla es `≤`; la matrícula tardía es válida; sin errores mientras falte una fecha.
+  - Pruebas de `PeriodoForm`: registrar y editar con el cuerpo correcto (fechas sin `new Date('yyyy-MM-dd')`); los errores de RN-16 en su fecha; `400` y `409 RN-13`; el destino, el aviso y "Nuevo"; cambios sin guardar.
+  - A mano, con la API, contra `admin/V-24-periodo-form.html`: registrar (aparece "Nuevo" en `V-23`), editar, nombre repetido, fechas incoherentes en el cliente, escribir y elegir fechas; escritorio y 360 px. **Punto de verificación:** el ciclo completo de un periodo.
+- Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `periodo-form/periodo-dates.ts` (+ `.spec.ts`), `periodo-form/periodo-form.{ts,html,scss}` (+ `.spec.ts`)
+
+### T11. Cierre
+- Acceptance:
+  - Versión `0.6.0` en `package.json` (§11.3).
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit`, con la carga inicial anotada y revisado con `--stats-json` que `features/catalogos` no entra en ella.
+  - Revisión final de las ocho vistas contra sus wireframes, con sus roles, en escritorio y a 360 px, y con el teclado.
+  - Los 11 criterios de éxito de la spec, con su resultado.
+  - Documentos: en el mapa, quitar la verificación heredada de `nucleo` (cumplida en T3), actualizar la de la carga inicial y el avance; spec, plan y tareas al día.
+- Verify: el comando de cierre en verde y la revisión manual.
+- Files: `package.json`, `specs/SPEC-catalogos.md`, `specs/mapa-modulos.md`, `tasks/catalogos/*`

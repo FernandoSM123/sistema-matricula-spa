@@ -2,7 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   GRUPO_CON_CUPO,
@@ -172,5 +173,106 @@ describe('OfertaList (V-01, RFF-07)', () => {
     expect([...page().querySelectorAll('sm-content-state button')].map((b) => b.textContent?.trim())).toContain(
       'Reintentar',
     );
+  });
+
+  describe('filtros y paginación en la URL (RUI-10, RUI-11)', () => {
+    const url = () => TestBed.inject(Router).url;
+    const button = (label: string) =>
+      [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label);
+    const searchBox = () => page().querySelector<HTMLInputElement>('sm-filter-bar input[type="search"]')!;
+
+    /**
+     * Hace la acción, espera la navegación que provoca y responde la consulta nueva de la oferta.
+     * No usa `whenStable()`: esperaría también la consulta pendiente.
+     */
+    async function navigateBy(action: () => void, oferta: Page<OfertaAcademicaResponse> = OFERTA_PAGE) {
+      const navigated = firstValueFrom(TestBed.inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)));
+      action();
+      await navigated;
+      TestBed.tick();
+      ofertaRequest().flush(oferta);
+      await render();
+    }
+
+    async function search(text: string) {
+      searchBox().value = text;
+      searchBox().dispatchEvent(new Event('input'));
+      harness.detectChanges();
+      await navigateBy(() => button('Buscar')!.click());
+    }
+
+    async function chooseModalidad(label: string) {
+      page().querySelector<HTMLElement>('mat-select .mat-mdc-select-trigger')!.click();
+      harness.detectChanges();
+      const option = [...document.querySelectorAll<HTMLElement>('mat-option')].find(
+        (o) => o.textContent?.trim() === label,
+      );
+      await navigateBy(() => option!.click());
+    }
+
+    it('buscar navega con la búsqueda y vuelve a la página 1, conservando el tamaño', async () => {
+      await open('/oferta?page=3&pageSize=10');
+      await search('  adm ');
+
+      expect(url()).toBe('/oferta?search=adm&pageSize=10');
+    });
+
+    it('la modalidad se aplica al elegirla, con la página 1; "Todas" la quita', async () => {
+      await open('/oferta?search=ing&page=2');
+      await chooseModalidad('Híbrida');
+      expect(url()).toBe('/oferta?search=ing&modalidad=Hibrida');
+
+      await chooseModalidad('Todas');
+      expect(url()).toBe('/oferta?search=ing');
+    });
+
+    it('el campo de búsqueda y el selector muestran lo que trae la URL', async () => {
+      await open('/oferta?search=ing&modalidad=Virtual');
+
+      expect(searchBox().value).toBe('ing');
+      expect(text('mat-select')).toBe('Virtual');
+    });
+
+    it('la página siguiente conserva los filtros; el tamaño también', async () => {
+      await open('/oferta?search=ing', { ...OFERTA_PAGE, totalCount: 45 });
+      await navigateBy(() => page().querySelector<HTMLButtonElement>('.mat-mdc-paginator-navigation-next')!.click(), {
+        ...OFERTA_PAGE,
+        page: 2,
+        totalCount: 45,
+      });
+
+      expect(url()).toBe('/oferta?search=ing&page=2');
+    });
+
+    it('"Limpiar filtros" quita la búsqueda y la modalidad, y conserva el tamaño', async () => {
+      await open('/oferta?search=ing&modalidad=Virtual&page=2&pageSize=50');
+      await navigateBy(() => button('Limpiar filtros')!.click());
+
+      expect(url()).toBe('/oferta?pageSize=50');
+    });
+
+    it('sin filtros no ofrece "Limpiar filtros"', async () => {
+      await open('/oferta?page=2');
+
+      expect(button('Limpiar filtros')).toBeUndefined();
+    });
+
+    it('vacío con filtros: "No hay resultados..." y su "Limpiar filtros" (RUI-13)', async () => {
+      await open('/oferta?search=xyz', EMPTY);
+
+      const state = page().querySelector('sm-content-state')!;
+      expect(normalizeWhitespace(state.textContent ?? '')).toContain('No hay resultados para los filtros aplicados.');
+      expect(normalizeWhitespace(state.textContent ?? '')).not.toContain('No hay oferta disponible');
+      await navigateBy(() => state.querySelector<HTMLButtonElement>('button')!.click());
+
+      expect(url()).toBe('/oferta');
+    });
+
+    it('un filtro nuevo quita los parámetros que no son del listado', async () => {
+      await open('/oferta?aviso=otro');
+      await search('adm');
+
+      expect(url()).toBe('/oferta?search=adm');
+    });
   });
 });

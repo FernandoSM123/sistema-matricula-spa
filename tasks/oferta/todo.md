@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Formateador de horarios | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-01` con datos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Filtros y paginación en la URL | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Filtros y paginación en la URL | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Acciones del visitante y aviso "Cerró sesión" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -114,6 +114,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: cada navegación con sus `queryParams` (buscar, modalidad, página, tamaño, limpiar), el campo de búsqueda y el selector muestran lo que trae la URL, el vacío con filtros.
   - A mano, con la API: buscar por nombre, código y NRC; filtrar por modalidad; cambiar de página y de tamaño (con `pageSize=10`, si hay pocos grupos); recargar y volver atrás conservan el estado; Enter en la búsqueda; con el teclado.
 - Files: `src/app/features/oferta/oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `FilterBar` con la búsqueda y el `mat-select` de modalidad proyectado ("Todas" y las tres, con `smLabel`). `applySearch`, `applyModalidad` y `clearFilters` navegan con `page=1`; `changePage` conserva los filtros. Todas pasan por `navigate()`, sin `queryParamsHandling`: un filtro nuevo quita los parámetros que no son del listado (`aviso`, supuesto 5).
+  - "Limpiar filtros" quita la búsqueda y la modalidad, y conserva el tamaño de página.
+  - Pruebas (8): buscar (con la página 1 y el tamaño conservado), la modalidad y "Todas", el campo y el selector desde la URL, la página siguiente, "Limpiar filtros", sin filtros no se ofrece, el vacío con filtros y su "Limpiar filtros", y un filtro nuevo quita `aviso`. Esperan el fin de la navegación con `NavigationEnd`, no con `whenStable()`, que esperaría también la consulta pendiente.
+  - Build: la carga inicial sigue en 496,62 kB.
+  - Verificación a mano del usuario, con la API: la búsqueda por código, nombre y NRC (Enter y "Buscar"), el vacío con filtros, la modalidad, el paginador con `pageSize=10`, recargar y volver atrás, el teclado y 360 px.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (59 archivos, 565 pruebas) y `pnpm build` en verde.
 
 ### T5. Acciones del visitante y aviso "Cerró sesión"
 - Acceptance:

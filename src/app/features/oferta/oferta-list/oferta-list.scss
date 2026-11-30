@@ -37,6 +37,16 @@ h1 {
   border-radius: var(--sm-space-1);
 }
 
+.filter {
+  width: 12rem;
+}
+
+@media (max-width: 599.98px) {
+  .filter {
+    width: auto;
+  }
+}
+
 .frame {
   border: 1px solid var(--sm-secondary-active);
   border-radius: var(--sm-space-1);

@@ -16,11 +16,34 @@
     </p>
   }
 
+  <sm-filter-bar
+    searchPlaceholder="Curso, código o NRC"
+    [search]="filters().search ?? ''"
+    [filtered]="filtered()"
+    (searchChange)="applySearch($event)"
+    (clear)="clearFilters()"
+  >
+    <mat-form-field class="filter">
+      <mat-label>Modalidad</mat-label>
+      <mat-select [value]="filters().modalidad ?? null" (selectionChange)="applyModalidad($event.value ?? undefined)">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (modalidad of modalidades; track modalidad) {
+          <mat-option [value]="modalidad">{{ modalidad | smLabel: 'modalidad' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </sm-filter-bar>
+
   <div class="frame">
-    <sm-content-state [resource]="oferta" loadingLabel="Cargando la oferta">
+    <sm-content-state
+      [resource]="oferta"
+      [filtered]="filtered()"
+      loadingLabel="Cargando la oferta"
+      (clearFilters)="clearFilters()"
+    >
       <p smEmpty class="title">No hay oferta disponible en este momento.</p>
       <ng-template [smContent]="oferta" let-page>
-        <sm-paginated-list label="Oferta académica" [page]="page">
+        <sm-paginated-list label="Oferta académica" [page]="page" (pageChange)="changePage($event)">
           <ng-template [smColumn]="page" name="curso" header="Curso" primary let-g>
             {{ g.cursoCodigo }} · {{ g.cursoNombre }}
           </ng-template>

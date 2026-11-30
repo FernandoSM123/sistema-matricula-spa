@@ -12,7 +12,7 @@ import {
   OFERTA_PAGE,
   PERIODO_VIGENTE,
 } from '../../../../testing/oferta';
-import { NOW } from '../../../../testing/session';
+import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
 import type { OfertaAcademicaResponse, PeriodoResponse } from '../../../api/models';
@@ -20,6 +20,8 @@ import type { Page } from '../../../api/pagination';
 import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
+import { SESSION_KEY } from '../../../core/session/session-service';
+import type { Rol } from '../../../api/models';
 import { OfertaList } from './oferta-list';
 
 const API = 'http://api.prueba/api/v1';
@@ -95,6 +97,7 @@ describe('OfertaList (V-01, RFF-07)', () => {
       Aula: 'A-101',
       Horario: 'Lunes y miércoles6:00 p. m. – 8:00 p. m.',
       'Cupos disponibles': '7 de 25',
+      Acciones: 'Inicie sesión para matricular',
     });
   });
 
@@ -273,6 +276,72 @@ describe('OfertaList (V-01, RFF-07)', () => {
       await search('adm');
 
       expect(url()).toBe('/oferta?search=adm');
+    });
+  });
+
+  describe('acciones del visitante y aviso "Cerró sesión" (RFF-07, RFF-04)', () => {
+    const url = () => TestBed.inject(Router).url;
+    const headerActions = () =>
+      [...page().querySelectorAll('header .actions a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+    const headers = () => [...page().querySelectorAll('th')].map((th) => th.textContent?.trim());
+    const rowLinks = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('td a')].filter((a) =>
+        a.textContent?.includes('Inicie sesión para matricular'),
+      );
+
+    it('visitante: "Iniciar sesión" y "Registrarse" en el encabezado', async () => {
+      await open();
+
+      expect(headerActions()).toEqual([
+        ['Iniciar sesión', '/iniciar-sesion'],
+        ['Registrarse', '/registro'],
+      ]);
+    });
+
+    it('visitante: "Inicie sesión para matricular" en cada grupo, que vuelve a la oferta con sus filtros y sin el aviso', async () => {
+      await open('/oferta?search=ing&modalidad=Virtual&page=2&aviso=sesion-cerrada');
+
+      expect(headers()).toContain('Acciones');
+      const links = rowLinks();
+      expect(links).toHaveLength(OFERTA_PAGE.items.length);
+      expect(links[0].getAttribute('href')).toBe(
+        '/iniciar-sesion?volver=' + encodeURIComponent('/oferta?search=ing&modalidad=Virtual&page=2'),
+      );
+    });
+
+    it.each<Rol>(['Estudiante', 'Profesor', 'Administrador'])(
+      'con sesión (%s): sin las acciones del visitante ni la columna',
+      async (rol) => {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, rol, nombre: null }));
+        await open();
+
+        expect(headerActions()).toEqual([]);
+        expect(headers()).not.toContain('Acciones');
+        expect(rowLinks()).toHaveLength(0);
+      },
+    );
+
+    it('con aviso=sesion-cerrada, el aviso arriba', async () => {
+      await open('/oferta?aviso=sesion-cerrada');
+      expect(text('sm-banner')).toContain('Cerró sesión. La sesión se cerró en todos sus dispositivos.');
+    });
+
+    it.each(['/oferta', '/oferta?aviso=otro'])('%s no muestra el aviso', async (address) => {
+      await open(address);
+      expect(page().querySelector('sm-banner')).toBeNull();
+    });
+
+    it('"Cerrar" quita el aviso de la dirección y conserva los filtros, sin volver a pedir la oferta', async () => {
+      await open('/oferta?search=ing&aviso=sesion-cerrada');
+      const navigated = firstValueFrom(TestBed.inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)));
+      [...page().querySelectorAll<HTMLButtonElement>('sm-banner button')]
+        .find((b) => b.textContent?.trim() === 'Cerrar')!
+        .click();
+      await navigated;
+      await render();
+
+      expect(url()).toBe('/oferta?search=ing');
+      expect(page().querySelector('sm-banner')).toBeNull();
     });
   });
 });

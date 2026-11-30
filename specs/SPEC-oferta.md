@@ -4,12 +4,12 @@ Módulo `oferta` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 4/6 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 5/6 tareas completadas |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `oferta`.
 - 2026-11-30: v1 aprobada por el usuario, que resuelve las dos preguntas abiertas: la barra del periodo se muestra siempre que haya periodo vigente (decisión 1) y el componente se llama `OfertaList` (decisión 2). Plan y tareas en revisión.
-- 2026-11-30: plan y tareas aprobados (6 tareas). T1 completada: los clientes de la API; la API acepta los parámetros en minúscula (supuesto 1) y responde `400` con una modalidad desconocida (supuesto 3). T2 completada: `formatSchedule` y `smSchedule`, en su propio archivo para no entrar en la carga inicial. T3 completada: `V-01` con datos y `withComponentInputBinding()`; la carga inicial pasa a 496,62 kB, y el usuario decide mantener el enlace de los parámetros (opción A). T4 completada: filtros y paginación en la URL.
+- 2026-11-30: plan y tareas aprobados (6 tareas). T1 completada: los clientes de la API; la API acepta los parámetros en minúscula (supuesto 1) y responde `400` con una modalidad desconocida (supuesto 3). T2 completada: `formatSchedule` y `smSchedule`, en su propio archivo para no entrar en la carga inicial. T3 completada: `V-01` con datos y `withComponentInputBinding()`; la carga inicial pasa a 496,62 kB, y el usuario decide mantener el enlace de los parámetros (opción A). T4 completada: filtros y paginación en la URL. T5 completada: las acciones del visitante y el aviso "Cerró sesión".
 
 ## Objetivo
 

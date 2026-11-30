@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Formateador de horarios | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-01` con datos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Filtros y paginación en la URL | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Acciones del visitante y aviso "Cerró sesión" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Acciones del visitante y aviso "Cerró sesión" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -130,6 +130,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: las acciones y la columna del visitante; sin ellas con cada rol; el `volver` con los filtros y sin `aviso`; el `Banner` y su cierre; aplicar un filtro quita el aviso.
   - A mano, con la API: "Inicie sesión para matricular" desde una oferta filtrada lleva a `V-02` y, al iniciar sesión como estudiante, vuelve a la oferta filtrada; cerrar sesión desde el menú de la cuenta muestra el aviso, y "Cerrar" lo quita sin que vuelva al recargar ni al volver atrás.
 - Files: `src/app/features/oferta/oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `visitor`: sin sesión o con la sesión terminada (`!session.isActive()`). El visitante ve "Iniciar sesión" (principal) y "Registrarse" en el encabezado, y la columna "Acciones" con "Inicie sesión para matricular", que lleva a `/iniciar-sesion?volver=` con la oferta y sus filtros, sin `aviso`. Los botones del encabezado no llevan `volver`, como el wireframe: después de iniciar sesión, la página de inicio del rol.
+  - La columna se declara dentro de un `@if`, y `PaginatedList` la toma o no según la sesión, sin cambios en `shared/ui` (plan, "La columna de acciones del visitante"). Su encabezado "Acciones" se ve (el wireframe lo deja solo para los lectores de pantalla): `PaginatedList` no tiene encabezados ocultos, y en las tarjetas sirve de rótulo.
+  - El aviso "Cerró sesión. La sesión se cerró en todos sus dispositivos." con `Banner` (`tone="info"`, como el `wf-aviso` del wireframe) y "Cerrar", que quita `aviso` con `replaceUrl` y conserva los filtros, sin volver a pedir la oferta.
+  - Verificación a mano del usuario, con la API: "Inicie sesión para matricular" desde una oferta filtrada vuelve a ella después de iniciar sesión como estudiante; cerrar sesión muestra el aviso, y "Cerrar" lo quita sin que vuelva al recargar ni al ir atrás; escritorio y 360 px.
+  - Pruebas (9): las acciones del encabezado, el enlace de cada grupo con `volver`, sin acciones ni columna con cada rol, el aviso, sin aviso con otro valor, y "Cerrar". La primera prueba de la fila incluye ahora la columna del visitante.
+  - Build: la carga inicial sigue en 496,62 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (59 archivos, 574 pruebas) y `pnpm build` en verde.
 
 ### T6. Cierre
 - Acceptance:

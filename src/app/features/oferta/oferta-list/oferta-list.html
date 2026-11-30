@@ -1,9 +1,24 @@
 <div class="page">
+  @if (loggedOut()) {
+    <sm-banner
+      tone="info"
+      message="Cerró sesión. La sesión se cerró en todos sus dispositivos."
+      closable
+      (closed)="closeNotice()"
+    />
+  }
+
   <header>
     <div>
       <h1>Oferta académica</h1>
       <p class="subtitle">Grupos abiertos del periodo vigente y sus cupos disponibles.</p>
     </div>
+    @if (visitor()) {
+      <div class="actions">
+        <a mat-flat-button routerLink="/iniciar-sesion">Iniciar sesión</a>
+        <a mat-stroked-button routerLink="/registro">Registrarse</a>
+      </div>
+    }
   </header>
 
   @if (periodo.hasValue()) {
@@ -70,6 +85,13 @@
               <sm-status-badge kind="marca" value="sinCupo" />
             }
           </ng-template>
+          @if (visitor()) {
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" end>
+              <a mat-stroked-button class="small" routerLink="/iniciar-sesion" [queryParams]="loginParams()">
+                Inicie sesión para matricular
+              </a>
+            </ng-template>
+          }
         </sm-paginated-list>
       </ng-template>
     </sm-content-state>

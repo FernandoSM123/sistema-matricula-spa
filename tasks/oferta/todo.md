@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Formateador de horarios | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. `V-01` con datos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-01` con datos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Filtros y paginación en la URL | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Acciones del visitante y aviso "Cerró sesión" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -95,6 +95,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
   - A mano, con la API: la oferta real como visitante y con sesión, en escritorio y a 360 px (tarjetas); `/oferta?page=abc&modalidad=x` no muestra un error. Anotar qué periodo es el vigente en `datos-prueba`.
 - Files: `src/app/app.config.ts`, `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/oferta/oferta.routes.ts`, `oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`), `oferta-list/oferta-params.ts` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `withComponentInputBinding()` en `app.config.ts`: ningún componente de ruta actual tenía un `input()` que chocara (los de `MessagePage` son de un componente interno). El área `oferta` con `path: 'oferta'`, y `OfertaList` con los cuatro `input()` de la URL, la barra del periodo, las columnas y los estados.
+  - `oferta-params.ts` con las pruebas primero (fallaron sin la implementación): `MODALIDADES`, `toOfertaFilters` y `toQueryParams`.
+  - Pruebas de la vista (10) y de la ruta (sin sesión, estudiante y administrador, y el título).
+  - **Build: la carga inicial pasa de 492,78 kB a 496,62 kB (+3,84 kB).** No entra ningún módulo nuevo: crecen `@angular/router` (el enlace de los parámetros) y `@angular/core`. `withComponentInputBinding()` suma 2,18 kB (medido quitándolo); el resto son funciones de `@angular/core` que una vista diferida usa por primera vez y que, como `core` está en la carga inicial, entran en ella (el mismo efecto de T2). Quedan 3,4 kB hasta la meta.
+  - **Se mantiene `withComponentInputBinding()`** (decidido por el usuario, opción A): es lo que pide §3.4. La alternativa, leer los parámetros con `ActivatedRoute` en cada listado, ahorraba 2,18 kB pero cambiaba la arquitectura. Si un módulo se acerca a 500 kB, se decide entonces entre sacar el menú lateral de la carga inicial y subir la meta (el usuario lo considera posible).
+  - Verificación a mano del usuario, con la API: la oferta real (periodo `2026-T4`, el 39390 con "Sin cupo" y el 75208 con dos rangos) como visitante y con sesión, en escritorio y a 360 px, y `/oferta?page=abc&modalidad=x` sin error.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (59 archivos, 557 pruebas) y `pnpm build` en verde.
 
 ### T4. Filtros y paginación en la URL
 - Acceptance:

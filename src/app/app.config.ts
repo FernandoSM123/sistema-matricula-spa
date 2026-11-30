@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { environment } from '../environments/environment';
 import { API_URL } from './api/api-url';
 import { routes } from './app.routes';
@@ -12,7 +12,8 @@ import { tokenInterceptor } from './core/http/token-interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // Los listados reciben sus parámetros de la URL como input() (§3.4).
+    provideRouter(routes, withComponentInputBinding()),
     // El orden importa: errorInterceptor necesita ver el token que agrega tokenInterceptor (§4.2).
     provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor])),
     { provide: API_URL, useValue: environment.apiUrl }, // §3.1

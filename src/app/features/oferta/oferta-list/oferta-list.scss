@@ -1,0 +1,62 @@
+// A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// La barra del periodo vigente (`.wf-periodo`): un borde grueso a la izquierda.
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-3);
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-left: 6px solid var(--sm-brand);
+  border-radius: var(--sm-space-1);
+}
+
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+  background: var(--sm-surface);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.schedule-line {
+  display: block;
+}
+
+.schedule-line + .schedule-line {
+  margin-top: var(--sm-space-1);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

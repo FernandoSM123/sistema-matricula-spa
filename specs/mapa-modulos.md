@@ -34,7 +34,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-30: `acceso` completado (11/11 tareas, versión 0.4.0), en la rama `acceso`; el pull request a `main` lo abre el usuario. Las siete vistas se revisaron en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la sesión real de `nucleo` y `sesiones`, y el `429` de COR-02. La del margen de la carga inicial sigue, con 492,77 kB. Siguiente módulo: `oferta`.
 - 2026-11-30: `acceso` integrado a `main` (PR #6). Empieza `oferta`, en la rama `oferta`, con su spec en revisión.
 - 2026-11-30: spec de `oferta` aprobada, con dos decisiones del usuario: la barra del periodo se muestra siempre que haya periodo vigente, y el componente se llama `OfertaList`. Plan y tareas en revisión.
-- 2026-11-30: plan y tareas de `oferta` aprobados (6 tareas). T1 completada: los clientes de la API (492,77 kB). T2 completada: el formateador de horarios (492,78 kB).
+- 2026-11-30: plan y tareas de `oferta` aprobados (6 tareas). T1 completada: los clientes de la API (492,77 kB). T2 completada: el formateador de horarios (492,78 kB). T3 completada: `V-01` con datos (496,62 kB, por `withComponentInputBinding()` y las funciones de `@angular/core` que usa por primera vez una vista diferida). El usuario decide mantener `withComponentInputBinding()` y considera subir la meta de 500 kB si hiciera falta.
 
 ## Módulos
 
@@ -64,7 +64,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
 | `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 11/11 | Completado |
-| `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 2/6 | En implementación |
+| `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 3/6 | En implementación |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |
 | `grupos` | — | — | — | — | Sin empezar |
@@ -94,7 +94,7 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
 | `nucleo` | `sistema` | La aplicación funciona en las dos últimas versiones de Firefox y Safari, en escritorio y en celular. `nucleo` solo probó navegadores con Chromium (decisión 2 de `SPEC-nucleo`) |
 | `arquitectura` §1 | `grupos` | La grilla de `WeeklySchedule` (FullCalendar con `temporal-polyfill`) funciona en Chrome, Edge y Brave. Firefox y Safari, con `sistema` |
 | `arquitectura` §8.3 | `sistema` | Lighthouse al cerrar: carga inicial de 500 kB o menos sin comprimir y LCP menor a 2,5 s, con el perfil de escritorio y el build de producción. Se mide sobre `dist/` servido como estático con compresión, no sobre `ng serve`, que agrega los mapas de fuentes y no comprime (`nucleo` T7). En `componentes` dio LCP 0,8 s con un CLS de 0,124, causado por los listados de ejemplo del catálogo que cargan después del primer pintado: se mide también el CLS de una vista con listado |
-| `componentes` | todos | La carga inicial quedó en 490,50 kB al cerrar `componentes` y en 492,77 kB al cerrar `acceso` (por `httpResource`), a 7,2 kB de la meta de 500 kB (§8.3): lo que usan las vistas diferidas de los módulos que ya están en la carga inicial (Angular, la CDK) queda ahí. Cada módulo mide el build al cerrar y, si pasa de 500 kB, se decide antes de seguir (por ejemplo, sacar el menú lateral de la carga inicial) |
+| `componentes` | todos | La carga inicial quedó en 490,50 kB al cerrar `componentes` en 492,77 kB al cerrar `acceso` (por `httpResource`) y en 496,62 kB en `oferta` T3 (por `withComponentInputBinding()`), a 3,4 kB de la meta de 500 kB (§8.3): lo que usan las vistas diferidas de los módulos que ya están en la carga inicial (Angular, la CDK) queda ahí. Cada módulo mide el build al cerrar y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta (el usuario lo considera posible, 2026-11-30) |
 | `componentes` | `oferta` | El router todavía no tiene `withComponentInputBinding()`, que §3.4 pide para que los listados reciban sus parámetros de la URL como `input()`. Se agrega con la primera vista de listado (`V-01`) |
 | `nucleo` | `catalogos` | Con una sesión real, la situación 7 de §2.5 de los requerimientos: el `404` de un registro (una dirección de detalle con un id que no existe) muestra el mensaje de `ContentState` con el enlace al listado. `acceso` no tiene vistas de detalle (T10 de `acceso`) |
 

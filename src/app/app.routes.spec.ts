@@ -3,6 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NOW, PASSWORD_CHANGE_TOKEN, ESTUDIANTE_TOKEN } from '../testing/session';
 import { API_URL } from './api/api-url';
@@ -15,7 +16,12 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
   // Las rutas de las áreas traen las opciones de Material y date-fns: en frío, su primera
   // importación tarda más que el tiempo de una prueba (como el catálogo de componentes).
   beforeAll(
-    () => Promise.all([import('./features/acceso/acceso.routes'), import('./features/cuenta/cuenta.routes')]),
+    () =>
+      Promise.all([
+        import('./features/acceso/acceso.routes'),
+        import('./features/cuenta/cuenta.routes'),
+        import('./features/oferta/oferta.routes'),
+      ]),
     30_000,
   );
 
@@ -127,6 +133,20 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     it('/registro con sesión lleva al inicio del rol (guestGuard)', async () => {
       withSession(ESTUDIANTE_TOKEN);
       expect((await go('/registro')).url).toBe('/mis-matriculas');
+    });
+  });
+  describe('área oferta', () => {
+    it.each<[string, () => void]>([
+      ['sin sesión', () => undefined],
+      ['con el estudiante', () => withSession(ESTUDIANTE_TOKEN)],
+      ['con el administrador', () => withSession(ESTUDIANTE_TOKEN, 'Administrador')],
+    ])('/oferta muestra V-01 %s, sin guardas', async (_case, prepare) => {
+      prepare();
+      expect(await go('/oferta?search=ing')).toEqual({ url: '/oferta?search=ing', heading: 'Oferta académica' });
+    });
+    it('/oferta tiene su título', async () => {
+      await go('/oferta');
+      expect(TestBed.inject(Title).getTitle()).toBe('Oferta académica · Sistema de Matrícula');
     });
   });
   describe('área cuenta', () => {

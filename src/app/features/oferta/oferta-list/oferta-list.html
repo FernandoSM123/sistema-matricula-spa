@@ -1,0 +1,99 @@
+<div class="page">
+  @if (loggedOut()) {
+    <sm-banner
+      tone="info"
+      message="Cerró sesión. La sesión se cerró en todos sus dispositivos."
+      closable
+      (closed)="closeNotice()"
+    />
+  }
+
+  <header>
+    <div>
+      <h1>Oferta académica</h1>
+      <p class="subtitle">Grupos abiertos del periodo vigente y sus cupos disponibles.</p>
+    </div>
+    @if (visitor()) {
+      <div class="actions">
+        <a mat-flat-button routerLink="/iniciar-sesion">Iniciar sesión</a>
+        <a mat-stroked-button routerLink="/registro">Registrarse</a>
+      </div>
+    }
+  </header>
+
+  @if (periodo.hasValue()) {
+    <p class="periodo">
+      <strong>Periodo {{ periodo.value().nombre }}</strong>
+      <span
+        >Matrícula del {{ periodo.value().inicioMatricula | smDate }} al
+        {{ periodo.value().finMatricula | smDate }}</span
+      >
+    </p>
+  }
+
+  <sm-filter-bar
+    searchPlaceholder="Curso, código o NRC"
+    [search]="filters().search ?? ''"
+    [filtered]="filtered()"
+    (searchChange)="applySearch($event)"
+    (clear)="clearFilters()"
+  >
+    <mat-form-field class="filter">
+      <mat-label>Modalidad</mat-label>
+      <mat-select [value]="filters().modalidad ?? null" (selectionChange)="applyModalidad($event.value ?? undefined)">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (modalidad of modalidades; track modalidad) {
+          <mat-option [value]="modalidad">{{ modalidad | smLabel: 'modalidad' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </sm-filter-bar>
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="oferta"
+      [filtered]="filtered()"
+      loadingLabel="Cargando la oferta"
+      (clearFilters)="clearFilters()"
+    >
+      <p smEmpty class="title">No hay oferta disponible en este momento.</p>
+      <ng-template [smContent]="oferta" let-page>
+        <sm-paginated-list label="Oferta académica" [page]="page" (pageChange)="changePage($event)">
+          <ng-template [smColumn]="page" name="curso" header="Curso" primary let-g>
+            {{ g.cursoCodigo }} · {{ g.cursoNombre }}
+          </ng-template>
+          <ng-template [smColumn]="page" name="nrc" header="NRC" let-g>{{ g.nrc }}</ng-template>
+          <ng-template [smColumn]="page" name="profesor" header="Profesor" let-g>{{ g.profesorNombre }}</ng-template>
+          <ng-template [smColumn]="page" name="modalidad" header="Modalidad" let-g>
+            {{ g.modalidad | smLabel: 'modalidad' }}
+          </ng-template>
+          <ng-template [smColumn]="page" name="aula" header="Aula" let-g>
+            <span class="nowrap">{{ g.aulaCodigo ?? '—' }}</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="horario" header="Horario" let-g>
+            @for (line of g.horarios | smSchedule; track $index) {
+              <span class="schedule-line"
+                >{{ line.days }}<br /><span class="nowrap">{{ line.hours }}</span></span
+              >
+            } @empty {
+              —
+            }
+          </ng-template>
+          <ng-template [smColumn]="page" name="cupos" header="Cupos disponibles" let-g>
+            {{ g.cuposDisponibles }} de {{ g.cupo }}
+            @if (g.cuposDisponibles === 0) {
+              <sm-status-badge kind="marca" value="sinCupo" />
+            }
+          </ng-template>
+          @if (visitor()) {
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" end>
+              <a mat-stroked-button class="small" routerLink="/iniciar-sesion" [queryParams]="loginParams()">
+                Inicie sesión para matricular
+              </a>
+            </ng-template>
+          }
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>

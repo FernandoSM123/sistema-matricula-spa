@@ -55,6 +55,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cuenta/cuenta.routes'),
   },
   {
+    // Área oferta: V-01, pública.
+    path: 'oferta',
+    loadChildren: () => import('./features/oferta/oferta.routes'),
+  },
+  {
     path: '**',
     title: `Página no encontrada · ${APP_NAME}`,
     loadComponent: () => import('./core/pages/not-found/not-found').then((m) => m.NotFound),

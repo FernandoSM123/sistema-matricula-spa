@@ -693,6 +693,7 @@ Cómo se cumple:
 - **Carga diferida por área y por rol**, y FullCalendar (unos 400 kB) con `@defer` (§2.5).
 - **El menú de la cuenta, con `@defer (on idle)`:** `mat-menu` arrastra el overlay del CDK (unos 60 kB) y solo se usa con sesión. Mientras carga, la barra muestra el rol. Con el layout, la carga inicial quedó en 438,6 kB (`nucleo` T6).
 - **Imports por componente:** cada componente importa solo lo que usa de Material, sin módulos "compartidos" que lo traigan todo.
+- **Un archivo de la carga inicial entra entero:** el build reparte módulos completos entre la carga inicial y los chunks diferidos, sin descartar las exportaciones que solo usan las vistas diferidas. Una pieza de `shared/` que solo usan las áreas va en su propio archivo, no en uno que ya está en la carga inicial (por ejemplo, `formatSchedule` en `shared/formatting/schedule.ts` y no en `formatters.ts`: dentro de este sumaba 0,8 kB, `oferta` T2).
 - La fuente del sistema y los íconos SVG no agregan descargas al arranque (§6.6).
 - Los listados nunca piden todo: la API pagina (RUI-10).
 

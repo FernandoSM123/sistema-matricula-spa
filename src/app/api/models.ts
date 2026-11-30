@@ -37,3 +37,16 @@ export type UpdateContactoRequest = Esquemas['UpdateContactoRequest'];
 /** Cuerpo de los errores de la API. Su forma interpretada es `ApiError` (§3.5). */
 export type ProblemDetails = Esquemas['ProblemDetails'];
 export type ValidationProblemDetails = Esquemas['ValidationProblemDetails'];
+
+/** Modalidad de un grupo y día de un bloque de horario (enums, RUI-19). */
+export type Modalidad = Esquemas['Modalidad'];
+export type DiaSemana = Esquemas['DiaSemana'];
+
+/** Un bloque del horario de un grupo. */
+export type HorarioResponse = Esquemas['HorarioResponse'];
+
+/** Un grupo `Abierto` del periodo vigente en la oferta académica (`GET /oferta-academica`, RF-50). */
+export type OfertaAcademicaResponse = Esquemas['OfertaAcademicaResponse'];
+
+/** Un periodo académico (`GET /periodos/vigente`, RF-38). */
+export type PeriodoResponse = Esquemas['PeriodoResponse'];

@@ -9,15 +9,40 @@ import { format } from 'date-fns';
 import { FieldError } from '../../../../shared/forms/field-error/field-error';
 import { groupErrorMatcher } from '../../../../shared/forms/group-error-matcher';
 import { endAfterStart } from '../../../../shared/forms/validators';
+import { ScheduleBlock } from '../../../../shared/formatting/schedule';
+import { SmSchedulePipe } from '../../../../shared/formatting/schedule-pipe';
 
 /** Lo que se enviaría a la API: `'yyyy-MM-dd'` y `'HH:mm:ss'` (§7.2), o una raya si falta. */
 function toApi(value: Date | null | undefined, pattern: string): string {
   return value instanceof Date && !Number.isNaN(value.getTime()) ? `"${format(value, pattern)}"` : '—';
 }
 
+/** Horarios de ejemplo para `smSchedule`: dos días, tres días y dos rangos desordenados. */
+const SCHEDULES: { label: string; blocks: ScheduleBlock[] }[] = [
+  {
+    label: 'Dos días',
+    blocks: [
+      { dia: 'Miercoles', horaInicio: '18:00:00', horaFin: '20:00:00' },
+      { dia: 'Lunes', horaInicio: '18:00:00', horaFin: '20:00:00' },
+    ],
+  },
+  {
+    label: 'Tres días',
+    blocks: ['Lunes', 'Miercoles', 'Viernes'].map((dia) => ({ dia, horaInicio: '07:00:00', horaFin: '09:00:00' })),
+  },
+  {
+    label: 'Dos rangos',
+    blocks: [
+      { dia: 'Sabado', horaInicio: '09:00:00', horaFin: '12:00:00' },
+      { dia: 'Martes', horaInicio: '17:00:00', horaFin: '19:00:00' },
+    ],
+  },
+];
+
 /**
  * Sección 4 del catálogo: `mat-datepicker` y `mat-timepicker` con `AppDateAdapter`, sin pieza
- * propia (§7). Muestra lo que se enviaría a la API y el error de RN-15 en la hora de fin.
+ * propia (§7). Muestra lo que se enviaría a la API y el error de RN-15 en la hora de fin. Debajo, el
+ * horario de un grupo en líneas con `smSchedule` (RUI-17), como lo muestran los listados.
  */
 @Component({
   selector: 'sm-date-time-example',
@@ -37,6 +62,7 @@ function toApi(value: Date | null | undefined, pattern: string): string {
     MatTimepickerInput,
     MatTimepickerToggle,
     ReactiveFormsModule,
+    SmSchedulePipe,
   ],
   template: `
     <form class="grid" [formGroup]="form" novalidate>
@@ -69,6 +95,22 @@ function toApi(value: Date | null | undefined, pattern: string): string {
       </mat-form-field>
     </form>
     <p class="result">Se envía: fecha {{ sent().fecha }} · inicio {{ sent().inicio }} · fin {{ sent().fin }}</p>
+
+    <h3>Horario de un grupo</h3>
+    <dl class="schedules">
+      @for (schedule of schedules; track schedule.label) {
+        <div>
+          <dt>{{ schedule.label }}</dt>
+          <dd>
+            @for (line of schedule.blocks | smSchedule; track $index) {
+              <span class="line"
+                >{{ line.days }}<br /><span class="nowrap">{{ line.hours }}</span></span
+              >
+            }
+          </dd>
+        </div>
+      }
+    </dl>
   `,
   styles: `
     .grid {
@@ -81,9 +123,32 @@ function toApi(value: Date | null | undefined, pattern: string): string {
       margin: var(--sm-space-2) 0 0;
       color: var(--sm-text-secondary);
     }
+    h3 {
+      margin: var(--sm-space-4) 0 var(--sm-space-2);
+      font: var(--mat-sys-title-small);
+    }
+    .schedules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: var(--sm-space-3);
+      margin: 0;
+    }
+    dt {
+      color: var(--sm-text-secondary);
+    }
+    dd {
+      margin: 0;
+    }
+    .line {
+      display: block;
+    }
+    .nowrap {
+      white-space: nowrap;
+    }
   `,
 })
 export class DateTimeExample {
+  protected readonly schedules = SCHEDULES;
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
       fechaInicio: [null as Date | null, Validators.required],

@@ -34,7 +34,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-30: `acceso` completado (11/11 tareas, versión 0.4.0), en la rama `acceso`; el pull request a `main` lo abre el usuario. Las siete vistas se revisaron en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la sesión real de `nucleo` y `sesiones`, y el `429` de COR-02. La del margen de la carga inicial sigue, con 492,77 kB. Siguiente módulo: `oferta`.
 - 2026-11-30: `acceso` integrado a `main` (PR #6). Empieza `oferta`, en la rama `oferta`, con su spec en revisión.
 - 2026-11-30: spec de `oferta` aprobada, con dos decisiones del usuario: la barra del periodo se muestra siempre que haya periodo vigente, y el componente se llama `OfertaList`. Plan y tareas en revisión.
-- 2026-11-30: plan y tareas de `oferta` aprobados (6 tareas).
+- 2026-11-30: plan y tareas de `oferta` aprobados (6 tareas). T1 completada: los clientes de la API (492,77 kB).
 
 ## Módulos
 
@@ -64,7 +64,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
 | `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 11/11 | Completado |
-| `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 0/6 | En implementación |
+| `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 1/6 | En implementación |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |
 | `grupos` | — | — | — | — | Sin empezar |

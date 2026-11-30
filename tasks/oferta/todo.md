@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Formateador de horarios | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. `V-01` con datos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Filtros y paginación en la URL | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -50,6 +50,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas con `HttpTestingController`: la URL y los parámetros de `listResource` (sin los vacíos), y que cambiar los filtros vuelve a pedir; `vigenteResource` con su URL.
   - Con la API en marcha (supuesto 1): `GET /api/v1/oferta-academica?search=…&modalidad=Presencial&page=1&pageSize=10` filtra y pagina igual que con mayúscula inicial. Si no, se detiene y se pregunta.
 - Files: `src/app/api/models.ts`, `oferta-api.ts` (+ `.spec.ts`), `periodos-api.ts` (+ `.spec.ts`), `src/testing/oferta.ts`
+- **Resultado (2026-11-30):**
+  - Los alias, `OfertaApi.listResource()` con `OfertaFilters` y `PeriodosApi.vigenteResource()`, como en la lista. Datos de prueba en `src/testing/oferta.ts`: `PERIODO_VIGENTE`, tres grupos (con cupo y dos días en el mismo rango; sin aula y sin cupo; con rangos distintos y desordenados) y `OFERTA_PAGE`.
+  - `pnpm api:types` no trajo cambios: el contrato de la oferta y del periodo es el que ya estaba en `schema.d.ts`.
+  - **Supuesto 1, comprobado con la API en marcha:** `modalidad`, `search`, `page` y `pageSize` en minúscula filtran y paginan igual que con mayúscula inicial. La búsqueda encuentra por código (`adm`), nombre (`proyectos`) y NRC (`39390`), sin distinguir mayúsculas.
+  - **Supuesto 3, confirmado:** `modalidad=Foo` responde `400` con el error en `Modalidad`; en cambio, `page=0` y `pageSize=101` no fallan (la API los corrige). La normalización de T3 evita el `400`.
+  - Datos de `datos-prueba`: el periodo vigente es `2026-T4` (matrícula del 16/11/2026 al 06/12/2026), con dos grupos abiertos de ADM-101: el 39390 presencial y sin cupo (0 de 7), y el 75208 híbrido (11 de 19) con dos rangos distintos (martes y sábado). Sirven para "Sin cupo" y los horarios; la paginación se prueba a mano con `pageSize=10` o menos, desde la dirección.
+  - Build: la carga inicial sigue en 492,77 kB (los clientes todavía no los usa ninguna vista).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (56 archivos, 515 pruebas) y `pnpm build` en verde.
 
 ### T2. Formateador de horarios
 - Acceptance:

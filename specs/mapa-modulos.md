@@ -32,6 +32,9 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-27: spec de `acceso` aprobada, con tres decisiones del usuario: "Editar mis datos" del administrador en `V-06` llega con `personas` (anotado en la decisión 2), los nombres de los componentes, y `V-06` vuelve a pedir `GET /me` después de `V-08`. Plan y tareas en revisión.
 - 2026-11-27: plan y tareas de `acceso` aprobados (11 tareas). T1 completada: los clientes de la API; la consulta de `GET /me` va en `ProfileApi` para que `httpResource` no entre en la carga inicial (490,86 kB). T2 completada: las rutas de las áreas `acceso` y `cuenta` y la vuelta después del login (491,69 kB). T3 completada: `V-02` Inicio de sesión (492,08 kB). T4 completada: `V-03` Cambio obligatorio. T5 completada: `V-04` Olvido de contraseña. T6 completada: `V-05` Registro de estudiante. T7 completada: `V-06` Mi perfil; `ProfileApi` se une a `MeApi` (492,98 kB). T8 completada: `V-07` Cambiar contraseña. T9 completada: `V-08` Datos de contacto. T10 completada: las verificaciones con una sesión real, sin correcciones; el `404` de un registro pasa a `catalogos`.
 - 2026-11-30: `acceso` completado (11/11 tareas, versión 0.4.0), en la rama `acceso`; el pull request a `main` lo abre el usuario. Las siete vistas se revisaron en Chrome, Edge y Brave. Se quitan las verificaciones cumplidas: la sesión real de `nucleo` y `sesiones`, y el `429` de COR-02. La del margen de la carga inicial sigue, con 492,77 kB. Siguiente módulo: `oferta`.
+- 2026-11-30: `acceso` integrado a `main` (PR #6). Empieza `oferta`, en la rama `oferta`, con su spec en revisión.
+- 2026-11-30: spec de `oferta` aprobada, con dos decisiones del usuario: la barra del periodo se muestra siempre que haya periodo vigente, y el componente se llama `OfertaList`. Plan y tareas en revisión.
+- 2026-11-30: plan y tareas de `oferta` aprobados (6 tareas).
 
 ## Módulos
 
@@ -61,7 +64,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `nucleo` | [Aprobada](SPEC-nucleo.md) | [Aprobado](../tasks/nucleo/plan.md) | [Aprobadas](../tasks/nucleo/todo.md) | 7/7 | Completado |
 | `componentes` | [Aprobada](SPEC-componentes.md) | [Aprobado](../tasks/componentes/plan.md) | [Aprobadas](../tasks/componentes/todo.md) | 10/10 | Completado |
 | `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 11/11 | Completado |
-| `oferta` | — | — | — | — | Sin empezar |
+| `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 0/6 | En implementación |
 | `catalogos` | — | — | — | — | Sin empezar |
 | `personas` | — | — | — | — | Sin empezar |
 | `grupos` | — | — | — | — | Sin empezar |

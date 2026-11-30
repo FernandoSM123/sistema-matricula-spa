@@ -1,0 +1,111 @@
+# Tareas: oferta
+
+Módulo `oferta` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-oferta.md`](../../specs/SPEC-oferta.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-11-30)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada;
+- un solo commit en la rama `oferta`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Formateador de horarios | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-01` con datos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Filtros y paginación en la URL | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Acciones del visitante y aviso "Cerró sesión" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `componentes` | El router todavía no tiene `withComponentInputBinding()`, que §3.4 pide para que los listados reciban sus parámetros de la URL como `input()`. Se agrega con la primera vista de listado (`V-01`) | T3 |
+| `componentes` | La carga inicial quedó en 492,77 kB al cerrar `acceso`, a 7,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 500 kB, se decide antes de seguir | Cada tarea; T6 |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `api/models.ts`: alias de `OfertaAcademicaResponse`, `HorarioResponse`, `PeriodoResponse`, `Modalidad` y `DiaSemana`.
+  - `api/oferta-api.ts`: `OfertaFilters` (`page`, `pageSize`, `search`, `modalidad`) y `OfertaApi.listResource(filters)`, un `httpResource<Page<OfertaAcademicaResponse>>` de `GET /oferta-academica` con `toParams()`.
+  - `api/periodos-api.ts`: `PeriodosApi.vigenteResource()`, un `httpResource<PeriodoResponse>` de `GET /periodos/vigente`. El comentario de la clase dice que `catalogos` agrega el resto.
+  - `src/testing/`: una página de oferta de ejemplo (con aula y sin aula, con cupo y sin cupo, con horarios de dos días en el mismo rango y con rangos distintos) y un `PeriodoResponse` vigente.
+- Verify:
+  - Pruebas con `HttpTestingController`: la URL y los parámetros de `listResource` (sin los vacíos), y que cambiar los filtros vuelve a pedir; `vigenteResource` con su URL.
+  - Con la API en marcha (supuesto 1): `GET /api/v1/oferta-academica?search=…&modalidad=Presencial&page=1&pageSize=10` filtra y pagina igual que con mayúscula inicial. Si no, se detiene y se pregunta.
+- Files: `src/app/api/models.ts`, `oferta-api.ts` (+ `.spec.ts`), `periodos-api.ts` (+ `.spec.ts`), `src/testing/oferta.ts`
+
+### T2. Formateador de horarios
+- Acceptance:
+  - `shared/formatting/formatters.ts`: `formatSchedule(horarios): ScheduleLine[]`, con `ScheduleLine = { days: string; hours: string }`. Ordena por día (lunes a domingo) y hora de inicio; une los días con el mismo inicio y fin con `Intl.ListFormat('es-CR', { type: 'conjunction' })`, con el primero en mayúscula y los demás en minúscula ("Lunes y miércoles"); las horas con `formatTime` ("6:00 p. m. – 8:00 p. m."). Lista vacía o `null`: `[]`.
+  - `shared/formatting/schedule-pipe.ts`: `smSchedule`, que devuelve las líneas para la plantilla.
+  - Catálogo de componentes: el ejemplo, en la sección de formatos (`date-time-example.ts`), con un grupo de dos días, uno de tres días y uno con dos rangos.
+- Verify:
+  - Pruebas primero: dos días con el mismo rango; tres días; dos rangos distintos en dos líneas; desordenados desde la API; mediodía y medianoche (RUI-17); lista vacía.
+  - A mano: el ejemplo en `/componentes`.
+- Files: `src/app/shared/formatting/formatters.ts`, `formatters.spec.ts`, `schedule-pipe.ts`, `pipes.spec.ts`, `src/app/core/pages/component-catalog/examples/date-time-example.ts`
+
+### T3. `V-01` con datos
+- Acceptance:
+  - `app.config.ts`: `provideRouter(routes, withComponentInputBinding())`. Antes, revisar que ningún componente de ruta actual tenga un `input()` que choque con un parámetro de su dirección.
+  - `app.routes.ts`: `{ path: 'oferta', loadChildren: () => import('./features/oferta/oferta.routes') }`, antes de `**`.
+  - `features/oferta/oferta.routes.ts`: la ruta raíz con `provideMaterialDefaults()` y `V-01` en `''`, sin guardas, con el título "Oferta académica · Sistema de Matrícula".
+  - `features/oferta/oferta-list/oferta-params.ts`: `toOfertaFilters(raw)` y `toQueryParams(filters)` (plan, "Los parámetros del listado").
+  - `OfertaList`:
+    - `input()` de `search`, `modalidad`, `page` y `pageSize`; los filtros con `toOfertaFilters`, y los dos recursos.
+    - Encabezado con el título y el subtítulo del wireframe.
+    - Barra del periodo: nombre y "Matrícula del … al …" con `smDate`, solo con el periodo cargado (supuesto 2, decisión 1).
+    - `ContentState` con `PaginatedList` y las columnas de la spec (Curso principal, NRC, Profesor, Modalidad, Aula, Horario con `smSchedule`, Cupos disponibles con "Sin cupo"), sin `rowLink`. Vacío: "No hay oferta disponible en este momento." `pageChange` todavía no navega (T4).
+- Verify:
+  - Pruebas primero de `oferta-params.ts`: la normalización y los `queryParams` sin los valores por defecto.
+  - Pruebas de `OfertaList`: una fila completa; "—" sin aula y sin horario; "Sin cupo"; la barra con el periodo y sin ella con `404`; la barra con el periodo y la lista vacía (decisión 1); el mensaje de vacío; los parámetros de la URL llegan al recurso.
+  - Prueba de la ruta: `/oferta` sin guardas y con su título.
+  - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
+  - A mano, con la API: la oferta real como visitante y con sesión, en escritorio y a 360 px (tarjetas); `/oferta?page=abc&modalidad=x` no muestra un error. Anotar qué periodo es el vigente en `datos-prueba`.
+- Files: `src/app/app.config.ts`, `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/oferta/oferta.routes.ts`, `oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`), `oferta-list/oferta-params.ts` (+ `.spec.ts`)
+
+### T4. Filtros y paginación en la URL
+- Acceptance:
+  - `FilterBar` con `search`, el placeholder "Curso, código o NRC" y `filtered` cuando hay búsqueda o modalidad.
+  - Un `mat-select` de modalidad proyectado: "Todas" y las tres modalidades con `toLabel('modalidad', …)`; se aplica al cambiar.
+  - Buscar y cambiar la modalidad navegan con `page=1`; `pageChange` navega con la página y el tamaño, conservando los filtros; "Limpiar filtros" (de `FilterBar` y de `ContentState`) quita `search` y `modalidad`.
+  - `ContentState` con `filtered`: el vacío con filtros.
+- Verify:
+  - Pruebas: cada navegación con sus `queryParams` (buscar, modalidad, página, tamaño, limpiar), el campo de búsqueda y el selector muestran lo que trae la URL, el vacío con filtros.
+  - A mano, con la API: buscar por nombre, código y NRC; filtrar por modalidad; cambiar de página y de tamaño (con `pageSize=10`, si hay pocos grupos); recargar y volver atrás conservan el estado; Enter en la búsqueda; con el teclado.
+- Files: `src/app/features/oferta/oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`)
+
+### T5. Acciones del visitante y aviso "Cerró sesión"
+- Acceptance:
+  - Visitante: "Iniciar sesión" (principal) y "Registrarse" en el encabezado, y la columna de acciones con "Inicie sesión para matricular" en cada grupo, que lleva a `/iniciar-sesion?volver=<la oferta con sus filtros>` (sin `aviso`). Con sesión, ni las acciones ni la columna (plan, "La columna de acciones del visitante").
+  - `input()` de `aviso`: con `sesion-cerrada`, un `Banner` arriba: "Cerró sesión. La sesión se cerró en todos sus dispositivos.", con "Cerrar", que navega sin `aviso` y con `replaceUrl` (supuesto 5).
+- Verify:
+  - Pruebas: las acciones y la columna del visitante; sin ellas con cada rol; el `volver` con los filtros y sin `aviso`; el `Banner` y su cierre; aplicar un filtro quita el aviso.
+  - A mano, con la API: "Inicie sesión para matricular" desde una oferta filtrada lleva a `V-02` y, al iniciar sesión como estudiante, vuelve a la oferta filtrada; cerrar sesión desde el menú de la cuenta muestra el aviso, y "Cerrar" lo quita sin que vuelva al recargar ni al volver atrás.
+- Files: `src/app/features/oferta/oferta-list/oferta-list.{ts,html,scss}` (+ `.spec.ts`)
+
+### T6. Cierre
+- Acceptance:
+  - Versión `0.5.0` en `package.json` (§11.3).
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit`, con la carga inicial anotada.
+  - Revisión de `V-01` contra `publico/V-01-oferta.html` con los cuatro roles y los seis estados, en escritorio y a 360 px.
+  - Los 9 criterios de éxito de la spec, con su resultado.
+  - Documentos: la nota del estado "Sin oferta" del wireframe (decisión 1); en el mapa, quitar la verificación de `withComponentInputBinding()` y actualizar la de la carga inicial; spec, plan y tareas al día.
+- Verify: el comando de cierre en verde y la revisión manual.
+- Files: `package.json`, `docs/wireframes/publico/V-01-oferta.html`, `specs/SPEC-oferta.md`, `specs/mapa-modulos.md`, `tasks/oferta/*`

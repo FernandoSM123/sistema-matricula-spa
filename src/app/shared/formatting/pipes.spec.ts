@@ -5,6 +5,7 @@ import { SmDatePipe } from './date-pipe';
 import { SmTimePipe } from './time-pipe';
 import { SmCurrencyPipe } from './currency-pipe';
 import { SmNumberPipe } from './number-pipe';
+import { SmSchedulePipe } from './schedule-pipe';
 
 // Los pipes solo delegan en los formateadores, que tienen sus propias pruebas.
 describe('pipes de formatos', () => {
@@ -35,5 +36,11 @@ describe('pipes de formatos', () => {
   it('smLabel', () => {
     expect(new SmLabelPipe().transform('EnCurso', 'estadoGrupo')).toBe('En curso');
     expect(new SmLabelPipe().transform(undefined, 'estadoGrupo')).toBe('');
+  });
+
+  it('smSchedule', () => {
+    const lines = new SmSchedulePipe().transform([{ dia: 'Martes', horaInicio: '17:00:00', horaFin: '19:00:00' }]);
+    expect(lines.map((l) => `${l.days} ${normalizeWhitespace(l.hours)}`)).toEqual(['Martes 5:00 p. m. – 7:00 p. m.']);
+    expect(new SmSchedulePipe().transform(null)).toEqual([]);
   });
 });

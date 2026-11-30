@@ -4,12 +4,12 @@ Módulo `oferta` del [mapa de módulos](mapa-modulos.md). Depende de `componente
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 1/6 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 2/6 tareas completadas |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `oferta`.
 - 2026-11-30: v1 aprobada por el usuario, que resuelve las dos preguntas abiertas: la barra del periodo se muestra siempre que haya periodo vigente (decisión 1) y el componente se llama `OfertaList` (decisión 2). Plan y tareas en revisión.
-- 2026-11-30: plan y tareas aprobados (6 tareas). T1 completada: los clientes de la API; la API acepta los parámetros en minúscula (supuesto 1) y responde `400` con una modalidad desconocida (supuesto 3).
+- 2026-11-30: plan y tareas aprobados (6 tareas). T1 completada: los clientes de la API; la API acepta los parámetros en minúscula (supuesto 1) y responde `400` con una modalidad desconocida (supuesto 3). T2 completada: `formatSchedule` y `smSchedule`, en su propio archivo para no entrar en la carga inicial.
 
 ## Objetivo
 
@@ -41,7 +41,7 @@ Construir `V-01` Oferta académica (RFF-07): la página de inicio del visitante 
      - Sin enlace por fila: la oferta no tiene detalle para el visitante, y `V-30` llega con `grupos` (fuera de alcance).
    - **Estados** (RUI-13): cargando, error con "Reintentar", vacío con filtros ("No hay resultados para los filtros aplicados" y "Limpiar filtros", lo da `ContentState`) y vacío sin filtros: "No hay oferta disponible en este momento." (proyectado con `smEmpty`).
    - **Aviso "Cerró sesión"** (RFF-04): con `aviso=sesion-cerrada`, un `Banner` arriba: "Cerró sesión. La sesión se cerró en todos sus dispositivos.", con "Cerrar", que quita `aviso` de la dirección con `replaceUrl` (supuesto 5).
-5. **Formateador de horarios** en `shared/formatting` (`formatSchedule(horarios)`, función pura, y su pipe `smSchedule` si la plantilla lo necesita): ordena por día (lunes a domingo) y hora, agrupa los días con el mismo rango y los une con `Intl.ListFormat` (`es-CR`). Lo reutilizan `grupos` (`V-22`, `V-30`) y `matricula`. Se agrega su ejemplo al catálogo de componentes (decisión 7 del mapa).
+5. **Formateador de horarios** en `shared/formatting/schedule.ts` (`formatSchedule(horarios)`, función pura, y su pipe `smSchedule`; en su propio archivo para no entrar en la carga inicial, T2): ordena por día (lunes a domingo) y hora, agrupa los días con el mismo rango y los une con `Intl.ListFormat` (`es-CR`). Lo reutilizan `grupos` (`V-22`, `V-30`) y `matricula`. Se agrega su ejemplo al catálogo de componentes (decisión 7 del mapa).
 6. **Cierre:**
    - La carga inicial sigue en 500 kB o menos, y el área `oferta` no entra en ella (verificación heredada).
    - Revisión manual contra `publico/V-01-oferta.html` con los cuatro roles y los seis estados del wireframe.
@@ -82,8 +82,8 @@ src/app/
     periodos-api.ts            nuevo: vigenteResource
     models.ts                  + los alias de la oferta y el periodo
   shared/formatting/
-    formatters.ts              + formatSchedule
-    schedule-pipe.ts           smSchedule (si la plantilla lo necesita)
+    schedule.ts                formatSchedule (no en formatters.ts, que está en la carga inicial)
+    schedule-pipe.ts           smSchedule
   core/pages/component-catalog/examples/
                                + el ejemplo de formatSchedule
   features/

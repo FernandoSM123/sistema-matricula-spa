@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Formateador de horarios | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Formateador de horarios | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-01` con datos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Filtros y paginación en la URL | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Acciones del visitante y aviso "Cerró sesión" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -61,13 +61,21 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 
 ### T2. Formateador de horarios
 - Acceptance:
-  - `shared/formatting/formatters.ts`: `formatSchedule(horarios): ScheduleLine[]`, con `ScheduleLine = { days: string; hours: string }`. Ordena por día (lunes a domingo) y hora de inicio; une los días con el mismo inicio y fin con `Intl.ListFormat('es-CR', { type: 'conjunction' })`, con el primero en mayúscula y los demás en minúscula ("Lunes y miércoles"); las horas con `formatTime` ("6:00 p. m. – 8:00 p. m."). Lista vacía o `null`: `[]`.
+  - `shared/formatting/schedule.ts`: `formatSchedule(horarios): ScheduleLine[]`, con `ScheduleLine = { days: string; hours: string }`. Ordena por día (lunes a domingo) y hora de inicio; une los días con el mismo inicio y fin con `Intl.ListFormat('es-CR', { type: 'conjunction' })`, con el primero en mayúscula y los demás en minúscula ("Lunes y miércoles"); las horas con `formatTime` ("6:00 p. m. – 8:00 p. m."). Lista vacía o `null`: `[]`.
   - `shared/formatting/schedule-pipe.ts`: `smSchedule`, que devuelve las líneas para la plantilla.
   - Catálogo de componentes: el ejemplo, en la sección de formatos (`date-time-example.ts`), con un grupo de dos días, uno de tres días y uno con dos rangos.
 - Verify:
   - Pruebas primero: dos días con el mismo rango; tres días; dos rangos distintos en dos líneas; desordenados desde la API; mediodía y medianoche (RUI-17); lista vacía.
   - A mano: el ejemplo en `/componentes`.
 - Files: `src/app/shared/formatting/formatters.ts`, `formatters.spec.ts`, `schedule-pipe.ts`, `pipes.spec.ts`, `src/app/core/pages/component-catalog/examples/date-time-example.ts`
+- **Resultado (2026-11-30):**
+  - `formatSchedule(blocks)` y los tipos `ScheduleBlock` (estructural: sirve para `HorarioResponse` y `BloqueHorarioResponse`, sin importar de `api/`) y `ScheduleLine`, con el pipe `smSchedule`. Las horas se separan con " – ".
+  - **En `shared/formatting/schedule.ts`, no en `formatters.ts`.** Dentro de `formatters.ts`, la carga inicial pasaba de 492,77 kB a 493,58 kB: el build reparte módulos enteros, y `formatters.ts` ya está en la carga inicial (lo usa el `AppDateAdapter`), así que `formatSchedule` y las etiquetas entraban con él aunque solo los use el área. Crear el `Intl.ListFormat` al primer uso no bastaba. En su propio archivo, solo lo descargan las áreas. Se anota en §8.3 de la arquitectura.
+  - Pruebas en `schedule.spec.ts` (escritas primero, fallaron sin la implementación): dos días, tres días, rangos distintos, el mismo día con dos rangos, mediodía y medianoche, la lista vacía y un día desconocido. Y la del pipe en `pipes.spec.ts`.
+  - Catálogo: en la sección "Selectores de fecha y hora", el bloque "Horario de un grupo" con tres ejemplos (dos días, tres días, dos rangos).
+  - Build: la carga inicial pasa de 492,77 kB a 492,78 kB.
+  - Verificación a mano del usuario: los tres ejemplos en `/componentes`, en escritorio y a 360 px.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (57 archivos, 523 pruebas) y `pnpm build` en verde.
 
 ### T3. `V-01` con datos
 - Acceptance:

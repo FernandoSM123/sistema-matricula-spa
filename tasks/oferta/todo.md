@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. `V-01` con datos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Filtros y paginación en la URL | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Acciones del visitante y aviso "Cerró sesión" | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T6. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -148,3 +148,19 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Documentos: la nota del estado "Sin oferta" del wireframe (decisión 1); en el mapa, quitar la verificación de `withComponentInputBinding()` y actualizar la de la carga inicial; spec, plan y tareas al día.
 - Verify: el comando de cierre en verde y la revisión manual.
 - Files: `package.json`, `docs/wireframes/publico/V-01-oferta.html`, `specs/SPEC-oferta.md`, `specs/mapa-modulos.md`, `tasks/oferta/*`
+- **Resultado (2026-11-30):**
+  - Versión `0.5.0`.
+  - Revisión final del usuario, con la API: `V-01` con el profesor y el administrador (la misma vista, sin acciones), el error sin conexión con "Reintentar" y la carga con la red lenta.
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` en verde: 59 archivos, 574 pruebas. La carga inicial queda en 496,62 kB (126,00 kB comprimida), a 3,4 kB de la meta; ningún archivo de `features/oferta` ni `shared/formatting/schedule.ts` entra en ella (revisado con `--stats-json`), y `V-01` va en un chunk diferido.
+  - `pnpm audit`: 1 hallazgo moderado, el mismo que aceptaron `fundacion`, `componentes` y `acceso` (`minimatch` por typescript-eslint, GHSA-g3hv-75wg-m249, solo de desarrollo). Ninguno alto ni crítico.
+  - Documentos: la nota del estado "Sin oferta" del wireframe (decisión 1). En el mapa, se quita la verificación heredada de `withComponentInputBinding()` (cumplida en T3), se actualiza la de la carga inicial y se corrige el avance del encabezado, que seguía en 2/10.
+  - **Criterios de éxito de la spec:**
+    1. ✅ `/oferta` muestra `V-01` en el área diferida `oferta`, sin guardas, sin sesión y con cada rol (pruebas de la ruta; a mano en T3).
+    2. ✅ El comando de cierre en verde; la carga inicial en 496,62 kB, sin el área `oferta`.
+    3. ✅ Las pruebas de la estrategia: clientes (T1), `formatSchedule` (T2), parámetros, vista y ruta (T3 a T5).
+    4. ✅ Con la API, la oferta de `2026-T4` con las columnas de RFF-07 y la barra del periodo (T3). Sin periodo vigente, el mensaje y sin la barra: con pruebas unitarias, porque `datos-prueba` siempre tiene un periodo vigente.
+    5. ✅ Búsqueda, modalidad y página en la URL, según RUI-11, al recargar y al volver atrás (T4).
+    6. ✅ "Inicie sesión para matricular" vuelve a la oferta filtrada; el aviso "Cerró sesión" después del cierre (T5).
+    7. ✅ Escritorio, 360 px y teclado (T3 a T5).
+    8. ✅ `pnpm audit` sin altos ni críticos; el moderado, anotado.
+    9. ✅ Versión `0.5.0`, y el mapa sin la verificación de `withComponentInputBinding()`.

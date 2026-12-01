@@ -1,0 +1,106 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/aulas">Aulas</a>
+      <span aria-current="page">{{ editing() ? 'Editar' : 'Registrar' }}</span>
+    </nav>
+    <h1>{{ editing() ? 'Editar aula' : 'Registrar aula' }}</h1>
+  </header>
+
+  @if (!editing()) {
+    <ng-container [ngTemplateOutlet]="formTemplate" />
+  } @else if (aulaId() === null) {
+    <div class="state">
+      <p class="title">El aula que busca no existe.</p>
+      <a mat-stroked-button routerLink="/aulas">Ir a Aulas</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="aula" loadingLabel="Cargando el aula">
+      <div smNotFound class="not-found">
+        <p class="title">El aula que busca no existe.</p>
+        <a mat-stroked-button routerLink="/aulas">Ir a Aulas</a>
+      </div>
+      <ng-template [smContent]="aula">
+        <ng-container [ngTemplateOutlet]="formTemplate" />
+      </ng-template>
+    </sm-content-state>
+  }
+</div>
+
+<ng-template #formTemplate>
+  <div class="content">
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()">
+      @if (inactiveId(); as inactiveId) {
+        <button
+          errorActions
+          mat-stroked-button
+          type="button"
+          [disabled]="reactivating()"
+          (click)="reactivate(inactiveId)"
+        >
+          {{ reactivating() ? 'Reactivando…' : 'Reactivar aula' }}
+        </button>
+      }
+    </sm-action-error>
+    @if (inactiveId() !== null) {
+      <p class="note">
+        Al reactivarla se recuperan sus datos anteriores, no los de este formulario. Después puede editarlos.
+      </p>
+    }
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors
+        [messages]="formErrors()"
+        [heading]="editing() ? 'No se pudieron guardar los cambios.' : 'No se pudo registrar el aula.'"
+      />
+      <p class="required-note">Los campos con * son obligatorios.</p>
+
+      <fieldset>
+        <legend>Datos del aula</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Código</mat-label>
+            <input
+              #codigo
+              matInput
+              formControlName="codigo"
+              autocomplete="off"
+              placeholder="A-101"
+              required
+              (input)="uppercase(form.controls.codigo, codigo)"
+            />
+            <mat-hint>Se guarda en mayúsculas.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.codigo" field="el código" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Capacidad</mat-label>
+            <input matInput type="number" inputmode="numeric" min="1" step="1" formControlName="capacidad" required />
+            <mat-hint>Cantidad de estudiantes. No puede ser menor que el cupo de los grupos del aula.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.capacidad" field="la capacidad" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full">
+            <mat-label>Ubicación</mat-label>
+            <input matInput formControlName="ubicacion" autocomplete="off" />
+            <mat-hint>Opcional, hasta {{ limits.ubicacion }} caracteres.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.ubicacion" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button [routerLink]="cancelLink()">Cancelar</a>
+        @if (editing()) {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+            Guardar cambios
+          </sm-submit-button>
+        } @else {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+            Registrar aula
+          </sm-submit-button>
+        }
+      </div>
+    </form>
+  </div>
+</ng-template>

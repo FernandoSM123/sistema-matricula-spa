@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `V-21` formulario de curso | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-25` Aulas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-27` detalle de aula | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. `V-26` formulario de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-26` formulario de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-23` Periodos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-24` formulario de periodo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -218,6 +218,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `AulaForm`: las de `V-21` que aplican y `409 RN-09`.
   - A mano, con la API, contra `admin/V-26-aula-form.html`: registrar, editar, código repetido, aula inactiva con "Reactivar", capacidad menor que el cupo de un grupo (`RN-09`); escritorio y 360 px. **Punto de verificación:** el ciclo completo de un aula.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-form/aula-form.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `AulaForm` con las rutas `/aulas/nueva` y `/aulas/:id/editar` (`rolGuard('Administrador')`, `unsavedChangesGuard`, "Registrar aula" y "Editar aula"), con el patrón de `V-21`: `uppercase` en el código, la capacidad con `integer` y `greaterThan(0)` (los validadores de T5) y la ayuda del wireframe, y la ubicación vacía como `null`. El título de la edición es "Editar aula", como "Editar curso" en `V-21`, sin el código que muestra el wireframe.
+  - `409 RN-39` con "Reactivar aula" (`data.aulaId`) y la aclaración en femenino; `409 RN-13` y `409 RN-09` con el `detail` arriba, sin tocar lo escrito.
+  - Pruebas: `AulaForm` (14) y las rutas, ahora comunes a los cuatro formularios (administrador, `/sin-permiso` y `unsavedChangesGuard`).
+  - Build: la carga inicial sigue en 496,81 kB; `aula-form` va en su propio chunk (10,30 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (74 archivos, 804 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `admin/V-26-aula-form.html`: el ciclo completo de un aula, `RN-13`, `RN-39` con "Reactivar", `RN-09`, la validación, salir con cambios, `/sin-permiso` y 360 px.
 
 ### T9. `V-23` Periodos
 - Acceptance:

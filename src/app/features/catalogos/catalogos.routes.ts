@@ -50,6 +50,21 @@ export default [
         canActivate: [rolGuard('Administrador', 'Profesor')],
         loadComponent: () => import('./aula-list/aula-list').then((m) => m.AulaList),
       },
+      // Antes de `aulas/:id`, para que "nueva" no se lea como un id.
+      {
+        path: 'aulas/nueva',
+        title: `Registrar aula · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./aula-form/aula-form').then((m) => m.AulaForm),
+      },
+      {
+        path: 'aulas/:id/editar',
+        title: `Editar aula · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./aula-form/aula-form').then((m) => m.AulaForm),
+      },
       {
         path: 'aulas/:id',
         title: `Detalle de aula · ${APP_NAME}`,

@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Área y `V-20` Cursos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. `V-22` datos y acciones | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `V-22` datos y acciones | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-22` sección "Grupos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-21` formulario de curso | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-25` Aulas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -112,6 +112,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `CursoDetail`: los datos y "—"; acciones según rol y estado; cada acción con éxito; `409 RN-34` con la alternativa; `409 RN-37` con "Ver sus grupos"; `404` e id inválido sin petición.
   - A mano, con la API, contra `compartidas/V-22-curso.html`: los estados activo, inactivo, reactivado, rechazos, cargando, no existe y error; escritorio y 360 px. **Verificación heredada de `nucleo`:** `/cursos/999999` con sesión muestra "no existe" con el enlace a Cursos.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `route-id.ts` (+ `.spec.ts`), `curso-detail/curso-detail.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `toId` con las pruebas primero (fallaron sin la implementación): solo dígitos sin cero inicial y hasta `int32`; `abc`, `0`, `-1`, `1.5`, `1e3` y `2147483648` dan `null`.
+  - `CursoDetail` con la ruta `/cursos/:id` (`authGuard`, "Detalle de curso · Sistema de Matrícula"). Con un id inválido muestra el "no existe" sin `ContentState` y sin pedir nada.
+  - Las acciones del encabezado llevan un `@if` por elemento: `ng-content` solo proyecta en su `select` un bloque de control con una sola raíz, y con un `@if` que envolvía todas las acciones no se veía ninguna (lo detectó la prueba).
+  - "Desactivar en su lugar" (`RN-34`) cierra la reforzada y abre la confirmación de desactivar, como el wireframe. "Ver sus grupos" (`RN-37`) cierra la ventana, quita `estado` de la dirección, va a `#grupos` y le pasa el foco (que también la desplaza; jsdom no tiene `scrollIntoView` y no hace falta).
+  - "Eliminar" en el tono de error (`--sm-error-text`), como el botón de la confirmación reforzada.
+  - Pruebas: `toId` (13), `CursoDetail` (16) y las rutas (`/cursos/:id` con sesión y su título, y sin sesión).
+  - Build: la carga inicial sigue en 496,84 kB; `curso-detail` va en su propio chunk (7,99 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (66 archivos, 676 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `compartidas/V-22-curso.html`: acciones según rol y estado, desactivar y reactivar, los rechazos, escritorio y 360 px. **Verificación heredada de `nucleo` cumplida:** `/cursos/999999` con sesión muestra "El curso que busca no existe." con "Ir a Cursos".
 
 ### T4. `V-22` sección "Grupos"
 - Acceptance:

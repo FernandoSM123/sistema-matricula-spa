@@ -21,6 +21,12 @@ export default [
         canActivate: [authGuard],
         loadComponent: () => import('./curso-list/curso-list').then((m) => m.CursoList),
       },
+      {
+        path: 'cursos/:id',
+        title: `Detalle de curso · ${APP_NAME}`,
+        canActivate: [authGuard],
+        loadComponent: () => import('./curso-detail/curso-detail').then((m) => m.CursoDetail),
+      },
     ],
   },
 ] satisfies Routes;

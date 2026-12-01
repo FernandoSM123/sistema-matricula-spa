@@ -160,6 +160,14 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect(await go('/cursos?nivel=Basico')).toEqual({ url: '/cursos?nivel=Basico', heading: 'Cursos' });
       expect(TestBed.inject(Title).getTitle()).toBe('Cursos · Sistema de Matrícula');
     });
+    it('/cursos/:id con sesión muestra V-22, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Estudiante');
+      expect(await go('/cursos/abc')).toEqual({ url: '/cursos/abc', heading: '' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de curso · Sistema de Matrícula');
+    });
+    it('/cursos/:id sin sesión lleva al inicio de sesión (authGuard)', async () => {
+      expect((await go('/cursos/11')).url).toBe('/iniciar-sesion?volver=%2Fcursos%2F11');
+    });
     it('/cursos sin sesión lleva al inicio de sesión (authGuard)', async () => {
       expect((await go('/cursos')).url).toBe('/iniciar-sesion?volver=%2Fcursos');
     });

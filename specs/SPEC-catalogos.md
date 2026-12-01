@@ -4,7 +4,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 2/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 3/11 tareas completadas |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `catalogos`. Encuentra la brecha B-08 (los grupos de un curso no traen sus horarios), anotada en `docs/requerimientos.md` §8 (pregunta abierta 1).
@@ -12,6 +12,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 - 2026-11-30: B-08 resuelta en la API con [COR-05](../../sistema-matricula-api/correcciones/COR-05-horarios-listados-grupos.md): `GrupoResponse` trae `horarios`. La sección "Grupos" de `V-22` ya no está bloqueada; los tipos se regeneran en T1.
 - 2026-11-30: plan y tareas aprobados (11 tareas). T1 completada: los tipos con los horarios de COR-05 y los clientes de cursos, aulas y periodos; la API acepta sus parámetros en minúscula.
 - 2026-11-30: T2 completada: los parámetros comunes de los listados (`list-query.ts`, que también usa `V-01`), el área `catalogos` y `V-20` Cursos; la celda principal es el Nombre, como el wireframe.
+- 2026-11-30: T3 completada: `V-22` con los datos y las acciones del administrador (`toId` para el `:id`); cumple la verificación heredada del `404` de `nucleo`.
 
 ## Objetivo
 

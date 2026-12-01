@@ -13,11 +13,12 @@ import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { toId } from '../route-id';
+import { CursoGrupos } from './curso-grupos/curso-grupos';
 
 /**
  * `V-22` Detalle de curso (RFF-20), para todos con sesión. El administrador ve además la etiqueta
- * de estado y las acciones: Editar, Desactivar o Reactivar, y Eliminar (RUI-07). La sección
- * "Grupos" llega en T4; "Ver historial de cambios", con `sistema`.
+ * de estado y las acciones: Editar, Desactivar o Reactivar, y Eliminar (RUI-07). Debajo, la
+ * sección "Grupos" (`CursoGrupos`). "Ver historial de cambios" llega con `sistema`.
  */
 @Component({
   selector: 'sm-curso-detail',
@@ -25,6 +26,7 @@ import { toId } from '../route-id';
   imports: [
     ContentState,
     ContentTemplate,
+    CursoGrupos,
     DetailHeader,
     MatAnchor,
     MatButton,
@@ -46,6 +48,11 @@ export class CursoDetail {
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
+  // Los filtros de la sección "Grupos", que los normaliza (RUI-11).
+  readonly periodoId = input<string>();
+  readonly estado = input<string>();
+  readonly page = input<string>();
+  readonly pageSize = input<string>();
 
   protected readonly cursoId = computed(() => toId(this.id()));
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');

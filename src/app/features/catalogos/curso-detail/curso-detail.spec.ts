@@ -7,7 +7,13 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Component } from '@angular/core';
-import { CURSO_ACTIVO, CURSO_INACTIVO } from '../../../../testing/catalogos';
+import {
+  CURSO_ACTIVO,
+  CURSO_INACTIVO,
+  GRUPOS_CURSO_PAGE,
+  PERIODOS_PAGE,
+  PERIODO_VIGENTE,
+} from '../../../../testing/catalogos';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -56,6 +62,8 @@ describe('CursoDetail (V-22, RFF-20)', () => {
 
   afterEach(() => {
     TestBed.inject(OverlayContainer).ngOnDestroy();
+    // La sección "Grupos" tiene sus propias pruebas (curso-grupos.spec.ts).
+    http().match((r) => r.url.startsWith(`${API}/periodos`) || r.url.endsWith('/grupos'));
     http().verify();
   });
 
@@ -92,6 +100,14 @@ describe('CursoDetail (V-22, RFF-20)', () => {
     harness = await RouterTestingHarness.create(`/cursos/${curso.id}`);
     http().expectOne(`${API}/cursos/${curso.id}`).flush(curso);
     await settle();
+    // La sección "Grupos": los periodos del filtro, el vigente y sus grupos.
+    http().expectOne(`${API}/periodos?pageSize=100`).flush(PERIODOS_PAGE);
+    http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+    await settle();
+    http()
+      .expectOne((r) => r.url === `${API}/cursos/${curso.id}/grupos`)
+      .flush(GRUPOS_CURSO_PAGE);
+    await settle();
   }
 
   const expectCurso = (curso: CursoResponse): TestRequest => http().expectOne(`${API}/cursos/${curso.id}`);
@@ -106,6 +122,7 @@ describe('CursoDetail (V-22, RFF-20)', () => {
 
     expect(text('h1')).toBe('EXC-110 · Excel para la oficina');
     expect(page().querySelector('sm-detail-header nav a')?.getAttribute('href')).toBe('/cursos');
+    expect(page().querySelector('#grupos sm-curso-grupos')).not.toBeNull();
     const datos = [...page().querySelectorAll('.data > div')].map((d) => [
       d.querySelector('dt')?.textContent?.trim(),
       normalizeWhitespace(d.querySelector('dd')?.textContent ?? '').trim(),

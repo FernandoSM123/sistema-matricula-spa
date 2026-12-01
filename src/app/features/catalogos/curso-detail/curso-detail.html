@@ -57,9 +57,16 @@
           </dl>
         </section>
 
-        <!-- La sección "Grupos" (RFF-20) llega en T4. -->
         <section #grupos id="grupos" class="groups" tabindex="-1" aria-labelledby="grupos-heading">
           <h2 id="grupos-heading">Grupos</h2>
+          <sm-curso-grupos
+            [cursoId]="c.id"
+            [isAdmin]="isAdmin()"
+            [periodoId]="periodoId()"
+            [estado]="estado()"
+            [page]="page()"
+            [pageSize]="pageSize()"
+          />
         </section>
       </ng-template>
     </sm-content-state>

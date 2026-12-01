@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Área y `V-20` Cursos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-22` datos y acciones | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. `V-22` sección "Grupos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `V-22` sección "Grupos" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-21` formulario de curso | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-25` Aulas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-27` detalle de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -137,6 +137,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `CursoGrupos`: columnas y una fila; Estado y su filtro solo para el administrador; el vigente por defecto y "Todos los periodos"; sin vigente, todos; los vacíos; los filtros y la página navegan conservando la dirección del detalle.
   - A mano, con la API: un curso con grupos en varios periodos y estados, como administrador y como estudiante (solo `Abierto`); los horarios de COR-05; el enlace del NRC lleva a `V-10` hasta `grupos` (decisión 2); escritorio y 360 px.
 - Files: `src/app/features/catalogos/curso-detail/curso-detail.{ts,html}`, `curso-detail/curso-grupos/curso-grupos.{ts,html,scss}` (+ `.spec.ts`), `curso-grupos-params.ts` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `curso-grupos-params.ts` con las pruebas primero (fallaron sin la implementación): `ESTADOS_GRUPO` (los seis de RUI-19, con `EnCurso`, que el wireframe omite), `toGruposSelection`, `toGruposApiFilters` (sin periodo elegido, el vigente; `null`, todos; `undefined` mientras se averigua, sin pedir nada) y `toGruposQueryParams`.
+  - `CursoGrupos` dentro de la sección `#grupos` de `CursoDetail`, que recibe los parámetros de la URL y se los pasa. Los filtros son dos `mat-select` propios: `FilterBar` siempre trae la búsqueda, y la sección no la tiene. "Limpiar filtros" (con el estado) vuelve al vigente y a todos los estados.
+  - Los filtros de la consulta se comparan por valor: sin eso, al llegar el vigente con un periodo ya elegido, `httpResource` repetía la petición (lo detectó la prueba).
+  - El NRC es la celda principal y enlaza a `/grupos/:id` (decisión 2); no se agrega el botón "Ver grupo" del wireframe, como en `V-20`. "Matricular" y "Ya matriculado" los agrega `matricula`.
+  - Pruebas: `curso-grupos-params` (16), `CursoGrupos` (13); las de `CursoDetail` responden también las peticiones de la sección.
+  - Build: la carga inicial sigue en 496,84 kB; `curso-detail` pasa a 16,40 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (68 archivos, 705 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API: filtros de periodo y estado, "Limpiar filtros", los horarios de COR-05, el estudiante solo con los `Abierto`, recargar y volver atrás, "Ver sus grupos" y 360 px.
 
 ### T5. `V-21` formulario de curso
 - Acceptance:

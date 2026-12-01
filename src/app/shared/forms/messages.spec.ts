@@ -26,6 +26,10 @@ describe('errorMessage (§5.2)', () => {
       'La fecha no puede ser anterior al 01/01/1900.',
     );
     expect(errorMessage({ greaterThan: { limit: 0 } })).toBe('Use un valor mayor que 0.');
+    expect(errorMessage({ integer: true })).toBe('Use un número entero, sin decimales.');
+    expect(errorMessage({ decimalDigits: { integers: 8, decimals: 2 } })).toBe(
+      'Use hasta 8 dígitos enteros y 2 decimales.',
+    );
     expect(errorMessage({ telefono: true })).toBe('De 8 a 20 caracteres: dígitos, espacios, + y -.');
   });
 

@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
 import { authGuard } from '../../core/guards/auth-guard';
+import { rolGuard } from '../../core/guards/rol-guard';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
 
@@ -20,6 +22,21 @@ export default [
         title: `Cursos · ${APP_NAME}`,
         canActivate: [authGuard],
         loadComponent: () => import('./curso-list/curso-list').then((m) => m.CursoList),
+      },
+      // Antes de `cursos/:id`, para que "nuevo" no se lea como un id.
+      {
+        path: 'cursos/nuevo',
+        title: `Registrar curso · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./curso-form/curso-form').then((m) => m.CursoForm),
+      },
+      {
+        path: 'cursos/:id/editar',
+        title: `Editar curso · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./curso-form/curso-form').then((m) => m.CursoForm),
       },
       {
         path: 'cursos/:id',

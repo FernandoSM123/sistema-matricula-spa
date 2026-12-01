@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup } from '@angular/router';
+import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup, withComponentInputBinding } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NOW, PASSWORD_CHANGE_TOKEN, ESTUDIANTE_TOKEN } from '../testing/session';
 import { API_URL } from './api/api-url';
 import { Rol, TokenResponse } from './api/models';
 import { AREA_SEGMENTS, firstSegmentIn, routes } from './app.routes';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes-guard';
 import { CLOCK } from './core/session/clock';
 import { SESSION_KEY } from './core/session/session-service';
 
@@ -31,7 +32,8 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
       providers: [
-        provideRouter(routes),
+        // Como app.config.ts: los parámetros de la ruta llegan como input() (§3.4).
+        provideRouter(routes, withComponentInputBinding()),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_URL, useValue: 'http://api.prueba/api/v1' },
@@ -164,6 +166,26 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN, 'Estudiante');
       expect(await go('/cursos/abc')).toEqual({ url: '/cursos/abc', heading: '' });
       expect(TestBed.inject(Title).getTitle()).toBe('Detalle de curso · Sistema de Matrícula');
+    });
+    it.each([
+      ['/cursos/nuevo', 'Registrar curso'],
+      ['/cursos/11/editar', 'Editar curso'],
+    ])('%s con el administrador muestra V-21, con su título', async (url, heading) => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go(url)).toEqual({ url, heading });
+      expect(TestBed.inject(Title).getTitle()).toBe(`${heading} · Sistema de Matrícula`);
+    });
+    it.each<[string, Rol]>([
+      ['/cursos/nuevo', 'Estudiante'],
+      ['/cursos/11/editar', 'Profesor'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
+    it('los formularios preguntan antes de salir con cambios (unsavedChangesGuard)', async () => {
+      const area = (await import('./features/catalogos/catalogos.routes')).default[0].children;
+      const forms = area.filter((r) => r.path === 'cursos/nuevo' || r.path === 'cursos/:id/editar');
+      expect(forms.map((r) => r.canDeactivate)).toEqual([[unsavedChangesGuard], [unsavedChangesGuard]]);
     });
     it('/cursos/:id sin sesión lleva al inicio de sesión (authGuard)', async () => {
       expect((await go('/cursos/11')).url).toBe('/iniciar-sesion?volver=%2Fcursos%2F11');

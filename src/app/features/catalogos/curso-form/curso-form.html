@@ -1,0 +1,146 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/cursos">Cursos</a>
+      <span aria-current="page">{{ editing() ? 'Editar' : 'Registrar' }}</span>
+    </nav>
+    <h1>{{ editing() ? 'Editar curso' : 'Registrar curso' }}</h1>
+  </header>
+
+  @if (!editing()) {
+    <ng-container [ngTemplateOutlet]="formTemplate" />
+  } @else if (cursoId() === null) {
+    <div class="state">
+      <p class="title">El curso que busca no existe.</p>
+      <a mat-stroked-button routerLink="/cursos">Ir a Cursos</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="curso" loadingLabel="Cargando el curso">
+      <div smNotFound class="not-found">
+        <p class="title">El curso que busca no existe.</p>
+        <a mat-stroked-button routerLink="/cursos">Ir a Cursos</a>
+      </div>
+      <ng-template [smContent]="curso">
+        <ng-container [ngTemplateOutlet]="formTemplate" />
+      </ng-template>
+    </sm-content-state>
+  }
+</div>
+
+<ng-template #formTemplate>
+  <div class="content">
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()">
+      @if (inactiveId(); as inactiveId) {
+        <button
+          errorActions
+          mat-stroked-button
+          type="button"
+          [disabled]="reactivating()"
+          (click)="reactivate(inactiveId)"
+        >
+          {{ reactivating() ? 'Reactivando…' : 'Reactivar curso' }}
+        </button>
+      }
+    </sm-action-error>
+    @if (inactiveId() !== null) {
+      <p class="note">
+        Al reactivarlo se recuperan sus datos anteriores, no los de este formulario. Después puede editarlos.
+      </p>
+    }
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors
+        [messages]="formErrors()"
+        [heading]="editing() ? 'No se pudieron guardar los cambios.' : 'No se pudo registrar el curso.'"
+      />
+      <p class="required-note">Los campos con * son obligatorios.</p>
+
+      <fieldset>
+        <legend>Datos del curso</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Código</mat-label>
+            <input
+              #codigo
+              matInput
+              formControlName="codigo"
+              autocomplete="off"
+              placeholder="ING-101"
+              required
+              (input)="uppercase(form.controls.codigo, codigo)"
+            />
+            <mat-hint>Se guarda en mayúsculas.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.codigo" field="el código" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Nivel</mat-label>
+            <mat-select formControlName="nivel" placeholder="Elija un nivel" required>
+              @for (nivel of niveles; track nivel) {
+                <mat-option [value]="nivel">{{ nivel | smLabel: 'nivelCurso' }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><sm-field-error [control]="form.controls.nivel" field="el nivel" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" autocomplete="off" required />
+            <mat-error><sm-field-error [control]="form.controls.nombre" field="el nombre" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Duración (horas)</mat-label>
+            <input
+              matInput
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              formControlName="duracionHoras"
+              required
+            />
+            <mat-error><sm-field-error [control]="form.controls.duracionHoras" field="la duración" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Costo</mat-label>
+            <span matTextPrefix>₡&nbsp;</span>
+            <input
+              matInput
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              placeholder="0,00"
+              formControlName="costo"
+              required
+            />
+            <mat-hint>En colones, con hasta dos decimales.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.costo" field="el costo" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput formControlName="descripcion" rows="3"></textarea>
+            <mat-hint>Opcional, hasta {{ limits.descripcion }} caracteres.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.descripcion" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button [routerLink]="cancelLink()">Cancelar</a>
+        @if (editing()) {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+            Guardar cambios
+          </sm-submit-button>
+        } @else {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+            Registrar curso
+          </sm-submit-button>
+        }
+      </div>
+    </form>
+  </div>
+</ng-template>

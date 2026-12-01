@@ -21,6 +21,9 @@ const MESSAGES: Record<string, Message> = {
   notFutureDate: () => 'La fecha no puede ser futura.',
   minDate: (value) => `La fecha no puede ser anterior al ${formatDate(limit(value, 'min'))}.`,
   greaterThan: (value) => `Use un valor mayor que ${limit(value, 'limit')}.`,
+  integer: () => 'Use un número entero, sin decimales.',
+  decimalDigits: (value) =>
+    `Use hasta ${limit(value, 'integers')} dígitos enteros y ${limit(value, 'decimals')} decimales.`,
   endAfterStart: () => 'La hora de fin debe ser posterior a la hora de inicio.',
   // Lo que el selector de fecha o de hora no pudo leer.
   matDatepickerParse: () => 'Escriba la fecha como dd/mm/aaaa.',

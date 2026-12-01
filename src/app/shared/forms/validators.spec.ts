@@ -4,7 +4,9 @@ import {
   cedula,
   endAfterStart,
   fieldsMatch,
+  decimalDigits,
   greaterThan,
+  integer,
   minDate,
   notFutureDate,
   passwordPolicy,
@@ -114,6 +116,42 @@ describe('validadores (RUI-06, §5.2)', () => {
     it('vacías o ilegibles, las dejan a required y al selector', () => {
       expect(errorsOf(null, notFutureDate, minDate('1900-01-01'))).toBeNull();
       expect(errorsOf(new Date(Number.NaN), notFutureDate, minDate('1900-01-01'))).toBeNull();
+    });
+  });
+
+  describe('integer', () => {
+    it.each([
+      [32, null],
+      ['32', null],
+      [0, null],
+      [-3, null],
+      [1.5, { integer: true }],
+      ['1e3', { integer: true }],
+      ['abc', { integer: true }],
+      [null, null],
+      ['', null],
+    ])('%s', (value, expected) => {
+      expect(errorsOf(value, integer)).toEqual(expected);
+    });
+  });
+
+  describe('decimalDigits', () => {
+    it.each([
+      [35000, null],
+      [35000.5, null],
+      ['35000.25', null],
+      [99999999.99, null],
+      [0, null],
+      [35000.255, { decimalDigits: { integers: 8, decimals: 2 } }],
+      [100000000, { decimalDigits: { integers: 8, decimals: 2 } }],
+      ['abc', { decimalDigits: { integers: 8, decimals: 2 } }],
+      [null, null],
+    ])('%s', (value, expected) => {
+      expect(errorsOf(value, decimalDigits(8, 2))).toEqual(expected);
+    });
+
+    it('los negativos los revisa min(0): aquí cuentan solo los dígitos', () => {
+      expect(errorsOf(-12.5, decimalDigits(8, 2))).toBeNull();
     });
   });
 

@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Área y `V-20` Cursos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-22` datos y acciones | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-22` sección "Grupos" | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `V-21` formulario de curso | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-21` formulario de curso | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-25` Aulas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-27` detalle de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-26` formulario de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -164,6 +164,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Prueba de las rutas: guardas, `canDeactivate` y títulos.
   - A mano, con la API, contra `admin/V-21-curso-form.html`: registrar (y eliminar después desde `V-22`), editar, código repetido, código de un curso inactivo con "Reactivar", errores por campo, salir con cambios; escritorio y 360 px. **Punto de verificación:** el ciclo completo de un curso.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `uppercase.ts` (+ `.spec.ts`), `curso-form/curso-form.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `uppercase` con las pruebas primero (fallaron sin la implementación): escribe el valor en el campo y en el control (`emitModelToViewChange: false`), devuelve el cursor a su lugar y no hace nada si ya está en mayúsculas.
+  - **Fuera de la lista de archivos:** dos validadores genéricos en `shared/forms/validators.ts`, con sus mensajes en `messages.ts` y sus pruebas primero: `integer` ("Use un número entero, sin decimales.") para la duración, y `decimalDigits(8, 2)` ("Use hasta 8 dígitos enteros y 2 decimales.", el texto de `CursoRules.Costo`) para el costo. Sin ellos, un decimal en la duración o un tercer decimal en el costo solo los rechazaba la API. Los reutilizan la capacidad del aula (T8) y el cupo del grupo.
+  - `CursoForm` con las rutas `/cursos/nuevo` y `/cursos/:id/editar` (`rolGuard('Administrador')`, `unsavedChangesGuard`, "Registrar curso" y "Editar curso"); `cursos/nuevo` va antes de `cursos/:id`. `toCursoForm` y `toCursoRequest` en el mismo archivo. En la edición, un id inválido muestra "no existe" sin pedir nada, como `V-22`.
+  - `409 RN-39`: el `detail` en `ActionError`, "Reactivar curso" como su acción y la aclaración del wireframe debajo. `409 RN-13`: el `detail` arriba, sin tocar lo escrito.
+  - `app.routes.spec.ts` configura ahora el router con `withComponentInputBinding()`, como `app.config.ts`: sin eso, `/cursos/11/editar` mostraba el registro.
+  - Pruebas: `integer` y `decimalDigits` (19), sus mensajes, `uppercase` (4), `CursoForm` (17) y las rutas (los dos formularios con el administrador, `/sin-permiso` con estudiante y profesor, y `unsavedChangesGuard`).
+  - Build: la carga inicial queda en 496,81 kB; `curso-form` va en su propio chunk (12,36 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (70 archivos, 750 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `admin/V-21-curso-form.html`: el ciclo completo de un curso (registrar, editar, desactivar, reactivar y eliminar), `RN-13`, `RN-39` con "Reactivar", la validación, salir con cambios, `/sin-permiso` y 360 px. El usuario aprueba los dos validadores de `shared/forms`.
 
 ### T6. `V-25` Aulas
 - Acceptance:

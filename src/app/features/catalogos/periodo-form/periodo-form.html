@@ -1,0 +1,202 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/periodos">Periodos</a>
+      <span aria-current="page">{{ editing() ? 'Editar' : 'Registrar' }}</span>
+    </nav>
+    <h1>{{ heading() }}</h1>
+  </header>
+
+  @if (!editing()) {
+    <ng-container [ngTemplateOutlet]="formTemplate" />
+  } @else if (periodoId() === null) {
+    <div class="state">
+      <p class="title">El periodo que busca no existe.</p>
+      <a mat-stroked-button routerLink="/periodos">Ir a Periodos</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="periodo" loadingLabel="Cargando el periodo">
+      <div smNotFound class="not-found">
+        <p class="title">El periodo que busca no existe.</p>
+        <a mat-stroked-button routerLink="/periodos">Ir a Periodos</a>
+      </div>
+      <ng-template [smContent]="periodo">
+        <ng-container [ngTemplateOutlet]="formTemplate" />
+      </ng-template>
+    </sm-content-state>
+  }
+</div>
+
+<ng-template #formTemplate>
+  <div class="content">
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors
+        [messages]="formErrors()"
+        [heading]="editing() ? 'No se pudieron guardar los cambios.' : 'No se pudo registrar el periodo.'"
+      />
+      <p class="required-note">Todos los campos son obligatorios.</p>
+
+      <fieldset>
+        <legend>Periodo</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input
+              #nombre
+              matInput
+              formControlName="nombre"
+              autocomplete="off"
+              placeholder="2027-I"
+              required
+              (input)="uppercase(form.controls.nombre, nombre)"
+            />
+            <mat-hint>Se guarda en mayúsculas.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.nombre" field="el nombre" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Matrícula</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Inicio de la matrícula</mat-label>
+            <input
+              matInput
+              [matDatepicker]="inicioMatriculaPicker"
+              formControlName="inicioMatricula"
+              [errorStateMatcher]="matchers.inicioMatricula"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              required
+            />
+            <mat-datepicker-toggle matSuffix [for]="inicioMatriculaPicker" />
+            <mat-datepicker #inicioMatriculaPicker />
+            <mat-error>
+              @if (dateError('inicioMatricula'); as message) {
+                {{ message }}
+              } @else {
+                <sm-field-error [control]="form.controls.inicioMatricula" field="el inicio de la matrícula" />
+              }
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Fin de la matrícula</mat-label>
+            <input
+              matInput
+              [matDatepicker]="finMatriculaPicker"
+              formControlName="finMatricula"
+              [errorStateMatcher]="matchers.finMatricula"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              required
+            />
+            <mat-datepicker-toggle matSuffix [for]="finMatriculaPicker" />
+            <mat-datepicker #finMatriculaPicker />
+            <mat-error>
+              @if (dateError('finMatricula'); as message) {
+                {{ message }}
+              } @else {
+                <sm-field-error [control]="form.controls.finMatricula" field="el fin de la matrícula" />
+              }
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Clases</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Inicio de clases</mat-label>
+            <input
+              matInput
+              [matDatepicker]="inicioClasesPicker"
+              formControlName="inicioClases"
+              [errorStateMatcher]="matchers.inicioClases"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              required
+            />
+            <mat-datepicker-toggle matSuffix [for]="inicioClasesPicker" />
+            <mat-datepicker #inicioClasesPicker />
+            <mat-error>
+              @if (dateError('inicioClases'); as message) {
+                {{ message }}
+              } @else {
+                <sm-field-error [control]="form.controls.inicioClases" field="el inicio de clases" />
+              }
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Fin de clases</mat-label>
+            <input
+              matInput
+              [matDatepicker]="finClasesPicker"
+              formControlName="finClases"
+              [errorStateMatcher]="matchers.finClases"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              required
+            />
+            <mat-datepicker-toggle matSuffix [for]="finClasesPicker" />
+            <mat-datepicker #finClasesPicker />
+            <mat-hint>No puede ser anterior al fin de la matrícula.</mat-hint>
+            <mat-error>
+              @if (dateError('finClases'); as message) {
+                {{ message }}
+              } @else {
+                <sm-field-error [control]="form.controls.finClases" field="el fin de clases" />
+              }
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Retiro</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Fecha límite de retiro</mat-label>
+            <input
+              matInput
+              [matDatepicker]="fechaLimiteRetiroPicker"
+              formControlName="fechaLimiteRetiro"
+              [errorStateMatcher]="matchers.fechaLimiteRetiro"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+              required
+            />
+            <mat-datepicker-toggle matSuffix [for]="fechaLimiteRetiroPicker" />
+            <mat-datepicker #fechaLimiteRetiroPicker />
+            <mat-hint>Entre el inicio de la matrícula y el fin de clases.</mat-hint>
+            <mat-error>
+              @if (dateError('fechaLimiteRetiro'); as message) {
+                {{ message }}
+              } @else {
+                <sm-field-error [control]="form.controls.fechaLimiteRetiro" field="la fecha límite de retiro" />
+              }
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button routerLink="/periodos">Cancelar</a>
+        @if (editing()) {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+            Guardar cambios
+          </sm-submit-button>
+        } @else {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+            Registrar periodo
+          </sm-submit-button>
+        }
+      </div>
+    </form>
+  </div>
+</ng-template>

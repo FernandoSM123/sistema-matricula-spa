@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-27` detalle de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-26` formulario de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-23` Periodos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T10. `V-24` formulario de periodo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. `V-24` formulario de periodo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -259,6 +259,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `PeriodoForm`: registrar y editar con el cuerpo correcto (fechas sin `new Date('yyyy-MM-dd')`); los errores de RN-16 en su fecha; `400` y `409 RN-13`; el destino, el aviso y "Nuevo"; cambios sin guardar.
   - A mano, con la API, contra `admin/V-24-periodo-form.html`: registrar (aparece "Nuevo" en `V-23`), editar, nombre repetido, fechas incoherentes en el cliente, escribir y elegir fechas; escritorio y 360 px. **Punto de verificación:** el ciclo completo de un periodo.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `periodo-form/periodo-dates.ts` (+ `.spec.ts`), `periodo-form/periodo-form.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `periodoDates` con las pruebas primero (fallaron sin la implementación): las cuatro condiciones de `PeriodoRules` de la API, cada una revisada solo si tiene sus fechas, como su validador. Deja `{ periodoDates: { fecha: mensaje } }` en el grupo, y `periodoDatesMatcher` pone en error la fecha marcada. La condición 3 (la matrícula no termina después del fin de clases) marca el fin de clases, como su ayuda; si también falla la 2, se muestra la 2. El mensaje de la 2 ("Debe ser posterior al inicio de clases.") no está en el wireframe y sigue el de la 1.
+  - `PeriodoForm` en `/periodos/nuevo` y `/periodos/:id/editar` (`rolGuard('Administrador')`, `unsavedChangesGuard`, "Registrar periodo" y "Editar periodo"), con el patrón de `V-21`. El título de la edición lleva el nombre guardado ("Editar periodo 2026-III"). Las fechas se leen con `parse` y se escriben con `format` de date-fns (`'yyyy-MM-dd'`), como `sign-up`, sin `new Date('yyyy-MM-dd')`. Con éxito vuelve a `/periodos`; al registrar, con `state: { nuevo: id }` (`PeriodoListState`).
+  - Dos detalles propios del formulario. Con una fecha que no se pudo leer, `required` iba delante y decía "Indique…"; ahora se muestra "Escriba la fecha como dd/mm/aaaa.". Y `focusFirstError` no ve los errores del grupo (el campo no lleva `ng-invalid`), así que el formulario lleva el foco al primer campo con error contando las fechas de RN-16.
+  - Sin el resumen "Las fechas del periodo no son coherentes." del wireframe: los errores del cliente van en cada campo, como en los demás formularios (RUI-06).
+  - Pruebas: `periodoDates` (14), `PeriodoForm` (14) y las rutas, ahora comunes a los seis formularios.
+  - Build: la carga inicial sigue en 496,81 kB; `periodo-form` va en su propio chunk (15,08 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (78 archivos, 854 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `admin/V-24-periodo-form.html`: el ciclo completo de un periodo (registrar con "Nuevo" en `V-23`, editar y eliminar), `RN-13`, las fechas incoherentes y la mal escrita, escribir y elegir fechas, salir con cambios, `/sin-permiso` y 360 px. Queda cumplido el punto de verificación.
 
 ### T11. Cierre
 - Acceptance:

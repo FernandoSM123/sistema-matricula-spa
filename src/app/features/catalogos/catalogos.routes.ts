@@ -51,6 +51,20 @@ export default [
         loadComponent: () => import('./periodo-list/periodo-list').then((m) => m.PeriodoList),
       },
       {
+        path: 'periodos/nuevo',
+        title: `Registrar periodo · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./periodo-form/periodo-form').then((m) => m.PeriodoForm),
+      },
+      {
+        path: 'periodos/:id/editar',
+        title: `Editar periodo · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./periodo-form/periodo-form').then((m) => m.PeriodoForm),
+      },
+      {
         path: 'aulas',
         title: `Aulas · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador', 'Profesor')],

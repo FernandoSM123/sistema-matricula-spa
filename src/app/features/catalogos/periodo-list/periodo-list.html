@@ -1,0 +1,69 @@
+<div class="page">
+  <header>
+    <div>
+      <p class="breadcrumb">Académico</p>
+      <h1>Periodos</h1>
+    </div>
+    <div class="actions">
+      <a mat-flat-button routerLink="/periodos/nuevo">Registrar periodo</a>
+    </div>
+  </header>
+
+  <sm-filter-bar
+    searchPlaceholder="Nombre del periodo"
+    [search]="filters().search ?? ''"
+    [filtered]="filtered()"
+    (searchChange)="applySearch($event)"
+    (clear)="clearFilters()"
+  />
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="periodos"
+      [filtered]="filtered()"
+      loadingLabel="Cargando los periodos"
+      (clearFilters)="clearFilters()"
+    >
+      <div smEmpty class="empty">
+        <p class="title">No hay periodos registrados.</p>
+        <a mat-stroked-button routerLink="/periodos/nuevo">Registrar periodo</a>
+      </div>
+      <ng-template [smContent]="periodos" let-page>
+        <sm-paginated-list label="Periodos" [page]="page" (pageChange)="changePage($event)">
+          <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-p>
+            <span class="name">
+              {{ p.nombre }}
+              @if (p.id === vigenteId()) {
+                <sm-status-badge kind="marca" value="vigente" />
+              }
+              @if (p.id === nuevoId) {
+                <sm-status-badge kind="marca" value="nuevo" />
+              }
+            </span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="matricula" header="Matrícula" let-p>
+            <!-- La raya queda con la primera fecha; la segunda no tiene espacios y no se parte. -->
+            <span class="nowrap">{{ p.inicioMatricula | smDate }} –</span>
+            {{ p.finMatricula | smDate }}
+          </ng-template>
+          <ng-template [smColumn]="page" name="clases" header="Clases" let-p>
+            <span class="nowrap">{{ p.inicioClases | smDate }} –</span>
+            {{ p.finClases | smDate }}
+          </ng-template>
+          <ng-template [smColumn]="page" name="retiro" header="Límite de retiro" let-p>
+            <span class="nowrap">{{ p.fechaLimiteRetiro | smDate }}</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="acciones" header="Acciones" end let-p>
+            <span class="row-actions">
+              <a mat-stroked-button class="small" [routerLink]="['/periodos', p.id, 'editar']">Editar</a>
+              <a mat-stroked-button class="small" routerLink="/grupos" [queryParams]="{ periodoId: p.id }"
+                >Ver grupos</a
+              >
+              <button mat-stroked-button type="button" class="small danger" (click)="remove(p)">Eliminar</button>
+            </span>
+          </ng-template>
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>

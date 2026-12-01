@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `V-25` Aulas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-27` detalle de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-26` formulario de aula | Completada | ✅ | ✅ | ✅ | ✅ |
-| T9. `V-23` Periodos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-23` Periodos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-24` formulario de periodo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -239,6 +239,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `PeriodoList`: una fila completa; "Vigente" y su ausencia con `404`; "Nuevo" con el estado de la navegación; los enlaces de cada fila; eliminar con éxito y con `409 RN-34`; los vacíos; búsqueda y página en la URL.
   - A mano, con la API, contra `admin/V-23-periodos.html`: los estados del wireframe; eliminar un periodo sin grupos y uno con grupos; "Ver grupos" lleva a `V-10` hasta `grupos` (decisión 2); escritorio y 360 px.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `periodo-list/` (`periodo-list.{ts,html,scss}`, `periodo-params.ts`, con sus `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `periodo-params.ts` con las pruebas primero (fallaron sin la implementación): búsqueda y página, sin "Incluir inactivos".
+  - `PeriodoList` en `/periodos` (`rolGuard('Administrador')`, "Periodos · Sistema de Matrícula"). "Nuevo" se lee con `router.currentNavigation()`, el signal que reemplaza a `getCurrentNavigation()` (obsoleto desde Angular 20.2) que nombraba el plan; `PeriodoListState` tipa el estado que enviará `V-24` en T10.
+  - Las fechas: la raya queda con la primera ("09/11/2026 –") y la segunda va como texto, porque Angular quita los espacios que solo separan elementos y el rango se veía sin espacio (lo detectó la prueba).
+  - Eliminar con la confirmación reforzada y `run`; con `409 RN-34` la ventana solo muestra el mensaje y "Cerrar". "Eliminar" de cada fila va en el tono de error, como `.wf-peligro`.
+  - Pruebas: `periodo-params` (3), `PeriodoList` (12) y las rutas (`/periodos` con el administrador, y `/sin-permiso` con estudiante y profesor).
+  - Build: la carga inicial sigue en 496,81 kB; `periodo-list` va en su propio chunk (7,43 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (76 archivos, 822 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `admin/V-23-periodos.html`: "Vigente", las fechas, eliminar con `RN-34`, la búsqueda, `/sin-permiso` y 360 px. "Nuevo" se revisa en T10.
 
 ### T10. `V-24` formulario de periodo
 - Acceptance:

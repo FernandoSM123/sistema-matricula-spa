@@ -4,7 +4,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 8/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 9/11 tareas completadas |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `catalogos`. Encuentra la brecha B-08 (los grupos de un curso no traen sus horarios), anotada en `docs/requerimientos.md` §8 (pregunta abierta 1).
@@ -18,6 +18,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 - 2026-11-30: T6 completada: `V-25` Aulas y, en `StatusBadge`, el tipo `activa` y la marca `nuevo`.
 - 2026-11-30: T7 completada: `V-27` Detalle de aula; `RN-37` solo con el mensaje (supuesto 8).
 - 2026-11-30: T8 completada: `V-26` formulario de aula, con `RN-39` ("Reactivar aula") y `RN-09`.
+- 2026-11-30: T9 completada: `V-23` Periodos, con "Vigente", "Nuevo" (`router.currentNavigation()`) y eliminar.
 
 ## Objetivo
 

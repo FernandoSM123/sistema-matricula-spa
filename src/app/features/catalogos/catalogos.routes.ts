@@ -45,6 +45,12 @@ export default [
         loadComponent: () => import('./curso-detail/curso-detail').then((m) => m.CursoDetail),
       },
       {
+        path: 'periodos',
+        title: `Periodos · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        loadComponent: () => import('./periodo-list/periodo-list').then((m) => m.PeriodoList),
+      },
+      {
         path: 'aulas',
         title: `Aulas · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador', 'Profesor')],

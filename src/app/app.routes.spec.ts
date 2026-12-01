@@ -195,6 +195,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
         true,
       );
     });
+    it('/periodos con el administrador muestra V-23, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/periodos')).toEqual({ url: '/periodos', heading: 'Periodos' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Periodos · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/periodos con %s lleva a /sin-permiso (rolGuard)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/periodos')).url).toBe('/sin-permiso');
+    });
     it.each<Rol>(['Administrador', 'Profesor'])('/aulas con %s muestra V-25, con su título', async (rol) => {
       withSession(ESTUDIANTE_TOKEN, rol);
       expect(await go('/aulas')).toEqual({ url: '/aulas', heading: 'Aulas' });

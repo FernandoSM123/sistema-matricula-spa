@@ -192,6 +192,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect(await go('/aulas')).toEqual({ url: '/aulas', heading: 'Aulas' });
       expect(TestBed.inject(Title).getTitle()).toBe('Aulas · Sistema de Matrícula');
     });
+    it('/aulas/:id con el profesor muestra V-27, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Profesor');
+      expect((await go('/aulas/21')).url).toBe('/aulas/21');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de aula · Sistema de Matrícula');
+    });
+    it('/aulas/:id con el estudiante lleva a /sin-permiso (rolGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Estudiante');
+      expect((await go('/aulas/21')).url).toBe('/sin-permiso');
+    });
     it('/aulas con el estudiante lleva a /sin-permiso (rolGuard)', async () => {
       withSession(ESTUDIANTE_TOKEN, 'Estudiante');
       expect((await go('/aulas')).url).toBe('/sin-permiso');

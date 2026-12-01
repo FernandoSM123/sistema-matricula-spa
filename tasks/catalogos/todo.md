@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. `V-22` sección "Grupos" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-21` formulario de curso | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-25` Aulas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-27` detalle de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-27` detalle de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-26` formulario de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-23` Periodos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-24` formulario de periodo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -202,6 +202,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `AulaDetail`: datos y "—"; el profesor sin acciones; cada acción; los dos rechazos; `404` e id inválido.
   - A mano, con la API, contra `compartidas/V-27-aula.html` (sin la ocupación): administrador y profesor, los estados del wireframe; un id inexistente; escritorio y 360 px.
 - Files: `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-detail/aula-detail.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `AulaDetail` en `/aulas/:id` (`rolGuard('Administrador', 'Profesor')`, "Detalle de aula · Sistema de Matrícula"), con el patrón de `V-22`: un `@if` por acción del encabezado, el "no existe" de un id inválido sin pedir nada y la confirmación de desactivar después de "Desactivar en su lugar" (`RN-34`). Con `RN-37` la ventana solo muestra el mensaje y "Cerrar" (supuesto 8); "Ver la ocupación" llega con `grupos`.
+  - La capacidad con `smNumber` ("18 estudiantes") y la etiqueta `activa` de T6.
+  - Pruebas: `AulaDetail` (13) y las rutas (`/aulas/:id` con el profesor y `/sin-permiso` con el estudiante).
+  - Build: la carga inicial sigue en 496,81 kB; `aula-detail` va en su propio chunk (6,92 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (73 archivos, 786 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `compartidas/V-27-aula.html`: administrador y profesor, las acciones y sus rechazos, el estudiante en `V-09` y 360 px. **Verificación heredada de `nucleo` cumplida también aquí:** `/aulas/999999` muestra "El aula que busca no existe." con "Ir a Aulas".
 
 ### T8. `V-26` formulario de aula
 - Acceptance:

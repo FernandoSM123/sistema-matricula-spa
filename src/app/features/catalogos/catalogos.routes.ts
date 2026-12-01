@@ -50,6 +50,12 @@ export default [
         canActivate: [rolGuard('Administrador', 'Profesor')],
         loadComponent: () => import('./aula-list/aula-list').then((m) => m.AulaList),
       },
+      {
+        path: 'aulas/:id',
+        title: `Detalle de aula · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador', 'Profesor')],
+        loadComponent: () => import('./aula-detail/aula-detail').then((m) => m.AulaDetail),
+      },
     ],
   },
 ] satisfies Routes;

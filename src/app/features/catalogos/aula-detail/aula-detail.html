@@ -1,0 +1,54 @@
+<div class="page">
+  @if (aulaId() === null) {
+    <div class="state">
+      <p class="title">El aula que busca no existe.</p>
+      <a mat-stroked-button routerLink="/aulas">Ir a Aulas</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="aula" loadingLabel="Cargando el aula">
+      <div smNotFound class="not-found">
+        <p class="title">El aula que busca no existe.</p>
+        <a mat-stroked-button routerLink="/aulas">Ir a Aulas</a>
+      </div>
+      <ng-template [smContent]="aula" let-a>
+        <sm-detail-header [heading]="'Aula ' + a.codigo">
+          <a detailBreadcrumb routerLink="/aulas">Aulas</a>
+          <!-- Un @if por elemento: ng-content solo proyecta en su select un bloque con una sola raíz. -->
+          @if (isAdmin()) {
+            <sm-status-badge detailStatus kind="activa" [value]="a.activo" />
+          }
+          @if (isAdmin()) {
+            <a detailActions mat-stroked-button [routerLink]="['/aulas', a.id, 'editar']">Editar</a>
+          }
+          @if (isAdmin() && a.activo) {
+            <button detailActions mat-stroked-button type="button" (click)="deactivate(a)">Desactivar</button>
+          }
+          @if (isAdmin() && !a.activo) {
+            <button detailActions mat-flat-button type="button" (click)="reactivate(a)">Reactivar</button>
+          }
+          @if (isAdmin()) {
+            <button detailActions mat-flat-button type="button" class="danger" (click)="remove(a)">Eliminar</button>
+          }
+        </sm-detail-header>
+
+        <section class="box" aria-labelledby="datos-heading">
+          <h2 id="datos-heading">Datos del aula</h2>
+          <dl class="data">
+            <div>
+              <dt>Código</dt>
+              <dd>{{ a.codigo }}</dd>
+            </div>
+            <div>
+              <dt>Capacidad</dt>
+              <dd>{{ a.capacidad | smNumber }} estudiantes</dd>
+            </div>
+            <div class="full">
+              <dt>Ubicación</dt>
+              <dd>{{ a.ubicacion ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

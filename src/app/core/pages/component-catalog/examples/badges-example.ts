@@ -82,16 +82,23 @@ export class BadgesExample {
       refuerzo: 'Relleno · apagado',
     },
     {
-      dato: 'Registro (personas, cursos, aulas)',
+      dato: 'Registro (personas, cursos)',
       kind: 'activo',
       values: [true, false],
       refuerzo: 'Normal · apagado. Los inactivos solo aparecen con "Incluir inactivos"',
     },
     {
+      dato: 'Registro (aulas)',
+      kind: 'activa',
+      values: [true, false],
+      refuerzo: 'Como el anterior, en femenino',
+    },
+    {
       dato: 'Otras marcas',
       kind: 'marca',
-      values: ['vigente', 'yaMatriculado', 'sinCupo', 'sistema'],
-      refuerzo: 'Periodo vigente, oferta (RFF-30), cupos llenos (doble), autor de auditoría null (RFF-39)',
+      values: ['vigente', 'yaMatriculado', 'sinCupo', 'sistema', 'nuevo'],
+      refuerzo:
+        'Periodo vigente, oferta (RFF-30), cupos llenos (doble), autor de auditoría null (RFF-39), periodo recién registrado',
     },
     {
       dato: 'Valor desconocido',

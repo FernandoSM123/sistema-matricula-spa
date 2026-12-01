@@ -1,0 +1,60 @@
+<div class="page">
+  <header>
+    <div>
+      @if (isAdmin()) {
+        <p class="breadcrumb">Académico</p>
+      }
+      <h1>Aulas</h1>
+    </div>
+    @if (isAdmin()) {
+      <div class="actions">
+        <a mat-flat-button routerLink="/aulas/nueva">Registrar aula</a>
+      </div>
+    }
+  </header>
+
+  <sm-filter-bar
+    searchPlaceholder="Código o ubicación"
+    [search]="filters().search ?? ''"
+    [showInactive]="isAdmin()"
+    [inactive]="!!filters().incluirInactivos"
+    [filtered]="filtered()"
+    (searchChange)="applySearch($event)"
+    (inactiveChange)="applyInactive($event)"
+    (clear)="clearFilters()"
+  />
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="aulas"
+      [filtered]="filtered()"
+      loadingLabel="Cargando las aulas"
+      (clearFilters)="clearFilters()"
+    >
+      <div smEmpty class="empty">
+        <p class="title">No hay aulas registradas.</p>
+        @if (isAdmin()) {
+          <a mat-stroked-button routerLink="/aulas/nueva">Registrar aula</a>
+        }
+      </div>
+      <ng-template [smContent]="aulas" let-page>
+        <sm-paginated-list label="Aulas" [page]="page" [rowLink]="detailLink" (pageChange)="changePage($event)">
+          <ng-template [smColumn]="page" name="codigo" header="Código" primary let-a>
+            <span class="nowrap">{{ a.codigo }}</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="ubicacion" header="Ubicación" let-a>{{
+            a.ubicacion ?? '—'
+          }}</ng-template>
+          <ng-template [smColumn]="page" name="capacidad" header="Capacidad" let-a>{{
+            a.capacidad | smNumber
+          }}</ng-template>
+          @if (isAdmin()) {
+            <ng-template [smColumn]="page" name="estado" header="Estado" let-a>
+              <sm-status-badge kind="activa" [value]="a.activo" />
+            </ng-template>
+          }
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>

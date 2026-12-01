@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { toLabel } from '../../formatting/labels';
 
-/** Qué dato muestra la etiqueta. */
-export type BadgeKind = 'estadoGrupo' | 'estadoMatricula' | 'activo' | 'marca';
+/** Qué dato muestra la etiqueta. `activa` es `activo` en femenino, para las aulas. */
+export type BadgeKind = 'estadoGrupo' | 'estadoMatricula' | 'activo' | 'activa' | 'marca';
 
 /** Las marcas que no son un enum de la API (wireframe, sección 9). */
-export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'sistema';
+export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'sistema' | 'nuevo';
 
 type Tone = 'success' | 'error' | 'warning' | 'info' | 'neutral' | 'muted';
 /** El refuerzo visual, para que el estado no dependa solo del color (RUI-20). */
@@ -36,6 +36,8 @@ const MARCAS: Record<Marca, Badge> = {
   yaMatriculado: { text: 'Ya matriculado', tone: 'success', shape: 'plain' },
   sinCupo: { text: 'Sin cupo', tone: 'warning', shape: 'double' },
   sistema: { text: 'Sistema', tone: 'neutral', shape: 'plain' },
+  /** El periodo recién registrado en `V-23` (supuesto 7 de SPEC-catalogos). */
+  nuevo: { text: 'Nuevo', tone: 'neutral', shape: 'plain' },
 };
 
 const UNKNOWN: Omit<Badge, 'text'> = { tone: 'neutral', shape: 'plain' };
@@ -47,6 +49,10 @@ export function toBadge(kind: BadgeKind, value: string | boolean): Badge {
       return value === true
         ? { text: 'Activo', tone: 'success', shape: 'plain' }
         : { text: 'Inactivo', tone: 'muted', shape: 'plain' };
+    case 'activa':
+      return value === true
+        ? { text: 'Activa', tone: 'success', shape: 'plain' }
+        : { text: 'Inactiva', tone: 'muted', shape: 'plain' };
     case 'marca':
       return MARCAS[value as Marca] ?? { text: String(value), ...UNKNOWN };
     case 'estadoGrupo':

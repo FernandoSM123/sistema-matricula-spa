@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. `V-22` datos y acciones | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `V-22` sección "Grupos" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-21` formulario de curso | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `V-25` Aulas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-25` Aulas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-27` detalle de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-26` formulario de aula | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-23` Periodos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -185,6 +185,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Prueba de la ruta: el estudiante no entra (`V-09`).
   - A mano, con la API, contra `compartidas/V-25-aulas.html`: administrador y profesor; el estudiante por la dirección ve `V-09`; los ejemplos nuevos en `/componentes`; escritorio y 360 px.
 - Files: `src/app/shared/ui/status-badge/status-badge.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/badges-example.ts`, `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `aula-list/` (`aula-list.{ts,html,scss}`, `aula-params.ts`, con sus `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `StatusBadge` con las pruebas primero: el tipo `activa` ("Activa" con el tono de éxito, "Inactiva" apagada, como `activo`) y la marca `nuevo` (neutra, como el `wf-e-gris` del wireframe de `V-23`). El catálogo de componentes los muestra en "Registro (aulas)" y en "Otras marcas".
+  - `aula-params.ts` con las pruebas primero (fallaron sin la implementación), sobre `list-query`.
+  - `AulaList` en `/aulas` (`rolGuard('Administrador', 'Profesor')`, "Aulas · Sistema de Matrícula"): el Código es la celda principal y enlaza al detalle, como pide la spec; la Capacidad con `smNumber`, como pide `docs/arquitectura.md` para los enteros. El profesor no tiene subtítulo, como el wireframe.
+  - Pruebas: `StatusBadge` (2 nuevas), `aula-params` (6), `AulaList` (17) y las rutas (`/aulas` con administrador y profesor, y `/sin-permiso` con el estudiante).
+  - Build: la carga inicial sigue en 496,81 kB; `aula-list` va en su propio chunk (6,83 kB).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (72 archivos, 771 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `compartidas/V-25-aulas.html`: administrador y profesor, el estudiante en `V-09`, los filtros, los ejemplos nuevos en `/componentes` y 360 px.
 
 ### T7. `V-27` detalle de aula
 - Acceptance:

@@ -187,6 +187,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       const forms = area.filter((r) => r.path === 'cursos/nuevo' || r.path === 'cursos/:id/editar');
       expect(forms.map((r) => r.canDeactivate)).toEqual([[unsavedChangesGuard], [unsavedChangesGuard]]);
     });
+    it.each<Rol>(['Administrador', 'Profesor'])('/aulas con %s muestra V-25, con su título', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect(await go('/aulas')).toEqual({ url: '/aulas', heading: 'Aulas' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Aulas · Sistema de Matrícula');
+    });
+    it('/aulas con el estudiante lleva a /sin-permiso (rolGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Estudiante');
+      expect((await go('/aulas')).url).toBe('/sin-permiso');
+    });
     it('/cursos/:id sin sesión lleva al inicio de sesión (authGuard)', async () => {
       expect((await go('/cursos/11')).url).toBe('/iniciar-sesion?volver=%2Fcursos%2F11');
     });

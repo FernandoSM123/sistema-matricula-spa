@@ -35,11 +35,17 @@ describe('StatusBadge (RUI-19, RUI-20)', () => {
     expect(render('activo', false)).toEqual({ text: 'Inactivo', classes: ['tone-muted', 'shape-plain'] });
   });
 
+  it('aula: Activa e Inactiva, como el registro', () => {
+    expect(render('activa', true)).toEqual({ text: 'Activa', classes: ['tone-success', 'shape-plain'] });
+    expect(render('activa', false)).toEqual({ text: 'Inactiva', classes: ['tone-muted', 'shape-plain'] });
+  });
+
   it('marcas', () => {
     expect(toBadge('marca', 'vigente').text).toBe('Vigente');
     expect(toBadge('marca', 'yaMatriculado').text).toBe('Ya matriculado');
     expect(toBadge('marca', 'sinCupo')).toEqual({ text: 'Sin cupo', tone: 'warning', shape: 'double' });
     expect(toBadge('marca', 'sistema').text).toBe('Sistema');
+    expect(toBadge('marca', 'nuevo')).toEqual({ text: 'Nuevo', tone: 'neutral', shape: 'plain' });
   });
 
   it('un valor desconocido: neutro, con su texto tal como llega', () => {

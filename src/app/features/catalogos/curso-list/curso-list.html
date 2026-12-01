@@ -1,0 +1,77 @@
+<div class="page">
+  <header>
+    <div>
+      @if (isAdmin()) {
+        <p class="breadcrumb">Académico</p>
+      }
+      <h1>Cursos</h1>
+      @if (!isAdmin()) {
+        <p class="subtitle">Cursos que ofrece el instituto. Abra uno para ver sus grupos abiertos.</p>
+      }
+    </div>
+    @if (isAdmin()) {
+      <div class="actions">
+        <a mat-flat-button routerLink="/cursos/nuevo">Registrar curso</a>
+      </div>
+    }
+  </header>
+
+  <sm-filter-bar
+    searchPlaceholder="Nombre o código"
+    [search]="filters().search ?? ''"
+    [showInactive]="isAdmin()"
+    [inactive]="!!filters().incluirInactivos"
+    [filtered]="filtered()"
+    (searchChange)="applySearch($event)"
+    (inactiveChange)="applyInactive($event)"
+    (clear)="clearFilters()"
+  >
+    <mat-form-field class="filter">
+      <mat-label>Nivel</mat-label>
+      <mat-select [value]="filters().nivel ?? null" (selectionChange)="applyNivel($event.value ?? undefined)">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (nivel of niveles; track nivel) {
+          <mat-option [value]="nivel">{{ nivel | smLabel: 'nivelCurso' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </sm-filter-bar>
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="cursos"
+      [filtered]="filtered()"
+      loadingLabel="Cargando los cursos"
+      (clearFilters)="clearFilters()"
+    >
+      <div smEmpty class="empty">
+        <p class="title">No hay cursos registrados.</p>
+        @if (isAdmin()) {
+          <a mat-stroked-button routerLink="/cursos/nuevo">Registrar curso</a>
+        }
+      </div>
+      <ng-template [smContent]="cursos" let-page>
+        <sm-paginated-list label="Cursos" [page]="page" [rowLink]="detailLink" (pageChange)="changePage($event)">
+          <ng-template [smColumn]="page" name="codigo" header="Código" let-c>
+            <span class="nowrap">{{ c.codigo }}</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-c>{{ c.nombre }}</ng-template>
+          <ng-template [smColumn]="page" name="nivel" header="Nivel" let-c>{{
+            c.nivel | smLabel: 'nivelCurso'
+          }}</ng-template>
+          <ng-template [smColumn]="page" name="duracion" header="Duración" let-c>
+            <span class="nowrap">{{ c.duracionHoras }} horas</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="costo" header="Costo" let-c>
+            <span class="nowrap">{{ c.costo | smCurrency }}</span>
+          </ng-template>
+          @if (isAdmin()) {
+            <ng-template [smColumn]="page" name="estado" header="Estado" let-c>
+              <sm-status-badge kind="activo" [value]="c.activo" />
+            </ng-template>
+          }
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>

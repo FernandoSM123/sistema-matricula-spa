@@ -4,13 +4,14 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 1/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 2/11 tareas completadas |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `catalogos`. Encuentra la brecha B-08 (los grupos de un curso no traen sus horarios), anotada en `docs/requerimientos.md` §8 (pregunta abierta 1).
 - 2026-11-30: v1 aprobada por el usuario, que resuelve las dos preguntas abiertas: B-08 se resuelve en la API (decisión 1) y los enlaces a `V-28` y `V-30` se ponen ya (decisión 2). Siguiente paso: plan y tareas.
 - 2026-11-30: B-08 resuelta en la API con [COR-05](../../sistema-matricula-api/correcciones/COR-05-horarios-listados-grupos.md): `GrupoResponse` trae `horarios`. La sección "Grupos" de `V-22` ya no está bloqueada; los tipos se regeneran en T1.
 - 2026-11-30: plan y tareas aprobados (11 tareas). T1 completada: los tipos con los horarios de COR-05 y los clientes de cursos, aulas y periodos; la API acepta sus parámetros en minúscula.
+- 2026-11-30: T2 completada: los parámetros comunes de los listados (`list-query.ts`, que también usa `V-01`), el área `catalogos` y `V-20` Cursos; la celda principal es el Nombre, como el wireframe.
 
 ## Objetivo
 
@@ -45,7 +46,7 @@ Construir las ocho vistas de los catálogos sobre los que se abren los grupos: c
 
    Un `:id` que no es un entero positivo muestra "no existe" sin llamar a la API (supuesto 4).
 3. **Listados `V-20`, `V-25` y `V-23`** (RFF-18, RFF-21), con `FilterBar`, `ContentState` y `PaginatedList`, y el estado en la URL con los nombres de la API, como `V-01` (supuesto 3 de `SPEC-oferta`: los valores inválidos se normalizan):
-   - **`V-20` Cursos:** búsqueda ("Nombre o código") y nivel (`mat-select`: "Todos", Básico, Intermedio, Avanzado). Columnas: Código (principal, enlace al detalle), Nombre, Nivel (`smLabel`), Duración ("48 horas"), Costo (`smCurrency`) y, solo para el administrador, Estado ("Inactivo" con `StatusBadge`).
+   - **`V-20` Cursos:** búsqueda ("Nombre o código") y nivel (`mat-select`: "Todos", Básico, Intermedio, Avanzado). Columnas: Código, Nombre (principal, enlace al detalle, como la celda principal del wireframe), Nivel (`smLabel`), Duración ("48 horas"), Costo (`smCurrency`) y, solo para el administrador, Estado ("Inactivo" con `StatusBadge`).
    - **`V-25` Aulas:** búsqueda ("Código o ubicación"). Columnas: Código (principal), Ubicación (o "—"), Capacidad y, para el administrador, Estado en femenino ("Activa", "Inactiva").
    - **Solo el administrador** ve "Registrar curso" / "Registrar aula", "Incluir inactivos" y la columna Estado. Para estudiante y profesor, `incluirInactivos` de la URL se ignora (supuesto 5).
    - **`V-23` Periodos** (solo administrador): búsqueda ("Nombre"), sin "Incluir inactivos". Columnas: Nombre (principal, con la etiqueta "Vigente" según `vigenteResource()`, y "Nuevo" en el que se acaba de registrar, supuesto 7), Matrícula y Clases ("dd/mm/aaaa – dd/mm/aaaa") y Límite de retiro. Acciones por fila: Editar, "Ver grupos" (`/grupos?periodoId=<id>`, supuesto 6) y Eliminar (reforzada, con `run`; `409 RN-34` muestra el mensaje).

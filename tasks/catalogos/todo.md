@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Área y `V-20` Cursos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Área y `V-20` Cursos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `V-22` datos y acciones | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. `V-22` sección "Grupos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-21` formulario de curso | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -79,7 +79,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `CursoList` (`V-20`):
     - Encabezado "Cursos" con el subtítulo del wireframe y, para el administrador, "Registrar curso" (`/cursos/nuevo`).
     - `FilterBar`: búsqueda ("Nombre o código"), el `mat-select` de nivel proyectado y, para el administrador, "Incluir inactivos".
-    - Columnas: Código (principal, `rowLink` al detalle), Nombre, Nivel (`smLabel`), Duración ("48 horas"), Costo (`smCurrency`) y, para el administrador, Estado (`StatusBadge`, `activo`).
+    - Columnas: Código, Nombre (principal, `rowLink` al detalle), Nivel (`smLabel`), Duración ("48 horas"), Costo (`smCurrency`) y, para el administrador, Estado (`StatusBadge`, `activo`).
     - Estados de RUI-13, con "No hay cursos registrados." y, para el administrador, "Registrar curso".
     - Filtros y página en la URL, como `V-01`.
 - Verify:
@@ -89,6 +89,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
   - A mano, con la API, contra `compartidas/V-20-cursos.html`: los tres roles, los estados del wireframe, recargar y volver atrás, escritorio y 360 px.
 - Files: `src/app/shared/ui/paginated-list/list-query.ts` (+ `.spec.ts`), `src/app/features/oferta/oferta-list/oferta-params.ts`, `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/catalogos/catalogos.routes.ts` (+ `.spec.ts`), `curso-list/` (`curso-list.{ts,html,scss}`, `curso-params.ts`, con sus `.spec.ts`)
+- **Resultado (2026-11-30):**
+  - `list-query.ts` con las pruebas primero (fallaron sin la implementación): `toPage`, `toPageSize`, `toSearch`, `toFlag`, `toOption`, `toListQueryParams(filters, own)` y `toFlagParam`. Los filtros propios (`own`) van entre la búsqueda y la página, en el orden de `V-01` (`?search=…&modalidad=…&page=2`): con otro orden cambiaba el `volver` de "Inicie sesión para matricular", y su prueba lo detectó. `oferta-params.ts` las usa, y `oferta-params.spec.ts` sigue en verde sin cambios.
+  - El área `catalogos` con `AREA_SEGMENTS.catalogos` (`cursos`, `periodos`, `aulas`) y `/cursos` con `authGuard`. `curso-params.ts` (`NIVELES`, `toCursoFilters`, `toCursoQueryParams`).
+  - `CursoList`: como el wireframe, la celda principal es el Nombre (enlace al detalle), no el Código; sin la columna "Ver detalle", porque el nombre ya enlaza (como las tarjetas a 360 px). El administrador ve "Académico" encima del título; estudiante y profesor, el subtítulo.
+  - Pruebas: `list-query` (8), `curso-params` (7), `CursoList` (14) y las rutas (`/cursos` con cada rol, sin sesión, título y la lista del matcher).
+  - Build: la carga inicial pasa de 496,62 kB a 496,84 kB (+0,22 kB: la ruta del área y su lista de segmentos). `curso-list` va en su propio chunk (8,48 kB) y `catalogos-routes` en otro (570 bytes).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (64 archivos, 645 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, con la API, contra `compartidas/V-20-cursos.html`: los tres roles, la búsqueda, el nivel, "Incluir inactivos", "Limpiar filtros", la paginación, recargar y volver atrás, el teclado y 360 px.
 
 ### T3. `V-22` datos y acciones
 - Acceptance:

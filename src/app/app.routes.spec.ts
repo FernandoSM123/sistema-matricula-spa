@@ -21,6 +21,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
         import('./features/acceso/acceso.routes'),
         import('./features/cuenta/cuenta.routes'),
         import('./features/oferta/oferta.routes'),
+        import('./features/catalogos/catalogos.routes'),
       ]),
     30_000,
   );
@@ -149,6 +150,20 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect(TestBed.inject(Title).getTitle()).toBe('Oferta académica · Sistema de Matrícula');
     });
   });
+  describe('área catalogos', () => {
+    it.each<[string, Rol]>([
+      ['el estudiante', 'Estudiante'],
+      ['el profesor', 'Profesor'],
+      ['el administrador', 'Administrador'],
+    ])('/cursos con %s muestra V-20', async (_case, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect(await go('/cursos?nivel=Basico')).toEqual({ url: '/cursos?nivel=Basico', heading: 'Cursos' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Cursos · Sistema de Matrícula');
+    });
+    it('/cursos sin sesión lleva al inicio de sesión (authGuard)', async () => {
+      expect((await go('/cursos')).url).toBe('/iniciar-sesion?volver=%2Fcursos');
+    });
+  });
   describe('área cuenta', () => {
     it('/mi-perfil con sesión muestra V-06', async () => {
       withSession(ESTUDIANTE_TOKEN);
@@ -191,6 +206,7 @@ describe('áreas sin prefijo común (§2.5)', () => {
   it.each([
     ['acceso', () => import('./features/acceso/acceso.routes')],
     ['cuenta', () => import('./features/cuenta/cuenta.routes')],
+    ['catalogos', () => import('./features/catalogos/catalogos.routes')],
   ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
     const [root]: Routes = (await load()).default;
     const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);

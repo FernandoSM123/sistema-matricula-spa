@@ -50,6 +50,21 @@ export default [
         canActivate: [rolGuard('Administrador')],
         loadComponent: () => import('./profesor-list/profesor-list').then((m) => m.ProfesorList),
       },
+      // Antes de `profesores/:id`, para que "nuevo" no se lea como un id.
+      {
+        path: 'profesores/nuevo',
+        title: `Registrar profesor · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./profesor-form/profesor-form').then((m) => m.ProfesorForm),
+      },
+      {
+        path: 'profesores/:id/editar',
+        title: `Editar profesor · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./profesor-form/profesor-form').then((m) => m.ProfesorForm),
+      },
       {
         path: 'profesores/:id',
         title: `Detalle de profesor · ${APP_NAME}`,

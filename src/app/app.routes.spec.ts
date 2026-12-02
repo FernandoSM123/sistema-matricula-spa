@@ -262,6 +262,8 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     it.each([
       ['/estudiantes/nuevo', 'Registrar estudiante'],
       ['/estudiantes/21/editar', 'Editar estudiante'],
+      ['/profesores/nuevo', 'Registrar profesor'],
+      ['/profesores/31/editar', 'Editar profesor'],
     ])('%s con el administrador muestra su formulario, con su título', async (url, heading) => {
       withSession(ESTUDIANTE_TOKEN, 'Administrador');
       expect(await go(url)).toEqual({ url, heading });
@@ -270,13 +272,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     it.each<[string, Rol]>([
       ['/estudiantes/nuevo', 'Profesor'],
       ['/estudiantes/21/editar', 'Estudiante'],
+      ['/profesores/nuevo', 'Estudiante'],
+      ['/profesores/31/editar', 'Profesor'],
     ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
       withSession(ESTUDIANTE_TOKEN, rol);
       expect((await go(url)).url).toBe('/sin-permiso');
     });
     it('los formularios de personas preguntan antes de salir con cambios (unsavedChangesGuard)', async () => {
       const area = (await import('./features/personas/personas.routes')).default[0].children;
-      const paths = ['estudiantes/nuevo', 'estudiantes/:id/editar'];
+      const paths = ['estudiantes/nuevo', 'estudiantes/:id/editar', 'profesores/nuevo', 'profesores/:id/editar'];
       const forms = area.filter((r) => paths.includes(r.path ?? ''));
       expect(forms.map((r) => r.path)).toEqual(paths);
       expect(forms.every((r) => r.canDeactivate?.length === 1 && r.canDeactivate[0] === unsavedChangesGuard)).toBe(

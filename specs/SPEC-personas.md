@@ -4,7 +4,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 7/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 8/11 tareas completadas |
 
 **Historial:**
 - 2026-12-02: v1 en revisión, en la rama `personas`. Dos preguntas abiertas: dónde conoce el SPA la identidad del administrador de la sesión (pregunta 1) y el reenvío de la temporal cuando el correo no sale (pregunta 2).
@@ -17,6 +17,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 - 2026-12-02: T5 completada: `V-16` y el menú completo de `V-14`. "Desactivar en su lugar" desactiva en la misma ventana, como dice el alcance 5; se agrega el ícono `mail`.
 - 2026-12-02: T6 completada: `V-15` y la confirmación del cambio de correo.
 - 2026-12-02: T7 completada: `V-17` y `V-19` Profesores.
+- 2026-12-02: T8 completada: `V-18` formulario de profesor.
 
 ## Objetivo
 

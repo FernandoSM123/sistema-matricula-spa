@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `V-16` detalle de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-15` formulario de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-17` y `V-19` Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. `V-18` formulario de profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-18` formulario de profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-11` y `V-13` Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-12` formulario de administrador y "Editar mis datos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -245,6 +245,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `ProfesorForm`: las de `V-15` que aplican.
   - A mano, con la API, contra `admin/V-18-profesor-form.html`: el ciclo completo de un profesor, `RN-13` y `RN-39`; escritorio y 360 px. **Punto de verificación.**
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `profesor-form/profesor-form.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - Rutas `/profesores/nuevo` y `/profesores/:id/editar`, antes de `/profesores/:id`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y sus títulos (pruebas en `app.routes.spec.ts`).
+  - `ProfesorForm` generado desde `EstudianteForm` con el script de T7, y lo propio del profesor con reemplazos exactos:
+    - "Datos personales" (cédula, teléfono, nombre, apellidos) y "Cuenta y datos laborales" (correo, especialidad, fecha de contratación), como el wireframe.
+    - Especialidad opcional (`LIMITS.persona.especialidad`), vacía como `null`. Fecha de contratación opcional, con `minDate` y sin `notFutureDate`: puede ser futura (supuesto 7).
+    - Registro, edición con el cambio de correo, `400`, `RN-13` y `RN-39` con "Reactivar profesor" (`data.profesorId`), igual que `V-15`.
+  - Pruebas: `ProfesorForm` (20, las de `V-15` con los datos del profesor; la de la fecha futura pasa a comprobar que se acepta) y rutas (4).
+  - Build: `profesor-form`, 13,69 kB. La carga inicial sigue en 500,47 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (94 archivos, 1064 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario (punto de verificación): el ciclo completo de un profesor con la API, contra `admin/V-18-profesor-form.html`.
 
 ### T9. `V-11` y `V-13` Administradores
 - Acceptance:

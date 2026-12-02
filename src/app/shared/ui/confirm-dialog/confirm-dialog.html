@@ -4,10 +4,11 @@
     <p class="warning"><strong>Esta acción no se puede deshacer.</strong></p>
   }
   <p>{{ options.message }}</p>
-  @if (error() !== null) {
+  @if (error() !== null || failure() !== null) {
     <sm-action-error
       class="error"
-      [error]="error()"
+      [error]="failure() === null ? error() : null"
+      [message]="failure()"
       [waitSeconds]="waitSeconds()"
       (retry)="confirm()"
       (retryConcurrency)="confirm()"
@@ -38,7 +39,13 @@
       [disabled]="busy() !== null || waitSeconds() > 0"
       (click)="confirm()"
     >
-      {{ busy() === 'action' ? (options.running ?? options.action) : options.action }}
+      {{
+        busy() === 'action'
+          ? (options.running ?? options.action)
+          : failure() !== null
+            ? 'Intentar de nuevo'
+            : options.action
+      }}
     </button>
   }
 </mat-dialog-actions>

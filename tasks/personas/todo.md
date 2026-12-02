@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Identidad en la sesión | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-14` Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-16` detalle de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-15` formulario de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -109,6 +109,18 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Las pruebas de `catalogos` y de `ConfirmDialog` siguen en verde; `pnpm lint` acepta `features/route-id.ts`.
   - A mano, en `/componentes`: la marca y la ventana, con el teclado.
 - Files: `src/app/shared/ui/confirm-dialog/confirm-dialog.{ts,html}` (+ `.spec.ts`), `src/app/shared/ui/confirm-service.ts`, `src/app/shared/ui/status-badge/status-badge.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/{badges,confirm}-example.ts`, `src/app/features/route-id.ts` (+ `.spec.ts`, movidos), los imports de `catalogos`, `docs/arquitectura.md`
+- **Resultado (2026-12-02):**
+  - `ActionFailure` (decisión 2), en `confirm-dialog.ts` y exportada desde `confirm-service.ts`. Si `run` rechaza con ella, la ventana muestra su texto sin cerrarse, con "Cancelar" e "Intentar de nuevo"; al reintentar, el texto se quita mientras trabaja. Un rechazo de la API después se muestra como siempre (con "Cerrar" si es final).
+  - **Fuera de la lista de archivos:** `ActionError` recibe `message`, un texto del SPA que muestra como un `detail`, con las acciones de `errorActions`. Así la ventana reutiliza su presentación en lugar de duplicarla, y `ActionError` no cambia para los `ApiError`.
+  - `StatusBadge`: la marca `usted` ("Usted", neutra, como el `wf-e-gris` del wireframe de `V-11`).
+  - Catálogo de componentes: "Usted" en "Otras marcas" y la ventana "Reenviar temporal que falla (ActionFailure)", que falla una vez y funciona la siguiente.
+  - `toId` y su prueba pasan a `features/route-id.ts` (`git mv`); `catalogos` lo importa de ahí. ESLint lo admite sin cambios en su configuración.
+  - `docs/arquitectura.md`: la fila de `features/*.ts` en la tabla de §2.3 y `ActionFailure` en la fila 6 de §6.2.
+  - Las pruebas de `ActionFailure` se escribieron después de la implementación, no antes como pide el plan; cubren los tres casos de la lista.
+  - Pruebas: `ConfirmService` (3 nuevas), `ActionError` (1), `StatusBadge` (la marca `usted`). Las de `catalogos` y las anteriores de `ConfirmService` siguen en verde sin cambios.
+  - Build: la carga inicial sigue en 500,33 kB (`ConfirmDialog` no está en ella).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (83 archivos, 917 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario, en `/componentes`: la marca "Usted" y la ventana que falla con "Intentar de nuevo" y funciona al reintentar, también con el teclado.
 
 ### T4. Área y `V-14` Estudiantes
 - Acceptance:

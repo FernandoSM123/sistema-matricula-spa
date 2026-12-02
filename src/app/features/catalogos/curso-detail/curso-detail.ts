@@ -19,7 +19,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { CursoActionResult, CursoActions } from '../curso-actions';
-import { toId } from '../route-id';
+import { toId } from '../../route-id';
 import { CursoGrupos } from './curso-grupos/curso-grupos';
 
 /**

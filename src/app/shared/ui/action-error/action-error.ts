@@ -29,6 +29,9 @@ type Kind = 'detail' | 'wait' | 'unexpected' | 'no-response';
  * - `500`: el texto fijo con el `traceId` y "Copiar código".
  * - Sin respuesta (`status: 0`): el texto fijo y "Reintentar", que avisa por `retry`.
  * - `400` con errores por campo: nada, porque los muestran los campos y `FormErrors` (RUI-02).
+ *
+ * Con `message` (un fallo del propio SPA con su texto, como `ActionFailure`, decisión 2 de
+ * SPEC-personas), muestra ese texto como un `detail`, con las acciones de `errorActions`.
  */
 @Component({
   selector: 'sm-action-error',
@@ -41,6 +44,8 @@ export class ActionError {
   private readonly clipboard = inject(Clipboard);
 
   readonly error = input<ApiError | null>(null);
+  /** Un error del SPA con su texto para el usuario, en lugar de `error` (decisión 2 de SPEC-personas). */
+  readonly message = input<string | null>(null);
   /** Segundos que faltan del `429`, de `retryCountdown()`. */
   readonly waitSeconds = input(0);
   readonly retry = output<void>();
@@ -49,6 +54,7 @@ export class ActionError {
   protected readonly text = ACTION_ERROR_TEXT;
 
   protected readonly kind = computed<Kind | null>(() => {
+    if (this.message() !== null) return 'detail';
     const error = this.error();
     if (error === null) return null;
     if (error.status === 0) return 'no-response';
@@ -58,7 +64,7 @@ export class ActionError {
     return 'detail';
   });
 
-  protected readonly detail = computed(() => this.error()?.detail ?? ACTION_ERROR_TEXT.generic);
+  protected readonly detail = computed(() => this.message() ?? this.error()?.detail ?? ACTION_ERROR_TEXT.generic);
   protected readonly concurrency = computed(() => this.error()?.code === 'CONCURRENCIA');
   /** "Código copiado" hasta el siguiente error. */
   protected readonly copied = linkedSignal({ source: this.error, computation: () => false });

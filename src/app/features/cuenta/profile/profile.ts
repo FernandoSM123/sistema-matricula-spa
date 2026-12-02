@@ -10,7 +10,8 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 /**
  * `V-06` Mi perfil (RFF-08, RF-14): los datos de la cuenta y los personales de quien inició sesión,
  * con `GET /me`. Cada visita vuelve a pedirlos, así que después de `V-08` se ven los nuevos
- * (decisión 2). "Editar mis datos" del administrador lo agrega `personas` (decisión 1).
+ * (decisión 2). El administrador edita sus datos en `V-12`, con su `personaId` (decisión 1;
+ * SPEC-personas, alcance 6).
  */
 @Component({
   selector: 'sm-profile',

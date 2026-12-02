@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-17` y `V-19` Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-18` formulario de profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-11` y `V-13` Administradores | Completada | ✅ | ✅ | ✅ | ✅ |
-| T10. `V-12` formulario de administrador y "Editar mis datos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. `V-12` formulario de administrador y "Editar mis datos" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -293,6 +293,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Prueba de `V-06`: la acción solo para el administrador con `personaId`.
   - A mano, con la API, contra `admin/V-12-administrador-form.html` y `cuenta/V-06-mi-perfil.html`: el ciclo de un administrador (registrar, editar, reenviar, desactivar, reactivar), `RN-39`; editar mis datos desde `V-06` y ver el nombre nuevo en el menú de la cuenta; escritorio y 360 px. **Punto de verificación.**
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `administrador-form/administrador-form.{ts,html,scss}` (+ `.spec.ts`), `src/app/features/cuenta/profile/profile.{ts,html}` (+ `.spec.ts`), `specs/mapa-modulos.md`
+- **Resultado (2026-12-02):**
+  - Rutas `/administradores/nuevo` y `/administradores/:id/editar`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y sus títulos (pruebas en `app.routes.spec.ts`).
+  - `AdministradorForm`, escrito a mano desde `EstudianteForm`, con las pruebas antes: los cinco campos comunes en "Datos personales" (cédula, teléfono, nombre, apellidos y correo, en el orden del wireframe), "Todos los campos son obligatorios." como en `V-23`, y la confirmación del cambio de correo de RFF-13.
+    - `409 RN-39`: "Reactivar administrador" con `UsuariosApi.reactivate(data.usuarioId)`, "Administrador reactivado" y `/administradores?search=<cédula>`.
+    - "Editar mis datos": se reconoce por `session.personaId()`, desde antes de cargar el registro, así que el título y las migas no cambian al llegar los datos. Título "Editar mis datos", miga "Mi perfil", la ayuda del correo con "Si lo cambia, usará el nuevo la próxima vez.", y Cancelar y Guardar a `/mi-perfil`. Con éxito, `session.updateNombre()` con el nombre completo de la respuesta.
+  - `V-06`: "Editar mis datos" para el administrador con `personaId`, a `/administradores/<personaId>/editar`.
+  - `specs/mapa-modulos.md`, decisión 2: `matricula` agrega los enlaces "Ver sus matrículas" (`RN-36`) y "Ver sus grupos" (`RN-37`); la acción de `V-06` queda como hecha.
+  - Pruebas: `AdministradorForm` (13), `Profile` (+1) y rutas (+4).
+  - Build: `administrador-form`, 13,26 kB. La carga inicial queda en 500,48 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (98 archivos, 1111 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: con la API, contra `admin/V-12-administrador-form.html` y `cuenta/V-06-mi-perfil.html`: el ciclo de un administrador, `RN-39` y "Editar mis datos" desde `V-06`. **Punto de verificación.**
 
 ### T11. Cierre
 - Acceptance:

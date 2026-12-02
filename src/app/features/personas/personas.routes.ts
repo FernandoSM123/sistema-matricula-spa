@@ -24,6 +24,20 @@ export default [
         loadComponent: () => import('./administrador-list/administrador-list').then((m) => m.AdministradorList),
       },
       {
+        path: 'administradores/nuevo',
+        title: `Registrar administrador · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./administrador-form/administrador-form').then((m) => m.AdministradorForm),
+      },
+      {
+        path: 'administradores/:id/editar',
+        title: `Editar administrador · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./administrador-form/administrador-form').then((m) => m.AdministradorForm),
+      },
+      {
         path: 'administradores/:id',
         title: `Detalle de administrador · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador')],

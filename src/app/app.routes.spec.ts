@@ -287,6 +287,23 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN, 'Profesor');
       expect((await go('/estudiantes/21')).url).toBe('/sin-permiso');
     });
+    it('/profesores con el administrador muestra V-17, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/profesores')).toEqual({ url: '/profesores', heading: 'Profesores' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Profesores · Sistema de Matrícula');
+    });
+    it('/profesores/:id con el administrador muestra V-19, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/profesores/abc')).url).toBe('/profesores/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de profesor · Sistema de Matrícula');
+    });
+    it.each<[string, Rol]>([
+      ['/profesores', 'Profesor'],
+      ['/profesores/31', 'Estudiante'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
     it('/estudiantes sin sesión lleva al inicio de sesión', async () => {
       expect((await go('/estudiantes')).url).toBe('/iniciar-sesion?volver=%2Festudiantes');
     });

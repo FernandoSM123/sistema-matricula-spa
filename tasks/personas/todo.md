@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Área y `V-14` Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-16` detalle de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-15` formulario de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-17` y `V-19` Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-17` y `V-19` Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-18` formulario de profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-11` y `V-13` Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-12` formulario de administrador y "Editar mis datos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -225,6 +225,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `ProfesorActions`, `ProfesorList` y `ProfesorDetail`: las de T4 y T5 que aplican, con Especialidad y `RN-37`.
   - A mano, con la API, contra `admin/V-17-profesores.html` y `admin/V-19-profesor.html`: los estados y rechazos; escritorio y 360 px.
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `profesor-actions.ts` (+ `.spec.ts`), `profesor-list/profesor-list.{ts,html,scss}` (+ `.spec.ts`), `profesor-detail/profesor-detail.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - Rutas `/profesores` y `/profesores/:id`, con `rolGuard('Administrador')` y sus títulos (pruebas en `app.routes.spec.ts`).
+  - Los archivos del profesor se generaron desde los del estudiante (T4 y T5) con un script de reemplazos de nombres, y después se ajustó lo propio del profesor con reemplazos exactos. Así el patrón queda igual y las diferencias son solo las del wireframe:
+    - `ProfesorActions`: "Su historial de grupos se conserva.", "…y se le podrán asignar grupos" al reactivar, "nunca tuvo grupos asignados" al eliminar; `409 RN-37` solo el mensaje.
+    - `ProfesorList` (`V-17`): la búsqueda "Nombre, apellidos, cédula, correo o especialidad" y la columna Especialidad (o "—") después del Nombre.
+    - `ProfesorDetail` (`V-19`): "Datos personales y laborales" con especialidad y fecha de contratación ("—" sin ellas), y "Cuenta" sin fecha de registro. Sin pestañas.
+  - Las pruebas también se generaron desde las del estudiante, con los datos de `PROFESOR_ACTIVO` y `PROFESOR_INACTIVO`, Especialidad y `RN-37`.
+  - Pruebas: `ProfesorActions` (9), `ProfesorList` (16), `ProfesorDetail` (15) y rutas (4).
+  - Build: `profesor-list`, 8,71 kB; `profesor-detail`, 7,58 kB. La carga inicial sigue en 500,47 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (93 archivos, 1041 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: `/profesores` y `/profesores/:id` con la API, contra `admin/V-17-profesores.html` y `admin/V-19-profesor.html`.
 
 ### T8. `V-18` formulario de profesor
 - Acceptance:

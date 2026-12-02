@@ -1,0 +1,101 @@
+<div class="page">
+  @if (estudianteId() === null) {
+    <div class="state">
+      <p class="title">El estudiante que busca no existe.</p>
+      <a mat-stroked-button routerLink="/estudiantes">Ir a Estudiantes</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="estudiante" loadingLabel="Cargando el estudiante">
+      <div smNotFound class="not-found">
+        <p class="title">El estudiante que busca no existe.</p>
+        <a mat-stroked-button routerLink="/estudiantes">Ir a Estudiantes</a>
+      </div>
+      <ng-template [smContent]="estudiante" let-e>
+        <sm-detail-header [heading]="nombreCompleto(e)">
+          <a detailBreadcrumb routerLink="/estudiantes">Estudiantes</a>
+          <sm-status-badge detailStatus kind="activo" [value]="e.activo" />
+          <!-- Un @if por elemento: ng-content solo proyecta en su select un bloque con una sola raíz. -->
+          <a detailActions mat-stroked-button [routerLink]="['/estudiantes', e.id, 'editar']">Editar</a>
+          @if (e.activo) {
+            <button detailActions mat-stroked-button type="button" (click)="resend(e)">Reenviar temporal</button>
+          }
+          @if (e.activo) {
+            <button detailActions mat-stroked-button type="button" (click)="deactivate(e)">Desactivar</button>
+          }
+          @if (!e.activo) {
+            <button detailActions mat-flat-button type="button" (click)="reactivate(e)">Reactivar</button>
+          }
+          <button detailActions mat-flat-button type="button" class="danger" (click)="remove(e)">Eliminar</button>
+        </sm-detail-header>
+
+        @if (correoNoEnviado()) {
+          <sm-banner
+            tone="warning"
+            heading="La cuenta se creó, pero no se pudo enviar la contraseña temporal."
+            message="Revise que el correo sea correcto y reenvíela."
+            closable
+            (closed)="correoNoEnviado.set(false)"
+          >
+            <button bannerActions mat-flat-button type="button" (click)="resend(e)">Reenviar temporal</button>
+          </sm-banner>
+        }
+
+        <section class="box" aria-labelledby="datos-heading">
+          <h2 id="datos-heading">Datos personales</h2>
+          <dl class="data">
+            <div>
+              <dt>Cédula</dt>
+              <dd>{{ e.cedula }}</dd>
+            </div>
+            <div>
+              <dt>Nombre</dt>
+              <dd>{{ e.nombre }}</dd>
+            </div>
+            <div>
+              <dt>Apellidos</dt>
+              <dd>{{ e.apellidos }}</dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd>{{ e.telefono }}</dd>
+            </div>
+            <div>
+              <dt>Fecha de nacimiento</dt>
+              <dd>{{ e.fechaNacimiento ? (e.fechaNacimiento | smDate) : '—' }}</dd>
+            </div>
+            <div class="full">
+              <dt>Dirección</dt>
+              <dd>{{ e.direccion ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="box" aria-labelledby="cuenta-heading">
+          <h2 id="cuenta-heading">Cuenta</h2>
+          <dl class="data">
+            <div>
+              <dt>Correo</dt>
+              <dd>{{ e.correo }}</dd>
+            </div>
+            <div>
+              <dt>Estado</dt>
+              <dd><sm-status-badge kind="activo" [value]="e.activo" /></dd>
+            </div>
+            <div>
+              <dt>Fecha de registro</dt>
+              <dd>{{ e.fechaRegistro | smDate }}</dd>
+            </div>
+            <div>
+              <dt>Cuenta creada</dt>
+              <dd>{{ e.fechaCreacion | smDateTime }}</dd>
+            </div>
+            <div>
+              <dt>Último ingreso</dt>
+              <dd>{{ e.ultimoIngreso ? (e.ultimoIngreso | smDateTime) : 'Nunca ha ingresado' }}</dd>
+            </div>
+          </dl>
+        </section>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

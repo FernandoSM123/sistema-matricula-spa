@@ -18,6 +18,7 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
 import { EstudianteList } from './estudiante-list';
 
 const API = 'http://api.prueba/api/v1';
@@ -29,9 +30,11 @@ const EMPTY: Page<EstudianteResponse> = pageOf([]);
 describe('EstudianteList (V-14, RFF-11)', () => {
   let harness: RouterTestingHarness;
   let overlay: HTMLElement;
+  let notified: string[];
 
   beforeEach(() => {
     sessionStorage.clear();
+    notified = [];
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ADMINISTRADOR_TOKEN, nombre: null }));
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
@@ -48,6 +51,7 @@ describe('EstudianteList (V-14, RFF-11)', () => {
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
       ],
     });
     overlay = TestBed.inject(OverlayContainer).getContainerElement();
@@ -145,13 +149,116 @@ describe('EstudianteList (V-14, RFF-11)', () => {
     );
   });
 
-  it('"Ver detalle" del menú de la fila abre el detalle', async () => {
-    await open();
-    rowOf(ESTUDIANTE_ACTIVO.cedula)!.querySelector<HTMLButtonElement>('.row-menu')!.click();
+  /** Abre el menú de acciones de una fila (el botón de tres puntos). */
+  async function openMenu(cedula: string) {
+    rowOf(cedula)!.querySelector<HTMLButtonElement>('.row-menu')!.click();
     await settle();
+  }
 
-    const verDetalle = menuItems().find((item) => item.textContent?.trim() === 'Ver detalle')!;
-    expect(verDetalle.getAttribute('href')).toBe('/estudiantes/21');
+  /** Cierra el menú abierto con Escape, como el usuario. El CDK lee `keyCode`, no `key`. */
+  async function closeMenu() {
+    overlay
+      .querySelector('[role="menu"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await settle();
+  }
+
+  /** Las opciones del menú de acciones de una fila; lo deja cerrado. */
+  async function rowActions(cedula: string): Promise<string[]> {
+    await openMenu(cedula);
+    const labels = menuItems().map((item) => item.textContent?.trim() ?? '');
+    await closeMenu();
+    return labels;
+  }
+
+  /** Una opción del menú de acciones de una fila; lo deja abierto. */
+  async function rowAction(cedula: string, label: string): Promise<HTMLElement> {
+    await openMenu(cedula);
+    return menuItems().find((item) => item.textContent?.trim() === label)!;
+  }
+
+  const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
+  const dialogButton = (label: string) =>
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
+  const noContent = { status: 204, statusText: 'No Content' };
+
+  describe('el menú de acciones de cada fila (RFF-14, §6.2)', () => {
+    it('según el estado, con Eliminar al final y en rojo', async () => {
+      await open();
+
+      expect(await rowActions(ESTUDIANTE_ACTIVO.cedula)).toEqual([
+        'Ver detalle',
+        'Editar',
+        'Reenviar temporal',
+        'Desactivar',
+        'Eliminar',
+      ]);
+      expect(await rowActions(ESTUDIANTE_INACTIVO.cedula)).toEqual(['Ver detalle', 'Editar', 'Reactivar', 'Eliminar']);
+      expect((await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Eliminar')).classList).toContain('danger');
+      await closeMenu();
+    });
+
+    it('"Ver detalle" y Editar llevan al detalle y al formulario', async () => {
+      await open();
+
+      expect((await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Ver detalle')).getAttribute('href')).toBe('/estudiantes/21');
+      await closeMenu();
+      expect((await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Editar')).getAttribute('href')).toBe('/estudiantes/21/editar');
+      await closeMenu();
+    });
+
+    it('Reenviar temporal: la misma ventana que el detalle; con éxito, el aviso y la recarga', async () => {
+      await open();
+      (await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Reenviar temporal')).click();
+      await settle();
+      dialogButton('Reenviar temporal').click();
+      http().expectOne(`${API}/usuarios/221/reenviar-temporal`).flush({ correoEnviado: true });
+      await settle();
+
+      expect(notified).toEqual(['Contraseña temporal enviada']);
+      estudiantesRequest().flush(ESTUDIANTES_PAGE);
+      await settle();
+    });
+
+    it('Desactivar: con éxito, el aviso y la recarga', async () => {
+      await open();
+      (await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Desactivar')).click();
+      await settle();
+      dialogButton('Desactivar estudiante').click();
+      http().expectOne(`${API}/estudiantes/21/desactivar`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Estudiante desactivado']);
+      estudiantesRequest().flush(ESTUDIANTES_PAGE);
+      await settle();
+    });
+
+    it('Reactivar en la fila inactiva', async () => {
+      await open();
+      (await rowAction(ESTUDIANTE_INACTIVO.cedula, 'Reactivar')).click();
+      await settle();
+      dialogButton('Reactivar estudiante').click();
+      http().expectOne(`${API}/estudiantes/22/reactivar`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Estudiante reactivado']);
+      estudiantesRequest().flush(ESTUDIANTES_PAGE);
+      await settle();
+    });
+
+    it('Eliminar: con éxito, el aviso y la recarga, sin salir del listado', async () => {
+      await open('/estudiantes?page=2');
+      (await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Eliminar')).click();
+      await settle();
+      dialogButton('Eliminar estudiante').click();
+      http().expectOne(`${API}/estudiantes/21`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Estudiante eliminado']);
+      expect(url()).toBe('/estudiantes?page=2');
+      estudiantesRequest().flush(pageOf([ESTUDIANTE_INACTIVO]));
+      await settle();
+    });
   });
 
   it('"Registrar estudiante" y la búsqueda con su texto de ayuda', async () => {

@@ -5,10 +5,12 @@ import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/m
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
+import type { EstudianteResponse } from '../../../api/models';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { EstudianteActionResult, EstudianteActions } from '../estudiante-actions';
 import { nombreCompleto } from '../persona-name';
 import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../persona-params';
 
@@ -43,6 +45,7 @@ import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../p
 export class EstudianteList {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly actions = inject(EstudianteActions);
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
@@ -84,6 +87,28 @@ export class EstudianteList {
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */
   protected changePage({ page, pageSize }: PageChange): void {
     this.navigate({ ...this.filters(), page, pageSize });
+  }
+
+  // Las acciones de cada fila (RUI-07): las mismas confirmaciones que el detalle.
+  protected async resend(estudiante: EstudianteResponse): Promise<void> {
+    this.after(await this.actions.resendTemporaryPassword(estudiante));
+  }
+
+  protected async deactivate(estudiante: EstudianteResponse): Promise<void> {
+    this.after(await this.actions.deactivate(estudiante));
+  }
+
+  protected async reactivate(estudiante: EstudianteResponse): Promise<void> {
+    this.after(await this.actions.reactivate(estudiante));
+  }
+
+  protected async remove(estudiante: EstudianteResponse): Promise<void> {
+    this.after(await this.actions.remove(estudiante));
+  }
+
+  /** Después de una acción: recarga la página. */
+  private after(result: EstudianteActionResult): void {
+    if (result !== null) this.estudiantes.reload();
   }
 
   private navigate(filters: PersonaListFilters): void {

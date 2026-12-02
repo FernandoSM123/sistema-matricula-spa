@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Identidad en la sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-14` Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `V-16` detalle de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-16` detalle de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-15` formulario de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-17` y `V-19` Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-18` formulario de profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -169,6 +169,21 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `EstudianteList`: el menú según el estado.
   - A mano, con la API, contra `admin/V-16-estudiante.html` (sin las pestañas): activo, inactivo, rechazos, no existe; el menú del listado; escritorio y 360 px.
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `estudiante-actions.ts` (+ `.spec.ts`), `estudiante-detail/estudiante-detail.{ts,html,scss}` (+ `.spec.ts`), `estudiante-list/estudiante-list.{ts,html}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - Ruta `/estudiantes/:id` ("Detalle de estudiante · Sistema de Matrícula") con `rolGuard('Administrador')`.
+  - `EstudianteActions`, con las pruebas escritas antes. Reenviar, desactivar, reactivar y eliminar, con los textos del wireframe sin género ("Puede reactivar su cuenta después", supuesto 3) y los avisos de RUI-21. `409 RN-29` y `RN-36`, solo el mensaje.
+  - **`409 RN-34`:** "Desactivar en su lugar" desactiva **en la misma ventana**, como dice el alcance 5 de la spec (en `catalogos` abría otra confirmación). Si la desactivación también se rechaza (`RN-36`), la misma ventana muestra ese mensaje.
+  - **Fuera de la lista de archivos:**
+    - `temporary-password.ts` (`TemporaryPassword`): la ventana de reenviar, con `ActionFailure` si `correoEnviado` es `false`. Es igual para las tres personas y la usarán `ProfesorActions` y `AdministradorActions` (T7, T9).
+    - `persona-detail-state.ts`: el tipo del estado de la navegación (`correoNoEnviado`), que escribirán los formularios (T6, T8, T10).
+    - El ícono `mail` (Material Symbols) para "Reenviar temporal" en el menú de las filas: `public/icons/mail.svg`, `core/config/icons.ts` y `docs/arquitectura.md` §6.6. Ningún ícono existente servía.
+  - `EstudianteDetail`: el encabezado con el nombre completo, la miga y la etiqueta; las acciones según el estado; "Datos personales" y "Cuenta" con "—" y "Nunca ha ingresado"; sin pestañas; el aviso fijo con "Reenviar temporal" y "Cerrar", que se quita al cerrarlo o al reenviar con éxito; "no existe" con `404` e id inválido; la recarga después de cada acción y la vuelta a `/estudiantes` al eliminar.
+  - `EstudianteList`: el menú completo según el estado, con Eliminar al final y en rojo, y la recarga.
+  - Las pruebas de rutas van en `app.routes.spec.ts`, como en T4.
+  - Pruebas: `EstudianteActions` (9), `EstudianteDetail` (15), `EstudianteList` (6 nuevas, 1 reemplazada) y rutas (2).
+  - Build: `estudiante-detail`, 7,71 kB; `estudiante-list`, 8,73 kB. La carga inicial queda en 500,50 kB (el ícono nuevo en la lista).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (88 archivos, 970 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: `/estudiantes/:id` y el menú del listado con la API, contra `admin/V-16-estudiante.html`, incluido el ícono `mail`.
 
 ### T6. `V-15` formulario de estudiante
 - Acceptance:

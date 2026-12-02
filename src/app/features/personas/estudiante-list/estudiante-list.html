@@ -68,13 +68,36 @@
   </div>
 </div>
 
-<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Las demás
-     acciones de RFF-14 llegan con el detalle (T5). -->
+<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Las acciones
+     de RFF-14 según el estado, con Eliminar al final y en rojo (§6.2, supuesto 6). -->
 <mat-menu #rowMenu="matMenu" xPosition="after">
   <ng-template matMenuContent let-e>
     <a mat-menu-item [routerLink]="['/estudiantes', e.id]">
       <mat-icon svgIcon="visibility" />
       <span>Ver detalle</span>
     </a>
+    <a mat-menu-item [routerLink]="['/estudiantes', e.id, 'editar']">
+      <mat-icon svgIcon="edit" />
+      <span>Editar</span>
+    </a>
+    @if (e.activo) {
+      <button mat-menu-item type="button" (click)="resend(e)">
+        <mat-icon svgIcon="mail" />
+        <span>Reenviar temporal</span>
+      </button>
+      <button mat-menu-item type="button" (click)="deactivate(e)">
+        <mat-icon svgIcon="deactivate" />
+        <span>Desactivar</span>
+      </button>
+    } @else {
+      <button mat-menu-item type="button" (click)="reactivate(e)">
+        <mat-icon svgIcon="reactivate" />
+        <span>Reactivar</span>
+      </button>
+    }
+    <button mat-menu-item type="button" class="danger" (click)="remove(e)">
+      <mat-icon svgIcon="delete" />
+      <span>Eliminar</span>
+    </button>
   </ng-template>
 </mat-menu>

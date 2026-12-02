@@ -1,0 +1,196 @@
+# Tareas: personas
+
+Módulo `personas` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-personas.md`](../../specs/SPEC-personas.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-12-02)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada;
+- un solo commit en la rama `personas`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Identidad en la sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Área y `V-14` Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-16` detalle de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-15` formulario de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-17` y `V-19` Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-18` formulario de profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-11` y `V-13` Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. `V-12` formulario de administrador y "Editar mis datos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `componentes` | La carga inicial quedó en 499,80 kB al cerrar `catalogos`, a 0,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11 |
+| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-c859-jr93-m5j4). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11 (si es antes del 2026-12-06, pasa a `grupos`) |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `api/models.ts`: alias de `AdministradorResponse`, `AdministradorCreatedResponse`, `CreateAdministradorRequest`, `UpdateAdministradorRequest`, los equivalentes de `Estudiante` y `Profesor`, y `ResendTemporaryPasswordResponse`.
+  - `api/administradores-api.ts`: `AdministradoresFilters` (`ListParams`) y `AdministradoresApi` con `listResource`, `getResource(id)`, `create` y `update`.
+  - `api/estudiantes-api.ts`: `EstudiantesFilters` y `listResource`, `getResource(id)`, `create`, `update`, `deactivate`, `reactivate` y `delete`, junto a `signUp`. Se actualiza el comentario de la clase.
+  - `api/profesores-api.ts`: `ProfesoresFilters` y `ProfesoresApi` con los mismos métodos que `EstudiantesApi` (sin `signUp`).
+  - `api/usuarios-api.ts`: `UsuariosApi` con `resendTemporaryPassword(usuarioId)`, `deactivate(usuarioId)` y `reactivate(usuarioId)`.
+  - Los recursos con `id` no piden nada si el id es `null`, como en `catalogos`.
+  - `src/testing/personas.ts`: administradores (activo, inactivo, sin último ingreso), estudiantes (activo, inactivo, sin fecha de nacimiento ni dirección), profesores (activo, inactivo, sin especialidad ni fecha de contratación), las respuestas de registro con `correoEnviado` `true` y `false`, y sus páginas.
+- Verify:
+  - Pruebas con `HttpTestingController`: cada método con su verbo, URL, cuerpo y parámetros (sin los vacíos); los recursos con `id` `null` no piden nada.
+  - Con la API en marcha: `search` e `incluirInactivos` en minúscula filtran igual que con mayúscula inicial en los tres listados; un `409 RN-39` de cada entidad trae `estudianteId` y `usuarioId`, `profesorId` y `usuarioId`, o solo `usuarioId`. Si algo difiere, se detiene y se pregunta.
+  - Anotar lo que tiene `datos-prueba` para la revisión manual (inactivos, estudiantes con matrículas activas, profesores con grupos vigentes, personas sin matrículas ni grupos) y cómo envía correos la API en desarrollo (para provocar `correoEnviado: false`).
+- Files: `src/app/api/models.ts`, `administradores-api.ts` (+ `.spec.ts`), `estudiantes-api.ts` (+ `.spec.ts`), `profesores-api.ts` (+ `.spec.ts`), `usuarios-api.ts` (+ `.spec.ts`), `src/testing/personas.ts`
+
+### T2. Identidad en la sesión
+- Acceptance (decisión 1 de la spec):
+  - `SessionService`: `Session` agrega `usuarioId` y `personaId`, que `start()` toma de `GET /me`. Señales `usuarioId()` y `personaId()`; `isSelf(usuarioId)` y `updateNombre(nombre)`.
+  - La lectura de `sessionStorage` acepta una sesión sin esos campos (quedan en `null`) y rechaza un valor que no sea número ni `null`.
+  - `core/session/end-session.ts`: `endSession(session, router, volver?)`, movida desde `error-interceptor.ts` sin cambiar su comportamiento (plan, "Terminar la sesión desde una vista"); el interceptor la importa.
+  - `docs/arquitectura.md` §4: la tabla de lo que guarda la sesión con `usuarioId` y `personaId`.
+- Verify:
+  - Pruebas primero de la lectura de la sesión (con y sin los campos nuevos, con un tipo incorrecto), de `isSelf` (propio, ajeno, sin identidad) y de `updateNombre`.
+  - Pruebas de `start()`: guarda la identidad de `GET /me`; con `GET /me` fallando, sigue sin ella.
+  - Las pruebas del interceptor siguen en verde sin cambios en sus expectativas.
+  - A mano, con la API: iniciar sesión como administrador y ver en `sessionStorage` los dos campos; recargar conserva la sesión.
+- Files: `src/app/core/session/session-service.ts` (+ `.spec.ts`), `src/app/core/session/end-session.ts` (+ `.spec.ts`), `src/app/core/http/error-interceptor.ts`, `docs/arquitectura.md`
+
+### T3. Piezas compartidas
+- Acceptance:
+  - `ConfirmDialog` (decisión 2): `ActionFailure` (exportada con `ConfirmOptions` desde `confirm-service.ts`). Si `run` rechaza con ella, la ventana muestra su mensaje como error, no se cierra y el botón de confirmar dice "Intentar de nuevo"; al reintentar, el error se limpia. Los `ApiError` siguen igual.
+  - `StatusBadge`: la marca `usted` ("Usted", neutra).
+  - Catálogo de componentes (decisión 7 del mapa): la marca en "Otras marcas" y un ejemplo de la ventana con `ActionFailure` ("Reenviar temporal" que falla la primera vez).
+  - `toId` pasa de `features/catalogos/route-id.ts` a `features/route-id.ts` (supuesto 1), con su prueba; `catalogos` lo importa de ahí.
+  - `docs/arquitectura.md` §6.2: `ActionFailure` en la descripción de las confirmaciones.
+- Verify:
+  - Pruebas primero de `ConfirmDialog` con `ActionFailure` (mensaje, sin cerrarse, "Intentar de nuevo", éxito al reintentar) y de la marca `usted`.
+  - Las pruebas de `catalogos` y de `ConfirmDialog` siguen en verde; `pnpm lint` acepta `features/route-id.ts`.
+  - A mano, en `/componentes`: la marca y la ventana, con el teclado.
+- Files: `src/app/shared/ui/confirm-dialog/confirm-dialog.{ts,html}` (+ `.spec.ts`), `src/app/shared/ui/confirm-service.ts`, `src/app/shared/ui/status-badge/status-badge.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/{badges,confirm}-example.ts`, `src/app/features/route-id.ts` (+ `.spec.ts`, movidos), los imports de `catalogos`, `docs/arquitectura.md`
+
+### T4. Área y `V-14` Estudiantes
+- Acceptance:
+  - `app.routes.ts`: `AREA_SEGMENTS.personas` (`administradores`, `estudiantes`, `profesores`) y el área con `matcher: firstSegmentIn(...)`, antes de `**`.
+  - `features/personas/personas.routes.ts`: la ruta raíz con `provideMaterialDefaults()` y `/estudiantes` con `rolGuard('Administrador')` y el título "Estudiantes · Sistema de Matrícula".
+  - `persona-params.ts` (`toPersonaFilters`, `toPersonaQueryParams`) y `persona-name.ts` (`nombreCompleto`).
+  - `EstudianteList` (`V-14`):
+    - Encabezado "Estudiantes" con la miga "Personas" y "Registrar estudiante" (`/estudiantes/nuevo`).
+    - Filtros y tabla en una card: búsqueda ("Nombre, apellidos, cédula o correo") e "Incluir inactivos".
+    - Columnas: Cédula, Nombre (principal, sin enlace), Correo, Teléfono, Estado (`activo`) y Acciones con "Ver detalle" (las demás llegan en T5).
+    - Estados de RUI-13, con "No hay estudiantes registrados." y "Registrar estudiante".
+    - Búsqueda, inactivos y página en la URL.
+- Verify:
+  - Pruebas primero de `persona-params.ts` y `nombreCompleto`.
+  - Pruebas de `EstudianteList`: una fila completa; los vacíos; buscar, inactivos, página y "Limpiar filtros" navegan con sus `queryParams`.
+  - Prueba de las rutas: `/estudiantes` con el administrador y `/sin-permiso` con estudiante y profesor; cada ruta del área está en `AREA_SEGMENTS.personas`.
+  - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
+  - A mano, con la API, contra `admin/V-14-estudiantes.html`: los estados del wireframe, recargar y volver atrás, escritorio y 360 px.
+- Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `persona-params.ts`, `persona-name.ts` (con sus `.spec.ts`), `estudiante-list/estudiante-list.{ts,html,scss}` (+ `.spec.ts`)
+
+### T5. `V-16` detalle de estudiante
+- Acceptance:
+  - Ruta `/estudiantes/:id` con su título.
+  - `EstudianteActions`: `resendTemporaryPassword`, `deactivate`, `reactivate` y `remove`, con los textos del wireframe (supuesto 3: sin género) y los avisos de RUI-21. Reenviar con `correoEnviado: false` rechaza con `ActionFailure` ("No se pudo enviar el correo con la contraseña temporal. Intente de nuevo."). `409 RN-36`, `RN-29` solo el mensaje; `409 RN-34` con "Desactivar en su lugar".
+  - `EstudianteDetail`:
+    - `ContentState` con `getResource(id)`; "El estudiante que busca no existe." con "Ir a Estudiantes", con `404` y con un id inválido.
+    - `DetailHeader`: el nombre completo, miga "Estudiantes / Detalle", la etiqueta de estado y las acciones de RFF-14 según el estado (Editar a `/estudiantes/:id/editar`).
+    - "Datos personales" y "Cuenta", con "—" y "Nunca ha ingresado". Sin pestañas.
+    - El aviso fijo de `correoEnviado: false` (estado de la navegación), con "Reenviar temporal" y "Cerrar".
+    - Después de cada acción, la recarga; eliminar vuelve a `/estudiantes` con "Estudiante eliminado".
+  - `EstudianteList`: el menú de acciones completo con `EstudianteActions` (Eliminar al final y en rojo) y la recarga.
+- Verify:
+  - Pruebas de `EstudianteActions`: cada acción con éxito; reenviar con `correoEnviado: false` y su reintento; `RN-29`, `RN-36` y `RN-34` con la alternativa.
+  - Pruebas de `EstudianteDetail`: datos y "—"; acciones según el estado; el aviso fijo con el estado de la navegación, su cierre y su desaparición al reenviar; `404` e id inválido sin petición.
+  - Pruebas de `EstudianteList`: el menú según el estado.
+  - A mano, con la API, contra `admin/V-16-estudiante.html` (sin las pestañas): activo, inactivo, rechazos, no existe; el menú del listado; escritorio y 360 px.
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `estudiante-actions.ts` (+ `.spec.ts`), `estudiante-detail/estudiante-detail.{ts,html,scss}` (+ `.spec.ts`), `estudiante-list/estudiante-list.{ts,html}` (+ `.spec.ts`)
+
+### T6. `V-15` formulario de estudiante
+- Acceptance:
+  - Rutas `/estudiantes/nuevo` y `/estudiantes/:id/editar`, con `unsavedChangesGuard` y los títulos "Registrar estudiante" y "Editar estudiante"; `nuevo` va antes de `:id`.
+  - `correo-change.ts`: `correoChanged(anterior, nuevo)` y `confirmCorreoChange(...)` con la ventana del wireframe.
+  - `EstudianteForm`:
+    - "Datos personales" (cédula, fecha de nacimiento, nombre, apellidos) y "Contacto y cuenta" (correo, teléfono, dirección), con los validadores de RUI-06, la grilla de §5.1 y `ClearButton` en los campos de texto.
+    - Registro: el aviso de la temporal; con `201`, el detalle con "Estudiante registrado" y, si `correoEnviado` es `false`, el estado del aviso fijo.
+    - Edición: carga con `getResource(id)`, rellena y marca limpio; con el correo cambiado, la confirmación antes de guardar; con éxito, el detalle con "Cambios guardados".
+    - Rechazos: `400` por campo; `409 RN-13` arriba; `409 RN-39` con la aclaración y "Reactivar estudiante" (`data.estudianteId`), que abre el detalle con "Estudiante reactivado".
+    - "Cancelar" al detalle o al listado; cambios sin guardar.
+- Verify:
+  - Pruebas primero de `correoChanged` y del cuerpo (`toEstudianteRequest`: opcionales vacíos como `null`, la fecha como `'yyyy-MM-dd'`).
+  - Pruebas de `EstudianteForm`: registrar y editar; la validación en el cliente (fecha futura o anterior a 1900); `400`; `RN-13`; `RN-39`; el cambio de correo confirmado y cancelado, y sin cambio no pregunta; el destino y el aviso de cada éxito, con `correoEnviado: false`; `HasUnsavedChanges`.
+  - A mano, con la API, contra `admin/V-15-estudiante-form.html`: el ciclo completo de un estudiante (registrar, editar con cambio de correo, reenviar, desactivar, reactivar, eliminar), `RN-13`, `RN-39`, el aviso de `correoEnviado: false` si se puede provocar, errores por campo sin estirar la fila; escritorio y 360 px. **Punto de verificación.**
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `correo-change.ts` (+ `.spec.ts`), `estudiante-form/estudiante-form.{ts,html,scss}` (+ `.spec.ts`)
+
+### T7. `V-17` y `V-19` Profesores
+- Acceptance:
+  - Rutas `/profesores` y `/profesores/:id` con sus títulos.
+  - `ProfesorActions`: como `EstudianteActions`, con los textos del profesor ("…y se le podrán asignar grupos"); `409 RN-37` solo el mensaje.
+  - `ProfesorList` (`V-17`): como `V-14`, con la búsqueda "Nombre, apellidos, cédula, correo o especialidad" y la columna Especialidad (o "—") después del Nombre.
+  - `ProfesorDetail` (`V-19`): como `V-16`, con "Datos personales y laborales" (especialidad y fecha de contratación) y sin fecha de registro. Sin pestañas.
+- Verify:
+  - Pruebas de `ProfesorActions`, `ProfesorList` y `ProfesorDetail`: las de T4 y T5 que aplican, con Especialidad y `RN-37`.
+  - A mano, con la API, contra `admin/V-17-profesores.html` y `admin/V-19-profesor.html`: los estados y rechazos; escritorio y 360 px.
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `profesor-actions.ts` (+ `.spec.ts`), `profesor-list/profesor-list.{ts,html,scss}` (+ `.spec.ts`), `profesor-detail/profesor-detail.{ts,html,scss}` (+ `.spec.ts`)
+
+### T8. `V-18` formulario de profesor
+- Acceptance:
+  - Rutas `/profesores/nuevo` y `/profesores/:id/editar`, con `unsavedChangesGuard` y sus títulos.
+  - `ProfesorForm`: como `V-15`, con "Datos personales" (cédula, teléfono, nombre, apellidos) y "Cuenta y datos laborales" (correo, especialidad, fecha de contratación con `minDate`, que puede ser futura, supuesto 7). `409 RN-39` con "Reactivar profesor" (`data.profesorId`).
+- Verify:
+  - Pruebas de `ProfesorForm`: las de `V-15` que aplican.
+  - A mano, con la API, contra `admin/V-18-profesor-form.html`: el ciclo completo de un profesor, `RN-13` y `RN-39`; escritorio y 360 px. **Punto de verificación.**
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `profesor-form/profesor-form.{ts,html,scss}` (+ `.spec.ts`)
+
+### T9. `V-11` y `V-13` Administradores
+- Acceptance:
+  - Rutas `/administradores` y `/administradores/:id` con sus títulos.
+  - `AdministradorActions`: reenviar, desactivar y reactivar con `UsuariosApi` y el `usuarioId`; sin eliminar (RN-35). Desactivar la propia cuenta (`session.isSelf`) abre la ventana del wireframe ("¿Desactivar su propia cuenta?", "Desactivar mi cuenta") y, con éxito, `endSession()` sin `volver`. `409 RN-30` solo el mensaje.
+  - `AdministradorList` (`V-11`): como `V-14`, sin Eliminar en el menú, con "Usted" en la fila propia y sin el vacío sin filtros.
+  - `AdministradorDetail` (`V-13`): como `V-16`, con "Usted" en el encabezado propio, solo "Datos personales" (cédula, nombre, apellidos, teléfono) y "Cuenta", y sin Eliminar.
+- Verify:
+  - Pruebas de `AdministradorActions`: cada acción con el `usuarioId`; la ventana propia y `endSession()`; `RN-30`.
+  - Pruebas de `AdministradorList` y `AdministradorDetail`: "Usted" solo en el propio; sin Eliminar; los vacíos.
+  - A mano, con la API, contra `admin/V-11-administradores.html` y `admin/V-13-administrador.html`: "Usted"; `RN-30` (si se puede provocar); un segundo administrador de prueba se desactiva a sí mismo y vuelve a `V-02` con el aviso; escritorio y 360 px.
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `administrador-actions.ts` (+ `.spec.ts`), `administrador-list/administrador-list.{ts,html,scss}` (+ `.spec.ts`), `administrador-detail/administrador-detail.{ts,html,scss}` (+ `.spec.ts`)
+
+### T10. `V-12` formulario de administrador y "Editar mis datos"
+- Acceptance:
+  - Rutas `/administradores/nuevo` y `/administradores/:id/editar`, con `unsavedChangesGuard` y sus títulos.
+  - `AdministradorForm`: los cinco campos comunes, todos obligatorios ("Todos los campos son obligatorios."). `409 RN-39` con "Reactivar administrador": `UsuariosApi.reactivate(data.usuarioId)` y `/administradores?search=<cédula>` con "Administrador reactivado".
+  - "Editar mis datos" (supuesto 2): con el registro propio, el título "Editar mis datos", la miga "Mi perfil", la ayuda del correo "Si lo cambia, usará el nuevo la próxima vez.", y Cancelar y Guardar a `/mi-perfil`. Con éxito, `session.updateNombre()`.
+  - `V-06` (`features/cuenta/profile`): "Editar mis datos" para el administrador con `personaId`, a `/administradores/<personaId>/editar`.
+  - `specs/mapa-modulos.md`, decisión 2: `matricula` agrega los enlaces "Ver sus matrículas" (`RN-36`) y "Ver sus grupos" (`RN-37`) con sus pestañas (supuesto 5).
+- Verify:
+  - Pruebas de `AdministradorForm`: las de `V-15` que aplican; `RN-39` con el `usuarioId` y el listado filtrado; "Editar mis datos" con su título, su miga, su destino y `updateNombre()`.
+  - Prueba de `V-06`: la acción solo para el administrador con `personaId`.
+  - A mano, con la API, contra `admin/V-12-administrador-form.html` y `cuenta/V-06-mi-perfil.html`: el ciclo de un administrador (registrar, editar, reenviar, desactivar, reactivar), `RN-39`; editar mis datos desde `V-06` y ver el nombre nuevo en el menú de la cuenta; escritorio y 360 px. **Punto de verificación.**
+- Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `administrador-form/administrador-form.{ts,html,scss}` (+ `.spec.ts`), `src/app/features/cuenta/profile/profile.{ts,html}` (+ `.spec.ts`), `specs/mapa-modulos.md`
+
+### T11. Cierre
+- Acceptance:
+  - Versión `0.7.0` en `package.json` (§11.3).
+  - Verificación heredada de `catalogos`: desde el 2026-12-06, `pnpm update cross-spawn`. Si el cierre es antes, la verificación pasa a `grupos` en el mapa.
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit`, con la carga inicial anotada y revisado con `--stats-json` que `features/personas` no entra en ella. Si pasa de 500 kB, se decide con el usuario (verificación heredada de `componentes`).
+  - Revisión final de las nueve vistas y de "Editar mis datos" contra sus wireframes, en escritorio y a 360 px, y con el teclado.
+  - Los 12 criterios de éxito de la spec, con su resultado.
+  - Documentos: en el mapa, la verificación de la carga inicial, la de `cross-spawn` y el avance; spec, plan y tareas al día.
+- Verify: el comando de cierre en verde y la revisión manual.
+- Files: `package.json`, `pnpm-lock.yaml` (si se actualiza `cross-spawn`), `specs/SPEC-personas.md`, `specs/mapa-modulos.md`, `tasks/personas/*`

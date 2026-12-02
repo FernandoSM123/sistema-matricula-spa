@@ -39,6 +39,9 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-11-30: `oferta` integrado a `main` (PR #7). Empieza `catalogos`, en la rama `catalogos`, con su spec en revisión. La spec encuentra la brecha B-08 (los grupos de un curso no traen sus horarios), anotada en `docs/requerimientos.md` §8 y pendiente de decisión.
 - 2026-11-30: spec de `catalogos` aprobada, con dos decisiones del usuario: B-08 se resuelve en la API, y los enlaces a `V-28` y `V-30` se ponen ya, con su verificación heredada para `grupos`. B-08 queda resuelta en la API con COR-05: `GrupoResponse` trae los horarios en los cuatro listados de grupos. Plan y tareas aprobados (11 tareas). T1 completada: los tipos con los horarios de COR-05 y los clientes de cursos, aulas y periodos (496,62 kB). T2 completada: el área `catalogos` y `V-20` Cursos, con los parámetros comunes de los listados (496,84 kB). T3 completada: `V-22` datos y acciones; la verificación heredada del `404` de `nucleo` queda cumplida. T4 completada: la sección "Grupos" de `V-22`, con los horarios de COR-05. T5 completada: `V-21` formulario de curso, con los validadores `integer` y `decimalDigits` en `shared/forms` (496,81 kB). T6 completada: `V-25` Aulas, con `activa` y `nuevo` en `StatusBadge`. T7 completada: `V-27` Detalle de aula. T8 completada: `V-26` formulario de aula. T9 completada: `V-23` Periodos. T10 completada: `V-24` formulario de periodo, con `periodoDates` (RN-16).
 - 2026-12-01: `catalogos` completado (11/11 tareas, versión 0.6.0), en la rama `catalogos`; el pull request a `main` lo abre el usuario. Antes del cierre, ajustes de diseño pedidos por el usuario, varios de toda la aplicación (decisión 3 de `SPEC-catalogos`): menú de acciones en los listados, card de filtros y tabla, margen de las vistas, densidad -1, `ClearButton`, la lupa de `FilterBar` y los íconos del menú lateral. Se quita la verificación cumplida de `nucleo` (el `404` de un registro). La carga inicial queda en 499,80 kB, a 0,2 kB de la meta. Se agrega la verificación de `cross-spawn` para `personas`. Siguiente módulo: `personas`.
+- 2026-12-02: `catalogos` integrado a `main` (PR #8). Empieza `personas`, en la rama `personas`, con su spec en revisión y dos preguntas abiertas: la identidad del administrador de la sesión y el reenvío de la temporal cuando el correo no sale.
+- 2026-12-02: spec de `personas` aprobada, con dos decisiones del usuario: `SessionService` guarda la identidad del administrador de la sesión (`usuarioId` y `personaId` de `GET /me`), y `ConfirmDialog` admite un error propio del SPA con "Intentar de nuevo", para el reenvío de la temporal con `correoEnviado: false`. Plan y tareas en revisión (11 tareas).
+- 2026-12-02: plan y tareas de `personas` aprobados (11 tareas).
 
 ## Módulos
 
@@ -70,7 +73,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `acceso` | [Aprobada](SPEC-acceso.md) | [Aprobado](../tasks/acceso/plan.md) | [Aprobadas](../tasks/acceso/todo.md) | 11/11 | Completado |
 | `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 6/6 | Completado |
 | `catalogos` | [Aprobada](SPEC-catalogos.md) | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 11/11 | Completado |
-| `personas` | — | — | — | — | Sin empezar |
+| `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 0/11 | Planificación |
 | `grupos` | — | — | — | — | Sin empezar |
 | `matricula` | — | — | — | — | Sin empezar |
 | `sistema` | — | — | — | — | Sin empezar |

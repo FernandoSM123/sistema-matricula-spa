@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MatAnchor } from '@angular/material/button';
+import { MatAnchor, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CursosApi } from '../../../api/cursos-api';
 import type { CursoResponse, NivelCurso } from '../../../api/models';
@@ -12,6 +15,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { CursoActionResult, CursoActions } from '../curso-actions';
 import { CursoListFilters, NIVELES, toCursoFilters, toCursoQueryParams } from './curso-params';
 
 /**
@@ -28,10 +32,17 @@ import { CursoListFilters, NIVELES, toCursoFilters, toCursoQueryParams } from '.
     ContentTemplate,
     FilterBar,
     MatAnchor,
+    MatIcon,
+    MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
     MatFormField,
     MatLabel,
     MatOption,
     MatSelect,
+    MatTooltip,
     PaginatedList,
     RouterLink,
     SmCurrencyPipe,
@@ -45,6 +56,7 @@ export class CursoList {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly session = inject(SessionService);
+  private readonly actions = inject(CursoActions);
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
@@ -76,7 +88,6 @@ export class CursoList {
   protected readonly niveles = NIVELES;
 
   protected readonly cursos = inject(CursosApi).listResource(this.filters);
-  protected readonly detailLink = (curso: CursoResponse) => ['/cursos', curso.id];
 
   protected applySearch(search: string): void {
     this.navigate({ ...this.filters(), search, page: 1 });
@@ -97,6 +108,25 @@ export class CursoList {
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */
   protected changePage({ page, pageSize }: PageChange): void {
     this.navigate({ ...this.filters(), page, pageSize });
+  }
+
+  // Las acciones de cada fila, del administrador (RUI-07): las mismas confirmaciones que el detalle.
+  protected async deactivate(curso: CursoResponse): Promise<void> {
+    await this.after(curso, await this.actions.deactivate(curso));
+  }
+
+  protected async reactivate(curso: CursoResponse): Promise<void> {
+    await this.after(curso, await this.actions.reactivate(curso));
+  }
+
+  protected async remove(curso: CursoResponse): Promise<void> {
+    await this.after(curso, await this.actions.remove(curso));
+  }
+
+  /** Después de una acción: recarga la página, o abre el detalle en sus grupos ("Ver sus grupos", RN-37). */
+  private async after(curso: CursoResponse, result: CursoActionResult): Promise<void> {
+    if (result === 'changed' || result === 'removed') this.cursos.reload();
+    else if (result === 'showGroups') await this.router.navigate(['/cursos', curso.id], { fragment: 'grupos' });
   }
 
   private navigate(filters: CursoListFilters): void {

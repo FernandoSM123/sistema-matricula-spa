@@ -96,8 +96,8 @@ describe('CursoDetail (V-22, RFF-20)', () => {
     harness.detectChanges();
   }
 
-  async function open(curso: CursoResponse = CURSO_ACTIVO) {
-    harness = await RouterTestingHarness.create(`/cursos/${curso.id}`);
+  async function open(curso: CursoResponse = CURSO_ACTIVO, fragment = '') {
+    harness = await RouterTestingHarness.create(`/cursos/${curso.id}${fragment}`);
     http().expectOne(`${API}/cursos/${curso.id}`).flush(curso);
     await settle();
     // La sección "Grupos": los periodos del filtro, el vigente y sus grupos.
@@ -202,6 +202,16 @@ describe('CursoDetail (V-22, RFF-20)', () => {
       expectCurso(CURSO_ACTIVO).flush({ ...CURSO_ACTIVO, activo: false });
       await settle();
       expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    });
+
+    it('con #grupos ("Ver sus grupos" desde el listado), el foco va a la sección Grupos al cargar', async () => {
+      await open(CURSO_ACTIVO, '#grupos');
+      expect(document.activeElement?.id).toBe('grupos');
+    });
+
+    it('sin #grupos, el foco no se mueve', async () => {
+      await open();
+      expect(document.activeElement?.id).not.toBe('grupos');
     });
 
     it('Desactivar con 409 RN-37: el mensaje y "Ver sus grupos", que lleva a la sección Grupos sin filtro de estado', async () => {

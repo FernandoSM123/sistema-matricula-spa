@@ -182,6 +182,8 @@ describe('OfertaList (V-01, RFF-07)', () => {
     const url = () => TestBed.inject(Router).url;
     const button = (label: string) =>
       [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label);
+    /** La lupa de la barra de filtros: un botón de ícono, sin texto. */
+    const searchButton = () => page().querySelector<HTMLButtonElement>('sm-filter-bar button[aria-label="Buscar"]')!;
     const searchBox = () => page().querySelector<HTMLInputElement>('sm-filter-bar input[type="search"]')!;
 
     /**
@@ -201,7 +203,7 @@ describe('OfertaList (V-01, RFF-07)', () => {
       searchBox().value = text;
       searchBox().dispatchEvent(new Event('input'));
       harness.detectChanges();
-      await navigateBy(() => button('Buscar')!.click());
+      await navigateBy(() => searchButton().click());
     }
 
     async function chooseModalidad(label: string) {

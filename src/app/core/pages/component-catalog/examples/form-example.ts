@@ -21,6 +21,7 @@ import {
   passwordPolicy,
   telefono,
 } from '../../../../shared/forms/validators';
+import { ClearButton } from '../../../../shared/ui/clear-button/clear-button';
 import { NotificationService } from '../../../../shared/ui/notification-service';
 import { PasswordField } from '../../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../../shared/ui/submit-button/submit-button';
@@ -48,6 +49,7 @@ const SAMPLE_400: ApiError = {
   selector: 'sm-form-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ClearButton,
     FieldError,
     FormErrors,
     MatButton,

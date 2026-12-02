@@ -20,11 +20,13 @@
           <mat-form-field>
             <mat-label>Teléfono</mat-label>
             <input matInput type="tel" formControlName="telefono" autocomplete="tel" required />
+            <sm-clear-button matSuffix [control]="form.controls.telefono" label="Teléfono" />
             <mat-error><sm-field-error [control]="form.controls.telefono" field="el teléfono" /></mat-error>
           </mat-form-field>
           <mat-form-field>
             <mat-label>Dirección</mat-label>
             <textarea matInput formControlName="direccion" autocomplete="street-address" rows="2"></textarea>
+            <sm-clear-button matSuffix [control]="form.controls.direccion" label="Dirección" />
             <mat-hint>Opcional, hasta {{ limits.direccion }} caracteres.</mat-hint>
             <mat-error><sm-field-error [control]="form.controls.direccion" /></mat-error>
           </mat-form-field>

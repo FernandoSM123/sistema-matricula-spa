@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { FilterBar } from './filter-bar';
 
 @Component({
@@ -30,13 +31,17 @@ class Host {
 }
 
 describe('FilterBar (RUI-11, RUI-12)', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [MatIconTestingModule] }));
+
   function create() {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
     const input = element.querySelector<HTMLInputElement>('input[type="search"]')!;
     const button = (label: string) =>
-      [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
+      [...element.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === label || b.getAttribute('aria-label') === label,
+      );
     const type = (text: string) => {
       input.value = text;
       input.dispatchEvent(new Event('input'));
@@ -79,6 +84,53 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
     host.search.set('');
     fixture.detectChanges();
     expect(input.value).toBe('');
+  });
+
+  it('la lupa va fuera del campo, junto a él, con "Buscar" como nombre y tooltip', () => {
+    const { element, button } = create();
+    const search = button('Buscar')!;
+    expect(search.closest('mat-form-field')).toBeNull();
+    expect(search.previousElementSibling?.tagName).toBe('MAT-FORM-FIELD');
+    expect(search.getAttribute('type')).toBe('submit');
+    expect(search.textContent?.trim()).toBe('');
+    expect(search.classList).toContain('mat-mdc-tooltip-trigger');
+    expect(element.querySelector('mat-form-field button[aria-label="Buscar"]')).toBeNull();
+  });
+
+  it('la "x" solo aparece con texto; sin búsqueda aplicada, solo vacía el campo', () => {
+    const { fixture, host, input, button, type } = create();
+    expect(button('Borrar la búsqueda')).toBeUndefined();
+
+    type('inglés');
+    button('Borrar la búsqueda')!.click();
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    expect(host.searches).toEqual([]);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('la "x" quita la búsqueda aplicada', () => {
+    const { fixture, host, input, button, type } = create();
+    type('inglés');
+    button('Buscar')!.click();
+    fixture.detectChanges();
+
+    button('Borrar la búsqueda')!.click();
+    fixture.detectChanges();
+    expect(host.searches).toEqual(['inglés', '']);
+    expect(input.value).toBe('');
+  });
+
+  it('"Limpiar filtros" vacía también lo escrito sin aplicar', () => {
+    const { fixture, host, input, button, type } = create();
+    host.filtered.set(true);
+    fixture.detectChanges();
+    type('sin aplicar');
+
+    button('Limpiar filtros')!.click();
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    expect(host.clears).toBe(1);
   });
 
   it('"Incluir inactivos" solo si la vista lo pide, y avisa al marcarlo', () => {

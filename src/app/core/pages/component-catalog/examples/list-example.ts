@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import type { Page } from '../../../../api/pagination';
+import { ConfirmService } from '../../../../shared/ui/confirm-service';
 import { ContentState, ContentTemplate } from '../../../../shared/ui/content-state/content-state';
 import { FilterBar } from '../../../../shared/ui/filter-bar/filter-bar';
 import {
@@ -11,6 +16,7 @@ import {
   PageChange,
   PaginatedList,
 } from '../../../../shared/ui/paginated-list/paginated-list';
+import { NotificationService } from '../../../../shared/ui/notification-service';
 import { StatusBadge } from '../../../../shared/ui/status-badge/status-badge';
 
 interface Estudiante {
@@ -81,62 +87,150 @@ async function search(filters: Filters): Promise<Page<Estudiante>> {
  * Secciones 1 y 9 del catálogo: un listado de estudiantes en memoria, armado como lo hará una vista.
  * El estado está en la URL (`?search=&page=&pageSize=&incluirInactivos=`): recargar o volver atrás
  * lo conserva. Cambiar un filtro vuelve a la página 1 (§3.4).
+ *
+ * La última columna es "Acciones": un botón con tres puntos abre el menú con las acciones de la fila,
+ * cada una con su ícono (Ver detalle, Editar, Desactivar o Reactivar y, separada, Eliminar). En el
+ * ejemplo, Desactivar, Reactivar y Eliminar solo piden confirmación: los datos no cambian.
  */
 @Component({
   selector: 'sm-list-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ColumnTemplate, ContentState, ContentTemplate, FilterBar, PaginatedList, StatusBadge],
+  imports: [
+    ColumnTemplate,
+    ContentState,
+    ContentTemplate,
+    FilterBar,
+    MatIcon,
+    MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatTooltip,
+    PaginatedList,
+    RouterLink,
+    StatusBadge,
+  ],
   template: `
-    <sm-filter-bar
-      searchPlaceholder="Nombre, cédula o correo"
-      showInactive
-      [search]="filters().search"
-      [inactive]="filters().incluirInactivos"
-      [filtered]="filtered()"
-      (searchChange)="navigate({ search: $event })"
-      (inactiveChange)="navigate({ incluirInactivos: $event })"
-      (clear)="navigate({ search: '', incluirInactivos: false })"
-    />
-
-    <div class="frame">
-      <sm-content-state
-        [resource]="estudiantes"
+    <!-- Los filtros y la tabla, en una card blanca con borde, como los formularios. -->
+    <div class="card">
+      <sm-filter-bar
+        searchPlaceholder="Nombre, cédula o correo"
+        showInactive
+        [search]="filters().search"
+        [inactive]="filters().incluirInactivos"
         [filtered]="filtered()"
-        loadingLabel="Cargando estudiantes"
-        (clearFilters)="navigate({ search: '', incluirInactivos: false })"
-      >
-        <p smEmpty class="title">No hay estudiantes registrados.</p>
-        <ng-template [smContent]="estudiantes" let-page>
-          <sm-paginated-list label="Estudiantes" [page]="page" [rowLink]="detailLink" (pageChange)="changePage($event)">
-            <ng-template [smColumn]="page" name="cedula" header="Cédula" let-e>{{ e.cedula }}</ng-template>
-            <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-e>{{ e.nombre }}</ng-template>
-            <ng-template [smColumn]="page" name="correo" header="Correo" let-e>{{ e.correo }}</ng-template>
-            <ng-template [smColumn]="page" name="telefono" header="Teléfono" let-e>{{ e.telefono }}</ng-template>
-            <ng-template [smColumn]="page" name="estado" header="Estado" let-e>
-              <sm-status-badge kind="activo" [value]="e.activo" />
-            </ng-template>
-          </sm-paginated-list>
-        </ng-template>
-      </sm-content-state>
+        (searchChange)="navigate({ search: $event })"
+        (inactiveChange)="navigate({ incluirInactivos: $event })"
+        (clear)="navigate({ search: '', incluirInactivos: false })"
+      />
+
+      <div class="frame">
+        <sm-content-state
+          [resource]="estudiantes"
+          [filtered]="filtered()"
+          loadingLabel="Cargando estudiantes"
+          (clearFilters)="navigate({ search: '', incluirInactivos: false })"
+        >
+          <p smEmpty class="title">No hay estudiantes registrados.</p>
+          <ng-template [smContent]="estudiantes" let-page>
+            <sm-paginated-list label="Estudiantes" [page]="page" (pageChange)="changePage($event)">
+              <ng-template [smColumn]="page" name="cedula" header="Cédula" let-e>{{ e.cedula }}</ng-template>
+              <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-e>{{ e.nombre }}</ng-template>
+              <ng-template [smColumn]="page" name="correo" header="Correo" let-e>{{ e.correo }}</ng-template>
+              <ng-template [smColumn]="page" name="telefono" header="Teléfono" let-e>{{ e.telefono }}</ng-template>
+              <ng-template [smColumn]="page" name="estado" header="Estado" let-e>
+                <sm-status-badge kind="activo" [value]="e.activo" />
+              </ng-template>
+              <ng-template [smColumn]="page" name="acciones" header="Acciones" let-e>
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="row-menu"
+                  matTooltip="Acciones"
+                  [attr.aria-label]="'Acciones de ' + e.nombre"
+                  [matMenuTriggerFor]="rowMenu"
+                  [matMenuTriggerData]="{ $implicit: e }"
+                >
+                  <mat-icon svgIcon="more" />
+                </button>
+              </ng-template>
+            </sm-paginated-list>
+          </ng-template>
+        </sm-content-state>
+      </div>
     </div>
+
+    <!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). -->
+    <mat-menu #rowMenu="matMenu" xPosition="after">
+      <ng-template matMenuContent let-e>
+        <a mat-menu-item [routerLink]="detailLink(e)">
+          <mat-icon svgIcon="visibility" />
+          <span>Ver detalle</span>
+        </a>
+        <a mat-menu-item [routerLink]="editLink(e)">
+          <mat-icon svgIcon="edit" />
+          <span>Editar</span>
+        </a>
+        @if (e.activo) {
+          <button mat-menu-item type="button" (click)="confirmExample('Desactivar', e)">
+            <mat-icon svgIcon="deactivate" />
+            <span>Desactivar</span>
+          </button>
+        } @else {
+          <button mat-menu-item type="button" (click)="confirmExample('Reactivar', e)">
+            <mat-icon svgIcon="reactivate" />
+            <span>Reactivar</span>
+          </button>
+        }
+        <button mat-menu-item type="button" class="danger" (click)="confirmExample('Eliminar', e)">
+          <mat-icon svgIcon="delete" />
+          <span>Eliminar</span>
+        </button>
+      </ng-template>
+    </mat-menu>
   `,
   styles: `
+    /* Como el \`form\` de los formularios: superficie blanca, borde y esquinas de 8 px. */
+    .card {
+      display: grid;
+      gap: var(--sm-space-3);
+      padding: var(--sm-space-4);
+      background: var(--sm-surface);
+      border: 1px solid var(--sm-secondary-active);
+      border-radius: var(--sm-space-2);
+    }
+    /* La tabla conserva su borde dentro de la card, para separarla de los filtros. */
     .frame {
-      margin-top: var(--sm-space-3);
       border: 1px solid var(--sm-secondary-active);
       border-radius: var(--sm-space-1);
       overflow: hidden;
-      background: var(--sm-surface);
+    }
+    @media (max-width: 599.98px) {
+      .card {
+        padding: var(--sm-space-3);
+      }
     }
     .title {
       margin: 0;
       font-weight: 600;
+    }
+    /* El botón de tres puntos, sin agrandar la fila. */
+    .row-menu {
+      margin-block: -8px;
+    }
+    /* "Eliminar" en el tono de error, como en las ventanas de confirmación. */
+    .danger {
+      --mat-menu-item-label-text-color: var(--sm-error-text);
+      --mat-menu-item-icon-color: var(--sm-error-text);
     }
   `,
 })
 export class ListExample {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly notifications = inject(NotificationService);
 
   private readonly queryParams = toSignal(this.route.queryParams, { initialValue: {} });
   protected readonly filters = computed(() => toFilters(this.queryParams()));
@@ -146,6 +240,18 @@ export class ListExample {
 
   /** La ruta del detalle (V-16). Todavía no existe: el enlace abre "Página no encontrada". */
   protected readonly detailLink = (e: Estudiante) => ['/estudiantes', e.id];
+  protected readonly editLink = (e: Estudiante) => ['/estudiantes', e.id, 'editar'];
+
+  /** Las acciones del menú, de ejemplo: piden confirmación y avisan, sin cambiar los datos. */
+  protected async confirmExample(action: 'Desactivar' | 'Reactivar' | 'Eliminar', e: Estudiante): Promise<void> {
+    const done = await this.confirmService.confirm({
+      title: `¿${action} a ${e.nombre}?`,
+      message: 'Es un ejemplo: los datos no cambian.',
+      action,
+      irreversible: action === 'Eliminar',
+    });
+    if (done) this.notifications.success(`${action}: listo (ejemplo)`);
+  }
 
   /** Cambiar un filtro vuelve a la página 1. Los valores por defecto no se escriben en la URL. */
   protected navigate(change: Partial<Filters>): void {

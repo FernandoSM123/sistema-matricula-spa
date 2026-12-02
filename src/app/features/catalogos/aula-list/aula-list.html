@@ -13,48 +13,95 @@
     }
   </header>
 
-  <sm-filter-bar
-    searchPlaceholder="Código o ubicación"
-    [search]="filters().search ?? ''"
-    [showInactive]="isAdmin()"
-    [inactive]="!!filters().incluirInactivos"
-    [filtered]="filtered()"
-    (searchChange)="applySearch($event)"
-    (inactiveChange)="applyInactive($event)"
-    (clear)="clearFilters()"
-  />
-
-  <div class="frame">
-    <sm-content-state
-      [resource]="aulas"
+  <!-- Los filtros y la tabla, en una card como los formularios. -->
+  <div class="card">
+    <sm-filter-bar
+      searchPlaceholder="Código o ubicación"
+      [search]="filters().search ?? ''"
+      [showInactive]="isAdmin()"
+      [inactive]="!!filters().incluirInactivos"
       [filtered]="filtered()"
-      loadingLabel="Cargando las aulas"
-      (clearFilters)="clearFilters()"
-    >
-      <div smEmpty class="empty">
-        <p class="title">No hay aulas registradas.</p>
-        @if (isAdmin()) {
-          <a mat-stroked-button routerLink="/aulas/nueva">Registrar aula</a>
-        }
-      </div>
-      <ng-template [smContent]="aulas" let-page>
-        <sm-paginated-list label="Aulas" [page]="page" [rowLink]="detailLink" (pageChange)="changePage($event)">
-          <ng-template [smColumn]="page" name="codigo" header="Código" primary let-a>
-            <span class="nowrap">{{ a.codigo }}</span>
-          </ng-template>
-          <ng-template [smColumn]="page" name="ubicacion" header="Ubicación" let-a>{{
-            a.ubicacion ?? '—'
-          }}</ng-template>
-          <ng-template [smColumn]="page" name="capacidad" header="Capacidad" let-a>{{
-            a.capacidad | smNumber
-          }}</ng-template>
+      (searchChange)="applySearch($event)"
+      (inactiveChange)="applyInactive($event)"
+      (clear)="clearFilters()"
+    />
+
+    <div class="frame">
+      <sm-content-state
+        [resource]="aulas"
+        [filtered]="filtered()"
+        loadingLabel="Cargando las aulas"
+        (clearFilters)="clearFilters()"
+      >
+        <div smEmpty class="empty">
+          <p class="title">No hay aulas registradas.</p>
           @if (isAdmin()) {
-            <ng-template [smColumn]="page" name="estado" header="Estado" let-a>
-              <sm-status-badge kind="activa" [value]="a.activo" />
-            </ng-template>
+            <a mat-stroked-button routerLink="/aulas/nueva">Registrar aula</a>
           }
-        </sm-paginated-list>
-      </ng-template>
-    </sm-content-state>
+        </div>
+        <ng-template [smContent]="aulas" let-page>
+          <sm-paginated-list label="Aulas" [page]="page" (pageChange)="changePage($event)">
+            <ng-template [smColumn]="page" name="codigo" header="Código" primary let-a>
+              <span class="nowrap">{{ a.codigo }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="ubicacion" header="Ubicación" let-a>{{
+              a.ubicacion ?? '—'
+            }}</ng-template>
+            <ng-template [smColumn]="page" name="capacidad" header="Capacidad" let-a>{{
+              a.capacidad | smNumber
+            }}</ng-template>
+            @if (isAdmin()) {
+              <ng-template [smColumn]="page" name="estado" header="Estado" let-a>
+                <sm-status-badge kind="activa" [value]="a.activo" />
+              </ng-template>
+            }
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" let-a>
+              <button
+                mat-icon-button
+                type="button"
+                class="row-menu"
+                matTooltip="Acciones"
+                [attr.aria-label]="'Acciones de ' + a.codigo"
+                [matMenuTriggerFor]="rowMenu"
+                [matMenuTriggerData]="{ $implicit: a }"
+              >
+                <mat-icon svgIcon="more" />
+              </button>
+            </ng-template>
+          </sm-paginated-list>
+        </ng-template>
+      </sm-content-state>
+    </div>
   </div>
 </div>
+
+<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). -->
+<mat-menu #rowMenu="matMenu" xPosition="after">
+  <ng-template matMenuContent let-a>
+    <a mat-menu-item [routerLink]="['/aulas', a.id]">
+      <mat-icon svgIcon="visibility" />
+      <span>Ver detalle</span>
+    </a>
+    @if (isAdmin()) {
+      <a mat-menu-item [routerLink]="['/aulas', a.id, 'editar']">
+        <mat-icon svgIcon="edit" />
+        <span>Editar</span>
+      </a>
+      @if (a.activo) {
+        <button mat-menu-item type="button" (click)="deactivate(a)">
+          <mat-icon svgIcon="deactivate" />
+          <span>Desactivar</span>
+        </button>
+      } @else {
+        <button mat-menu-item type="button" (click)="reactivate(a)">
+          <mat-icon svgIcon="reactivate" />
+          <span>Reactivar</span>
+        </button>
+      }
+      <button mat-menu-item type="button" class="danger" (click)="remove(a)">
+        <mat-icon svgIcon="delete" />
+        <span>Eliminar</span>
+      </button>
+    }
+  </ng-template>
+</mat-menu>

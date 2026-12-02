@@ -69,6 +69,7 @@
               required
               (input)="uppercase(form.controls.codigo, codigo)"
             />
+            <sm-clear-button matSuffix [control]="form.controls.codigo" label="Código" />
             <mat-hint>Se guarda en mayúsculas.</mat-hint>
             <mat-error><sm-field-error [control]="form.controls.codigo" field="el código" /></mat-error>
           </mat-form-field>
@@ -83,6 +84,7 @@
           <mat-form-field class="full">
             <mat-label>Ubicación</mat-label>
             <input matInput formControlName="ubicacion" autocomplete="off" />
+            <sm-clear-button matSuffix [control]="form.controls.ubicacion" label="Ubicación" />
             <mat-hint>Opcional, hasta {{ limits.ubicacion }} caracteres.</mat-hint>
             <mat-error><sm-field-error [control]="form.controls.ubicacion" /></mat-error>
           </mat-form-field>

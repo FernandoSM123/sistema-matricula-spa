@@ -1,8 +1,8 @@
 // A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`), también el formulario.
+// Sin padding: el margen lo da `main` del layout (24 px; 16 px en celular).
 .page {
   display: grid;
   gap: var(--sm-space-3);
-  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
 }
 
 .breadcrumb {
@@ -10,7 +10,7 @@
   flex-wrap: wrap;
   gap: var(--sm-space-1);
   margin-bottom: var(--sm-space-1);
-  font-size: 0.875rem;
+  font-size: 1rem; // 16 px, como el texto (decisión del usuario, 2026-12-01)
   color: var(--sm-text-secondary);
 }
 
@@ -63,11 +63,15 @@ legend {
   font-weight: 600;
 }
 
-// Dos columnas (`.wf-form-seccion`); el nombre y la descripción, a todo el ancho.
+// Dos columnas (`.wf-form-seccion`); los campos con `.full`, a todo el ancho. Con
+// `subscriptSizing: 'dynamic'` (§6.1) el campo no reserva lugar para el error: la separación la da
+// el `gap`, de 16 px en filas y columnas, y `align-items: start` evita que el error de un campo
+// estire los demás de su fila (docs/arquitectura.md §5.1).
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sm-space-1) var(--sm-space-3);
+  align-items: start;
+  gap: var(--sm-space-3);
 }
 
 .full {
@@ -103,10 +107,6 @@ legend {
 }
 
 @media (max-width: 599.98px) {
-  .page {
-    padding: var(--sm-space-3) var(--sm-space-3) var(--sm-space-5);
-  }
-
   form {
     padding: var(--sm-space-3);
   }

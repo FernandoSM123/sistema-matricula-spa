@@ -25,6 +25,7 @@
         <mat-form-field>
           <mat-label>Cédula</mat-label>
           <input matInput formControlName="cedula" autocomplete="off" required />
+          <sm-clear-button matSuffix [control]="form.controls.cedula" label="Cédula" />
           <mat-error><sm-field-error [control]="form.controls.cedula" field="la cédula" /></mat-error>
         </mat-form-field>
         <mat-form-field>
@@ -37,11 +38,13 @@
         <mat-form-field>
           <mat-label>Nombre</mat-label>
           <input matInput formControlName="nombre" autocomplete="given-name" required />
+          <sm-clear-button matSuffix [control]="form.controls.nombre" label="Nombre" />
           <mat-error><sm-field-error [control]="form.controls.nombre" field="el nombre" /></mat-error>
         </mat-form-field>
         <mat-form-field>
           <mat-label>Apellidos</mat-label>
           <input matInput formControlName="apellidos" autocomplete="family-name" required />
+          <sm-clear-button matSuffix [control]="form.controls.apellidos" label="Apellidos" />
           <mat-error><sm-field-error [control]="form.controls.apellidos" field="los apellidos" /></mat-error>
         </mat-form-field>
       </div>
@@ -53,16 +56,19 @@
         <mat-form-field>
           <mat-label>Teléfono</mat-label>
           <input matInput type="tel" formControlName="telefono" autocomplete="tel" required />
+          <sm-clear-button matSuffix [control]="form.controls.telefono" label="Teléfono" />
           <mat-error><sm-field-error [control]="form.controls.telefono" field="el teléfono" /></mat-error>
         </mat-form-field>
         <mat-form-field>
           <mat-label>Correo</mat-label>
           <input matInput type="email" formControlName="correo" autocomplete="username" required />
+          <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
           <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
         </mat-form-field>
         <mat-form-field class="wide">
           <mat-label>Dirección</mat-label>
           <textarea matInput formControlName="direccion" autocomplete="street-address" rows="2"></textarea>
+          <sm-clear-button matSuffix [control]="form.controls.direccion" label="Dirección" />
           <mat-error><sm-field-error [control]="form.controls.direccion" /></mat-error>
         </mat-form-field>
       </div>

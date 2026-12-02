@@ -52,6 +52,7 @@
               required
               (input)="uppercase(form.controls.nombre, nombre)"
             />
+            <sm-clear-button matSuffix [control]="form.controls.nombre" label="Nombre" />
             <mat-hint>Se guarda en mayúsculas.</mat-hint>
             <mat-error><sm-field-error [control]="form.controls.nombre" field="el nombre" /></mat-error>
           </mat-form-field>

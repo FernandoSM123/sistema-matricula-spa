@@ -68,6 +68,8 @@ describe('PeriodoList (V-23, RFF-21)', () => {
   const text = (selector: string) => normalizeWhitespace(page().querySelector(selector)?.textContent ?? '').trim();
   const headers = () =>
     [...page().querySelectorAll('th')].map((th) => normalizeWhitespace(th.textContent ?? '').trim());
+  /** La lupa de la barra de filtros: un botón de ícono, sin texto. */
+  const searchButton = () => page().querySelector<HTMLButtonElement>('sm-filter-bar button[aria-label="Buscar"]')!;
   const links = (label: string) =>
     [...page().querySelectorAll<HTMLAnchorElement>('a')].filter((a) => a.textContent?.trim() === label);
   const buttons = (label: string) =>
@@ -117,6 +119,35 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     );
   }
 
+  /** La fila de un periodo, por el nombre exacto: "2026-II" no es "2026-III". */
+  function rowOf(nombre: string): Element {
+    return [...page().querySelectorAll('tr.mat-mdc-row')].find(
+      (r) => r.querySelector('td')?.textContent?.trim().split(/\s+/)[0] === nombre,
+    )!;
+  }
+
+  const menuItems = () => [...overlay.querySelectorAll<HTMLElement>('[mat-menu-item]')];
+
+  /** Abre el menú de acciones de una fila (el botón de tres puntos) y devuelve sus opciones. */
+  async function openMenu(nombre: string): Promise<HTMLElement[]> {
+    rowOf(nombre).querySelector<HTMLButtonElement>('.row-menu')!.click();
+    await settle();
+    return menuItems();
+  }
+
+  /** Cierra el menú abierto con Escape, como el usuario. El CDK lee `keyCode`, no `key`. */
+  async function closeMenu() {
+    overlay
+      .querySelector('[role="menu"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await settle();
+  }
+
+  /** Una opción del menú de acciones de una fila; lo deja abierto. */
+  async function rowAction(nombre: string, label: string): Promise<HTMLElement> {
+    return (await openMenu(nombre)).find((item) => item.textContent?.trim() === label)!;
+  }
+
   async function navigateBy(action: () => void, periodos = PERIODOS_PAGE) {
     const navigated = firstValueFrom(router().events.pipe(filter((e) => e instanceof NavigationEnd)));
     action();
@@ -139,8 +170,15 @@ describe('PeriodoList (V-23, RFF-21)', () => {
       Clases: '07/12/2026 – 26/03/2027',
       'Límite de retiro': '21/12/2026',
     });
-    const acciones = page().querySelectorAll('tr.mat-mdc-row')[1].querySelectorAll('.row-actions > *');
-    expect([...acciones].map((a) => a.textContent?.trim())).toEqual(['Editar', 'Ver grupos', 'Eliminar']);
+    expect(rowOf(PERIODO_VIGENTE.nombre).querySelector('.row-menu')?.getAttribute('aria-label')).toBe(
+      'Acciones de 2026-III',
+    );
+    expect((await openMenu(PERIODO_VIGENTE.nombre)).map((item) => item.textContent?.trim())).toEqual([
+      'Editar',
+      'Ver grupos',
+      'Eliminar',
+    ]);
+    await closeMenu();
     expect(row(PERIODO_FUTURO.nombre)['Nombre']).toBe('2027-I');
     expect(page().querySelectorAll('sm-status-badge')).toHaveLength(1);
   });
@@ -150,19 +188,18 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     expect(links(PERIODO_PASADO.nombre)).toHaveLength(0);
   });
 
-  it('los enlaces de cada fila: Editar y "Ver grupos" con su periodoId (decisión 2)', async () => {
+  it.each([
+    [PERIODO_FUTURO.nombre, 3],
+    [PERIODO_VIGENTE.nombre, 2],
+    [PERIODO_PASADO.nombre, 1],
+  ])('el menú de %s: Editar y "Ver grupos" con su periodoId (decisión 2)', async (nombre, id) => {
     await open();
+    const items = await openMenu(nombre);
+    const href = (label: string) => items.find((item) => item.textContent?.trim() === label)?.getAttribute('href');
 
-    expect(links('Editar').map((a) => a.getAttribute('href'))).toEqual([
-      '/periodos/3/editar',
-      '/periodos/2/editar',
-      '/periodos/1/editar',
-    ]);
-    expect(links('Ver grupos').map((a) => a.getAttribute('href'))).toEqual([
-      '/grupos?periodoId=3',
-      '/grupos?periodoId=2',
-      '/grupos?periodoId=1',
-    ]);
+    expect(href('Editar')).toBe(`/periodos/${id}/editar`);
+    expect(href('Ver grupos')).toBe(`/grupos?periodoId=${id}`);
+    await closeMenu();
   });
 
   it('sin periodo vigente (404): ninguna fila con "Vigente"', async () => {
@@ -189,12 +226,9 @@ describe('PeriodoList (V-23, RFF-21)', () => {
   });
 
   describe('Eliminar (RUI-07)', () => {
-    const rowButton = (nombre: string) =>
-      buttons('Eliminar')[PERIODOS_PAGE.items.findIndex((p) => p.nombre === nombre)];
-
     it('la reforzada; con éxito, "Periodo eliminado" y la recarga', async () => {
       await open();
-      rowButton(PERIODO_FUTURO.nombre).click();
+      (await rowAction(PERIODO_FUTURO.nombre, 'Eliminar')).click();
       await settle();
 
       expect(dialog()?.querySelector('h2')?.textContent).toBe('¿Eliminar el periodo 2027-I?');
@@ -213,7 +247,7 @@ describe('PeriodoList (V-23, RFF-21)', () => {
 
     it('409 RN-34: el mensaje, sin acción adicional', async () => {
       await open();
-      rowButton(PERIODO_PASADO.nombre).click();
+      (await rowAction(PERIODO_PASADO.nombre, 'Eliminar')).click();
       await settle();
       dialogButton('Eliminar periodo')!.click();
       http()
@@ -255,7 +289,7 @@ describe('PeriodoList (V-23, RFF-21)', () => {
       box.value = '2027';
       box.dispatchEvent(new Event('input'));
       harness.detectChanges();
-      await navigateBy(() => buttons('Buscar')[0].click());
+      await navigateBy(() => searchButton().click());
 
       expect(router().url).toBe('/periodos?search=2027');
     });

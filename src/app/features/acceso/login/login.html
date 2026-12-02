@@ -19,6 +19,7 @@
     <mat-form-field>
       <mat-label>Correo</mat-label>
       <input matInput type="email" formControlName="correo" autocomplete="username" required />
+      <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
       <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
     </mat-form-field>
 

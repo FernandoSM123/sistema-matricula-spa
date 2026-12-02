@@ -1,8 +1,8 @@
 // El listado de un catálogo (`.wf-vista` de los wireframes): a todo el ancho, como `V-01`.
+// Sin padding: el margen lo da `main` del layout (24 px; 16 px en celular).
 .page {
   display: grid;
   gap: var(--sm-space-3);
-  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
 }
 
 header {
@@ -21,7 +21,7 @@ h1 {
 // La sección del menú del administrador (`.wf-migas`).
 .breadcrumb {
   margin: 0 0 var(--sm-space-1);
-  font-size: 0.875rem;
+  font-size: 1rem; // 16 px, como el texto (decisión del usuario, 2026-12-01)
   color: var(--sm-text-secondary);
 }
 
@@ -31,11 +31,22 @@ h1 {
   gap: var(--sm-space-2);
 }
 
+// Los filtros y la tabla, en una card como el `form` de los formularios: superficie blanca, borde
+// y esquinas de 8 px (docs/arquitectura.md §6.2).
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+// La tabla conserva su borde dentro de la card, para separarla de los filtros.
 .frame {
   border: 1px solid var(--sm-secondary-active);
   border-radius: var(--sm-space-1);
   overflow: hidden;
-  background: var(--sm-surface);
 }
 
 .empty {
@@ -60,18 +71,19 @@ h1 {
   gap: var(--sm-space-1) var(--sm-space-2);
 }
 
-.row-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--sm-space-1);
+// El botón de tres puntos de la columna "Acciones", sin agrandar la fila (docs/arquitectura.md §6.2).
+.row-menu {
+  margin-block: -8px;
 }
 
-.small {
-  white-space: nowrap;
-}
-
-// "Eliminar" en el tono de error (`.wf-peligro`), como en los detalles.
+// "Eliminar" en el tono de error, como en los detalles y las ventanas de confirmación.
 .danger {
-  --mat-button-outlined-label-text-color: var(--sm-error-text);
-  --mat-button-outlined-outline-color: var(--sm-error-border);
+  --mat-menu-item-label-text-color: var(--sm-error-text);
+  --mat-menu-item-icon-color: var(--sm-error-text);
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
 }

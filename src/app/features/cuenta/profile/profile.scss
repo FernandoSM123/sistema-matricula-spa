@@ -1,8 +1,8 @@
 // A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`).
+// Sin padding: el margen lo da `main` del layout (24 px; 16 px en celular).
 .page {
   display: grid;
   gap: var(--sm-space-3);
-  padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
 }
 
 header {
@@ -73,10 +73,6 @@ dd {
 }
 
 @media (max-width: 599.98px) {
-  .page {
-    padding: var(--sm-space-3) var(--sm-space-3) var(--sm-space-5);
-  }
-
   .box {
     padding: var(--sm-space-3);
   }

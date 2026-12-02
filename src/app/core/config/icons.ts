@@ -27,6 +27,25 @@ export const ICONS = [
   'next',
   'last-page',
   'logout',
+  // Las acciones de las filas de los listados (docs/arquitectura.md §6.2).
+  'more',
+  'deactivate',
+  'reactivate',
+  'groups',
+  // Las opciones del menú principal (core/layout/nav-items.ts).
+  'enrollment',
+  'timetable',
+  'catalog',
+  'school',
+  'date-range',
+  'room',
+  'person',
+  'teacher',
+  'admin',
+  'history',
+  'bug',
+  'login',
+  'person-add',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

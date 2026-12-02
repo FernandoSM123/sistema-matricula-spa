@@ -31,6 +31,7 @@ import { errorMessage } from '../../../shared/forms/messages';
 import { retryCountdown } from '../../../shared/forms/retry-countdown';
 import { applyServerErrors } from '../../../shared/forms/server-errors';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
+import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
@@ -100,6 +101,7 @@ export function toPeriodoRequest(value: PeriodoFormValue): CreatePeriodoRequest 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionError,
+    ClearButton,
     ContentState,
     ContentTemplate,
     FieldError,

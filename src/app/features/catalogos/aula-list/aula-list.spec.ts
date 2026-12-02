@@ -1,6 +1,9 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -15,30 +18,49 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
 import { AulaList } from './aula-list';
 
 const API = 'http://api.prueba/api/v1';
+@Component({ template: '<h1>Detalle</h1>' })
+class View {}
+
 const EMPTY: Page<AulaResponse> = pageOf([]);
 
 describe('AulaList (V-25, RFF-22)', () => {
   let harness: RouterTestingHarness;
+  let overlay: HTMLElement;
+  let notified: string[];
 
   beforeEach(() => {
     sessionStorage.clear();
+    notified = [];
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
       providers: [
-        provideRouter([{ path: 'aulas', component: AulaList }], withComponentInputBinding()),
+        provideRouter(
+          [
+            { path: 'aulas', component: AulaList },
+            { path: 'aulas/:id', component: View },
+          ],
+          withComponentInputBinding(),
+        ),
         provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor])),
         provideHttpClientTesting(),
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
       ],
     });
+    overlay = TestBed.inject(OverlayContainer).getContainerElement();
     signIn('Administrador');
   });
 
-  afterEach(() => http().verify());
+  afterEach(() => {
+    TestBed.inject(OverlayContainer).ngOnDestroy();
+    http().verify();
+  });
 
   const http = () => TestBed.inject(HttpTestingController);
   const page = (): HTMLElement => harness.routeNativeElement as HTMLElement;
@@ -48,8 +70,59 @@ describe('AulaList (V-25, RFF-22)', () => {
     [...page().querySelectorAll('th')].map((th) => normalizeWhitespace(th.textContent ?? '').trim());
   const button = (label: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label);
+  /** La lupa de la barra de filtros: un botón de ícono, sin texto. */
+  const searchButton = () => page().querySelector<HTMLButtonElement>('sm-filter-bar button[aria-label="Buscar"]')!;
   const links = (label: string) =>
     [...page().querySelectorAll<HTMLAnchorElement>('a')].filter((a) => a.textContent?.trim() === label);
+
+  function rowOf(codigo: string): Element | undefined {
+    return [...page().querySelectorAll('tr.mat-mdc-row')].find((r) =>
+      [...r.querySelectorAll('td')].some((td) => td.textContent?.trim() === codigo),
+    );
+  }
+
+  /** Abre el menú de acciones de una fila (el botón de tres puntos). */
+  async function openMenu(codigo: string) {
+    rowOf(codigo)!.querySelector<HTMLButtonElement>('.row-menu')!.click();
+    await settle();
+  }
+
+  const menuItems = () => [...overlay.querySelectorAll<HTMLElement>('[mat-menu-item]')];
+
+  /** Cierra el menú abierto con Escape, como el usuario. El CDK lee `keyCode`, no `key`. */
+  async function closeMenu() {
+    overlay
+      .querySelector('[role="menu"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await settle();
+  }
+
+  /** Las opciones del menú de acciones de una fila; lo deja cerrado. */
+  async function rowActions(codigo: string): Promise<string[]> {
+    await openMenu(codigo);
+    const labels = menuItems().map((item) => item.textContent?.trim() ?? '');
+    await closeMenu();
+    return labels;
+  }
+
+  /** Una opción del menú de acciones de una fila; lo deja abierto. */
+  async function rowAction(codigo: string, label: string): Promise<HTMLElement> {
+    await openMenu(codigo);
+    return menuItems().find((item) => item.textContent?.trim() === label)!;
+  }
+
+  const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
+  const dialogButton = (label: string) =>
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label);
+
+  /** Como `render`, sin `whenStable`, que no termina con una ventana abierta. */
+  async function settle() {
+    for (let i = 0; i < 3; i++) {
+      TestBed.tick();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    harness.detectChanges();
+  }
 
   function signIn(rol: Rol) {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, rol, nombre: null }));
@@ -92,19 +165,27 @@ describe('AulaList (V-25, RFF-22)', () => {
     await render();
   }
 
-  it('el administrador: una fila completa, con el código enlazado al detalle y el estado', async () => {
+  it('el administrador: una fila completa, sin enlace en la columna principal, con el estado y las acciones', async () => {
     await open();
 
     expect(text('h1')).toBe('Aulas');
     expect(text('.breadcrumb')).toBe('Académico');
-    expect(row(AULA_ACTIVA.codigo)).toEqual({
+    expect(row(AULA_ACTIVA.codigo)).toMatchObject({
       Código: 'B-201',
       Ubicación: 'Edificio B, laboratorio de cómputo',
       Capacidad: '18',
       Estado: 'Activa',
     });
     expect(row(AULA_INACTIVA.codigo)).toMatchObject({ Ubicación: '—', Estado: 'Inactiva' });
-    expect(links('B-201')[0].getAttribute('href')).toBe('/aulas/21');
+    expect(headers().at(-1)).toBe('Acciones');
+    expect(page().querySelectorAll('td.primary a')).toHaveLength(0);
+    expect(rowOf(AULA_ACTIVA.codigo)!.querySelector('.row-menu')?.getAttribute('aria-label')).toBe('Acciones de B-201');
+    expect(await rowActions(AULA_ACTIVA.codigo)).toEqual(['Ver detalle', 'Editar', 'Desactivar', 'Eliminar']);
+    expect(await rowActions(AULA_INACTIVA.codigo)).toEqual(['Ver detalle', 'Editar', 'Reactivar', 'Eliminar']);
+    expect((await rowAction(AULA_ACTIVA.codigo, 'Ver detalle')).getAttribute('href')).toBe('/aulas/21');
+    await closeMenu();
+    expect((await rowAction(AULA_ACTIVA.codigo, 'Editar')).getAttribute('href')).toBe('/aulas/21/editar');
+    await closeMenu();
   });
 
   it('el administrador: "Registrar aula" y "Incluir inactivos"', async () => {
@@ -123,6 +204,57 @@ describe('AulaList (V-25, RFF-22)', () => {
     expect(page().querySelector('sm-filter-bar mat-checkbox')).toBeNull();
     expect(headers()).not.toContain('Estado');
     expect(page().querySelector('.breadcrumb')).toBeNull();
+    expect(await rowActions(AULA_ACTIVA.codigo)).toEqual(['Ver detalle']);
+  });
+
+  describe('las acciones de cada fila (RUI-07)', () => {
+    it('Desactivar: la misma confirmación que el detalle; con éxito, el aviso y la recarga', async () => {
+      await open();
+      (await rowAction(AULA_ACTIVA.codigo, 'Desactivar')).click();
+      await settle();
+
+      expect(dialog()?.querySelector('h2')?.textContent).toBe('¿Desactivar el aula B-201?');
+      dialogButton('Desactivar aula')!.click();
+      const request = http().expectOne(`${API}/aulas/21/desactivar`);
+      expect(request.request.method).toBe('POST');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(notified).toEqual(['Aula desactivada']);
+      aulasRequest().flush(AULAS_PAGE);
+      await settle();
+    });
+
+    it('Reactivar en la fila inactiva', async () => {
+      await open();
+      (await rowAction(AULA_INACTIVA.codigo, 'Reactivar')).click();
+      await settle();
+      dialogButton('Reactivar aula')!.click();
+      http().expectOne(`${API}/aulas/22/reactivar`).flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(notified).toEqual(['Aula reactivada']);
+      aulasRequest().flush(AULAS_PAGE);
+      await settle();
+    });
+
+    it('Eliminar: la reforzada; con éxito, el aviso y la recarga, sin salir del listado', async () => {
+      await open('/aulas?page=2');
+      (await rowAction(AULA_ACTIVA.codigo, 'Eliminar')).click();
+      await settle();
+
+      expect(normalizeWhitespace(dialog()?.textContent ?? '')).toContain('Esta acción no se puede deshacer.');
+      dialogButton('Eliminar aula')!.click();
+      const request = http().expectOne(`${API}/aulas/21`);
+      expect(request.request.method).toBe('DELETE');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(notified).toEqual(['Aula eliminada']);
+      expect(url()).toBe('/aulas?page=2');
+      aulasRequest().flush(pageOf([AULA_INACTIVA]));
+      await settle();
+    });
   });
 
   it('los parámetros de la URL llegan a la API', async () => {
@@ -156,7 +288,7 @@ describe('AulaList (V-25, RFF-22)', () => {
       searchBox().value = ' edificio b ';
       searchBox().dispatchEvent(new Event('input'));
       harness.detectChanges();
-      await navigateBy(() => button('Buscar')!.click());
+      await navigateBy(() => searchButton().click());
 
       expect(url()).toBe('/aulas?search=edificio%20b&pageSize=10');
     });

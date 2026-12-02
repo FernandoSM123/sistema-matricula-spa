@@ -26,6 +26,7 @@ import {
   telefono,
 } from '../../../shared/forms/validators';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
+import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
@@ -43,6 +44,7 @@ import { toRequest } from './sign-up-request';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionError,
+    ClearButton,
     FieldError,
     FormErrors,
     MatButton,

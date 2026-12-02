@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, signal, untracked } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAnchor } from '@angular/material/button';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -17,6 +17,7 @@ import { retryCountdown } from '../../../shared/forms/retry-countdown';
 import { applyServerErrors } from '../../../shared/forms/server-errors';
 import { telefono } from '../../../shared/forms/validators';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
+import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
@@ -32,6 +33,7 @@ import { toForm, toRequest } from './contacto-mapping';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionError,
+    ClearButton,
     ContentState,
     ContentTemplate,
     FieldError,
@@ -42,6 +44,7 @@ import { toForm, toRequest } from './contacto-mapping';
     MatHint,
     MatInput,
     MatLabel,
+    MatSuffix,
     ReactiveFormsModule,
     RouterLink,
     SubmitButton,

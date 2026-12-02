@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MatAnchor } from '@angular/material/button';
+import { MatAnchor, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AulasApi } from '../../../api/aulas-api';
 import type { AulaResponse } from '../../../api/models';
@@ -9,6 +12,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { AulaActionResult, AulaActions } from '../aula-actions';
 import { AulaListFilters, toAulaFilters, toAulaQueryParams } from './aula-params';
 
 /**
@@ -25,6 +29,13 @@ import { AulaListFilters, toAulaFilters, toAulaQueryParams } from './aula-params
     ContentTemplate,
     FilterBar,
     MatAnchor,
+    MatIcon,
+    MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatTooltip,
     PaginatedList,
     RouterLink,
     SmNumberPipe,
@@ -37,6 +48,7 @@ export class AulaList {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly session = inject(SessionService);
+  private readonly actions = inject(AulaActions);
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
@@ -65,7 +77,6 @@ export class AulaList {
   });
 
   protected readonly aulas = inject(AulasApi).listResource(this.filters);
-  protected readonly detailLink = (aula: AulaResponse) => ['/aulas', aula.id];
 
   protected applySearch(search: string): void {
     this.navigate({ ...this.filters(), search, page: 1 });
@@ -82,6 +93,24 @@ export class AulaList {
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */
   protected changePage({ page, pageSize }: PageChange): void {
     this.navigate({ ...this.filters(), page, pageSize });
+  }
+
+  // Las acciones de cada fila, del administrador (RUI-07): las mismas confirmaciones que el detalle.
+  protected async deactivate(aula: AulaResponse): Promise<void> {
+    this.after(await this.actions.deactivate(aula));
+  }
+
+  protected async reactivate(aula: AulaResponse): Promise<void> {
+    this.after(await this.actions.reactivate(aula));
+  }
+
+  protected async remove(aula: AulaResponse): Promise<void> {
+    this.after(await this.actions.remove(aula));
+  }
+
+  /** Después de una acción: recarga la página. */
+  private after(result: AulaActionResult): void {
+    if (result !== null) this.aulas.reload();
   }
 
   private navigate(filters: AulaListFilters): void {

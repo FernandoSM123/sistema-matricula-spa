@@ -1,4 +1,5 @@
 import { Rol } from '../../api/models';
+import { IconName } from '../config/icons';
 
 /** Quién ve una opción: un rol con sesión, o el visitante sin ella. */
 export type Audience = Rol | 'Visitante';
@@ -6,6 +7,8 @@ export type Audience = Rol | 'Visitante';
 export interface NavItem {
   path: string;
   label: string;
+  /** Ícono que acompaña la opción en el menú lateral (decisión del usuario, 2026-12-01). */
+  icon: IconName;
   roles: readonly Audience[];
   /** Sección del menú; solo el del administrador las tiene (§2.3). */
   section?: string;
@@ -27,22 +30,22 @@ const V = 'Visitante';
  * veces porque el administrador la ve al final de "Académico", y los demás, antes de "Cursos".
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { path: '/mis-matriculas', label: 'Mis matrículas', roles: [E] },
-  { path: '/mis-grupos', label: 'Mis grupos', roles: [P] },
-  { path: '/mi-horario', label: 'Mi horario', roles: [E, P] },
-  { path: '/oferta', label: 'Oferta académica', roles: [V, E, P] },
-  { path: '/grupos', label: 'Grupos', roles: [A], section: 'Académico' },
-  { path: '/cursos', label: 'Cursos', roles: [E, P, A], section: 'Académico' },
-  { path: '/periodos', label: 'Periodos', roles: [A], section: 'Académico' },
-  { path: '/aulas', label: 'Aulas', roles: [P, A], section: 'Académico' },
-  { path: '/oferta', label: 'Oferta académica', roles: [A], section: 'Académico' },
-  { path: '/estudiantes', label: 'Estudiantes', roles: [A], section: 'Personas' },
-  { path: '/profesores', label: 'Profesores', roles: [A], section: 'Personas' },
-  { path: '/administradores', label: 'Administradores', roles: [A], section: 'Personas' },
-  { path: '/auditoria', label: 'Auditoría', roles: [A], section: 'Sistema' },
-  { path: '/errores', label: 'Errores', roles: [A], section: 'Sistema' },
-  { path: '/iniciar-sesion', label: 'Iniciar sesión', roles: [V] },
-  { path: '/registro', label: 'Registrarse', roles: [V] },
+  { path: '/mis-matriculas', label: 'Mis matrículas', roles: [E], icon: 'enrollment' },
+  { path: '/mis-grupos', label: 'Mis grupos', roles: [P], icon: 'groups' },
+  { path: '/mi-horario', label: 'Mi horario', roles: [E, P], icon: 'timetable' },
+  { path: '/oferta', label: 'Oferta académica', roles: [V, E, P], icon: 'catalog' },
+  { path: '/grupos', label: 'Grupos', roles: [A], section: 'Académico', icon: 'groups' },
+  { path: '/cursos', label: 'Cursos', roles: [E, P, A], section: 'Académico', icon: 'school' },
+  { path: '/periodos', label: 'Periodos', roles: [A], section: 'Académico', icon: 'date-range' },
+  { path: '/aulas', label: 'Aulas', roles: [P, A], section: 'Académico', icon: 'room' },
+  { path: '/oferta', label: 'Oferta académica', roles: [A], section: 'Académico', icon: 'catalog' },
+  { path: '/estudiantes', label: 'Estudiantes', roles: [A], section: 'Personas', icon: 'person' },
+  { path: '/profesores', label: 'Profesores', roles: [A], section: 'Personas', icon: 'teacher' },
+  { path: '/administradores', label: 'Administradores', roles: [A], section: 'Personas', icon: 'admin' },
+  { path: '/auditoria', label: 'Auditoría', roles: [A], section: 'Sistema', icon: 'history' },
+  { path: '/errores', label: 'Errores', roles: [A], section: 'Sistema', icon: 'bug' },
+  { path: '/iniciar-sesion', label: 'Iniciar sesión', roles: [V], icon: 'login' },
+  { path: '/registro', label: 'Registrarse', roles: [V], icon: 'person-add' },
 ];
 
 /**

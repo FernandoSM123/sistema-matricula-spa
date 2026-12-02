@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -14,6 +14,7 @@ import { retryCountdown } from '../../../shared/forms/retry-countdown';
 import { applyServerErrors } from '../../../shared/forms/server-errors';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { Banner } from '../../../shared/ui/banner/banner';
+import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 
 /**
@@ -27,12 +28,14 @@ import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
   imports: [
     ActionError,
     Banner,
+    ClearButton,
     FieldError,
     FormErrors,
     MatError,
     MatFormField,
     MatInput,
     MatLabel,
+    MatSuffix,
     ReactiveFormsModule,
     RouterLink,
     SubmitButton,

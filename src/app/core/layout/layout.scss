@@ -86,8 +86,11 @@
   list-style: none;
 }
 
+// Cada opción con su ícono al inicio (decisión del usuario, 2026-12-01), del color del texto.
 .sidenav a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-3);
   padding: 10px var(--sm-space-3);
   border-left: 4px solid transparent;
   color: var(--sm-text);
@@ -99,6 +102,12 @@
 
   &:focus-visible {
     outline-offset: -2px;
+  }
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
   }
 
   // Opción activa (§6.6): fondo activo, texto de la marca y la barra del acento.

@@ -9,13 +9,45 @@
 .search {
   display: flex;
   flex: 1 1 20rem;
-  align-items: center;
-  gap: var(--sm-space-2);
+  align-items: flex-start;
 }
 
 .search mat-form-field {
   flex: 1;
   min-width: 0;
+}
+
+// La lupa va fuera del campo y pegada a su borde derecho (decisión del usuario, 2026-12-01). Es el
+// botón secundario (§6.6), del alto del campo y con solo las esquinas derechas redondeadas. Se
+// monta sobre las esquinas derechas del campo (sus 4 px), para que los dos se vean como una pieza
+// sin tocar las clases internas de Material (§10).
+.search-button {
+  --mat-button-outlined-container-height: var(--mat-form-field-container-height, 52px);
+  --mat-button-outlined-container-shape: 0 4px 4px 0;
+  --mat-button-outlined-horizontal-padding: 0;
+  --mat-button-outlined-icon-spacing: 0;
+  --mat-button-outlined-icon-offset: 0;
+
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-width: var(--mat-form-field-container-height, 52px);
+  margin-inline-start: -4px;
+  background: var(--sm-surface);
+
+  // 24 px, el tamaño normal de un ícono, en lugar de los 18 px que Material da a los íconos de los
+  // botones (decisión del usuario, 2026-12-01). No hay un token para eso.
+  mat-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+}
+
+// La "x" del buscador, separada del borde derecho: la lupa tapa 4 px del campo (decisión del
+// usuario, 2026-12-01).
+.clear-search {
+  margin-inline-end: var(--sm-space-2);
 }
 
 @media (max-width: 599.98px) {
@@ -31,4 +63,9 @@
   .clear {
     align-self: flex-start;
   }
+}
+
+// Sin la "x" propia del navegador en type="search": la del campo la reemplaza.
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
 }

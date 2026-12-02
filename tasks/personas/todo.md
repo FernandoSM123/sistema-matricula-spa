@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Identidad en la sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Área y `V-14` Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Área y `V-14` Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-16` detalle de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-15` formulario de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-17` y `V-19` Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -140,6 +140,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
   - A mano, con la API, contra `admin/V-14-estudiantes.html`: los estados del wireframe, recargar y volver atrás, escritorio y 360 px.
 - Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `persona-params.ts`, `persona-name.ts` (con sus `.spec.ts`), `estudiante-list/estudiante-list.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - `AREA_SEGMENTS.personas` y el área en `app.routes.ts`, después de `catalogos` y antes de `**`.
+  - `personas.routes.ts`: la ruta raíz con `provideMaterialDefaults()` y `/estudiantes` con `rolGuard('Administrador')` en la ruta (no en `canActivateChild`, como en `catalogos`).
+  - `persona-params.ts` y `persona-name.ts`, con sus pruebas escritas antes (fallaron, luego en verde).
+  - `EstudianteList` con el patrón de `AulaList`: la miga "Personas", "Registrar estudiante", la card con la búsqueda e "Incluir inactivos", las seis columnas y el menú de la fila con "Ver detalle". El enlace a `/estudiantes/nuevo` y a `/estudiantes/:id` llevan a "no existe" hasta T5 y T6.
+  - **Fuera de la lista de archivos:** `src/testing/personas.ts` reexporta `pageOf`. ESLint no deja que una prueba de `personas` importe `testing/catalogos` (la regla de áreas mira el nombre de la carpeta).
+  - Las pruebas de rutas van en `app.routes.spec.ts`, como las de `catalogos`; no hace falta `personas.routes.spec.ts`.
+  - Pruebas: `persona-params` (5), `nombreCompleto` (2), `EstudianteList` (10) y rutas (5).
+  - Build: el área en sus chunks (`personas-routes`, 0,69 kB; `estudiante-list`, 7,16 kB). La carga inicial pasa de 500,33 kB a 500,49 kB (la entrada del área en `app.routes.ts`), dentro de la meta de 550 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (86 archivos, 939 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: `/estudiantes` con la API contra `admin/V-14-estudiantes.html`. La primera vez mostró "No encontramos esta página" porque `ng serve` servía un `main.js` anterior al área; al reiniciarlo, bien.
 
 ### T5. `V-16` detalle de estudiante
 - Acceptance:

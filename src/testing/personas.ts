@@ -8,6 +8,9 @@ import type {
 } from '../app/api/models';
 import { pageOf } from './catalogos';
 
+// Las pruebas de personas lo importan de aquí: ESLint no deja nombrar la carpeta de otra área.
+export { pageOf };
+
 /** Activo, con último ingreso. Su `usuarioId` es el de la sesión de prueba en las vistas que lo piden. */
 export const ADMINISTRADOR_ACTIVO: AdministradorResponse = {
   id: 1,

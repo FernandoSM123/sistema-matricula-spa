@@ -1,0 +1,27 @@
+import { Routes } from '@angular/router';
+import { provideMaterialDefaults } from '../../core/config/material-defaults';
+import { rolGuard } from '../../core/guards/rol-guard';
+
+const APP_NAME = 'Sistema de Matrícula';
+
+/**
+ * Área `personas` (§2.4): `V-11` a `V-19`, en `/administradores`, `/estudiantes` y `/profesores`,
+ * solo para el administrador. Se carga en diferido desde `app.routes.ts` con el matcher de sus
+ * primeros segmentos, que deben coincidir con las rutas de aquí. Cada ruta lleva
+ * `rolGuard('Administrador')`. Registra las opciones de Material,
+ * como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-personas).
+ */
+export default [
+  {
+    path: '',
+    providers: [provideMaterialDefaults()],
+    children: [
+      {
+        path: 'estudiantes',
+        title: `Estudiantes · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        loadComponent: () => import('./estudiante-list/estudiante-list').then((m) => m.EstudianteList),
+      },
+    ],
+  },
+] satisfies Routes;

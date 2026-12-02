@@ -1,0 +1,80 @@
+<div class="page">
+  <header>
+    <div>
+      <p class="breadcrumb">Personas</p>
+      <h1>Estudiantes</h1>
+    </div>
+    <div class="actions">
+      <a mat-flat-button routerLink="/estudiantes/nuevo">Registrar estudiante</a>
+    </div>
+  </header>
+
+  <!-- Los filtros y la tabla, en una card como los formularios. -->
+  <div class="card">
+    <sm-filter-bar
+      searchPlaceholder="Nombre, apellidos, cédula o correo"
+      [search]="filters().search ?? ''"
+      [showInactive]="true"
+      [inactive]="!!filters().incluirInactivos"
+      [filtered]="filtered()"
+      (searchChange)="applySearch($event)"
+      (inactiveChange)="applyInactive($event)"
+      (clear)="clearFilters()"
+    />
+
+    <div class="frame">
+      <sm-content-state
+        [resource]="estudiantes"
+        [filtered]="filtered()"
+        loadingLabel="Cargando los estudiantes"
+        (clearFilters)="clearFilters()"
+      >
+        <div smEmpty class="empty">
+          <p class="title">No hay estudiantes registrados.</p>
+          <a mat-stroked-button routerLink="/estudiantes/nuevo">Registrar estudiante</a>
+        </div>
+        <ng-template [smContent]="estudiantes" let-page>
+          <sm-paginated-list label="Estudiantes" [page]="page" (pageChange)="changePage($event)">
+            <ng-template [smColumn]="page" name="cedula" header="Cédula" let-e>
+              <span class="nowrap">{{ e.cedula }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-e>{{
+              nombreCompleto(e)
+            }}</ng-template>
+            <ng-template [smColumn]="page" name="correo" header="Correo" let-e>{{ e.correo }}</ng-template>
+            <ng-template [smColumn]="page" name="telefono" header="Teléfono" let-e>
+              <span class="nowrap">{{ e.telefono }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="estado" header="Estado" let-e>
+              <sm-status-badge kind="activo" [value]="e.activo" />
+            </ng-template>
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" let-e>
+              <button
+                mat-icon-button
+                type="button"
+                class="row-menu"
+                matTooltip="Acciones"
+                [attr.aria-label]="'Acciones de ' + nombreCompleto(e)"
+                [matMenuTriggerFor]="rowMenu"
+                [matMenuTriggerData]="{ $implicit: e }"
+              >
+                <mat-icon svgIcon="more" />
+              </button>
+            </ng-template>
+          </sm-paginated-list>
+        </ng-template>
+      </sm-content-state>
+    </div>
+  </div>
+</div>
+
+<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Las demás
+     acciones de RFF-14 llegan con el detalle (T5). -->
+<mat-menu #rowMenu="matMenu" xPosition="after">
+  <ng-template matMenuContent let-e>
+    <a mat-menu-item [routerLink]="['/estudiantes', e.id]">
+      <mat-icon svgIcon="visibility" />
+      <span>Ver detalle</span>
+    </a>
+  </ng-template>
+</mat-menu>

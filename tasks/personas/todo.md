@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Identidad en la sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Identidad en la sesión | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Área y `V-14` Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-16` detalle de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -40,7 +40,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 
 | Origen | Verificación | Tarea |
 |---|---|---|
-| `componentes` | La carga inicial quedó en 499,80 kB al cerrar `catalogos`, a 0,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11 |
+| `componentes` | La carga inicial quedó en 499,80 kB al cerrar `catalogos`, a 0,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11. **En T2** pasó a 500,33 kB y el usuario subió la meta a 550 kB |
 | `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-c859-jr93-m5j4). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11 (si es antes del 2026-12-06, pasa a `grupos`) |
 
 ## Detalle
@@ -87,6 +87,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Las pruebas del interceptor siguen en verde sin cambios en sus expectativas.
   - A mano, con la API: iniciar sesión como administrador y ver en `sessionStorage` los dos campos; recargar conserva la sesión.
 - Files: `src/app/core/session/session-service.ts` (+ `.spec.ts`), `src/app/core/session/end-session.ts` (+ `.spec.ts`), `src/app/core/http/error-interceptor.ts`, `docs/arquitectura.md`
+- **Resultado (2026-12-02):**
+  - `SessionService` con la decisión 1: `Session` agrega `usuarioId` y `personaId`, que `start()` toma de la misma respuesta de `GET /me` que el nombre; señales `usuarioId()` y `personaId()`, `isSelf(usuarioId)` y `updateNombre(nombre)`. Mientras `GET /me` responde, la identidad es `null` (también al reemplazar la sesión de otra cuenta).
+  - La lectura de `sessionStorage` acepta una sesión sin los dos campos (quedan en `null` y se vuelven a escribir así) y descarta un valor que no sea un entero positivo, como hacía con `nombre`.
+  - `endSession()` pasa a `core/session/end-session.ts` sin cambiar su comportamiento, con un tercer parámetro `volver` (por defecto, la vista actual; `null`, sin vuelta, para la propia cuenta desactivada en T9). Las pruebas del interceptor siguen en verde sin cambios.
+  - `docs/arquitectura.md`: §4.1 (la tabla de la sesión) y la fila del `401` de §3.5.
+  - Pruebas: `SessionService` (9 nuevas o ampliadas: la identidad guardada, la sesión sin identidad, dos formas inválidas, `start()`, `isSelf()` y `updateNombre()`) y `endSession()` (3).
+  - **Carga inicial:** pasó de 499,80 kB a 500,33 kB (+0,53 kB: `SessionService` e `end-session` están en la carga inicial). Por la verificación heredada se preguntó antes de seguir, y el usuario decidió subir la meta a 550 kB, en lugar de sacar el menú lateral: `docs/arquitectura.md` §8.3 y el `maximumWarning` de `initial` en `angular.json`. Con la meta nueva, el build no avisa.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (83 archivos, 913 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: con una sesión de administrador, `matricula.session` trae `usuarioId` y `personaId` (los dos `1`), y recargar conserva la sesión y el nombre.
 
 ### T3. Piezas compartidas
 - Acceptance:

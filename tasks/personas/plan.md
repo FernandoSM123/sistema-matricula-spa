@@ -62,7 +62,7 @@ Nada se hace en paralelo: el proyecto lo construye una sola persona.
 
 | Riesgo | Mitigación |
 |---|---|
-| La carga inicial pasa de 500 kB: quedan 0,2 kB (499,80 kB al cerrar `catalogos`) | Todo va en el área diferida. Lo que entra en la carga inicial es poco: la ruta del área, sus segmentos, los cambios de `SessionService` (que ya está en ella) y `ActionFailure` (si `ConfirmDialog` ya entra; si no, no suma). Se mide en cada tarea. Si se pasa, se detiene y se pregunta entre sacar el menú lateral de la carga inicial o subir la meta (verificación heredada), sin esperar al cierre |
+| La carga inicial pasa de 500 kB: quedan 0,2 kB (499,80 kB al cerrar `catalogos`). **Pasó en T2** (500,33 kB) y el usuario subió la meta a 550 kB | Todo va en el área diferida. Lo que entra en la carga inicial es poco: la ruta del área, sus segmentos, los cambios de `SessionService` (que ya está en ella) y `ActionFailure` (si `ConfirmDialog` ya entra; si no, no suma). Se mide en cada tarea. Si se pasa, se detiene y se pregunta entre sacar el menú lateral de la carga inicial o subir la meta (verificación heredada), sin esperar al cierre |
 | Una sesión guardada antes de T2 no trae la identidad | La lectura la acepta con `null` y se prueba; sin identidad no hay "Usted" ni "Editar mis datos" hasta volver a iniciar sesión (decisión 1) |
 | Mover `endSession` cambia el comportamiento de RFF-03 | Las pruebas del interceptor siguen en verde sin cambiar sus expectativas |
 | `ActionFailure` cambia cómo se ven los errores de las ventanas existentes | Solo actúa con un `ActionFailure`; las pruebas de `ConfirmDialog` y de las acciones de `catalogos` siguen en verde |

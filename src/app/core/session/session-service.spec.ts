@@ -2,7 +2,14 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { NOW, ESTUDIANTE_PROFILE, PASSWORD_CHANGE_TOKEN, ESTUDIANTE_TOKEN } from '../../../testing/session';
+import {
+  ADMINISTRADOR_PROFILE,
+  ADMINISTRADOR_TOKEN,
+  ESTUDIANTE_PROFILE,
+  ESTUDIANTE_TOKEN,
+  NOW,
+  PASSWORD_CHANGE_TOKEN,
+} from '../../../testing/session';
 import { API_URL } from '../../api/api-url';
 import { TokenResponse } from '../../api/models';
 import { errorInterceptor } from '../http/error-interceptor';
@@ -50,7 +57,7 @@ describe('SessionService (§4.1)', () => {
     return value;
   };
   const store = (value: unknown) => sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
-  const storedSession = { ...ESTUDIANTE_TOKEN, nombre: 'María Fernanda Quesada Rojas' };
+  const storedSession = { ...ESTUDIANTE_TOKEN, nombre: 'María Fernanda Quesada Rojas', usuarioId: 7, personaId: 3 };
 
   describe('al arrancar', () => {
     it('sin clave, no hay sesión', () => {
@@ -103,10 +110,34 @@ describe('SessionService (§4.1)', () => {
       ['un refresh token sin su fin', JSON.stringify({ ...storedSession, refreshExpiraEn: null })],
       ['un fin sin refresh token', JSON.stringify({ ...storedSession, refreshToken: null })],
       ['un fin de sesión inválido', JSON.stringify({ ...storedSession, refreshExpiraEn: 'mañana' })],
+      ['un usuarioId que no es un id', JSON.stringify({ ...storedSession, usuarioId: '7' })],
+      ['un personaId que no es un id', JSON.stringify({ ...storedSession, personaId: 0 })],
     ])('descarta %s', (_case, value) => {
       sessionStorage.setItem(SESSION_KEY, value);
       expect(create().isActive()).toBe(false);
       expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
+    });
+
+    it('lee la identidad guardada (decisión 1 de SPEC-personas)', () => {
+      store(storedSession);
+      const session = create();
+      expect(session.usuarioId()).toBe(7);
+      expect(session.personaId()).toBe(3);
+    });
+
+    it('lee una sesión guardada sin identidad, como antes de la decisión 1: sigue válida, con null', () => {
+      const previous: Record<string, unknown> = { ...storedSession };
+      delete previous['usuarioId'];
+      delete previous['personaId'];
+      store(previous);
+      const session = create();
+
+      expect(session.isActive()).toBe(true);
+      expect(session.usuarioId()).toBeNull();
+      expect(session.personaId()).toBeNull();
+      expect(session.isSelf(7)).toBe(false);
+      TestBed.tick();
+      expect(stored()).toEqual({ ...storedSession, usuarioId: null, personaId: null });
     });
 
     it('lee una sesión sin refresh token: temporal (RN-52) o guardada antes de la renovación', () => {
@@ -213,7 +244,7 @@ describe('SessionService (§4.1)', () => {
   });
 
   describe('start()', () => {
-    it('guarda la sesión y pide el nombre a GET /me', async () => {
+    it('guarda la sesión y pide el nombre y la identidad a GET /me', async () => {
       const session = create();
       const starting = session.start(ESTUDIANTE_TOKEN);
 
@@ -225,8 +256,22 @@ describe('SessionService (§4.1)', () => {
       await starting;
 
       expect(session.nombre()).toBe('María Fernanda Quesada Rojas');
+      expect(session.usuarioId()).toBe(7);
+      expect(session.personaId()).toBe(3);
       TestBed.tick();
       expect(stored()).toEqual(storedSession);
+    });
+
+    it('reemplaza la identidad de la sesión anterior y no la conoce mientras GET /me responde', async () => {
+      store(storedSession);
+      const session = create();
+      const starting = session.start(ADMINISTRADOR_TOKEN);
+      expect(session.usuarioId()).toBeNull();
+
+      http().expectOne(`${API}/me`).flush(ADMINISTRADOR_PROFILE);
+      await starting;
+      expect(session.usuarioId()).toBe(1);
+      expect(session.personaId()).toBe(1);
     });
 
     it('con un cambio pendiente no pide GET /me, que respondería 403 RN-24', async () => {
@@ -238,7 +283,7 @@ describe('SessionService (§4.1)', () => {
       expect(session.nombre()).toBeNull();
     });
 
-    it('si GET /me falla, la sesión sigue sin nombre (supuesto 2)', async () => {
+    it('si GET /me falla, la sesión sigue sin nombre ni identidad (supuesto 2)', async () => {
       const session = create();
       const starting = session.start(ESTUDIANTE_TOKEN);
       http().expectOne(`${API}/me`).flush(null, { status: 500, statusText: 'Error' });
@@ -246,6 +291,8 @@ describe('SessionService (§4.1)', () => {
 
       expect(session.isActive()).toBe(true);
       expect(session.nombre()).toBeNull();
+      expect(session.usuarioId()).toBeNull();
+      expect(session.personaId()).toBeNull();
     });
 
     it('reemplaza el token, como tras el cambio obligatorio (RFF-02)', async () => {
@@ -261,7 +308,7 @@ describe('SessionService (§4.1)', () => {
       expect(stored().accessToken).toBe('token-nuevo');
     });
 
-    it('no pone el nombre si la sesión cambió mientras respondía GET /me', async () => {
+    it('no pone el nombre ni la identidad si la sesión cambió mientras respondía GET /me', async () => {
       const session = create();
       const starting = session.start(ESTUDIANTE_TOKEN);
       session.end();
@@ -270,6 +317,7 @@ describe('SessionService (§4.1)', () => {
 
       expect(session.isActive()).toBe(false);
       expect(session.nombre()).toBeNull();
+      expect(session.usuarioId()).toBeNull();
     });
 
     it('deja de marcar la sesión como terminada', async () => {
@@ -486,6 +534,36 @@ describe('SessionService (§4.1)', () => {
       const renewing = session.refresh();
       http().expectOne(`${API}/auth/refresh`).flush(problem(500), { status: 500, statusText: 'Error' });
       await expect(renewing).resolves.toMatchObject({ status: 500, detail: 'La sesión terminó.' });
+    });
+  });
+
+  describe('isSelf() y updateNombre() (decisión 1 de SPEC-personas)', () => {
+    it('isSelf() es verdadero solo con el usuarioId de la sesión', () => {
+      store(storedSession);
+      const session = create();
+      expect(session.isSelf(7)).toBe(true);
+      expect(session.isSelf(8)).toBe(false);
+    });
+
+    it('isSelf() es falso sin sesión', () => {
+      expect(create().isSelf(7)).toBe(false);
+    });
+
+    it('updateNombre() cambia el nombre del menú y lo guarda, sin tocar lo demás', () => {
+      store(storedSession);
+      const session = create();
+      session.updateNombre('María Quesada Rojas');
+
+      expect(session.nombre()).toBe('María Quesada Rojas');
+      TestBed.tick();
+      expect(stored()).toEqual({ ...storedSession, nombre: 'María Quesada Rojas' });
+    });
+
+    it('updateNombre() sin sesión no hace nada', () => {
+      const session = create();
+      session.updateNombre('Otro');
+      expect(session.nombre()).toBeNull();
+      expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
     });
   });
 

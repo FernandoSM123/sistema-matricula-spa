@@ -288,7 +288,7 @@ export interface ApiError {
 
 | Respuesta | Quién la maneja | Presentación |
 |---|---|---|
-| `401` de una petición que llevaba token | `errorInterceptor` (global) | Renueva la sesión y repite la petición una vez. Si no se puede renovar, sesión terminada: descarta la sesión y abre `V-02` con el aviso y la ruta de vuelta (RFF-03, §4.2) |
+| `401` de una petición que llevaba token | `errorInterceptor` (global) | Renueva la sesión y repite la petición una vez. Si no se puede renovar, sesión terminada: descarta la sesión y abre `V-02` con el aviso y la ruta de vuelta (RFF-03, §4.2), con `endSession()` (`core/session/end-session.ts`), que también usa la desactivación de la propia cuenta (RFF-16) |
 | `401` sin token (inicio de sesión) | `V-02` | Mensaje genérico, el `detail` (RFF-01) |
 | `403` con `code: "RN-24"` | `errorInterceptor` | Abre `V-03` (RFF-02) |
 | `403` con `code: "RN-29"` | `V-02` | Cuenta desactivada (RFF-01) |
@@ -322,7 +322,8 @@ export interface ApiError {
 | `refreshExpiraEn` | La misma respuesta. `null` en el login con temporal. No cambia al renovar (RN-50) | El fin de la sesión: 8 horas desde el inicio de sesión (§4.3) |
 | `rol` | La misma respuesta | Menú, rutas y página de inicio (§2.2 y §2.3 de los requerimientos) |
 | `debeCambiarContrasena` | La misma respuesta | La guarda del cambio pendiente (RN-24) |
-| `nombre` | `GET /me` (`datosPersonales`), después del login. Se conserva al renovar | El menú de la cuenta. Con un cambio pendiente, `GET /me` responde `403 RN-24`, así que `V-03` no lo muestra |
+| `nombre` | `GET /me` (`datosPersonales`), después del login. Se conserva al renovar. `updateNombre()` lo cambia después de "Editar mis datos" (RFF-13) | El menú de la cuenta. Con un cambio pendiente, `GET /me` responde `403 RN-24`, así que `V-03` no lo muestra |
+| `usuarioId`, `personaId` | `GET /me`, en la misma llamada que el nombre (decisión 1 de `SPEC-personas`). `null` hasta que responde, con un cambio pendiente o en una sesión guardada antes de que se guardaran | `isSelf(usuarioId)`: la marca "Usted" y la desactivación de la propia cuenta (`V-11`, `V-13`), y "Editar mis datos" del administrador (`V-06`, `V-12`) |
 
 - **Guardado:** una sola clave (`matricula.session`) en **`sessionStorage`**, como JSON, con la marca `tabOpen` (pestaña duplicada, abajo). Al arrancar se lee, y si la sesión ya terminó, se descarta.
 - **El fin de la sesión** es `refreshExpiraEn`, o `expiraEn` si no hay refresh token (temporal). Con el token de acceso vencido y la sesión vigente, la sesión sigue activa: `isActive()` es verdadero y la siguiente petición renueva el token.
@@ -689,10 +690,10 @@ Lo estándar de Angular 22 se nombra sin explicarlo. Lo que sigue es lo que este
 
 ### 8.3 Rendimiento de la carga inicial (§6 de los requerimientos)
 
-**Meta:** la carga inicial (lo que se descarga antes de la primera vista) **no supera 500 kB sin comprimir**, y la primera vista se pinta en **menos de 2,5 s** (LCP) en Lighthouse, con el perfil de escritorio y el build de producción servido en local.
+**Meta:** la carga inicial (lo que se descarga antes de la primera vista) **no supera 550 kB sin comprimir** (500 kB hasta el 2026-12-02: el usuario la subió en `personas` T2, con la carga inicial en 500,33 kB por la identidad de la sesión; comprimida pesa unos 127 kB y el LCP medido en `componentes` fue de 0,8 s), y la primera vista se pinta en **menos de 2,5 s** (LCP) en Lighthouse, con el perfil de escritorio y el build de producción servido en local.
 
 Cómo se cumple:
-- **Presupuestos en `angular.json`:** `initial` avisa en 500 kB y falla en 750 kB; `anyComponentStyle` avisa en 4 kB y falla en 8 kB (los valores del CLI). Un build que falla el presupuesto no se acepta.
+- **Presupuestos en `angular.json`:** `initial` avisa en 550 kB (la meta) y falla en 750 kB; `anyComponentStyle` avisa en 4 kB y falla en 8 kB (los valores del CLI). Un build que falla el presupuesto no se acepta.
 - **Carga diferida por área y por rol**, y FullCalendar (unos 400 kB) con `@defer` (§2.5).
 - **El menú de la cuenta, con `@defer (on idle)`:** `mat-menu` arrastra el overlay del CDK (unos 60 kB) y solo se usa con sesión. Mientras carga, la barra muestra el rol. Con el layout, la carga inicial quedó en 438,6 kB (`nucleo` T6).
 - **Imports por componente:** cada componente importa solo lo que usa de Material, sin módulos "compartidos" que lo traigan todo.

@@ -4,13 +4,14 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 1/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 2/11 tareas completadas |
 
 **Historial:**
 - 2026-12-02: v1 en revisión, en la rama `personas`. Dos preguntas abiertas: dónde conoce el SPA la identidad del administrador de la sesión (pregunta 1) y el reenvío de la temporal cuando el correo no sale (pregunta 2).
 - 2026-12-02: v1 aprobada por el usuario, que resuelve las dos preguntas abiertas con las opciones recomendadas: `SessionService` guarda la identidad del administrador (decisión 1) y `ConfirmDialog` admite un error propio y reintentar (decisión 2). Plan y tareas en revisión.
 - 2026-12-02: plan y tareas aprobados (11 tareas).
 - 2026-12-02: T1 completada: los clientes de las tres personas y `UsuariosApi`; los `409 RN-39` traen los ids previstos.
+- 2026-12-02: T2 completada: `SessionService` guarda `usuarioId` y `personaId` (decisión 1) y `endSession()` pasa a `core/session/`. La carga inicial queda en 500,33 kB; el usuario sube la meta de 500 kB a 550 kB (`docs/arquitectura.md` §8.3), en lugar de sacar el menú lateral.
 
 ## Objetivo
 
@@ -78,7 +79,7 @@ Construir las nueve vistas de administración de personas: administradores (`V-1
 8. **`shared/ui`:** `StatusBadge` agrega la marca `usted` ("Usted"), con su ejemplo en el catálogo de componentes (decisión 7 del mapa). `ConfirmDialog` admite un error propio del SPA y reintentar (decisión 2), con su ejemplo en el catálogo.
 9. **Menú:** las entradas "Estudiantes", "Profesores" y "Administradores" ya existen en `nav-items.ts`; dejan de caer en `V-10`.
 10. **Cierre:**
-    - La carga inicial: se mide y, si pasa de 500 kB, se decide antes de seguir entre sacar el menú lateral de la carga inicial o subir la meta (verificación heredada de `componentes`). El área `personas` no entra en ella.
+    - La carga inicial: se mide y queda en 550 kB o menos, la meta que el usuario subió en T2 (verificación heredada de `componentes`). El área `personas` no entra en ella.
     - Verificación heredada de `catalogos`: si el cierre es el 2026-12-06 o después, `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos, y se quita del mapa; si es antes, pasa a `grupos`.
     - Revisión manual de las nueve vistas y de "Editar mis datos" contra sus wireframes.
     - La versión sube a `0.7.0` (§11.3).
@@ -212,7 +213,7 @@ async remove(estudiante: EstudianteResponse): Promise<boolean> {
 ## Success Criteria
 
 1. Las nueve vistas se abren en sus rutas, cargadas en diferido en el área `personas`, solo para el administrador; el estudiante o el profesor que entra a una de ellas ve `V-09`.
-2. `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` pasan; el área `personas` no entra en la carga inicial, y la carga inicial queda en 500 kB o menos, o con la decisión del usuario anotada en el mapa.
+2. `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` pasan; el área `personas` no entra en la carga inicial, y la carga inicial queda en 550 kB o menos (la meta subió de 500 kB en T2, decisión del usuario).
 3. Las pruebas de la estrategia pasan.
 4. Con la API en marcha, el administrador registra, edita, desactiva, reactiva y reenvía la temporal de un administrador, un estudiante y un profesor, y elimina un estudiante y un profesor, con los avisos y los destinos del alcance.
 5. Los rechazos se muestran junto a la acción con su alternativa: `409 RN-13`, `RN-39` ("Reactivar", y `V-11` filtrado en el administrador), `RN-29`, `RN-30`, `RN-34` ("Desactivar en su lugar"), `RN-36` y `RN-37`.

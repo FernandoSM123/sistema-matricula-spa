@@ -12,6 +12,7 @@ import { catchError, defer, Observable, switchMap, throwError } from 'rxjs';
 import { API_URL, isApiUrl } from '../../api/api-url';
 import { toApiError } from '../../api/api-error';
 import { NO_SESSION } from '../../api/http-context';
+import { endSession } from '../session/end-session';
 import { SessionService } from '../session/session-service';
 
 /** Tiempo de espera de las peticiones a la API. Si se agota, cuenta como sin respuesta (§3.1, RUI-03). */
@@ -96,12 +97,4 @@ function retriedContext(original: HttpContext): HttpContext {
   const context = new HttpContext();
   for (const key of original.keys()) context.set(key, original.get(key));
   return context.set(RETRIED, true);
-}
-
-/** RFF-03: descarta la sesión y abre `V-02` con la ruta de vuelta y el aviso, una sola vez. */
-function endSession(session: SessionService, router: Router): void {
-  if (session.token() === null) return;
-  const volver = router.url;
-  session.end();
-  void router.navigate(['/iniciar-sesion'], { queryParams: { volver, aviso: 'sesion-terminada' } });
 }

@@ -4,12 +4,13 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 0/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 1/11 tareas completadas |
 
 **Historial:**
 - 2026-12-02: v1 en revisión, en la rama `personas`. Dos preguntas abiertas: dónde conoce el SPA la identidad del administrador de la sesión (pregunta 1) y el reenvío de la temporal cuando el correo no sale (pregunta 2).
 - 2026-12-02: v1 aprobada por el usuario, que resuelve las dos preguntas abiertas con las opciones recomendadas: `SessionService` guarda la identidad del administrador (decisión 1) y `ConfirmDialog` admite un error propio y reintentar (decisión 2). Plan y tareas en revisión.
 - 2026-12-02: plan y tareas aprobados (11 tareas).
+- 2026-12-02: T1 completada: los clientes de las tres personas y `UsuariosApi`; los `409 RN-39` traen los ids previstos.
 
 ## Objetivo
 

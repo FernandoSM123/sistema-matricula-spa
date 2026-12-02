@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Identidad en la sesión | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Área y `V-14` Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -59,6 +59,21 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Con la API en marcha: `search` e `incluirInactivos` en minúscula filtran igual que con mayúscula inicial en los tres listados; un `409 RN-39` de cada entidad trae `estudianteId` y `usuarioId`, `profesorId` y `usuarioId`, o solo `usuarioId`. Si algo difiere, se detiene y se pregunta.
   - Anotar lo que tiene `datos-prueba` para la revisión manual (inactivos, estudiantes con matrículas activas, profesores con grupos vigentes, personas sin matrículas ni grupos) y cómo envía correos la API en desarrollo (para provocar `correoEnviado: false`).
 - Files: `src/app/api/models.ts`, `administradores-api.ts` (+ `.spec.ts`), `estudiantes-api.ts` (+ `.spec.ts`), `profesores-api.ts` (+ `.spec.ts`), `usuarios-api.ts` (+ `.spec.ts`), `src/testing/personas.ts`
+- **Resultado (2026-12-02):**
+  - Los alias, `AdministradoresApi`, `ProfesoresApi`, `UsuariosApi` y `EstudiantesApi` ampliado, como en la lista. Los recursos con un id `null` quedan en `idle` sin pedir nada. Los tipos generados ya coincidían con el OpenAPI en marcha: no hizo falta `pnpm api:types`.
+  - Datos de prueba en `src/testing/personas.ts`: un activo y un inactivo de cada entidad, sus páginas y las respuestas de registro con `correoEnviado` `true` y `false`.
+  - **Con la API en marcha** (un script que el usuario ejecutó con su cuenta de administrador; el SPA no lee los user-secrets de la API):
+    - `search`, `incluirInactivos`, `page` y `pageSize` en minúscula dan lo mismo que con mayúscula inicial en los tres listados.
+    - `409 RN-39` trae `estudianteId` y `usuarioId` (estudiante), `profesorId` y `usuarioId` (profesor) y solo `usuarioId` (administrador), como prevé la spec.
+    - `GET /me` del administrador trae `usuarioId` y `personaId` (los dos `1`), para T2.
+    - Registrar, desactivar y eliminar un estudiante y un profesor nuevos responden `201`, `204` y `204`, con `correoEnviado: true`.
+  - **Para la revisión manual:**
+    - `datos-prueba`: 29 estudiantes activos y 3 inactivos; 5 profesores activos y 1 inactivo; un solo administrador activo (`admin@instituto.local`).
+    - Queda un administrador de prueba **inactivo**, cédula `T1-adm-413910` (los administradores no se eliminan, RN-35). Sirve en T9 para probar la desactivación de la propia cuenta y `RN-39` en T10.
+    - El SMTP de desarrollo escucha en `localhost:2525`; para provocar `correoEnviado: false`, se detiene.
+    - Con un solo administrador activo, desactivarlo da `409 RN-30` (para T9).
+  - Build: la carga inicial sigue en 499,80 kB (los clientes todavía no los usa ninguna vista).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (82 archivos, 901 pruebas) y `pnpm build` en verde.
 
 ### T2. Identidad en la sesión
 - Acceptance (decisión 1 de la spec):

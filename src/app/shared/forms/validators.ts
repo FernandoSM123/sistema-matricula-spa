@@ -54,6 +54,20 @@ export function minDate(min: string): ValidatorFn {
   };
 }
 
+/** Un número entero, sin decimales ni exponente (duración, capacidad, cupo). */
+export const integer: ValidatorFn = (control) =>
+  isEmpty(control.value) || /^-?\d+$/.test(String(control.value)) ? null : { integer: true };
+
+/**
+ * Un número con hasta `integers` dígitos enteros y `decimals` decimales, como un `decimal` del
+ * backend (el costo de un curso: 8 y 2). El signo no cuenta: los negativos los revisa `min`.
+ */
+export function decimalDigits(integers: number, decimals: number): ValidatorFn {
+  const pattern = new RegExp(`^-?\\d{1,${integers}}(\\.\\d{1,${decimals}})?$`);
+  return (control) =>
+    isEmpty(control.value) || pattern.test(String(control.value)) ? null : { decimalDigits: { integers, decimals } };
+}
+
 /** El número es mayor que `limit` (duración, capacidad, cupo). */
 export function greaterThan(limit: number): ValidatorFn {
   return (control) => {

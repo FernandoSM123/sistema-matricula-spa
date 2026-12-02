@@ -12,18 +12,34 @@ table {
   width: 100%;
 }
 
+// Todas las columnas, también la de acciones, alineadas a la izquierda: el encabezado queda sobre su
+// contenido (docs/arquitectura.md §6.2, decisión del usuario, 2026-12-01).
+th,
+td {
+  text-align: start;
+}
+
 th {
   font-weight: 600;
   color: var(--sm-text);
   background: var(--sm-secondary-soft);
 }
 
-.primary {
-  font-weight: 600;
+// La fila bajo el puntero, o con el foco en uno de sus controles (el menú de acciones), con un fondo
+// suave (decisión del usuario, 2026-12-01). Material no trae un hover de fila en `mat-table`. Solo
+// con puntero: en pantallas táctiles el hover se queda pegado después de tocar.
+@media (hover: hover) {
+  .row:hover {
+    background: var(--sm-neutral-bg);
+  }
 }
 
-.end {
-  text-align: end;
+.row:focus-within {
+  background: var(--sm-neutral-bg);
+}
+
+.primary {
+  font-weight: 600;
 }
 
 .row-link {

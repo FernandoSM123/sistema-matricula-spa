@@ -4982,6 +4982,7 @@ export interface components {
             cuposDisponibles: number;
             modalidad: components["schemas"]["Modalidad"];
             estado: components["schemas"]["EstadoGrupo"];
+            horarios: components["schemas"]["HorarioResponse"][];
         };
         HorarioResponse: {
             /** Format: int32 */

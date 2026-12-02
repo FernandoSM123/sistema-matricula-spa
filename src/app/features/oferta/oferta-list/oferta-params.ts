@@ -1,7 +1,13 @@
 import type { Params } from '@angular/router';
 import type { Modalidad } from '../../../api/models';
 import type { OfertaFilters } from '../../../api/oferta-api';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from '../../../shared/ui/paginated-list/paginated-list';
+import {
+  toListQueryParams,
+  toOption,
+  toPage,
+  toPageSize,
+  toSearch,
+} from '../../../shared/ui/paginated-list/list-query';
 
 /** Las modalidades de la API, en el orden del filtro. */
 export const MODALIDADES: readonly Modalidad[] = ['Presencial', 'Virtual', 'Hibrida'];
@@ -25,9 +31,9 @@ export type OfertaListFilters = OfertaFilters & { page: number; pageSize: number
  */
 export function toOfertaFilters(query: OfertaQuery): OfertaListFilters {
   const filters: OfertaListFilters = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };
-  const search = query.search?.trim();
+  const search = toSearch(query.search);
   if (search) filters.search = search;
-  const modalidad = MODALIDADES.find((m) => m === query.modalidad);
+  const modalidad = toOption(query.modalidad, MODALIDADES);
   if (modalidad) filters.modalidad = modalidad;
   return filters;
 }
@@ -37,20 +43,5 @@ export function toOfertaFilters(query: OfertaQuery): OfertaListFilters {
  * dirección quede limpia, y con `null` en los que se quitan, para que el router los borre.
  */
 export function toQueryParams(filters: OfertaListFilters): Params {
-  return {
-    search: filters.search || null,
-    modalidad: filters.modalidad ?? null,
-    page: filters.page === 1 ? null : filters.page,
-    pageSize: filters.pageSize === DEFAULT_PAGE_SIZE ? null : filters.pageSize,
-  };
-}
-
-function toPage(value: string | undefined): number {
-  const page = Number(value);
-  return value && Number.isInteger(page) && page >= 1 ? page : 1;
-}
-
-function toPageSize(value: string | undefined): number {
-  const pageSize = Number(value);
-  return (PAGE_SIZES as readonly number[]).includes(pageSize) ? pageSize : DEFAULT_PAGE_SIZE;
+  return toListQueryParams(filters, { modalidad: filters.modalidad ?? null });
 }

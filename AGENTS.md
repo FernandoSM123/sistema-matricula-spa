@@ -31,7 +31,7 @@ pnpm api:types                   # regenerar src/app/api/schema.d.ts desde el Op
 pnpm audit                       # revisar las dependencias
 ```
 
-**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, y `pnpm audit`. Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11).
+**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, y `pnpm audit`. Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11). En cada formulario, provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
 
 ## Estructura del código
 ```
@@ -69,6 +69,11 @@ src/styles/   Paleta (--sm-*), tema de Material y estilos globales
   - `httpResource` para las consultas y `HttpClient` para las acciones, siempre desde `api/`.
   - Errores de la API como `ApiError`, presentados según §3.5.
   - Estado de los listados en la URL.
+- Grilla de los formularios (`docs/arquitectura.md` §5.1): 16 px (`--sm-space-3`) entre filas y columnas, y `align-items: start`. Sin esto, los campos se ven pegados y el error de un campo estira los demás de su fila. Ya pasó en `sign-up` y en los formularios de `catalogos`; no copiar el `scss` de un formulario sin revisarlo.
+- Campos de texto (`docs/arquitectura.md` §5.1): cada `input` de texto, correo o teléfono y cada `textarea` lleva `<sm-clear-button matSuffix [control]="…" label="…" />`, la "x" que borra lo escrito. No en contraseñas, fechas, números ni `mat-select`.
+- Margen de las vistas (`docs/arquitectura.md` §5.1): lo da `main` del layout (24 px; 16 px en celular). El contenedor de una vista (`.page`) no lleva padding propio.
+- Tamaño de los controles: densidad -1 en el tema (`docs/arquitectura.md` §6.1). No agrandar campos ni botones vista por vista.
+- Listados (`docs/arquitectura.md` §6.2): los filtros y la tabla, juntos en una card blanca con borde, como los formularios. Todas las columnas, también la de acciones, alineadas a la izquierda. Si los registros se pueden abrir o administrar, la última columna es "Acciones": un botón de tres puntos que abre un `mat-menu` con todas las acciones del rol, cada una con su ícono ("Ver detalle", Editar, Desactivar o Reactivar, Eliminar al final y en rojo). La columna principal no lleva enlace.
 - Formatos con los formateadores de `shared/formatting` (`es-CR` y zona `America/Costa_Rica`). Las fechas `DateOnly` nunca pasan por `new Date('yyyy-MM-dd')`.
 - Escribir las pruebas de las piezas que lista `docs/arquitectura.md` §9.
 

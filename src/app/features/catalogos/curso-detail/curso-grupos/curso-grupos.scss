@@ -1,0 +1,79 @@
+:host {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// Los filtros de la sección (`.wf-filtros`), sin búsqueda.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-2) var(--sm-space-3);
+}
+
+.filter {
+  width: 14rem;
+}
+
+// Los filtros y la tabla, en una card como la de los listados (docs/arquitectura.md §6.2;
+// decisión del usuario, 2026-12-01).
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+// La tabla conserva su borde dentro de la card, para separarla de los filtros.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+.empty {
+  display: grid;
+  gap: var(--sm-space-1);
+}
+
+.title,
+.hint {
+  margin: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--sm-text-secondary);
+}
+
+.schedule-line {
+  display: block;
+}
+
+.schedule-line + .schedule-line {
+  margin-top: var(--sm-space-1);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+
+  .filter {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}

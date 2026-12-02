@@ -1,0 +1,74 @@
+<div class="page">
+  @if (cursoId() === null) {
+    <div class="state">
+      <p class="title">El curso que busca no existe.</p>
+      <a mat-stroked-button routerLink="/cursos">Ir a Cursos</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="curso" loadingLabel="Cargando el curso">
+      <div smNotFound class="not-found">
+        <p class="title">El curso que busca no existe.</p>
+        <a mat-stroked-button routerLink="/cursos">Ir a Cursos</a>
+      </div>
+      <ng-template [smContent]="curso" let-c>
+        <sm-detail-header [heading]="c.codigo + ' · ' + c.nombre">
+          <a detailBreadcrumb routerLink="/cursos">Cursos</a>
+          <!-- Un @if por elemento: ng-content solo proyecta en su select un bloque con una sola raíz. -->
+          @if (isAdmin()) {
+            <sm-status-badge detailStatus kind="activo" [value]="c.activo" />
+          }
+          @if (isAdmin()) {
+            <a detailActions mat-stroked-button [routerLink]="['/cursos', c.id, 'editar']">Editar</a>
+          }
+          @if (isAdmin() && c.activo) {
+            <button detailActions mat-stroked-button type="button" (click)="deactivate(c)">Desactivar</button>
+          }
+          @if (isAdmin() && !c.activo) {
+            <button detailActions mat-flat-button type="button" (click)="reactivate(c)">Reactivar</button>
+          }
+          @if (isAdmin()) {
+            <button detailActions mat-flat-button type="button" class="danger" (click)="remove(c)">Eliminar</button>
+          }
+        </sm-detail-header>
+
+        <section class="box" aria-labelledby="datos-heading">
+          <h2 id="datos-heading">Datos del curso</h2>
+          <dl class="data">
+            <div>
+              <dt>Código</dt>
+              <dd>{{ c.codigo }}</dd>
+            </div>
+            <div>
+              <dt>Nivel</dt>
+              <dd>{{ c.nivel | smLabel: 'nivelCurso' }}</dd>
+            </div>
+            <div>
+              <dt>Duración</dt>
+              <dd>{{ c.duracionHoras }} horas</dd>
+            </div>
+            <div>
+              <dt>Costo</dt>
+              <dd>{{ c.costo | smCurrency }}</dd>
+            </div>
+            <div class="full">
+              <dt>Descripción</dt>
+              <dd>{{ c.descripcion ?? '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section #grupos id="grupos" class="groups" tabindex="-1" aria-labelledby="grupos-heading">
+          <h2 id="grupos-heading">Grupos</h2>
+          <sm-curso-grupos
+            [cursoId]="c.id"
+            [isAdmin]="isAdmin()"
+            [periodoId]="periodoId()"
+            [estado]="estado()"
+            [page]="page()"
+            [pageSize]="pageSize()"
+          />
+        </section>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

@@ -11,14 +11,29 @@
         [value]="draft()"
         (input)="draft.set(box.value)"
       />
+      @if (draft()) {
+        <button
+          matIconButton
+          matSuffix
+          type="button"
+          class="clear-search"
+          matTooltip="Borrar"
+          aria-label="Borrar la búsqueda"
+          (click)="clearSearch(box)"
+        >
+          <mat-icon svgIcon="close" aria-hidden="true" />
+        </button>
+      }
     </mat-form-field>
-    <button mat-stroked-button type="submit">Buscar</button>
+    <button mat-stroked-button class="search-button" type="submit" matTooltip="Buscar" aria-label="Buscar">
+      <mat-icon svgIcon="search" aria-hidden="true" />
+    </button>
   </div>
   <ng-content />
   @if (showInactive()) {
     <mat-checkbox [checked]="inactive()" (change)="inactiveChange.emit($event.checked)">Incluir inactivos</mat-checkbox>
   }
   @if (filtered()) {
-    <button mat-button type="button" class="clear" (click)="clear.emit()">Limpiar filtros</button>
+    <button mat-button type="button" class="clear" (click)="clearAll()">Limpiar filtros</button>
   }
 </form>

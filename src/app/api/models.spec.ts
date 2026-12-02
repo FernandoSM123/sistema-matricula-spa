@@ -1,4 +1,11 @@
-import type { ProfileResponse, RefreshTokenRequest, Rol, TokenResponse } from './models';
+import type {
+  GrupoResponse,
+  HorarioResponse,
+  ProfileResponse,
+  RefreshTokenRequest,
+  Rol,
+  TokenResponse,
+} from './models';
 
 // Comprueba que los tipos generados siguen la forma que envía la API (COR-03 del backend:
 // números como `number` y enums como uniones de textos). Si el contrato cambia, falla la compilación.
@@ -18,5 +25,9 @@ describe('models (tipos generados)', () => {
     expectTypeOf<TokenResponse['refreshToken']>().toEqualTypeOf<string | null>();
     expectTypeOf<TokenResponse['refreshExpiraEn']>().toEqualTypeOf<string | null>();
     expectTypeOf<RefreshTokenRequest>().toEqualTypeOf<{ refreshToken: string }>();
+  });
+
+  it('los listados de grupos traen los horarios, no anulables (B-08, COR-05)', () => {
+    expectTypeOf<GrupoResponse['horarios']>().toEqualTypeOf<HorarioResponse[]>();
   });
 });

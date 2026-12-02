@@ -42,8 +42,6 @@ export class ColumnTemplate<T> {
   readonly header = input.required<string>();
   /** La columna principal: encabeza la tarjeta y lleva el enlace al detalle. */
   readonly primary = input(false, { transform: booleanAttribute });
-  /** Alineada a la derecha en la tabla: números y acciones. */
-  readonly end = input(false, { transform: booleanAttribute });
 
   /** Tipa `let-x` con el tipo de las filas. Angular solo usa la firma; el cuerpo no se ejecuta. */
   static ngTemplateContextGuard<T>(directive: ColumnTemplate<T>, context: unknown): context is ColumnContext<T> {

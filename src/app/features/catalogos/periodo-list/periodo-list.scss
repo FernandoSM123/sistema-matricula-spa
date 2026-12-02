@@ -1,0 +1,89 @@
+// El listado de un catálogo (`.wf-vista` de los wireframes): a todo el ancho, como `V-01`.
+// Sin padding: el margen lo da `main` del layout (24 px; 16 px en celular).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+// La sección del menú del administrador (`.wf-migas`).
+.breadcrumb {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1rem; // 16 px, como el texto (decisión del usuario, 2026-12-01)
+  color: var(--sm-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}
+
+// Los filtros y la tabla, en una card como el `form` de los formularios: superficie blanca, borde
+// y esquinas de 8 px (docs/arquitectura.md §6.2).
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+// La tabla conserva su borde dentro de la card, para separarla de los filtros.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-2);
+}
+
+// El botón de tres puntos de la columna "Acciones", sin agrandar la fila (docs/arquitectura.md §6.2).
+.row-menu {
+  margin-block: -8px;
+}
+
+// "Eliminar" en el tono de error, como en los detalles y las ventanas de confirmación.
+.danger {
+  --mat-menu-item-label-text-color: var(--sm-error-text);
+  --mat-menu-item-icon-color: var(--sm-error-text);
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+}

@@ -13,6 +13,7 @@ const APP_NAME = 'Sistema de Matrícula';
 export const AREA_SEGMENTS = {
   acceso: ['iniciar-sesion', 'cambio-obligatorio', 'olvido-contrasena', 'registro'],
   cuenta: ['mi-perfil', 'cambiar-contrasena', 'mis-datos-contacto'],
+  catalogos: ['cursos', 'periodos', 'aulas'],
 } as const satisfies Record<string, readonly string[]>;
 
 /**
@@ -58,6 +59,11 @@ export const routes: Routes = [
     // Área oferta: V-01, pública.
     path: 'oferta',
     loadChildren: () => import('./features/oferta/oferta.routes'),
+  },
+  {
+    // Área catalogos: V-20 a V-27, en /cursos, /periodos y /aulas.
+    matcher: firstSegmentIn(AREA_SEGMENTS.catalogos),
+    loadChildren: () => import('./features/catalogos/catalogos.routes'),
   },
   {
     path: '**',

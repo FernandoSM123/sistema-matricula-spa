@@ -29,8 +29,8 @@
     <table mat-table [dataSource]="page().items" [attr.aria-label]="label()">
       @for (column of columns(); track column.name()) {
         <ng-container [matColumnDef]="column.name()">
-          <th mat-header-cell *matHeaderCellDef scope="col" [class.end]="column.end()">{{ column.header() }}</th>
-          <td mat-cell *matCellDef="let row" [class.primary]="column === primary()" [class.end]="column.end()">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ column.header() }}</th>
+          <td mat-cell *matCellDef="let row" [class.primary]="column === primary()">
             @if (column === primary() && linkOf(row); as link) {
               <a class="row-link" [routerLink]="link">
                 <ng-container *ngTemplateOutlet="column.template; context: { $implicit: row }" />
@@ -42,7 +42,7 @@
         </ng-container>
       }
       <tr mat-header-row *matHeaderRowDef="names()"></tr>
-      <tr mat-row *matRowDef="let row; columns: names()"></tr>
+      <tr mat-row class="row" *matRowDef="let row; columns: names()"></tr>
     </table>
   </div>
 }

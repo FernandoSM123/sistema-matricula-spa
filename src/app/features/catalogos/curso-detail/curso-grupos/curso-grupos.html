@@ -1,0 +1,85 @@
+@if (!isAdmin()) {
+  <p class="subtitle">Grupos abiertos de este curso.</p>
+}
+
+<!-- Los filtros y la tabla (o el mensaje sin grupos), en una card como los listados (§6.2). -->
+<div class="card">
+  <div class="filters">
+    <mat-form-field class="filter">
+      <mat-label>Periodo</mat-label>
+      <mat-select [value]="periodoValue()" (selectionChange)="applyPeriodo($event.value)">
+        @if (periodos.hasValue()) {
+          @for (periodo of periodos.value().items; track periodo.id) {
+            <mat-option [value]="periodo.id"
+              >{{ periodo.nombre }}{{ periodo.id === vigenteId() ? ' (vigente)' : '' }}</mat-option
+            >
+          }
+        }
+        <mat-option [value]="todos">Todos los periodos</mat-option>
+      </mat-select>
+    </mat-form-field>
+    @if (isAdmin()) {
+      <mat-form-field class="filter">
+        <mat-label>Estado</mat-label>
+        <mat-select [value]="selection().estado ?? null" (selectionChange)="applyEstado($event.value ?? undefined)">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado | smLabel: 'estadoGrupo' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="grupos"
+      [filtered]="filtered()"
+      loadingLabel="Cargando los grupos"
+      (clearFilters)="clearFilters()"
+    >
+      <div smEmpty class="empty">
+        @if (periodoNombre(); as nombre) {
+          <p class="title">No hay grupos de este curso en {{ nombre }}.</p>
+          <p class="hint">Cambie el periodo para ver los grupos de otros periodos.</p>
+        } @else {
+          <p class="title">Este curso todavía no tiene grupos.</p>
+        }
+      </div>
+      <ng-template [smContent]="grupos" let-page>
+        <sm-paginated-list
+          label="Grupos del curso"
+          [page]="page"
+          [rowLink]="grupoLink"
+          (pageChange)="changePage($event)"
+        >
+          <ng-template [smColumn]="page" name="nrc" header="NRC" primary let-g>{{ g.nrc }}</ng-template>
+          <ng-template [smColumn]="page" name="periodo" header="Periodo" let-g>{{ g.periodoNombre }}</ng-template>
+          <ng-template [smColumn]="page" name="profesor" header="Profesor" let-g>{{ g.profesorNombre }}</ng-template>
+          <ng-template [smColumn]="page" name="modalidad" header="Modalidad" let-g>
+            <!-- "Presencial · B-201", o solo la modalidad sin aula. -->
+            {{ (g.modalidad | smLabel: 'modalidad') + (g.aulaCodigo ? ' · ' : '')
+            }}<span class="nowrap">{{ g.aulaCodigo }}</span>
+          </ng-template>
+          <ng-template [smColumn]="page" name="horario" header="Horario" let-g>
+            @for (line of g.horarios | smSchedule; track $index) {
+              <span class="schedule-line"
+                >{{ line.days }}<br /><span class="nowrap">{{ line.hours }}</span></span
+              >
+            } @empty {
+              —
+            }
+          </ng-template>
+          <ng-template [smColumn]="page" name="cupos" header="Cupos disponibles" let-g>
+            {{ g.cuposDisponibles }} de {{ g.cupo }}
+          </ng-template>
+          @if (isAdmin()) {
+            <ng-template [smColumn]="page" name="estado" header="Estado" let-g>
+              <sm-status-badge kind="estadoGrupo" [value]="g.estado" />
+            </ng-template>
+          }
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>

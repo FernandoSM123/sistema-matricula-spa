@@ -18,6 +18,18 @@ export default [
     providers: [provideMaterialDefaults()],
     children: [
       {
+        path: 'administradores',
+        title: `Administradores · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        loadComponent: () => import('./administrador-list/administrador-list').then((m) => m.AdministradorList),
+      },
+      {
+        path: 'administradores/:id',
+        title: `Detalle de administrador · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        loadComponent: () => import('./administrador-detail/administrador-detail').then((m) => m.AdministradorDetail),
+      },
+      {
         path: 'estudiantes',
         title: `Estudiantes · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador')],

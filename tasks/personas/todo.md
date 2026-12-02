@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `V-15` formulario de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-17` y `V-19` Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-18` formulario de profesor | Completada | ✅ | ✅ | ✅ | ✅ |
-| T9. `V-11` y `V-13` Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-11` y `V-13` Administradores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-12` formulario de administrador y "Editar mis datos" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -267,6 +267,19 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `AdministradorList` y `AdministradorDetail`: "Usted" solo en el propio; sin Eliminar; los vacíos.
   - A mano, con la API, contra `admin/V-11-administradores.html` y `admin/V-13-administrador.html`: "Usted"; `RN-30` (si se puede provocar); un segundo administrador de prueba se desactiva a sí mismo y vuelve a `V-02` con el aviso; escritorio y 360 px.
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `administrador-actions.ts` (+ `.spec.ts`), `administrador-list/administrador-list.{ts,html,scss}` (+ `.spec.ts`), `administrador-detail/administrador-detail.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - Rutas `/administradores` y `/administradores/:id`, con `rolGuard('Administrador')` y sus títulos (pruebas en `app.routes.spec.ts`).
+  - `AdministradorActions`, escrita a mano y con las pruebas antes: reenviar (con `TemporaryPassword`), desactivar y reactivar por `/usuarios/{usuarioId}`; sin eliminar (RN-35).
+    - Desactivar la propia cuenta (`session.isSelf`) abre "¿Desactivar su propia cuenta?" / "Desactivar mi cuenta" y, con éxito, `endSession(session, router, null)`: `V-02` con el aviso, sin `volver` y sin aviso de éxito.
+    - **Un resultado nuevo, `signedOut`**, en lugar de `removed`: la vista no recarga (la sesión ya terminó).
+    - `409 RN-30`, solo el mensaje; con la propia cuenta, la sesión sigue.
+    - Texto común sin género: "Su historial se conserva. Puede reactivar su cuenta después." (supuesto 3).
+  - `AdministradorList` y `AdministradorDetail`, generados desde los del estudiante con el script de T7, y ajustados: "Usted" en la fila y en el encabezado propios (marca `usted`), sin Eliminar, sin el vacío sin filtros, y en el detalle solo "Datos personales" (cédula, nombre, apellidos, teléfono) y "Cuenta" sin fecha de registro.
+  - Las pruebas del listado y del detalle se escribieron a mano: la sesión es la de `ADMINISTRADOR_ACTIVO` (`usuarioId` 101), y un tercer administrador activo (`usuarioId` 103) cubre "desactivar a otro".
+  - Pruebas: `AdministradorActions` (6), `AdministradorList` (8), `AdministradorDetail` (11) y rutas (4).
+  - Build: `administrador-list`, 8,38 kB; `administrador-detail`, 7,30 kB. La carga inicial queda en 500,48 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (97 archivos, 1093 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: `/administradores` y `/administradores/:id` con la API, contra `admin/V-11-administradores.html` y `admin/V-13-administrador.html`.
 
 ### T10. `V-12` formulario de administrador y "Editar mis datos"
 - Acceptance:

@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-14` Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-16` detalle de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `V-15` formulario de estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-15` formulario de estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-17` y `V-19` Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-18` formulario de profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-11` y `V-13` Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -200,6 +200,20 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `EstudianteForm`: registrar y editar; la validación en el cliente (fecha futura o anterior a 1900); `400`; `RN-13`; `RN-39`; el cambio de correo confirmado y cancelado, y sin cambio no pregunta; el destino y el aviso de cada éxito, con `correoEnviado: false`; `HasUnsavedChanges`.
   - A mano, con la API, contra `admin/V-15-estudiante-form.html`: el ciclo completo de un estudiante (registrar, editar con cambio de correo, reenviar, desactivar, reactivar, eliminar), `RN-13`, `RN-39`, el aviso de `correoEnviado: false` si se puede provocar, errores por campo sin estirar la fila; escritorio y 360 px. **Punto de verificación.**
 - Files: `src/app/features/personas/personas.routes.ts` (+ `.spec.ts`), `correo-change.ts` (+ `.spec.ts`), `estudiante-form/estudiante-form.{ts,html,scss}` (+ `.spec.ts`)
+- **Resultado (2026-12-02):**
+  - Rutas `/estudiantes/nuevo` y `/estudiantes/:id/editar`, antes de `/estudiantes/:id`, con `rolGuard('Administrador')`, `unsavedChangesGuard` y sus títulos. Las pruebas de rutas van en `app.routes.spec.ts`, como en T4.
+  - `correo-change.ts`: `correoChanged()` (sin distinguir mayúsculas ni espacios de los extremos) y `confirmCorreoChange()`, con la ventana del wireframe. Pruebas escritas antes.
+  - `EstudianteForm`, con el patrón de `CursoForm`:
+    - "Datos personales" (cédula, fecha de nacimiento, nombre, apellidos) y "Contacto y cuenta" (correo, teléfono, dirección a todo el ancho), con los validadores de RUI-06 y `ClearButton` en los campos de texto.
+    - Registro: el aviso de la temporal; con `201`, el detalle con "Estudiante registrado" y, con `correoEnviado: false`, `{ correoNoEnviado: true }` en el estado de la navegación.
+    - Edición: "Es el correo con el que inicia sesión." bajo el correo; con el correo cambiado, la confirmación antes del `PUT` (cancelarla no guarda y deja lo escrito); con éxito, el detalle con "Cambios guardados". Se pueden editar los inactivos.
+    - `400` por campo, `409 RN-13` arriba, `409 RN-39` con la aclaración y "Reactivar estudiante" (`data.estudianteId`).
+  - `toEstudianteForm` y `toEstudianteRequest` viven en `estudiante-form.ts`, como `toCursoRequest` en `catalogos`, y se prueban en su `.spec.ts` (primero).
+  - El `scss` es el de `CursoForm`, revisado: 16 px entre filas y columnas, `align-items: start` y una columna en celular (§5.1).
+  - Pruebas: `correo-change` (4), `EstudianteForm` (19) y rutas (5).
+  - Build: `estudiante-form`, 14,07 kB. La carga inicial queda en 500,47 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (90 archivos, 998 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario (punto de verificación): el ciclo completo de un estudiante con la API, contra `admin/V-15-estudiante-form.html`.
 
 ### T7. `V-17` y `V-19` Profesores
 - Acceptance:

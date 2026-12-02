@@ -259,6 +259,30 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect((await go('/estudiantes/abc')).url).toBe('/estudiantes/abc');
       expect(TestBed.inject(Title).getTitle()).toBe('Detalle de estudiante · Sistema de Matrícula');
     });
+    it.each([
+      ['/estudiantes/nuevo', 'Registrar estudiante'],
+      ['/estudiantes/21/editar', 'Editar estudiante'],
+    ])('%s con el administrador muestra su formulario, con su título', async (url, heading) => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go(url)).toEqual({ url, heading });
+      expect(TestBed.inject(Title).getTitle()).toBe(`${heading} · Sistema de Matrícula`);
+    });
+    it.each<[string, Rol]>([
+      ['/estudiantes/nuevo', 'Profesor'],
+      ['/estudiantes/21/editar', 'Estudiante'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
+    it('los formularios de personas preguntan antes de salir con cambios (unsavedChangesGuard)', async () => {
+      const area = (await import('./features/personas/personas.routes')).default[0].children;
+      const paths = ['estudiantes/nuevo', 'estudiantes/:id/editar'];
+      const forms = area.filter((r) => paths.includes(r.path ?? ''));
+      expect(forms.map((r) => r.path)).toEqual(paths);
+      expect(forms.every((r) => r.canDeactivate?.length === 1 && r.canDeactivate[0] === unsavedChangesGuard)).toBe(
+        true,
+      );
+    });
     it('/estudiantes/:id con el profesor lleva a /sin-permiso (rolGuard)', async () => {
       withSession(ESTUDIANTE_TOKEN, 'Profesor');
       expect((await go('/estudiantes/21')).url).toBe('/sin-permiso');

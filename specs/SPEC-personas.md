@@ -4,7 +4,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 5/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 6/11 tareas completadas |
 
 **Historial:**
 - 2026-12-02: v1 en revisión, en la rama `personas`. Dos preguntas abiertas: dónde conoce el SPA la identidad del administrador de la sesión (pregunta 1) y el reenvío de la temporal cuando el correo no sale (pregunta 2).
@@ -15,6 +15,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 - 2026-12-02: T3 completada: `ActionFailure` en `ConfirmDialog` (decisión 2), la marca `usted` y `toId` en `features/route-id.ts`.
 - 2026-12-02: T4 completada: el área `personas` y `V-14` Estudiantes.
 - 2026-12-02: T5 completada: `V-16` y el menú completo de `V-14`. "Desactivar en su lugar" desactiva en la misma ventana, como dice el alcance 5; se agrega el ícono `mail`.
+- 2026-12-02: T6 completada: `V-15` y la confirmación del cambio de correo.
 
 ## Objetivo
 

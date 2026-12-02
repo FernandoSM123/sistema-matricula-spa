@@ -23,7 +23,7 @@ Cada tarea termina con:
 | T8. `V-26` formulario de aula | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-23` Periodos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-24` formulario de periodo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T11. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -277,4 +277,23 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Los 11 criterios de éxito de la spec, con su resultado.
   - Documentos: en el mapa, quitar la verificación heredada de `nucleo` (cumplida en T3), actualizar la de la carga inicial y el avance; spec, plan y tareas al día.
 - Verify: el comando de cierre en verde y la revisión manual.
+- **Resultado (2026-12-01):**
+  - Versión `0.6.0`.
+  - Antes del cierre, el usuario pidió ajustes de diseño al revisar el módulo, en un commit aparte (decisión 3 de la spec): la grilla de los formularios, el menú de acciones de los listados, la card de filtros y tabla, el margen de las vistas, la densidad -1, `ClearButton`, la lupa de `FilterBar`, los íconos del menú lateral y las migas de pan en 16 px. Varios alcanzan a `acceso`, `cuenta` y `oferta`.
+  - Revisión final del usuario, con la API: las ocho vistas con sus roles, en escritorio y a 360 px, y con el teclado, junto con los ajustes.
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` en verde: 79 archivos, 873 pruebas. La carga inicial queda en 499,80 kB (126,72 kB comprimida), a 0,2 kB de la meta: subió 3 kB con los ajustes (densidad -1, menús y los íconos del menú lateral). Ningún archivo de `features/` entra en ella: `main` y los 5 chunks que precarga `index.html` (revisado con `--stats-json`); cada vista de `catalogos` va en su chunk diferido.
+  - `pnpm audit`: 3 hallazgos, todos solo de desarrollo (llegan por ESLint y typescript-eslint; ninguno entra en la aplicación). El crítico es nuevo: `cross-spawn` 7.0.6, por `eslint` (GHSA-c859-jr93-m5j4, ejecución de comandos en Windows al lanzar archivos `.bat`). El usuario decidió actualizar el lockfile, porque la versión corregida (7.1.2) está dentro del rango que pide ESLint (`^7.0.6`). `pnpm update cross-spawn` no la instala: las tres versiones corregidas salieron entre el 2026-11-28 y el 2026-11-29, y `minimumReleaseAge` (una semana, §10.4) las bloquea hasta el 2026-12-06. Queda anotado, sin cambiar esa regla, como verificación heredada para `personas`. Los dos moderados son de `minimatch` por typescript-eslint: el que aceptaron los módulos anteriores y uno nuevo del mismo paquete (`minimatch.escape()`).
+  - Documentos: en el mapa, se quita la verificación heredada de `nucleo` (cumplida en T3), se actualiza la de la carga inicial (el próximo módulo casi seguro pasa la meta) y se agrega la de `cross-spawn`.
+  - **Criterios de éxito de la spec:**
+    1. ✅ Las ocho vistas en sus rutas del área diferida `catalogos`, con sus guardas; el estudiante en `/periodos` o `/aulas` ve `V-09` (pruebas de las rutas; a mano en T2 a T10).
+    2. ✅ El comando de cierre en verde; la carga inicial en 499,80 kB, sin el área `catalogos`.
+    3. ✅ Las pruebas de la estrategia: clientes (T1), validadores (`periodoDates`, `integer`, `decimalDigits`), vistas, formularios, rutas y los servicios de acciones.
+    4. ✅ Con la API, el ciclo completo de un curso, un aula y un periodo, con los avisos y los destinos (T3, T5, T7, T8, T9 y T10).
+    5. ✅ Los rechazos junto a la acción con su alternativa: `409 RN-13`, `RN-39`, `RN-09`, `RN-34`, `RN-37` y RN-16 en su fecha.
+    6. ✅ Estudiante y profesor sin acciones ni Estado, con solo los grupos abiertos; el profesor ve las aulas activas (T2, T4 y T6).
+    7. ✅ Búsqueda, filtros y página en la URL, también en la sección "Grupos" (T2, T4, T6 y T9).
+    8. ✅ Un id inexistente muestra "no existe" con el enlace al listado (T3 y T7); la verificación heredada de `nucleo` se quita del mapa.
+    9. ✅ Escritorio, 360 px y teclado (revisión final).
+    10. ✅ `pnpm audit`: el crítico de `cross-spawn` y los moderados de `minimatch`, anotados con su justificación (solo de desarrollo; la corrección, bloqueada por `minimumReleaseAge` hasta el 2026-12-06).
+    11. ✅ Versión `0.6.0`.
 - Files: `package.json`, `specs/SPEC-catalogos.md`, `specs/mapa-modulos.md`, `tasks/catalogos/*`

@@ -4,7 +4,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 10/11 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 11/11 tareas completadas. Módulo completado |
 
 **Historial:**
 - 2026-11-30: v1 en revisión, en la rama `catalogos`. Encuentra la brecha B-08 (los grupos de un curso no traen sus horarios), anotada en `docs/requerimientos.md` §8 (pregunta abierta 1).
@@ -21,6 +21,7 @@ Módulo `catalogos` del [mapa de módulos](mapa-modulos.md). Depende de `acceso`
 - 2026-11-30: T9 completada: `V-23` Periodos, con "Vigente", "Nuevo" (`router.currentNavigation()`) y eliminar.
 - 2026-11-30: T10 completada: `V-24` formulario de periodo, con `periodoDates` (RN-16) y las fechas como `yyyy-MM-dd`.
 - 2026-12-01: ajustes pedidos por el usuario al revisar el módulo (decisión 3): la grilla de los tres formularios (16 px y `align-items: start`); en `V-20`, `V-25` y `V-23`, la columna Acciones con un menú de tres puntos y sus íconos, sin enlace en la columna principal; y todas las columnas de los listados alineadas a la izquierda. Además, el margen de las vistas sin duplicar (24 px) y la densidad -1 en el tema, para toda la aplicación, y los filtros y la tabla de cada listado en una card, como los formularios; el resaltado de la fila bajo el puntero; la "x" que borra lo escrito en cada campo de texto (`ClearButton`); la lupa pegada al buscador de `FilterBar` y la "x" dentro de él, con "Limpiar filtros" vaciando también lo escrito sin aplicar (era un error); los íconos del menú lateral; las migas de pan en 16 px en lugar de 14; y, en `V-21`, los filtros y la tabla de los grupos del curso en una card, como los listados.
+- 2026-12-01: T11 completada: módulo cerrado, versión 0.6.0. Se cumplen los 11 criterios de éxito. La carga inicial queda en 499,80 kB, a 0,2 kB de la meta. `pnpm audit` tiene un crítico nuevo, solo de desarrollo (`cross-spawn` por ESLint), cuya corrección bloquea `minimumReleaseAge` hasta el 2026-12-06; queda anotado.
 
 ## Objetivo
 

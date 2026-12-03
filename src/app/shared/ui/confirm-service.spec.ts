@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { ERROR_409_RN39, ERROR_NO_RESPONSE, apiError } from '../../../testing/api-errors';
-import { ConfirmOptions, ConfirmService } from './confirm-service';
+import { ActionFailure, ConfirmOptions, ConfirmService } from './confirm-service';
 
 const SIMPLE: ConfirmOptions = {
   title: '¿Desactivar a María Fernanda Quesada Rojas?',
@@ -208,6 +208,66 @@ describe('ConfirmService (RUI-07)', () => {
       await settle();
       expect(dialog.textContent).toContain('Ocurrió un error inesperado.');
       expect(dialog.textContent).not.toContain('x is undefined');
+    });
+
+    describe('ActionFailure (decisión 2 de SPEC-personas)', () => {
+      const RESEND: ConfirmOptions = {
+        title: '¿Reenviar la contraseña temporal?',
+        message: 'Se enviará una contraseña temporal nueva.',
+        action: 'Reenviar temporal',
+        running: 'Reenviando…',
+      };
+      const FAILED = 'No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.';
+
+      it('muestra su texto sin cerrarse, con "Cancelar" e "Intentar de nuevo"', async () => {
+        const run = vi.fn(() => Promise.reject(new ActionFailure(FAILED)));
+        const { dialog, button } = await open({ ...RESEND, run });
+
+        button('Reenviar temporal').click();
+        await settle();
+        expect(dialog.querySelector('sm-action-error [role="alert"]')?.textContent).toContain(FAILED);
+        expect(buttonsOf(dialog)).toEqual([
+          { text: 'Cancelar', disabled: false },
+          { text: 'Intentar de nuevo', disabled: false },
+        ]);
+      });
+
+      it('"Intentar de nuevo" repite la acción, limpia el error mientras trabaja y cierra con true', async () => {
+        const action = pending();
+        const run = vi
+          .fn<() => Promise<unknown>>()
+          .mockRejectedValueOnce(new ActionFailure(FAILED))
+          .mockImplementationOnce(action.run);
+        const { result, dialog, button } = await open({ ...RESEND, run });
+
+        button('Reenviar temporal').click();
+        await settle();
+        button('Intentar de nuevo').click();
+        await settle();
+        expect(dialog.textContent).not.toContain(FAILED);
+        expect(buttonsOf(dialog)).toContainEqual({ text: 'Reenviando…', disabled: true });
+
+        action.resolve();
+        await settle();
+        expect(run).toHaveBeenCalledTimes(2);
+        await expect(result).resolves.toBe(true);
+      });
+
+      it('después de un ActionFailure, un rechazo de la API se muestra como siempre', async () => {
+        const run = vi
+          .fn<() => Promise<unknown>>()
+          .mockRejectedValueOnce(new ActionFailure(FAILED))
+          .mockRejectedValueOnce(ERROR_409_RN39);
+        const { dialog, button } = await open({ ...RESEND, run });
+
+        button('Reenviar temporal').click();
+        await settle();
+        button('Intentar de nuevo').click();
+        await settle();
+        expect(dialog.textContent).not.toContain(FAILED);
+        expect(dialog.textContent).toContain(ERROR_409_RN39.detail);
+        expect(buttonsOf(dialog)).toEqual([{ text: 'Cerrar', disabled: false }]);
+      });
     });
 
     it('un 429 deshabilita la acción durante la espera', async () => {

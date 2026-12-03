@@ -36,7 +36,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import type { PeriodoListState } from '../periodo-list/periodo-list';
-import { toId } from '../route-id';
+import { toId } from '../../route-id';
 import { uppercase } from '../uppercase';
 import { periodoDateError, periodoDates, periodoDatesMatcher } from './periodo-dates';
 

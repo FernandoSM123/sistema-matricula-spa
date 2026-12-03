@@ -1,0 +1,143 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/estudiantes">Estudiantes</a>
+      <span aria-current="page">{{ editing() ? 'Editar' : 'Registrar' }}</span>
+    </nav>
+    <h1>{{ editing() ? 'Editar estudiante' : 'Registrar estudiante' }}</h1>
+  </header>
+
+  @if (!editing()) {
+    <ng-container [ngTemplateOutlet]="formTemplate" />
+  } @else if (estudianteId() === null) {
+    <div class="state">
+      <p class="title">El estudiante que busca no existe.</p>
+      <a mat-stroked-button routerLink="/estudiantes">Ir a Estudiantes</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="estudiante" loadingLabel="Cargando el estudiante">
+      <div smNotFound class="not-found">
+        <p class="title">El estudiante que busca no existe.</p>
+        <a mat-stroked-button routerLink="/estudiantes">Ir a Estudiantes</a>
+      </div>
+      <ng-template [smContent]="estudiante">
+        <ng-container [ngTemplateOutlet]="formTemplate" />
+      </ng-template>
+    </sm-content-state>
+  }
+</div>
+
+<ng-template #formTemplate>
+  <div class="content">
+    @if (!editing()) {
+      <sm-banner
+        tone="info"
+        message="No necesita definir una contraseña: el sistema genera una contraseña temporal y la envía al correo del estudiante, que deberá cambiarla al ingresar."
+      />
+    }
+
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()">
+      @if (inactiveId(); as inactiveId) {
+        <button
+          errorActions
+          mat-stroked-button
+          type="button"
+          [disabled]="reactivating()"
+          (click)="reactivate(inactiveId)"
+        >
+          {{ reactivating() ? 'Reactivando…' : 'Reactivar estudiante' }}
+        </button>
+      }
+    </sm-action-error>
+    @if (inactiveId() !== null) {
+      <p class="note">
+        Al reactivarlo se recuperan sus datos anteriores, no los de este formulario. Después puede editarlos.
+      </p>
+    }
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors
+        [messages]="formErrors()"
+        [heading]="editing() ? 'No se pudieron guardar los cambios.' : 'No se pudo registrar el estudiante.'"
+      />
+      <p class="required-note">Los campos con * son obligatorios.</p>
+
+      <fieldset>
+        <legend>Datos personales</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Cédula</mat-label>
+            <input matInput formControlName="cedula" autocomplete="off" required />
+            <sm-clear-button matSuffix [control]="form.controls.cedula" label="Cédula" />
+            <mat-error><sm-field-error [control]="form.controls.cedula" field="la cédula" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Fecha de nacimiento</mat-label>
+            <input
+              matInput
+              [matDatepicker]="birthPicker"
+              formControlName="fechaNacimiento"
+              placeholder="dd/mm/aaaa"
+              autocomplete="off"
+            />
+            <mat-datepicker-toggle matSuffix [for]="birthPicker" />
+            <mat-datepicker #birthPicker startView="multi-year" />
+            <mat-error><sm-field-error [control]="form.controls.fechaNacimiento" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" autocomplete="off" required />
+            <sm-clear-button matSuffix [control]="form.controls.nombre" label="Nombre" />
+            <mat-error><sm-field-error [control]="form.controls.nombre" field="el nombre" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Apellidos</mat-label>
+            <input matInput formControlName="apellidos" autocomplete="off" required />
+            <sm-clear-button matSuffix [control]="form.controls.apellidos" label="Apellidos" />
+            <mat-error><sm-field-error [control]="form.controls.apellidos" field="los apellidos" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contacto y cuenta</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Correo</mat-label>
+            <input matInput type="email" formControlName="correo" autocomplete="off" required />
+            <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
+            @if (editing()) {
+              <mat-hint>Es el correo con el que inicia sesión.</mat-hint>
+            }
+            <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="tel" formControlName="telefono" autocomplete="off" required />
+            <sm-clear-button matSuffix [control]="form.controls.telefono" label="Teléfono" />
+            <mat-error><sm-field-error [control]="form.controls.telefono" field="el teléfono" /></mat-error>
+          </mat-form-field>
+          <mat-form-field class="full">
+            <mat-label>Dirección</mat-label>
+            <textarea matInput formControlName="direccion" autocomplete="off" rows="2"></textarea>
+            <sm-clear-button matSuffix [control]="form.controls.direccion" label="Dirección" />
+            <mat-error><sm-field-error [control]="form.controls.direccion" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button [routerLink]="cancelLink()">Cancelar</a>
+        @if (editing()) {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+            Guardar cambios
+          </sm-submit-button>
+        } @else {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+            Registrar estudiante
+          </sm-submit-button>
+        }
+      </div>
+    </form>
+  </div>
+</ng-template>

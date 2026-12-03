@@ -9,7 +9,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { AulaActionResult, AulaActions } from '../aula-actions';
-import { toId } from '../route-id';
+import { toId } from '../../route-id';
 
 /**
  * `V-27` Detalle de aula (RFF-22), para el administrador y el profesor. El administrador ve además

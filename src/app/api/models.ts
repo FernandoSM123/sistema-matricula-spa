@@ -73,3 +73,27 @@ export type EstadoGrupo = Esquemas['EstadoGrupo'];
 
 /** Un grupo en los listados (`GET /cursos/{id}/grupos`, `GET /grupos`…), con sus horarios (COR-05). */
 export type GrupoResponse = Esquemas['GrupoResponse'];
+
+/**
+ * Un administrador (`/administradores`, RF-04, RF-55), la respuesta de su registro (con
+ * `correoEnviado`: si salió el correo con la temporal, RF-05) y los cuerpos de su registro y su edición.
+ */
+export type AdministradorResponse = Esquemas['AdministradorResponse'];
+export type AdministradorCreatedResponse = Esquemas['AdministradorCreatedResponse'];
+export type CreateAdministradorRequest = Esquemas['CreateAdministradorRequest'];
+export type UpdateAdministradorRequest = Esquemas['UpdateAdministradorRequest'];
+
+/** Un estudiante (`/estudiantes`, RF-02, RF-15 a RF-19), la respuesta de su registro y sus cuerpos. */
+export type EstudianteResponse = Esquemas['EstudianteResponse'];
+export type EstudianteCreatedResponse = Esquemas['EstudianteCreatedResponse'];
+export type CreateEstudianteRequest = Esquemas['CreateEstudianteRequest'];
+export type UpdateEstudianteRequest = Esquemas['UpdateEstudianteRequest'];
+
+/** Un profesor (`/profesores`, RF-03, RF-22 a RF-26), la respuesta de su registro y sus cuerpos. */
+export type ProfesorResponse = Esquemas['ProfesorResponse'];
+export type ProfesorCreatedResponse = Esquemas['ProfesorCreatedResponse'];
+export type CreateProfesorRequest = Esquemas['CreateProfesorRequest'];
+export type UpdateProfesorRequest = Esquemas['UpdateProfesorRequest'];
+
+/** Respuesta de `POST /usuarios/{id}/reenviar-temporal` (RF-12): si salió el correo. */
+export type ResendTemporaryPasswordResponse = Esquemas['ResendTemporaryPasswordResponse'];

@@ -36,7 +36,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { NIVELES } from '../curso-list/curso-params';
-import { toId } from '../route-id';
+import { toId } from '../../route-id';
 import { uppercase } from '../uppercase';
 
 /** El costo: un `decimal(10, 2)` del backend (`CursoRules.Costo`). */

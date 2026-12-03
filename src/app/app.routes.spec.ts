@@ -23,6 +23,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
         import('./features/cuenta/cuenta.routes'),
         import('./features/oferta/oferta.routes'),
         import('./features/catalogos/catalogos.routes'),
+        import('./features/personas/personas.routes'),
       ]),
     30_000,
   );
@@ -240,6 +241,106 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect((await go('/cursos')).url).toBe('/iniciar-sesion?volver=%2Fcursos');
     });
   });
+  describe('área personas', () => {
+    it('/estudiantes con el administrador muestra V-14, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/estudiantes?search=rojas')).toEqual({
+        url: '/estudiantes?search=rojas',
+        heading: 'Estudiantes',
+      });
+      expect(TestBed.inject(Title).getTitle()).toBe('Estudiantes · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/estudiantes con %s lleva a /sin-permiso (rolGuard)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/estudiantes')).url).toBe('/sin-permiso');
+    });
+    it('/estudiantes/:id con el administrador muestra V-16, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/estudiantes/abc')).url).toBe('/estudiantes/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de estudiante · Sistema de Matrícula');
+    });
+    it.each([
+      ['/estudiantes/nuevo', 'Registrar estudiante'],
+      ['/estudiantes/21/editar', 'Editar estudiante'],
+      ['/profesores/nuevo', 'Registrar profesor'],
+      ['/profesores/31/editar', 'Editar profesor'],
+      ['/administradores/nuevo', 'Registrar administrador'],
+      ['/administradores/3/editar', 'Editar administrador'],
+    ])('%s con el administrador muestra su formulario, con su título', async (url, heading) => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go(url)).toEqual({ url, heading });
+      expect(TestBed.inject(Title).getTitle()).toBe(`${heading} · Sistema de Matrícula`);
+    });
+    it.each<[string, Rol]>([
+      ['/estudiantes/nuevo', 'Profesor'],
+      ['/estudiantes/21/editar', 'Estudiante'],
+      ['/profesores/nuevo', 'Estudiante'],
+      ['/profesores/31/editar', 'Profesor'],
+      ['/administradores/nuevo', 'Profesor'],
+      ['/administradores/3/editar', 'Estudiante'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
+    it('los formularios de personas preguntan antes de salir con cambios (unsavedChangesGuard)', async () => {
+      const area = (await import('./features/personas/personas.routes')).default[0].children;
+      const paths = [
+        'administradores/nuevo',
+        'administradores/:id/editar',
+        'estudiantes/nuevo',
+        'estudiantes/:id/editar',
+        'profesores/nuevo',
+        'profesores/:id/editar',
+      ];
+      const forms = area.filter((r) => paths.includes(r.path ?? ''));
+      expect(forms.map((r) => r.path)).toEqual(paths);
+      expect(forms.every((r) => r.canDeactivate?.length === 1 && r.canDeactivate[0] === unsavedChangesGuard)).toBe(
+        true,
+      );
+    });
+    it('/estudiantes/:id con el profesor lleva a /sin-permiso (rolGuard)', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Profesor');
+      expect((await go('/estudiantes/21')).url).toBe('/sin-permiso');
+    });
+    it('/profesores con el administrador muestra V-17, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/profesores')).toEqual({ url: '/profesores', heading: 'Profesores' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Profesores · Sistema de Matrícula');
+    });
+    it('/profesores/:id con el administrador muestra V-19, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/profesores/abc')).url).toBe('/profesores/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de profesor · Sistema de Matrícula');
+    });
+    it.each<[string, Rol]>([
+      ['/profesores', 'Profesor'],
+      ['/profesores/31', 'Estudiante'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
+    it('/administradores con el administrador muestra V-11, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/administradores')).toEqual({ url: '/administradores', heading: 'Administradores' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Administradores · Sistema de Matrícula');
+    });
+    it('/administradores/:id con el administrador muestra V-13, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/administradores/abc')).url).toBe('/administradores/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de administrador · Sistema de Matrícula');
+    });
+    it.each<[string, Rol]>([
+      ['/administradores', 'Profesor'],
+      ['/administradores/1', 'Estudiante'],
+    ])('%s con %s lleva a /sin-permiso (rolGuard)', async (url, rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go(url)).url).toBe('/sin-permiso');
+    });
+    it('/estudiantes sin sesión lleva al inicio de sesión', async () => {
+      expect((await go('/estudiantes')).url).toBe('/iniciar-sesion?volver=%2Festudiantes');
+    });
+  });
+
   describe('área cuenta', () => {
     it('/mi-perfil con sesión muestra V-06', async () => {
       withSession(ESTUDIANTE_TOKEN);
@@ -283,6 +384,7 @@ describe('áreas sin prefijo común (§2.5)', () => {
     ['acceso', () => import('./features/acceso/acceso.routes')],
     ['cuenta', () => import('./features/cuenta/cuenta.routes')],
     ['catalogos', () => import('./features/catalogos/catalogos.routes')],
+    ['personas', () => import('./features/personas/personas.routes')],
   ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
     const [root]: Routes = (await load()).default;
     const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);

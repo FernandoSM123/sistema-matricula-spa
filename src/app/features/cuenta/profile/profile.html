@@ -10,6 +10,9 @@
         @if (profile.value().rol === 'Estudiante') {
           <a mat-flat-button routerLink="/mis-datos-contacto">Editar mis datos de contacto</a>
         }
+        @if (profile.value().rol === 'Administrador' && profile.value().personaId; as personaId) {
+          <a mat-flat-button [routerLink]="['/administradores', personaId, 'editar']">Editar mis datos</a>
+        }
       </div>
     }
   </header>

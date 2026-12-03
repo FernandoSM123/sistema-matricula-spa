@@ -33,7 +33,7 @@ import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
-import { toId } from '../route-id';
+import { toId } from '../../route-id';
 import { uppercase } from '../uppercase';
 
 /** Los valores del formulario. La capacidad queda `null` mientras el campo está vacío. */

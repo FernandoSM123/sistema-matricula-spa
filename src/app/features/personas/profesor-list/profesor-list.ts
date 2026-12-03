@@ -1,0 +1,118 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { MatAnchor, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ProfesoresApi } from '../../../api/profesores-api';
+import type { ProfesorResponse } from '../../../api/models';
+import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
+import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
+import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
+import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { ProfesorActionResult, ProfesorActions } from '../profesor-actions';
+import { nombreCompleto } from '../persona-name';
+import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../persona-params';
+
+/**
+ * `V-17` Profesores (RFF-11), solo para el administrador: búsqueda, "Incluir inactivos", la tabla
+ * y el menú de acciones de cada fila (§6.2). Como `V-14`, con la
+ * especialidad, que también entra en la búsqueda. El estado del listado vive en la URL y llega como
+ * `input()` (§3.4). El orden de las filas lo da la API.
+ */
+@Component({
+  selector: 'sm-profesor-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ColumnTemplate,
+    ContentState,
+    ContentTemplate,
+    FilterBar,
+    MatAnchor,
+    MatIcon,
+    MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatTooltip,
+    PaginatedList,
+    RouterLink,
+    StatusBadge,
+  ],
+  templateUrl: './profesor-list.html',
+  styleUrl: './profesor-list.scss',
+})
+export class ProfesorList {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly actions = inject(ProfesorActions);
+
+  // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
+  readonly search = input<string>();
+  readonly incluirInactivos = input<string>();
+  readonly page = input<string>();
+  readonly pageSize = input<string>();
+
+  protected readonly nombreCompleto = nombreCompleto;
+
+  protected readonly filters = computed(() =>
+    toPersonaFilters({
+      search: this.search(),
+      incluirInactivos: this.incluirInactivos(),
+      page: this.page(),
+      pageSize: this.pageSize(),
+    }),
+  );
+
+  /** Hay algún filtro aplicado: "Limpiar filtros" y el vacío con filtros (RUI-11, RUI-13). */
+  protected readonly filtered = computed(() => {
+    const { search, incluirInactivos } = this.filters();
+    return !!search || !!incluirInactivos;
+  });
+
+  protected readonly profesores = inject(ProfesoresApi).listResource(this.filters);
+
+  protected applySearch(search: string): void {
+    this.navigate({ ...this.filters(), search, page: 1 });
+  }
+
+  protected applyInactive(incluirInactivos: boolean): void {
+    this.navigate({ ...this.filters(), incluirInactivos, page: 1 });
+  }
+
+  protected clearFilters(): void {
+    this.navigate({ ...this.filters(), search: undefined, incluirInactivos: undefined, page: 1 });
+  }
+
+  /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */
+  protected changePage({ page, pageSize }: PageChange): void {
+    this.navigate({ ...this.filters(), page, pageSize });
+  }
+
+  // Las acciones de cada fila (RUI-07): las mismas confirmaciones que el detalle.
+  protected async resend(profesor: ProfesorResponse): Promise<void> {
+    this.after(await this.actions.resendTemporaryPassword(profesor));
+  }
+
+  protected async deactivate(profesor: ProfesorResponse): Promise<void> {
+    this.after(await this.actions.deactivate(profesor));
+  }
+
+  protected async reactivate(profesor: ProfesorResponse): Promise<void> {
+    this.after(await this.actions.reactivate(profesor));
+  }
+
+  protected async remove(profesor: ProfesorResponse): Promise<void> {
+    this.after(await this.actions.remove(profesor));
+  }
+
+  /** Después de una acción: recarga la página. */
+  private after(result: ProfesorActionResult): void {
+    if (result !== null) this.profesores.reload();
+  }
+
+  private navigate(filters: PersonaListFilters): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: toPersonaQueryParams(filters) });
+  }
+}

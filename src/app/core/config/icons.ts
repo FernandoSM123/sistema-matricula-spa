@@ -32,6 +32,7 @@ export const ICONS = [
   'deactivate',
   'reactivate',
   'groups',
+  'mail',
   // Las opciones del menú principal (core/layout/nav-items.ts).
   'enrollment',
   'timetable',

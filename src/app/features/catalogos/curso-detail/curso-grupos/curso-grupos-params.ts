@@ -2,7 +2,7 @@ import type { Params } from '@angular/router';
 import type { CursoGruposFilters } from '../../../../api/cursos-api';
 import type { EstadoGrupo } from '../../../../api/models';
 import { toListQueryParams, toOption, toPage, toPageSize } from '../../../../shared/ui/paginated-list/list-query';
-import { toId } from '../../route-id';
+import { toId } from '../../../route-id';
 
 /** Los seis estados de RUI-19, en el orden del ciclo del grupo, para el filtro del administrador. */
 export const ESTADOS_GRUPO: readonly EstadoGrupo[] = [

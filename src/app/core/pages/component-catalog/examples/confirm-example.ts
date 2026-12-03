@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import type { ApiError } from '../../../../api/api-error';
-import { ConfirmOptions, ConfirmService } from '../../../../shared/ui/confirm-service';
+import { ActionFailure, ConfirmOptions, ConfirmService } from '../../../../shared/ui/confirm-service';
 import { NotificationService } from '../../../../shared/ui/notification-service';
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,6 +35,7 @@ export class ConfirmExample {
   private readonly confirmService = inject(ConfirmService);
   private readonly notifications = inject(NotificationService);
   protected readonly result = signal('');
+  private resendAttempts = 0;
 
   protected readonly examples: readonly (ConfirmOptions & { label: string })[] = [
     {
@@ -83,6 +84,24 @@ export class ConfirmExample {
       action: 'Desactivar estudiante',
       running: 'Desactivando…',
       run: () => delay(1500).then(() => this.notifications.success('Estudiante desactivado')),
+    },
+    {
+      // Decisión 2 de SPEC-personas: un fallo que no es de la API (correoEnviado: false), con
+      // "Intentar de nuevo". Falla la primera vez y funciona la segunda.
+      label: 'Reenviar temporal que falla (ActionFailure)',
+      title: '¿Reenviar la contraseña temporal?',
+      message:
+        'Se enviará una contraseña temporal nueva a maria.quesada@correo.test. Vence en 72 horas y reemplaza a cualquier otra pendiente. Antes de reenviar, confirme que el estudiante todavía usa ese correo.',
+      action: 'Reenviar temporal',
+      running: 'Reenviando…',
+      run: () =>
+        delay(1500).then(() => {
+          this.resendAttempts++;
+          if (this.resendAttempts % 2 === 1) {
+            throw new ActionFailure('No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.');
+          }
+          this.notifications.success('Contraseña temporal enviada');
+        }),
     },
     {
       label: 'Cambios sin guardar',

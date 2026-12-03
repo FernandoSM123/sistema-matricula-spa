@@ -102,13 +102,20 @@ describe('Profile (V-06, RFF-08)', () => {
     expect(page().textContent).toContain('Sus datos los actualiza la administración del instituto.');
   });
 
-  it('administrador: solo los datos comunes y "Cambiar contraseña" (decisión 1)', async () => {
+  it('administrador: solo los datos comunes, "Cambiar contraseña" y "Editar mis datos" (decisión 1)', async () => {
     await open(ADMINISTRADOR_PROFILE);
 
     expect(Object.keys(data('Datos personales'))).toEqual(['Cédula', 'Nombre', 'Apellidos', 'Teléfono']);
     expect(data('Cuenta')['Último ingreso']).toBe('—');
-    expect(actions()).toEqual(['Cambiar contraseña']);
+    expect(actions()).toEqual(['Cambiar contraseña', 'Editar mis datos']);
+    expect(page().querySelector('header .actions a + a')?.getAttribute('href')).toBe('/administradores/1/editar');
     expect(page().textContent).not.toContain('administración del instituto');
+  });
+
+  it('administrador sin personaId: sin "Editar mis datos" (SPEC-personas, alcance 6)', async () => {
+    await open({ ...ADMINISTRADOR_PROFILE, personaId: null });
+
+    expect(actions()).toEqual(['Cambiar contraseña']);
   });
 
   it('sin datos personales: solo la cuenta', async () => {

@@ -1,0 +1,285 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { PROFESOR_ACTIVO, PROFESOR_INACTIVO } from '../../../../testing/personas';
+import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
+import { normalizeWhitespace } from '../../../../testing/whitespace';
+import { API_URL } from '../../../api/api-url';
+import type { ProfesorResponse } from '../../../api/models';
+import { errorInterceptor } from '../../../core/http/error-interceptor';
+import { tokenInterceptor } from '../../../core/http/token-interceptor';
+import { CLOCK } from '../../../core/session/clock';
+import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
+import { ProfesorDetail } from './profesor-detail';
+
+const API = 'http://api.prueba/api/v1';
+
+@Component({ template: '<h1>Profesores</h1>' })
+class ProfesoresStub {}
+
+@Component({ template: '<h1>Origen</h1>' })
+class OriginStub {}
+
+describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
+  let harness: RouterTestingHarness;
+  let overlay: HTMLElement;
+  let notified: string[];
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ADMINISTRADOR_TOKEN, nombre: null }));
+    notified = [];
+    TestBed.configureTestingModule({
+      imports: [MatIconTestingModule],
+      providers: [
+        provideRouter(
+          [
+            { path: 'origen', component: OriginStub },
+            { path: 'profesores', component: ProfesoresStub },
+            { path: 'profesores/:id', component: ProfesorDetail },
+          ],
+          withComponentInputBinding(),
+        ),
+        provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: API_URL, useValue: API },
+        { provide: CLOCK, useValue: () => NOW },
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
+      ],
+    });
+    overlay = TestBed.inject(OverlayContainer).getContainerElement();
+  });
+
+  afterEach(() => {
+    TestBed.inject(OverlayContainer).ngOnDestroy();
+    http().verify();
+  });
+
+  const http = () => TestBed.inject(HttpTestingController);
+  const page = (): HTMLElement => harness.routeNativeElement as HTMLElement;
+  const text = (selector: string) => normalizeWhitespace(page().querySelector(selector)?.textContent ?? '').trim();
+  const actions = () =>
+    [...page().querySelectorAll('sm-detail-header .actions a, sm-detail-header .actions button')].map((b) =>
+      b.textContent?.trim(),
+    );
+  const pageButton = (label: string) =>
+    [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label)!;
+  const banner = () => page().querySelector<HTMLElement>('sm-banner');
+  const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
+  const dialogButton = (label: string) =>
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
+
+  /** Los pares término y valor de una sección, por su título. */
+  function section(heading: string): string[][] {
+    const box = [...page().querySelectorAll('section')].find((s) => s.querySelector('h2')?.textContent === heading);
+    return [...(box?.querySelectorAll('dl > div') ?? [])].map((d) => [
+      d.querySelector('dt')?.textContent?.trim() ?? '',
+      normalizeWhitespace(d.querySelector('dd')?.textContent ?? '').trim(),
+    ]);
+  }
+
+  async function settle() {
+    for (let i = 0; i < 3; i++) {
+      TestBed.tick();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    harness.detectChanges();
+  }
+
+  async function open(profesor: ProfesorResponse = PROFESOR_ACTIVO) {
+    harness = await RouterTestingHarness.create(`/profesores/${profesor.id}`);
+    http().expectOne(`${API}/profesores/${profesor.id}`).flush(profesor);
+    await settle();
+  }
+
+  /** Llega al detalle como desde el registro, con el aviso de `correoEnviado: false` (supuesto 4). */
+  async function openAfterSignUp(profesor: ProfesorResponse = PROFESOR_ACTIVO) {
+    harness = await RouterTestingHarness.create('/origen');
+    await TestBed.inject(Router).navigate(['/profesores', profesor.id], { state: { correoNoEnviado: true } });
+    TestBed.tick();
+    http().expectOne(`${API}/profesores/${profesor.id}`).flush(profesor);
+    await settle();
+  }
+
+  const noContent = { status: 204, statusText: 'No Content' };
+
+  it('el encabezado: el nombre completo, la miga y la etiqueta de estado', async () => {
+    await open();
+
+    expect(text('h1')).toBe('Laura Jiménez Mora');
+    expect(page().querySelector('sm-detail-header nav a')?.getAttribute('href')).toBe('/profesores');
+    expect(text('sm-detail-header nav [aria-current]')).toBe('Detalle');
+    expect(text('sm-detail-header sm-status-badge')).toBe('Activo');
+  });
+
+  it('"Datos personales y laborales" y "Cuenta", con las fechas formateadas; sin pestañas', async () => {
+    await open();
+
+    expect(section('Datos personales y laborales')).toEqual([
+      ['Cédula', '1-1023-0456'],
+      ['Nombre', 'Laura'],
+      ['Apellidos', 'Jiménez Mora'],
+      ['Teléfono', '8890-1234'],
+      ['Especialidad', 'Inglés'],
+      ['Fecha de contratación', '15/01/2020'],
+    ]);
+    expect(section('Cuenta')).toEqual([
+      ['Correo', 'laura.jimenez@correo.test'],
+      ['Estado', 'Activo'],
+      ['Cuenta creada', '15/01/2020 10:30 a. m.'],
+      ['Último ingreso', '18/11/2026 5:40 p. m.'],
+    ]);
+    expect(page().querySelector('[role="tablist"]')).toBeNull();
+  });
+
+  it('sin los datos opcionales, "—" y "Nunca ha ingresado"', async () => {
+    await open(PROFESOR_INACTIVO);
+
+    expect(section('Datos personales y laborales')).toContainEqual(['Especialidad', '—']);
+    expect(section('Datos personales y laborales')).toContainEqual(['Fecha de contratación', '—']);
+    expect(section('Cuenta')).toContainEqual(['Último ingreso', 'Nunca ha ingresado']);
+    expect(section('Cuenta')).toContainEqual(['Estado', 'Inactivo']);
+  });
+
+  it('activo: Editar, Reenviar temporal, Desactivar y Eliminar (RFF-14)', async () => {
+    await open();
+
+    expect(actions()).toEqual(['Editar', 'Reenviar temporal', 'Desactivar', 'Eliminar']);
+    expect(page().querySelector('sm-detail-header a[href="/profesores/31/editar"]')).not.toBeNull();
+  });
+
+  it('inactivo: Editar, Reactivar y Eliminar', async () => {
+    await open(PROFESOR_INACTIVO);
+
+    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    expect(text('sm-detail-header sm-status-badge')).toBe('Inactivo');
+  });
+
+  describe('después de cada acción', () => {
+    it('Desactivar: el aviso y la recarga del profesor', async () => {
+      await open();
+      pageButton('Desactivar').click();
+      await settle();
+      dialogButton('Desactivar profesor').click();
+      http().expectOne(`${API}/profesores/31/desactivar`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Profesor desactivado']);
+      http()
+        .expectOne(`${API}/profesores/31`)
+        .flush({ ...PROFESOR_ACTIVO, activo: false });
+      await settle();
+      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    });
+
+    it('Reactivar: el aviso y la recarga', async () => {
+      await open(PROFESOR_INACTIVO);
+      pageButton('Reactivar').click();
+      await settle();
+      dialogButton('Reactivar profesor').click();
+      http().expectOne(`${API}/profesores/32/reactivar`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Profesor reactivado']);
+      http().expectOne(`${API}/profesores/32`).flush(PROFESOR_INACTIVO);
+      await settle();
+    });
+
+    it('Eliminar: vuelve a /profesores con "Profesor eliminado"', async () => {
+      await open();
+      pageButton('Eliminar').click();
+      await settle();
+      dialogButton('Eliminar profesor').click();
+      http().expectOne(`${API}/profesores/31`).flush(null, noContent);
+      await settle();
+
+      expect(notified).toEqual(['Profesor eliminado']);
+      expect(TestBed.inject(Router).url).toBe('/profesores');
+    });
+  });
+
+  describe('el aviso fijo de correoEnviado: false (RFF-12, RUI-21)', () => {
+    it('sin el estado de la navegación, no aparece', async () => {
+      await open();
+      expect(banner()).toBeNull();
+    });
+
+    it('con el estado, el aviso con "Reenviar temporal" y "Cerrar"', async () => {
+      await openAfterSignUp();
+
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'La cuenta se creó, pero no se pudo enviar la contraseña temporal.',
+      );
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'Revise que el correo sea correcto y reenvíela.',
+      );
+      expect([...banner()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+        'Reenviar temporal',
+        'Cerrar',
+      ]);
+    });
+
+    it('"Cerrar" lo quita', async () => {
+      await openAfterSignUp();
+      [...banner()!.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.trim() === 'Cerrar')!
+        .click();
+      await settle();
+
+      expect(banner()).toBeNull();
+    });
+
+    it('reenviar con éxito desde el aviso lo quita y recarga', async () => {
+      await openAfterSignUp();
+      banner()!.querySelector<HTMLButtonElement>('button')!.click();
+      await settle();
+      dialogButton('Reenviar temporal').click();
+      http().expectOne(`${API}/usuarios/331/reenviar-temporal`).flush({ correoEnviado: true });
+      await settle();
+
+      expect(notified).toEqual(['Contraseña temporal enviada']);
+      expect(banner()).toBeNull();
+      http().expectOne(`${API}/profesores/31`).flush(PROFESOR_ACTIVO);
+      await settle();
+    });
+
+    it('si se cancela el reenvío, el aviso sigue', async () => {
+      await openAfterSignUp();
+      banner()!.querySelector<HTMLButtonElement>('button')!.click();
+      await settle();
+      dialogButton('Cancelar').click();
+      await settle();
+
+      expect(banner()).not.toBeNull();
+    });
+  });
+
+  describe('no existe (RUI-03)', () => {
+    it('404: "El profesor que busca no existe." con "Ir a Profesores"', async () => {
+      harness = await RouterTestingHarness.create('/profesores/999');
+      http()
+        .expectOne(`${API}/profesores/999`)
+        .flush({ status: 404, detail: 'No existe.' }, { status: 404, statusText: 'Not Found' });
+      await settle();
+
+      expect(text('.not-found .title')).toBe('El profesor que busca no existe.');
+      expect(page().querySelector('.not-found a')?.getAttribute('href')).toBe('/profesores');
+    });
+
+    it('un id inválido, sin pedir nada a la API', async () => {
+      harness = await RouterTestingHarness.create('/profesores/abc');
+      await settle();
+
+      expect(text('.state .title')).toBe('El profesor que busca no existe.');
+      expect(page().querySelector('.state a')?.getAttribute('href')).toBe('/profesores');
+    });
+  });
+});

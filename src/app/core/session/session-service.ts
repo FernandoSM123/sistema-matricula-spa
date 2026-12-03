@@ -24,9 +24,14 @@ const ACCESS_MARGIN = 30_000;
  */
 export type RefreshResult = 'renewed' | 'ended' | ApiError;
 
-/** Lo que se guarda de la sesión: la respuesta con token y el nombre de `GET /me`. */
+/**
+ * Lo que se guarda de la sesión: la respuesta con token y, de `GET /me`, el nombre y la identidad
+ * (`usuarioId` y `personaId`, decisión 1 de SPEC-personas).
+ */
 interface Session extends TokenResponse {
   nombre: string | null;
+  usuarioId: number | null;
+  personaId: number | null;
 }
 
 /**
@@ -55,6 +60,13 @@ export class SessionService {
   readonly token = computed(() => this.session()?.accessToken ?? null);
   readonly rol = computed(() => this.session()?.rol ?? null);
   readonly nombre = computed(() => this.session()?.nombre ?? null);
+  /**
+   * La cuenta de la sesión (`GET /me`, decisión 1 de SPEC-personas): `null` hasta que responde,
+   * con un cambio pendiente o en una sesión guardada antes de que se guardara.
+   */
+  readonly usuarioId = computed(() => this.session()?.usuarioId ?? null);
+  /** El id del administrador, estudiante o profesor de la sesión (`GET /me`); `null` si no se conoce. */
+  readonly personaId = computed(() => this.session()?.personaId ?? null);
   /** Cambio de contraseña pendiente (RN-24): solo `V-03` y cerrar sesión (RFF-02). */
   readonly passwordChangePending = computed(() => this.session()?.debeCambiarContrasena ?? false);
   /** La sesión terminó durante el uso (401, cierre): RUI-09 deja salir sin preguntar. */
@@ -106,8 +118,9 @@ export class SessionService {
 
   /**
    * Guarda la sesión de una respuesta con token (login, cambio obligatorio o cambiar contraseña)
-   * y, sin un cambio pendiente, pide el nombre a `GET /me`, que con el cambio pendiente responde
-   * `403 RN-24`. Si `GET /me` falla, la sesión sigue sin nombre (supuesto 2 de SPEC-nucleo).
+   * y, sin un cambio pendiente, pide el nombre y la identidad a `GET /me`, que con el cambio
+   * pendiente responde `403 RN-24`. Si `GET /me` falla, la sesión sigue sin ellos (supuesto 2 de
+   * SPEC-nucleo).
    */
   async start(response: TokenResponse): Promise<void> {
     const session: Session = {
@@ -118,6 +131,8 @@ export class SessionService {
       refreshToken: response.refreshToken,
       refreshExpiraEn: response.refreshExpiraEn,
       nombre: null,
+      usuarioId: null,
+      personaId: null,
     };
     this.session.set(session);
     this.wasEnded.set(false);
@@ -130,12 +145,32 @@ export class SessionService {
       // Solo si sigue siendo la misma sesión: pudo terminar o reemplazarse mientras tanto. Una
       // renovación no la cambia: conserva el token renovado.
       const current = this.session();
-      if (datos && current !== null && this.generation === generation) {
-        this.session.set({ ...current, nombre: `${datos.nombre} ${datos.apellidos}` });
+      if (current !== null && this.generation === generation) {
+        this.session.set({
+          ...current,
+          nombre: datos ? `${datos.nombre} ${datos.apellidos}` : null,
+          usuarioId: profile.usuarioId,
+          personaId: profile.personaId,
+        });
       }
     } catch {
-      // Sin nombre: el menú de la cuenta muestra solo el rol.
+      // Sin nombre ni identidad: el menú de la cuenta muestra solo el rol.
     }
+  }
+
+  /**
+   * La cuenta `usuarioId` es la de la sesión: "Usted", la desactivación de la propia cuenta y
+   * "Editar mis datos" (decisión 1 de SPEC-personas). Falso si no se conoce la identidad.
+   */
+  isSelf(usuarioId: number): boolean {
+    const own = this.usuarioId();
+    return own !== null && own === usuarioId;
+  }
+
+  /** Cambia el nombre del menú de la cuenta, después de "Editar mis datos" (RFF-13). Sin sesión, nada. */
+  updateNombre(nombre: string): void {
+    const current = this.session();
+    if (current !== null) this.session.set({ ...current, nombre });
   }
 
   /** Descarta la sesión: `401` con sesión (RFF-03), vencimiento o cierre. */
@@ -253,14 +288,16 @@ function toSession(text: string | null): Session | null {
   if (typeof value !== 'object' || value === null) return null;
 
   const v = value as Record<string, unknown>;
-  const { accessToken, expiraEn, rol, debeCambiarContrasena, nombre } = v;
+  const { accessToken, expiraEn, rol, debeCambiarContrasena, nombre, usuarioId, personaId } = v;
   if (
     typeof accessToken !== 'string' ||
     accessToken === '' ||
     !isDate(expiraEn) ||
     !ROLES.includes(rol as Rol) ||
     typeof debeCambiarContrasena !== 'boolean' ||
-    (nombre !== null && nombre !== undefined && typeof nombre !== 'string')
+    (nombre !== null && nombre !== undefined && typeof nombre !== 'string') ||
+    !isOptionalId(usuarioId) ||
+    !isOptionalId(personaId)
   ) {
     return null;
   }
@@ -269,7 +306,22 @@ function toSession(text: string | null): Session | null {
   const refresh = toRefresh(v['refreshToken'] ?? null, v['refreshExpiraEn'] ?? null);
   if (refresh === null) return null;
 
-  return { accessToken, expiraEn, rol: rol as Rol, debeCambiarContrasena, ...refresh, nombre: nombre ?? null };
+  return {
+    accessToken,
+    expiraEn,
+    rol: rol as Rol,
+    debeCambiarContrasena,
+    ...refresh,
+    nombre: nombre ?? null,
+    // Una sesión guardada antes de la decisión 1 de SPEC-personas no los trae: sigue válida, sin identidad.
+    usuarioId: usuarioId ?? null,
+    personaId: personaId ?? null,
+  };
+}
+
+/** Un id guardado: entero positivo, `null` o ausente. */
+function isOptionalId(value: unknown): value is number | null | undefined {
+  return value === null || value === undefined || (Number.isInteger(value) && (value as number) > 0);
 }
 
 /** Los dos datos del refresh token: los dos con valor o los dos en `null`; si no, `null` (forma inválida). */

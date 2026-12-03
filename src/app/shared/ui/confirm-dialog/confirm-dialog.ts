@@ -44,6 +44,19 @@ export interface ConfirmOptions {
   alternative?: ConfirmAlternative;
 }
 
+/**
+ * Un fallo de la acción que no es un error de la API, con su texto para el usuario (decisión 2 de
+ * SPEC-personas). Por ejemplo, `POST /usuarios/{id}/reenviar-temporal` responde `200` con
+ * `correoEnviado: false`: `run` rechaza con `new ActionFailure('No se pudo enviar el correo…')`, y
+ * la ventana lo muestra sin cerrarse, con "Intentar de nuevo".
+ */
+export class ActionFailure extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ActionFailure';
+  }
+}
+
 /** Rechazos de una regla o de un permiso: repetir la acción daría lo mismo, solo queda cerrar. */
 const FINAL_STATUSES = new Set([403, 404, 409]);
 
@@ -66,6 +79,8 @@ export class ConfirmDialog {
   /** Qué está trabajando: la acción, la alternativa o nada. */
   protected readonly busy = signal<'action' | 'alternative' | null>(null);
   protected readonly error = signal<ApiError | null>(null);
+  /** El texto de un `ActionFailure`: se puede reintentar, con "Intentar de nuevo". */
+  protected readonly failure = signal<string | null>(null);
   protected readonly waitSeconds = retryCountdown(this.error);
 
   protected readonly final = computed(() => {
@@ -94,13 +109,19 @@ export class ConfirmDialog {
 
   private async execute(what: 'action' | 'alternative', run: () => Promise<unknown>): Promise<void> {
     this.busy.set(what);
+    this.failure.set(null);
     // Mientras trabaja no se cierra con Escape ni con un clic fuera: la acción ya salió.
     this.ref.disableClose = true;
     try {
       await run();
       this.ref.close(what === 'action' ? true : undefined);
     } catch (error) {
-      this.error.set(asApiError(error));
+      if (error instanceof ActionFailure) {
+        this.error.set(null);
+        this.failure.set(error.message);
+      } else {
+        this.error.set(asApiError(error));
+      }
     } finally {
       this.busy.set(null);
       this.ref.disableClose = false;

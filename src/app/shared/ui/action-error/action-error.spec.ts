@@ -26,6 +26,7 @@ import { ActionError } from './action-error';
   template: `
     <sm-action-error
       [error]="error()"
+      [message]="message()"
       [waitSeconds]="wait()"
       (retry)="retries.set(retries() + 1)"
       (retryConcurrency)="concurrencyRetries.set(concurrencyRetries() + 1)"
@@ -36,6 +37,7 @@ import { ActionError } from './action-error';
 })
 class Host {
   readonly error = signal<ApiError | null>(null);
+  readonly message = signal<string | null>(null);
   readonly wait = signal(0);
   readonly retries = signal(0);
   readonly concurrencyRetries = signal(0);
@@ -62,6 +64,16 @@ describe('ActionError (§3.5, RUI-03, RUI-04)', () => {
       [...element.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!;
     return { fixture, host: fixture.componentInstance, element, text, buttons, button };
   }
+
+  it('con message (un fallo del SPA, decisión 2 de SPEC-personas): su texto como alerta, con las acciones de la vista', () => {
+    const { fixture, host, element, text, buttons } = create(null);
+    host.message.set('No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.');
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role="alert"]')).not.toBeNull();
+    expect(text()).toBe('No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.');
+    expect(buttons()).toEqual(['Reactivar estudiante']);
+  });
 
   it('sin error, no dibuja nada', () => {
     expect(create(null).element.children).toHaveLength(0);

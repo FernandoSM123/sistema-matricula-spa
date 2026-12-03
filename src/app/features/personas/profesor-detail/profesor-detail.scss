@@ -1,0 +1,71 @@
+// A todo el ancho, con el margen del contenido de los wireframes (`.wf-vista`).
+// Sin padding: el margen lo da `main` del layout (24 px; 16 px en celular).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+sm-content-state {
+  display: grid;
+  gap: var(--sm-space-4);
+}
+
+// "Eliminar" en el tono de error (`.wf-peligro`), como el botón de la confirmación reforzada.
+.danger {
+  --mat-button-filled-container-color: var(--sm-error-text);
+  --mat-button-filled-label-text-color: var(--sm-surface);
+}
+
+.box {
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+h2 {
+  margin: 0 0 var(--sm-space-3);
+  font-size: 1.125rem;
+}
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sm-space-3);
+  margin: 0;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+dt {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// El "no existe" con un id inválido, igual que el de `ContentState` (RUI-13).
+.state,
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+  padding: var(--sm-space-5) var(--sm-space-3);
+  text-align: center;
+}
+
+.state {
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}

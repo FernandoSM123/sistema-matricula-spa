@@ -14,6 +14,7 @@ export const AREA_SEGMENTS = {
   acceso: ['iniciar-sesion', 'cambio-obligatorio', 'olvido-contrasena', 'registro'],
   cuenta: ['mi-perfil', 'cambiar-contrasena', 'mis-datos-contacto'],
   catalogos: ['cursos', 'periodos', 'aulas'],
+  personas: ['administradores', 'estudiantes', 'profesores'],
 } as const satisfies Record<string, readonly string[]>;
 
 /**
@@ -64,6 +65,11 @@ export const routes: Routes = [
     // Área catalogos: V-20 a V-27, en /cursos, /periodos y /aulas.
     matcher: firstSegmentIn(AREA_SEGMENTS.catalogos),
     loadChildren: () => import('./features/catalogos/catalogos.routes'),
+  },
+  {
+    // Área personas: V-11 a V-19, en /administradores, /estudiantes y /profesores.
+    matcher: firstSegmentIn(AREA_SEGMENTS.personas),
+    loadChildren: () => import('./features/personas/personas.routes'),
   },
   {
     path: '**',

@@ -23,7 +23,7 @@ Cada tarea termina con:
 | T8. `V-18` formulario de profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-11` y `V-13` Administradores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-12` formulario de administrador y "Editar mis datos" | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T11. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -40,8 +40,8 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 
 | Origen | Verificación | Tarea |
 |---|---|---|
-| `componentes` | La carga inicial quedó en 499,80 kB al cerrar `catalogos`, a 0,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11. **En T2** pasó a 500,33 kB y el usuario subió la meta a 550 kB |
-| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-c859-jr93-m5j4). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11 (si es antes del 2026-12-06, pasa a `grupos`) |
+| `componentes` | La carga inicial quedó en 499,80 kB al cerrar `catalogos`, a 0,2 kB de la meta de 500 kB (§8.3). Cada módulo mide el build y, si pasa de 500 kB, se decide antes de seguir: sacar el menú lateral de la carga inicial o subir la meta | Cada tarea; T11. **En T2** pasó a 500,33 kB y el usuario subió la meta a 550 kB. **En T11**, 500,48 kB, sin `features/` en la carga inicial |
+| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-c859-jr93-m5j4). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11 (si es antes del 2026-12-06, pasa a `grupos`). **En T11** (2026-12-03, antes de la fecha) pasa a `grupos`; el identificador correcto del crítico es GHSA-ghv9-86vm-4v8m |
 
 ## Detalle
 
@@ -314,4 +314,27 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Los 12 criterios de éxito de la spec, con su resultado.
   - Documentos: en el mapa, la verificación de la carga inicial, la de `cross-spawn` y el avance; spec, plan y tareas al día.
 - Verify: el comando de cierre en verde y la revisión manual.
+- **Resultado (2026-12-03):**
+  - Versión `0.7.0` en `package.json`.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (98 archivos, 1111 pruebas) y `pnpm build` en verde.
+  - Carga inicial: 500,48 kB (126,89 kB comprimida), dentro de la meta de 550 kB. Ningún archivo de `features/` entra en ella: `main` y los 5 chunks que precarga `index.html` (revisado con `--stats-json`). Cada vista de `personas` va en su chunk diferido (`administrador-form`, el mayor, 13,26 kB).
+  - `pnpm audit`: los mismos 3 hallazgos del cierre de `catalogos`, todos solo de desarrollo (por ESLint y typescript-eslint; ninguno entra en la aplicación).
+    - Crítico: `cross-spawn` 7.0.6 (GHSA-ghv9-86vm-4v8m). El cierre es el 2026-12-03, antes del 2026-12-06 en que `minimumReleaseAge` deja instalar la versión corregida: la verificación pasa a `grupos` en el mapa.
+    - Corrección de los documentos: `catalogos` anotó el crítico con GHSA-c859-jr93-m5j4, que es el moderado de `minimatch.escape()`.
+    - Moderados: `minimatch` 10.2.6 por typescript-eslint (GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4), los que aceptaron los módulos anteriores.
+  - Criterios de éxito de la spec:
+    1. ✅ Las nueve vistas en sus rutas, en diferido en el área `personas`, con `rolGuard('Administrador')` (pruebas de rutas; revisado a mano en T4 a T10).
+    2. ✅ Los comandos de cierre en verde; `personas` fuera de la carga inicial, que queda en 500,48 kB.
+    3. ✅ Las pruebas de la estrategia pasan.
+    4. ✅ El ciclo completo de un estudiante (T6), un profesor (T8) y un administrador (T10), verificado a mano por el usuario.
+    5. ✅ Los rechazos con su alternativa: `RN-13`, `RN-39` (y `V-11` filtrado), `RN-29`, `RN-30`, `RN-34` ("Desactivar en su lugar"), `RN-36` y `RN-37` (solo el mensaje, supuesto 5).
+    6. ✅ El aviso fijo de `correoEnviado: false` y el reintento del reenvío en su ventana (`ActionFailure`).
+    7. ✅ La confirmación del cambio de correo, y sin ella cuando no cambia.
+    8. ✅ "Usted", "Editar mis datos" desde `V-06` con vuelta ahí, y la desactivación de la propia cuenta, que abre `V-02`.
+    9. ✅ La búsqueda, "Incluir inactivos" y la página en la URL.
+    10. ✅ Las vistas contra sus wireframes en escritorio, a 360 px y con el teclado: revisión final del usuario.
+    11. ✅ `pnpm audit` sin altos; el crítico y los moderados, anotados con su justificación (solo de desarrollo; `cross-spawn` pasa a `grupos`).
+    12. ✅ Versión `0.7.0`.
+  - Documentos: en el mapa, la verificación de la carga inicial con 500,48 kB y la de `cross-spawn`, que pasa a `grupos` con el identificador corregido.
+  - Verificación a mano del usuario: la revisión final de las nueve vistas y de "Editar mis datos" contra sus wireframes, en escritorio, a 360 px y con el teclado.
 - Files: `package.json`, `pnpm-lock.yaml` (si se actualiza `cross-spawn`), `specs/SPEC-personas.md`, `specs/mapa-modulos.md`, `tasks/personas/*`

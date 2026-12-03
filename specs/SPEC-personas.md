@@ -4,7 +4,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 10/11 tareas completadas |
+| **Completada** | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 tareas completadas |
 
 **Historial:**
 - 2026-12-02: v1 en revisión, en la rama `personas`. Dos preguntas abiertas: dónde conoce el SPA la identidad del administrador de la sesión (pregunta 1) y el reenvío de la temporal cuando el correo no sale (pregunta 2).
@@ -20,6 +20,7 @@ Módulo `personas` del [mapa de módulos](mapa-modulos.md). Depende de `acceso` 
 - 2026-12-02: T8 completada: `V-18` formulario de profesor.
 - 2026-12-02: T9 completada: `V-11` y `V-13` Administradores, con "Usted" y la desactivación de la propia cuenta.
 - 2026-12-02: T10 completada: `V-12` formulario de administrador y "Editar mis datos" desde `V-06`.
+- 2026-12-03: T11 completada: módulo cerrado, versión 0.7.0. Se cumplen los 12 criterios de éxito. La carga inicial queda en 500,48 kB. `cross-spawn` pasa a `grupos`, porque el cierre es antes del 2026-12-06.
 
 ## Objetivo
 

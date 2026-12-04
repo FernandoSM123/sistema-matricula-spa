@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { GruposApi } from '../../api/grupos-api';
-import type { EstadoGrupo, GrupoResponse } from '../../api/models';
+import type { EstadoGrupo, GrupoResponse, HorarioResponse } from '../../api/models';
+import { formatTime } from '../../shared/formatting/formatters';
+import { toLabel } from '../../shared/formatting/labels';
 import { ConfirmService } from '../../shared/ui/confirm-service';
 import { NotificationService } from '../../shared/ui/notification-service';
 
@@ -126,6 +128,26 @@ export class GrupoActions {
     });
     if (!done) return null;
     this.notifications.success('Grupo cancelado');
+    return 'changed';
+  }
+
+  /**
+   * Quitar un bloque (RFF-27, RF-48), con la ventana simple. Solo se ofrece en Planificado; con
+   * `409 RF-48`, el `detail`.
+   */
+  async removeHorario(grupo: GrupoTarget, horario: HorarioResponse): Promise<'changed' | null> {
+    const dia = toLabel('dia', horario.dia).toLocaleLowerCase('es-CR');
+    const done = await this.confirmService.confirm({
+      title: `¿Quitar el horario del ${dia}?`,
+      message:
+        `Se quita el bloque de ${dia} de ${formatTime(horario.horaInicio)} a ${formatTime(horario.horaFin)} ` +
+        `del grupo ${grupo.nrc}.`,
+      action: 'Quitar horario',
+      running: 'Quitando…',
+      run: () => firstValueFrom(this.gruposApi.removeHorario(grupo.id, horario.id), { defaultValue: undefined }),
+    });
+    if (!done) return null;
+    this.notifications.success('Horario quitado');
     return 'changed';
   }
 

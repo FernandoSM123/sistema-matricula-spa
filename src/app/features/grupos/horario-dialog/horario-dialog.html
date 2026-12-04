@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Agregar horario al grupo {{ grupo.nrc }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <sm-action-error class="error" [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+    <sm-form-errors [messages]="formErrors()" heading="No se pudo agregar el horario." />
+
+    <div class="fields">
+      <mat-form-field class="full">
+        <mat-label>Día</mat-label>
+        <mat-select formControlName="dia" placeholder="Elija un día" required>
+          @for (dia of dias; track dia) {
+            <mat-option [value]="dia">{{ dia | smLabel: 'dia' }}</mat-option>
+          }
+        </mat-select>
+        <mat-error><sm-field-error [control]="form.controls.dia" field="el día" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Hora de inicio</mat-label>
+        <input matInput [matTimepicker]="startPicker" formControlName="horaInicio" required />
+        <mat-timepicker-toggle matSuffix [for]="startPicker" />
+        <mat-timepicker #startPicker interval="15m" />
+        <mat-hint>Por ejemplo, 6:00 p. m.</mat-hint>
+        <mat-error><sm-field-error [control]="form.controls.horaInicio" field="la hora de inicio" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Hora de fin</mat-label>
+        <input
+          matInput
+          [matTimepicker]="endPicker"
+          formControlName="horaFin"
+          required
+          [errorStateMatcher]="endMatcher"
+        />
+        <mat-timepicker-toggle matSuffix [for]="endPicker" />
+        <mat-timepicker #endPicker interval="15m" />
+        <mat-error>
+          <sm-field-error [control]="form.controls.horaFin" field="la hora de fin" groupError="endAfterStart" />
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <p class="note">
+      Si el bloque choca con otro del grupo, del profesor, del aula o de los estudiantes matriculados, el mensaje indica
+      con qué NRC.
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
+    <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Agregando…">
+      Agregar horario
+    </sm-submit-button>
+  </mat-dialog-actions>
+</form>

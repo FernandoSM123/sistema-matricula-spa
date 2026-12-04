@@ -1,0 +1,41 @@
+// Dos columnas (inicio y fin) con el día a todo el ancho; la grilla de §5.1: 16 px entre filas y
+// columnas y `align-items: start`, para que el error de un campo no estire el otro.
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sm-space-3);
+  padding-top: var(--sm-space-1);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+// Sin error no ocupan lugar: `:empty` no cuenta los comentarios de los bloques de control.
+.error,
+sm-form-errors {
+  display: block;
+  margin-bottom: var(--sm-space-3);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.note {
+  margin: var(--sm-space-3) 0 0;
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+mat-dialog-actions {
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}
+
+@media (max-width: 599.98px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

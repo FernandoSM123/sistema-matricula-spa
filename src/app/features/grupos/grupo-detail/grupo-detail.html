@@ -38,7 +38,11 @@
             tone="warning"
             heading="El grupo se creó en estado Planificado."
             message="Para abrirlo a matrícula, agréguele al menos un horario."
-          />
+          >
+            @if (isAdmin()) {
+              <button bannerActions mat-flat-button type="button" (click)="addHorario(g)">Agregar horario</button>
+            }
+          </sm-banner>
         }
         @if (g.estado === 'Cancelado') {
           <sm-banner tone="info" message="Este grupo fue cancelado. Sus matrículas se retiraron." />
@@ -95,7 +99,12 @@
         </div>
 
         <section class="box" aria-labelledby="horarios-heading">
-          <h2 id="horarios-heading">Horarios</h2>
+          <div class="section-header">
+            <h2 id="horarios-heading">Horarios</h2>
+            @if (isAdmin() && canEdit(g.estado)) {
+              <button mat-stroked-button type="button" (click)="addHorario(g)">Agregar horario</button>
+            }
+          </div>
           @if (g.horarios.length === 0) {
             <p class="empty">El grupo todavía no tiene horarios.</p>
           } @else {
@@ -105,6 +114,9 @@
                   <th scope="col">Día</th>
                   <th scope="col">Inicio</th>
                   <th scope="col">Fin</th>
+                  @if (canRemoveHorarios(g)) {
+                    <th scope="col">Acciones</th>
+                  }
                 </tr>
               </thead>
               <tbody>
@@ -113,10 +125,29 @@
                     <td>{{ horario.dia | smLabel: 'dia' }}</td>
                     <td>{{ horario.horaInicio | smTime }}</td>
                     <td>{{ horario.horaFin | smTime }}</td>
+                    @if (canRemoveHorarios(g)) {
+                      <td>
+                        <button
+                          mat-button
+                          type="button"
+                          class="danger"
+                          [attr.aria-label]="'Quitar el horario del ' + (horario.dia | smLabel: 'dia')"
+                          (click)="removeHorario(g, horario)"
+                        >
+                          Quitar
+                        </button>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
             </table>
+          }
+          <!-- Lo que no se ofrece, explicado (RUI-20): solo para el administrador, que es quien edita. -->
+          @if (isAdmin() && !canEdit(g.estado)) {
+            <p class="note">Un grupo Finalizado o Cancelado no admite cambios de horario.</p>
+          } @else if (isAdmin() && g.estado !== 'Planificado' && g.horarios.length > 0) {
+            <p class="note">Los horarios solo se pueden quitar mientras el grupo está Planificado.</p>
           }
         </section>
       </ng-template>

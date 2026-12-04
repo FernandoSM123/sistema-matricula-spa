@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -21,11 +22,13 @@ import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
 import type { GrupoDetailResponse, Rol } from '../../../api/models';
+import { provideAppDateAdapter } from '../../../core/config/app-date-adapter';
 import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
 import { NotificationService } from '../../../shared/ui/notification-service';
+import { HorarioDialog } from '../horario-dialog/horario-dialog';
 import { GrupoDetail } from './grupo-detail';
 
 const API = 'http://api.prueba/api/v1';
@@ -56,6 +59,7 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
         ),
         provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor])),
         provideHttpClientTesting(),
+        provideAppDateAdapter(),
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
@@ -226,6 +230,139 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
 
       expect(notified).toEqual(['Grupo eliminado']);
       expect(TestBed.inject(Router).url).toBe('/grupos');
+    });
+  });
+
+  describe('los horarios (RFF-27)', () => {
+    const overlay = () => TestBed.inject(OverlayContainer).getContainerElement();
+    const horariosSection = () =>
+      [...page().querySelectorAll('section')].find((sec) => sec.querySelector('h2')?.textContent === 'Horarios')!;
+    const addButtons = () =>
+      [...page().querySelectorAll<HTMLButtonElement>('button')].filter(
+        (b) => b.textContent?.trim() === 'Agregar horario',
+      );
+    const removeButtons = () =>
+      [...horariosSection().querySelectorAll<HTMLButtonElement>('button')].filter(
+        (b) => b.textContent?.trim() === 'Quitar',
+      );
+    const note = () => normalizeWhitespace(horariosSection().querySelector('.note')?.textContent ?? '').trim();
+    const dialogButton = (label: string) =>
+      [...overlay().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label)!;
+    const rows = () =>
+      [...horariosSection().querySelectorAll('tbody tr')].map((tr) =>
+        [...tr.querySelectorAll('td')].slice(0, 3).map((td) => td.textContent?.trim()),
+      );
+
+    it('Planificado sin horarios: "Agregar horario" en el aviso y en la sección, sin explicación', async () => {
+      await open(GRUPO_DETAIL_NUEVO);
+      expect(addButtons()).toHaveLength(2);
+      expect(page().querySelector('sm-banner button')?.textContent?.trim()).toBe('Agregar horario');
+      expect(note()).toBe('');
+    });
+
+    it('Planificado con horarios: "Quitar" en cada bloque, con su nombre accesible', async () => {
+      await open(GRUPO_DETAIL_PLANIFICADO);
+      expect(addButtons()).toHaveLength(1);
+      expect(removeButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Quitar el horario del Lunes',
+        'Quitar el horario del Miércoles',
+      ]);
+    });
+
+    it('Abierto: agregar sí, quitar no, con la explicación', async () => {
+      await open(GRUPO_DETAIL_ABIERTO);
+      expect(addButtons()).toHaveLength(1);
+      expect(removeButtons()).toHaveLength(0);
+      expect(note()).toBe('Los horarios solo se pueden quitar mientras el grupo está Planificado.');
+    });
+
+    it.each([GRUPO_DETAIL_FINALIZADO, GRUPO_DETAIL_CANCELADO])(
+      '$estado: sin cambios de horario, con la explicación',
+      async (grupo) => {
+        await open(grupo);
+        expect(addButtons()).toHaveLength(0);
+        expect(removeButtons()).toHaveLength(0);
+        expect(note()).toBe('Un grupo Finalizado o Cancelado no admite cambios de horario.');
+      },
+    );
+
+    it('el profesor: sin cambios de horario ni explicaciones', async () => {
+      signIn('Profesor');
+      await open(GRUPO_DETAIL_PLANIFICADO);
+      expect(addButtons()).toHaveLength(0);
+      expect(removeButtons()).toHaveLength(0);
+      expect(note()).toBe('');
+    });
+
+    it('agregar: el detalle toma la respuesta sin otra petición y avisa "Horario agregado"', async () => {
+      await open(GRUPO_DETAIL_NUEVO);
+      addButtons()[0].click();
+      await settle();
+      const dialog = overlay().querySelector('sm-horario-dialog')!;
+      expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Agregar horario al grupo 1003');
+
+      const updated: GrupoDetailResponse = {
+        ...GRUPO_DETAIL_NUEVO,
+        horarios: [{ id: 81, dia: 'Martes', horaInicio: '08:00:00', horaFin: '10:00:00' }],
+      };
+      // Se elige como lo entrega mat-timepicker: un Date con la hora local.
+      const form = (TestBed.inject(MatDialog).openDialogs[0].componentInstance as HorarioDialog)['form'];
+      form.setValue({ dia: 'Martes', horaInicio: new Date(2026, 0, 1, 8, 0), horaFin: new Date(2026, 0, 1, 10, 0) });
+      dialog.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await settle();
+      http()
+        .expectOne({ method: 'POST', url: `${API}/grupos/${GRUPO_DETAIL_NUEVO.id}/horarios` })
+        .flush(updated, { status: 201, statusText: 'Created' });
+      await settle();
+
+      expect(notified).toEqual(['Horario agregado']);
+      expect(rows()).toEqual([['Martes', '8:00 a. m.', '10:00 a. m.']]);
+      expect(page().querySelector('sm-banner')).toBeNull();
+    });
+
+    it('quitar: la ventana simple, recarga y avisa "Horario quitado"', async () => {
+      await open(GRUPO_DETAIL_PLANIFICADO);
+      removeButtons()[0].click();
+      await settle();
+
+      const dialog = overlay().querySelector('sm-confirm-dialog')!;
+      expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('¿Quitar el horario del lunes?');
+      expect(normalizeWhitespace(dialog.textContent ?? '')).toContain(
+        'Se quita el bloque de lunes de 6:00 p. m. a 8:00 p. m. del grupo 1009.',
+      );
+      dialogButton('Quitar horario').click();
+      http()
+        .expectOne({ method: 'DELETE', url: `${API}/grupos/${GRUPO_DETAIL_PLANIFICADO.id}/horarios/71` })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+      http()
+        .expectOne(`${API}/grupos/${GRUPO_DETAIL_PLANIFICADO.id}`)
+        .flush({ ...GRUPO_DETAIL_PLANIFICADO, horarios: GRUPO_DETAIL_PLANIFICADO.horarios.slice(1) });
+      await settle();
+
+      expect(notified).toEqual(['Horario quitado']);
+      expect(rows()).toEqual([['Miércoles', '6:00 p. m.', '8:00 p. m.']]);
+    });
+
+    it('quitar con 409 RF-48: el detail, sin recargar', async () => {
+      await open(GRUPO_DETAIL_PLANIFICADO);
+      removeButtons()[0].click();
+      await settle();
+      dialogButton('Quitar horario').click();
+      http()
+        .expectOne(`${API}/grupos/${GRUPO_DETAIL_PLANIFICADO.id}/horarios/71`)
+        .flush(
+          { status: 409, code: 'RF-48', detail: 'Solo se pueden quitar horarios de un grupo Planificado.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+
+      expect(normalizeWhitespace(overlay().querySelector('sm-confirm-dialog')?.textContent ?? '')).toContain(
+        'Solo se pueden quitar horarios de un grupo Planificado.',
+      );
+      dialogButton('Cerrar').click();
+      await settle();
+      expect(notified).toEqual([]);
     });
   });
 

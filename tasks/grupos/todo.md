@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `V-29` registrar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-29` editar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Cambios de estado, cancelar y eliminar | Completada | ✅ | ✅ | ✅ | ✅ |
-| T9. Horarios del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. Horarios del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-27` Ocupación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -288,6 +288,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `V-30`: "Agregar horario" y "Quitar" según el estado; la respuesta en el detalle; quitar con `409 RF-48`.
   - A mano, con la API: agregar bloques con un choque (`409 RN-07` o `RN-08`) y quitar uno, en escritorio y a 360 px, con el teclado. **Punto de verificación:** un grupo de punta a punta (plan, "Puntos de verificación").
 - Files: `src/app/features/grupos/horario-dialog/*` (nuevo), `grupo-detail/grupo-detail.{ts,html}` (+ `.spec.ts`)
+- **Resultado (2026-12-04):**
+  - RN-15 usa el validador compartido `endAfterStart` de `shared/forms/validators.ts` (ya probado: fin igual al inicio, uno posterior y sin una hora), en lugar de un `horarioRange` nuevo en `features/grupos`; su mensaje es "La hora de fin debe ser posterior a la hora de inicio.".
+  - `horario-time.ts`: `toApiTime(date)` con los campos locales del `Date`, con sus pruebas (mediodía, medianoche, 18:30 y sin segundos).
+  - `HorarioDialog`: día (`mat-select`, de lunes a domingo), hora de inicio y de fin (`mat-timepicker` cada 15 minutos) en la grilla de §5.1, la ayuda del wireframe, el `409` arriba y el `400` por campo sin cerrar la ventana, "Agregando…", y el cierre con el detalle de la respuesta. Se abre con el inyector de la vista, para el adaptador de fechas del área.
+  - `GrupoActions.removeHorario`: la ventana simple del wireframe, con `409 RF-48` y "Horario quitado".
+  - `V-30`: "Agregar horario" en la sección (salvo Finalizado y Cancelado) y en el aviso de Planificado sin horarios; con `201`, `grupo.set(...)` sin otra petición y "Horario agregado". "Quitar" en cada bloque solo en Planificado, con su nombre accesible; recarga después. Las dos explicaciones, solo para el administrador.
+  - Pruebas: `toApiTime` (4), `HorarioDialog` (7) y `GrupoDetail` (9 nuevas).
+  - Build: la carga inicial sigue en 507,31 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (112 archivos, 1305 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API, en escritorio, a 360 px y con el teclado: agregar con choque, RN-15, quitar, y el punto de verificación de un grupo de punta a punta.
 
 ### T10. `V-27` Ocupación
 - Acceptance:

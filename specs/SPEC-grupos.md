@@ -4,7 +4,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 7/11 tareas |
+| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 8/11 tareas |
 
 **Historial:**
 - 2026-12-04: v1 en revisión, en la rama `grupos`. Cuatro preguntas abiertas: las acciones del menú de `V-28` y sus íconos (pregunta 1), los filtros de curso y profesor de `V-28` (pregunta 2), el `404` de un dato referenciado en `V-29` (pregunta 3) y "Cancelar el grupo en su lugar" ante el `409 RN-34` (pregunta 4).
@@ -19,6 +19,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 - 2026-12-04: T5 completada: `V-30` con los datos del grupo, de solo lectura. Se cumple la verificación heredada de los enlaces de `catalogos`.
 - 2026-12-04: T6 completada: `V-29` en modo registro. El aula se deshabilita en virtual en lugar de un validador cruzado (`grupo-aula.ts`), y el `404` de un dato referenciado va arriba del formulario (RFF-24).
 - 2026-12-04: T7 completada: `V-29` en modo edición, con los campos según el estado (`editableFields`) y "Editar" en `V-30`. Punto de verificación cumplido: registrar, ver y editar.
+- 2026-12-04: T8 completada: `GrupoActions` (cambios de estado, cancelar y eliminar) en `V-30` y en el menú de `V-28`. Cancelar con una sola matrícula usa el singular, y "Cancelar el grupo en su lugar" no se ofrece en un grupo Finalizado o Cancelado.
 
 ## Objetivo
 

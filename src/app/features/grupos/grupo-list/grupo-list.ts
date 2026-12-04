@@ -11,7 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, Observable } from 'rxjs';
 import { CursosApi } from '../../../api/cursos-api';
 import { GruposApi } from '../../../api/grupos-api';
-import type { CursoResponse, EstadoGrupo, Modalidad, ProfesorResponse } from '../../../api/models';
+import type { CursoResponse, EstadoGrupo, GrupoResponse, Modalidad, ProfesorResponse } from '../../../api/models';
 import { PeriodosApi } from '../../../api/periodos-api';
 import { ProfesoresApi } from '../../../api/profesores-api';
 import { SmLabelPipe } from '../../../shared/formatting/label-pipe';
@@ -23,6 +23,7 @@ import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/pa
 import { PeriodoSelect, PeriodoValue, TODOS_PERIODOS } from '../../../shared/ui/periodo-select/periodo-select';
 import { SearchOption, SearchSelect } from '../../../shared/ui/search-select/search-select';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { canAdvance, canCancel, canEdit, GrupoActions, NEXT_ESTADO, NextEstado } from '../grupo-actions';
 import {
   ESTADOS_GRUPO,
   GrupoSelection,
@@ -151,6 +152,7 @@ export class GrupoList {
   });
 
   protected readonly grupos = inject(GruposApi).listResource(this.apiFilters);
+  private readonly actions = inject(GrupoActions);
 
   /** Hay algún filtro aplicado; el periodo no cuenta, como en el wireframe (RUI-11, RUI-13). */
   protected readonly filtered = computed(() => {
@@ -246,9 +248,30 @@ export class GrupoList {
     this.navigate({ ...this.selection(), page, pageSize });
   }
 
-  /** Editar no se ofrece en Finalizado ni Cancelado (RFF-24). */
-  protected canEdit(estado: EstadoGrupo): boolean {
-    return estado !== 'Finalizado' && estado !== 'Cancelado';
+  protected readonly canEdit = canEdit;
+  protected readonly canCancel = canCancel;
+  protected readonly canAdvance = canAdvance;
+
+  /** La acción de avance del estado, o `null` en Finalizado y Cancelado. */
+  protected next(grupo: GrupoResponse): NextEstado | null {
+    return NEXT_ESTADO[grupo.estado];
+  }
+
+  protected async advance(grupo: GrupoResponse): Promise<void> {
+    this.after(await this.actions.advance(grupo));
+  }
+
+  protected async cancel(grupo: GrupoResponse): Promise<void> {
+    this.after(await this.actions.cancel(grupo));
+  }
+
+  protected async remove(grupo: GrupoResponse): Promise<void> {
+    this.after(await this.actions.remove(grupo));
+  }
+
+  /** Después de cualquier acción que cambió algo, el listado se recarga. */
+  private after(result: 'changed' | 'removed' | null): void {
+    if (result !== null) this.grupos.reload();
   }
 
   private isNotFound(error: unknown): boolean {

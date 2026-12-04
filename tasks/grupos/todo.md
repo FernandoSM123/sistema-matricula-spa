@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `V-30` datos del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-29` registrar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-29` editar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. Cambios de estado, cancelar y eliminar | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. Cambios de estado, cancelar y eliminar | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. Horarios del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-27` Ocupación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -262,6 +262,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `V-30` y `V-28`: las acciones según el estado y el rol; "Abrir" deshabilitada sin horarios; el menú con sus íconos; recargar después de cada acción; volver a `V-28` después de eliminar.
   - A mano, con la API: llevar un grupo por todos sus estados, cancelar uno con matrículas, eliminar uno recién creado y el rechazo de uno con matrículas, desde `V-30` y desde el menú de `V-28`.
 - Files: `src/app/features/grupos/grupo-actions.ts` (+ `.spec.ts`), `grupo-detail/grupo-detail.{ts,html}` (+ `.spec.ts`), `grupo-list/grupo-list.{ts,html}` (+ `.spec.ts`)
+- **Resultado (2026-12-04):**
+  - `grupo-actions.ts`:
+    - `NEXT_ESTADO` con la acción de avance de cada estado (botón, ícono, ventana y aviso);
+    - `canEdit`, `canCancel` y `canAdvance` ("Abrir grupo" necesita al menos un horario);
+    - `GrupoActions` con `advance` (ventana simple), `cancel` (reforzada, con la cantidad de matrículas activas, en singular con una, y "Volver") y `remove` (reforzada, con "Volver"). Con `409 RN-34`, "Cancelar el grupo en su lugar" abre la ventana de cancelar; en un grupo Finalizado o Cancelado no se ofrece, porque no se puede cancelar.
+  - `V-30`: la acción de avance (deshabilitada en Planificado sin horarios), Editar, "Cancelar grupo" y Eliminar, cada una en su propio `@if` para que `DetailHeader` las proyecte. Después de un cambio recarga el detalle; después de eliminar vuelve a `V-28`.
+  - `V-28`: el menú completo con sus íconos, Eliminar al final y en rojo; el listado se recarga después de cada acción. `canEdit` sale de `grupo-actions.ts`.
+  - Pruebas: `grupo-actions` (21), `GrupoDetail` (9 nuevas) y `GrupoList` (3, una reemplaza la del menú de T4).
+  - Build: la carga inicial sigue en 507,31 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (110 archivos, 1285 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API, desde `V-30` y desde el menú de `V-28`: todos los estados, cancelar con matrículas, eliminar uno recién creado y el rechazo `RN-34` con su alternativa.
 
 ### T9. Horarios del grupo
 - Acceptance:

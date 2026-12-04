@@ -14,8 +14,21 @@
         <sm-detail-header [heading]="'Grupo ' + g.nrc + ' · ' + g.cursoNombre">
           <a detailBreadcrumb [routerLink]="breadcrumb(g).link">{{ breadcrumb(g).label }}</a>
           <sm-status-badge detailStatus kind="estadoGrupo" [value]="g.estado" />
-          @if (isAdmin() && canEdit(g)) {
+          <!-- Una raíz por bloque, para que DetailHeader las proyecte. Una sola acción de avance; "Abrir
+               grupo" queda deshabilitada sin horarios (RF-47). -->
+          @if (isAdmin() && next(g); as next) {
+            <button detailActions mat-flat-button type="button" [disabled]="!canAdvance(g)" (click)="advance(g)">
+              {{ next.label }}
+            </button>
+          }
+          @if (isAdmin() && canEdit(g.estado)) {
             <a detailActions mat-stroked-button [routerLink]="['/grupos', g.id, 'editar']">Editar</a>
+          }
+          @if (isAdmin() && canCancel(g.estado)) {
+            <button detailActions mat-stroked-button type="button" (click)="cancel(g)">Cancelar grupo</button>
+          }
+          @if (isAdmin()) {
+            <button detailActions mat-flat-button type="button" class="danger" (click)="remove(g)">Eliminar</button>
           }
         </sm-detail-header>
 

@@ -13,6 +13,7 @@ import {
   CURSOS_PAGE,
   GRUPO_DETAIL_ABIERTO,
   GRUPO_DETAIL_CANCELADO,
+  GRUPO_DETAIL_NUEVO,
   GRUPO_DETAIL_VIRTUAL,
   GRUPOS_PAGE,
   pageOf,
@@ -31,6 +32,7 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
 import { GrupoList } from './grupo-list';
 
 const API = 'http://api.prueba/api/v1';
@@ -40,9 +42,11 @@ const NOT_FOUND = { status: 404, statusText: 'Not Found' };
 describe('GrupoList (V-28, RFF-23)', () => {
   let harness: RouterTestingHarness;
   let overlay: HTMLElement;
+  let notified: string[];
 
   beforeEach(() => {
     sessionStorage.clear();
+    notified = [];
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, rol: 'Administrador', nombre: null }));
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
@@ -53,6 +57,7 @@ describe('GrupoList (V-28, RFF-23)', () => {
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
       ],
     });
     overlay = TestBed.inject(OverlayContainer).getContainerElement();
@@ -137,7 +142,15 @@ describe('GrupoList (V-28, RFF-23)', () => {
     tr.querySelector<HTMLButtonElement>('.row-menu')!.click();
     await render();
     const items = [...overlay.querySelectorAll<HTMLElement>('[mat-menu-item]')];
-    const labels = items.map((item) => `${item.textContent?.trim()} ${item.getAttribute('href') ?? ''}`.trim());
+    const labels = items.map((item) =>
+      [
+        item.textContent?.trim(),
+        item.getAttribute('href') ?? '',
+        item.hasAttribute('disabled') ? '(deshabilitada)' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
     overlay
       .querySelector('[role="menu"]')
       ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
@@ -196,11 +209,67 @@ describe('GrupoList (V-28, RFF-23)', () => {
     expect(page().querySelectorAll('td.primary a')).toHaveLength(0);
   });
 
-  it('el menú: "Ver detalle" y Editar, sin Editar en un grupo cancelado', async () => {
+  it('el menú: todas las acciones del administrador según el estado (decisión 1)', async () => {
     await open();
 
-    expect(await rowActions(GRUPO_DETAIL_ABIERTO.nrc)).toEqual(['Ver detalle /grupos/61', 'Editar /grupos/61/editar']);
-    expect(await rowActions(GRUPO_DETAIL_CANCELADO.nrc)).toEqual(['Ver detalle /grupos/67']);
+    expect(await rowActions(GRUPO_DETAIL_ABIERTO.nrc)).toEqual([
+      'Ver detalle /grupos/61',
+      'Editar /grupos/61/editar',
+      'Cerrar grupo',
+      'Cancelar grupo',
+      'Eliminar',
+    ]);
+    expect(await rowActions(GRUPO_DETAIL_NUEVO.nrc)).toEqual([
+      'Ver detalle /grupos/62',
+      'Editar /grupos/62/editar',
+      'Abrir grupo (deshabilitada)',
+      'Cancelar grupo',
+      'Eliminar',
+    ]);
+    expect(await rowActions(GRUPO_DETAIL_CANCELADO.nrc)).toEqual(['Ver detalle /grupos/67', 'Eliminar']);
+  });
+
+  it('el menú: cada acción con su ícono, Eliminar al final y en rojo', async () => {
+    await open();
+    const tr = [...page().querySelectorAll('tr.mat-mdc-row')].find((r) => r.textContent?.includes('1001'))!;
+    tr.querySelector<HTMLButtonElement>('.row-menu')!.click();
+    await render();
+
+    const items = [...overlay.querySelectorAll<HTMLElement>('[mat-menu-item]')];
+    expect(items.map((i) => i.querySelector('mat-icon')?.getAttribute('data-mat-icon-name'))).toEqual([
+      'visibility',
+      'edit',
+      'lock',
+      'cancel',
+      'delete',
+    ]);
+    expect(items.at(-1)?.classList.contains('danger')).toBe(true);
+    overlay
+      .querySelector('[role="menu"]')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await render();
+  });
+
+  it('después de una acción del menú, el listado se recarga', async () => {
+    await open();
+    const tr = [...page().querySelectorAll('tr.mat-mdc-row')].find((r) => r.textContent?.includes('1001'))!;
+    tr.querySelector<HTMLButtonElement>('.row-menu')!.click();
+    await render();
+    [...overlay.querySelectorAll<HTMLElement>('[mat-menu-item]')]
+      .find((i) => i.textContent?.trim() === 'Cerrar grupo')!
+      .click();
+    await render();
+    [...overlay.querySelectorAll<HTMLButtonElement>('sm-confirm-dialog button')]
+      .find((b) => b.textContent?.trim() === 'Cerrar grupo')!
+      .click();
+    http()
+      .expectOne(`${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}/estado`)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await render();
+
+    gruposRequest().flush(GRUPOS_PAGE);
+    await render();
+    expect(notified).toEqual(['Grupo cerrado']);
   });
 
   it('sin periodo en la URL, el vigente, sin aviso', async () => {

@@ -1,14 +1,17 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   GRUPO_DETAIL_ABIERTO,
   GRUPO_DETAIL_CANCELADO,
+  GRUPO_DETAIL_CERRADO,
+  GRUPO_DETAIL_EN_CURSO,
   GRUPO_DETAIL_FINALIZADO,
   GRUPO_DETAIL_NUEVO,
   GRUPO_DETAIL_PLANIFICADO,
@@ -22,6 +25,7 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
 import { GrupoDetail } from './grupo-detail';
 
 const API = 'http://api.prueba/api/v1';
@@ -29,16 +33,22 @@ const API = 'http://api.prueba/api/v1';
 @Component({ template: '<h1>Sin permiso</h1>' })
 class ForbiddenStub {}
 
+@Component({ template: '<h1>Grupos</h1>' })
+class ListStub {}
+
 describe('GrupoDetail (V-30, RFF-25)', () => {
   let harness: RouterTestingHarness;
+  let notified: string[];
 
   beforeEach(() => {
     sessionStorage.clear();
+    notified = [];
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
       providers: [
         provideRouter(
           [
+            { path: 'grupos', component: ListStub },
             { path: 'grupos/:id', component: GrupoDetail },
             { path: 'sin-permiso', component: ForbiddenStub },
           ],
@@ -49,12 +59,16 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
       ],
     });
     signIn('Administrador');
   });
 
-  afterEach(() => http().verify());
+  afterEach(() => {
+    TestBed.inject(OverlayContainer).ngOnDestroy();
+    http().verify();
+  });
 
   const http = () => TestBed.inject(HttpTestingController);
   const page = (): HTMLElement => harness.routeNativeElement as HTMLElement;
@@ -156,6 +170,63 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
     expect([...page().querySelectorAll('sm-detail-header a')].map((l) => l.textContent?.trim())).not.toContain(
       'Editar',
     );
+  });
+
+  describe('las acciones del administrador (RFF-26 a RFF-28)', () => {
+    const overlay = () => TestBed.inject(OverlayContainer).getContainerElement();
+    const actions = () =>
+      [...page().querySelectorAll<HTMLElement>('sm-detail-header .actions a, sm-detail-header .actions button')].map(
+        (b) => (b.hasAttribute('disabled') ? `${b.textContent?.trim()} (deshabilitada)` : b.textContent?.trim()),
+      );
+    const action = (label: string) =>
+      [...page().querySelectorAll<HTMLButtonElement>('sm-detail-header button')].find(
+        (b) => b.textContent?.trim() === label,
+      )!;
+    const dialogButton = (label: string) =>
+      [...overlay().querySelectorAll<HTMLButtonElement>('sm-confirm-dialog button')].find(
+        (b) => b.textContent?.trim() === label,
+      )!;
+
+    it.each<[GrupoDetailResponse, string[]]>([
+      [GRUPO_DETAIL_NUEVO, ['Abrir grupo (deshabilitada)', 'Editar', 'Cancelar grupo', 'Eliminar']],
+      [GRUPO_DETAIL_PLANIFICADO, ['Abrir grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
+      [GRUPO_DETAIL_ABIERTO, ['Cerrar grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
+      [GRUPO_DETAIL_CERRADO, ['Iniciar clases', 'Editar', 'Cancelar grupo', 'Eliminar']],
+      [GRUPO_DETAIL_EN_CURSO, ['Finalizar grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
+      [GRUPO_DETAIL_FINALIZADO, ['Eliminar']],
+      [GRUPO_DETAIL_CANCELADO, ['Eliminar']],
+    ])('$estado (NRC $nrc): %#', async (grupo, expected) => {
+      await open(grupo);
+      expect(actions()).toEqual(expected);
+    });
+
+    it('después de un cambio de estado, recarga el detalle', async () => {
+      await open(GRUPO_DETAIL_ABIERTO);
+      action('Cerrar grupo').click();
+      await settle();
+      dialogButton('Cerrar grupo').click();
+      http()
+        .expectOne(`${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}/estado`)
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+      http().expectOne(`${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}`).flush(GRUPO_DETAIL_CERRADO);
+      await settle();
+
+      expect(notified).toEqual(['Grupo cerrado']);
+      expect(text('sm-detail-header sm-status-badge')).toBe('Cerrado');
+    });
+
+    it('después de eliminar, vuelve a V-28', async () => {
+      await open(GRUPO_DETAIL_NUEVO);
+      action('Eliminar').click();
+      await settle();
+      dialogButton('Eliminar grupo').click();
+      http().expectOne(`${API}/grupos/${GRUPO_DETAIL_NUEVO.id}`).flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      expect(notified).toEqual(['Grupo eliminado']);
+      expect(TestBed.inject(Router).url).toBe('/grupos');
+    });
   });
 
   describe('los avisos fijos', () => {

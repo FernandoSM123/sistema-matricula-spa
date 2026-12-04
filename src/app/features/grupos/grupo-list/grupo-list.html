@@ -130,8 +130,8 @@
   </div>
 </div>
 
-<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Las acciones
-     de estado, "Cancelar grupo" y Eliminar llegan con GrupoActions (T8). -->
+<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Todas las
+     acciones del administrador según el estado (decisión 1), con las confirmaciones de GrupoActions. -->
 <mat-menu #rowMenu="matMenu" xPosition="after">
   <ng-template matMenuContent let-g>
     <a mat-menu-item [routerLink]="['/grupos', g.id]">
@@ -144,5 +144,21 @@
         <span>Editar</span>
       </a>
     }
+    @if (next(g); as next) {
+      <button mat-menu-item type="button" [disabled]="!canAdvance(g)" (click)="advance(g)">
+        <mat-icon [svgIcon]="next.icon" />
+        <span>{{ next.label }}</span>
+      </button>
+    }
+    @if (canCancel(g.estado)) {
+      <button mat-menu-item type="button" (click)="cancel(g)">
+        <mat-icon svgIcon="cancel" />
+        <span>Cancelar grupo</span>
+      </button>
+    }
+    <button mat-menu-item type="button" class="danger" (click)="remove(g)">
+      <mat-icon svgIcon="delete" />
+      <span>Eliminar</span>
+    </button>
   </ng-template>
 </mat-menu>

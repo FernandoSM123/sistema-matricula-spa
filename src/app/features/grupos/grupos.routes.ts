@@ -32,6 +32,13 @@ export default [
         loadComponent: () => import('./grupo-form/grupo-form').then((m) => m.GrupoForm),
       },
       {
+        path: ':id/editar',
+        title: `Editar grupo · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./grupo-form/grupo-form').then((m) => m.GrupoForm),
+      },
+      {
         path: ':id',
         title: `Grupo · ${APP_NAME}`,
         canActivate: [authGuard],

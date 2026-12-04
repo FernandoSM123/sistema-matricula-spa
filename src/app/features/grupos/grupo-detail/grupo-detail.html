@@ -14,6 +14,9 @@
         <sm-detail-header [heading]="'Grupo ' + g.nrc + ' · ' + g.cursoNombre">
           <a detailBreadcrumb [routerLink]="breadcrumb(g).link">{{ breadcrumb(g).label }}</a>
           <sm-status-badge detailStatus kind="estadoGrupo" [value]="g.estado" />
+          @if (isAdmin() && canEdit(g)) {
+            <a detailActions mat-stroked-button [routerLink]="['/grupos', g.id, 'editar']">Editar</a>
+          }
         </sm-detail-header>
 
         <!-- Los avisos fijos salen del estado del grupo: siguen al recargar (supuesto 4). -->

@@ -74,6 +74,12 @@ describe('PeriodosApi', () => {
     expect(await result).toEqual(PERIODOS_PAGE);
   });
 
+  it('vigenteResource() con enabled en false no pide nada', () => {
+    runInInjectionContext(TestBed.inject(Injector), () => api.vigenteResource(() => false));
+    TestBed.inject(ApplicationRef).tick();
+    http.expectNone(`${API}/periodos/vigente`);
+  });
+
   it('getResource() pide GET /periodos/{id}, y con un id null no pide nada', async () => {
     const resource = runInInjectionContext(TestBed.inject(Injector), () => api.getResource(() => 3));
     const none = runInInjectionContext(TestBed.inject(Injector), () => api.getResource(() => null));

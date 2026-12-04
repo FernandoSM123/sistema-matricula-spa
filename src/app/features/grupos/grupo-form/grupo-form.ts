@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -20,7 +22,7 @@ import type { ApiError } from '../../../api/api-error';
 import { AulasApi } from '../../../api/aulas-api';
 import { CursosApi } from '../../../api/cursos-api';
 import { GruposApi } from '../../../api/grupos-api';
-import type { AulaResponse, Modalidad } from '../../../api/models';
+import type { AulaResponse, GrupoDetailResponse, Modalidad } from '../../../api/models';
 import { PeriodosApi } from '../../../api/periodos-api';
 import { ProfesoresApi } from '../../../api/profesores-api';
 import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes-guard';
@@ -37,24 +39,29 @@ import { greaterThan, integer } from '../../../shared/forms/validators';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { Banner } from '../../../shared/ui/banner/banner';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
+import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SearchOption, SearchSelect } from '../../../shared/ui/search-select/search-select';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { toId } from '../../route-id';
 import { uppercase } from '../../uppercase';
 import { MODALIDADES } from '../grupo-list/grupo-params';
 import { syncAula, usesAula } from './grupo-aula';
-import { toGrupoRequest } from './grupo-request';
+import { editableFields } from './grupo-editable';
+import { toGrupoForm, toGrupoRequest } from './grupo-request';
 
 /** Las opciones de los selectores con búsqueda: hasta 10, solo activos (supuesto 9). */
 const SEARCH_FILTER = { pageSize: 10 } as const;
 
 /**
- * `V-29` Registrar grupo (RFF-24), del administrador. El periodo, el curso, el profesor y el aula
- * se eligen con `SearchSelect` (RN-17); el periodo empieza en el vigente. El aula depende de la
- * modalidad (`grupo-aula.ts`), y junto al cupo se muestra la capacidad del aula elegida (RN-09, que
- * decide la API). Los `409` y el `404` de un dato referenciado van arriba, sin perder lo escrito
- * (decisión 2). Con éxito abre el detalle (`V-30`) con "Grupo registrado". Con cambios sin
- * guardar, pregunta antes de salir (RUI-09).
+ * `V-29` Registrar o editar grupo (RFF-24), del administrador: `/grupos/nuevo` y
+ * `/grupos/:id/editar`. El periodo, el curso, el profesor y el aula se eligen con `SearchSelect`
+ * (RN-17); al registrar, el periodo empieza en el vigente. El aula depende de la modalidad
+ * (`grupo-aula.ts`), y junto al cupo se muestra la capacidad del aula (RN-09, que decide la API).
+ * Al editar, los campos siguen al estado (`grupo-editable.ts`, supuesto 4), y un grupo Finalizado o
+ * Cancelado no muestra el formulario (supuesto 3). Los `409` y el `404` de un dato referenciado van
+ * arriba, sin perder lo escrito (decisión 2). Con éxito abre el detalle (`V-30`) con su aviso. Con
+ * cambios sin guardar, pregunta antes de salir (RUI-09).
  */
 @Component({
   selector: 'sm-grupo-form',
@@ -63,6 +70,8 @@ const SEARCH_FILTER = { pageSize: 10 } as const;
     ActionError,
     Banner,
     ClearButton,
+    ContentState,
+    ContentTemplate,
     FieldError,
     FormErrors,
     MatAnchor,
@@ -74,6 +83,7 @@ const SEARCH_FILTER = { pageSize: 10 } as const;
     MatOption,
     MatSelect,
     MatSuffix,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     SearchSelect,
@@ -92,6 +102,13 @@ export class GrupoForm implements HasUnsavedChanges {
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
+
+  /** El `:id` de `/grupos/:id/editar`; sin él, registro. */
+  readonly id = input<string>();
+
+  protected readonly editing = computed(() => this.id() !== undefined);
+  protected readonly grupoId = computed(() => toId(this.id()));
+  protected readonly grupo = this.gruposApi.getResource(() => (this.editing() ? this.grupoId() : null));
 
   protected readonly limits = LIMITS.grupo;
   protected readonly modalidades = MODALIDADES;
@@ -112,11 +129,39 @@ export class GrupoForm implements HasUnsavedChanges {
   protected readonly formErrors = signal<string[]>([]);
   protected readonly waitSeconds = retryCountdown(this.error);
 
-  private readonly vigente = this.periodosApi.vigenteResource();
-  /** El texto del periodo vigente, con el que empieza el selector. */
-  protected readonly periodoInitialText = computed(() =>
-    this.vigente.hasValue() ? this.vigente.value().nombre : undefined,
+  /** El vigente, solo al registrar: el periodo empieza en él. */
+  private readonly vigente = this.periodosApi.vigenteResource(() => !this.editing());
+
+  /** El grupo que se edita, cuando ya llegó. */
+  private readonly loaded = computed<GrupoDetailResponse | null>(() =>
+    this.editing() && this.grupo.hasValue() ? this.grupo.value() : null,
   );
+
+  /** Si el grupo se edita y qué campos quedan deshabilitados, según su estado. */
+  protected readonly editable = computed(() => {
+    const grupo = this.loaded();
+    return grupo ? editableFields(grupo.estado) : { editable: true, locked: [] };
+  });
+
+  /** El aviso de los campos limitados: "El grupo está Abierto: solo se pueden cambiar…". */
+  protected readonly limitedEstado = computed(() => {
+    const grupo = this.loaded();
+    return grupo && this.editable().locked.length > 0 ? toLabel('estadoGrupo', grupo.estado) : null;
+  });
+
+  /** Los textos con los que empiezan los selectores: el vigente al registrar; el grupo al editar. */
+  protected readonly initialText = computed(() => {
+    const grupo = this.loaded();
+    if (grupo) {
+      return {
+        periodo: grupo.periodoNombre,
+        curso: `${grupo.cursoCodigo} · ${grupo.cursoNombre}`,
+        profesor: grupo.profesorNombre,
+        aula: grupo.aulaCodigo ?? undefined,
+      };
+    }
+    return { periodo: this.vigente.hasValue() ? this.vigente.value().nombre : undefined };
+  });
 
   protected readonly modalidad = toSignal(this.form.controls.modalidad.valueChanges, {
     initialValue: this.form.controls.modalidad.value,
@@ -128,14 +173,24 @@ export class GrupoForm implements HasUnsavedChanges {
 
   /** Las aulas de la última búsqueda, para la capacidad: `SearchSelect` solo guarda el id. */
   private readonly aulas = signal<ReadonlyMap<number, AulaResponse>>(new Map());
+  /** Al editar, el aula del grupo, para su capacidad (`GET /aulas/{id}`). */
+  private readonly grupoAula = this.aulasApi.getResource(() => this.loaded()?.aulaId ?? null);
 
-  /** El texto junto al cupo (RN-09): la capacidad del aula elegida, o por qué no hay. */
+  /** El texto junto al cupo (RN-09): la capacidad del aula, o por qué no hay, y el mínimo al editar. */
   protected readonly capacidad = computed(() => {
-    if (!this.showAula()) return 'Sin aula: el cupo no depende de una capacidad.';
+    const ocupados = this.loaded()?.cuposOcupados ?? 0;
+    const minimo = ocupados > 0 ? ` No puede ser menor que los ${ocupados} cupos ocupados.` : '';
+    if (!this.showAula()) return `Sin aula: el cupo no depende de una capacidad.${minimo}`;
     const id = this.aulaId();
-    const aula = id === null ? undefined : this.aulas().get(id);
-    return aula ? `Capacidad del aula ${aula.codigo}: ${aula.capacidad}.` : 'Elija un aula para ver su capacidad.';
+    const grupoAula = this.grupoAula.hasValue() ? this.grupoAula.value() : undefined;
+    const aula = id === null ? undefined : (this.aulas().get(id) ?? (grupoAula?.id === id ? grupoAula : undefined));
+    return aula
+      ? `Capacidad del aula ${aula.codigo}: ${aula.capacidad}.${minimo}`
+      : `Elija un aula para ver su capacidad.${minimo}`;
   });
+
+  /** "Cancelar": al detalle si se edita, al listado si se registra. */
+  protected readonly cancelLink = computed(() => (this.editing() ? ['/grupos', this.id()] : ['/grupos']));
 
   protected readonly searchPeriodos = (text: string): Observable<SearchOption[]> =>
     this.periodosApi
@@ -172,13 +227,25 @@ export class GrupoForm implements HasUnsavedChanges {
 
   constructor() {
     warnBeforeUnload(() => this.hasUnsavedChanges());
-    // El periodo empieza en el vigente, si lo hay y el usuario no eligió otro.
+    // Al registrar, el periodo empieza en el vigente, si lo hay y el usuario no eligió otro.
     effect(() => {
       if (!this.vigente.hasValue()) return;
       const id = this.vigente.value().id;
       untracked(() => {
         const periodo = this.form.controls.periodoId;
         if (periodo.pristine && periodo.value === null) periodo.setValue(id);
+      });
+    });
+    // Al editar, llena el formulario cuando llega el grupo, sin pisar lo que el usuario ya cambió,
+    // y deshabilita lo que su estado no deja cambiar.
+    effect(() => {
+      const grupo = this.loaded();
+      if (!grupo) return;
+      const { locked } = editableFields(grupo.estado);
+      untracked(() => {
+        if (!this.form.pristine) return;
+        this.form.reset(toGrupoForm(grupo));
+        for (const field of locked) this.form.controls[field].disable({ emitEvent: false });
       });
     });
     // El aula sigue a la modalidad: desaparece en virtual.
@@ -202,10 +269,15 @@ export class GrupoForm implements HasUnsavedChanges {
     }
     this.submitting.set(true);
     this.error.set(null);
+    // Con `getRawValue()`, los campos deshabilitados van con su valor sin cambio (supuesto 4).
+    const body = toGrupoRequest(this.form.getRawValue());
+    const id = this.grupoId();
     try {
-      const grupo = await firstValueFrom(this.gruposApi.create(toGrupoRequest(this.form.getRawValue())));
+      const grupo = await firstValueFrom(
+        this.editing() && id !== null ? this.gruposApi.update(id, body) : this.gruposApi.create(body),
+      );
       this.form.markAsPristine();
-      this.notifications.success('Grupo registrado');
+      this.notifications.success(this.editing() ? 'Cambios guardados' : 'Grupo registrado');
       await this.router.navigate(['/grupos', grupo.id]);
     } catch (e) {
       // Un 400 va a sus campos; un 409 o el 404 de un dato referenciado, arriba (decisión 2).

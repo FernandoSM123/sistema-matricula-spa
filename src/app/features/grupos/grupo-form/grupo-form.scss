@@ -85,6 +85,27 @@ legend {
   gap: var(--sm-space-2);
 }
 
+// El "no existe" con un id inválido y el grupo que no se edita, igual que el de `ContentState` (RUI-13).
+.state,
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+  padding: var(--sm-space-5) var(--sm-space-3);
+  text-align: center;
+}
+
+.state {
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
 @media (max-width: 599.98px) {
   form {
     padding: var(--sm-space-3);

@@ -9,6 +9,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import {
   GRUPO_DETAIL_ABIERTO,
   GRUPO_DETAIL_CANCELADO,
+  GRUPO_DETAIL_FINALIZADO,
   GRUPO_DETAIL_NUEVO,
   GRUPO_DETAIL_PLANIFICADO,
   GRUPO_DETAIL_VIRTUAL,
@@ -142,6 +143,19 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
     signIn(rol);
     await open();
     expect(page().querySelectorAll('sm-detail-header .actions a, sm-detail-header .actions button')).toHaveLength(0);
+  });
+
+  it('el administrador: "Editar" lleva al formulario', async () => {
+    await open();
+    const edit = [...page().querySelectorAll('sm-detail-header a')].find((l) => l.textContent?.trim() === 'Editar');
+    expect(edit?.getAttribute('href')).toBe(`/grupos/${GRUPO_DETAIL_ABIERTO.id}/editar`);
+  });
+
+  it.each([GRUPO_DETAIL_FINALIZADO, GRUPO_DETAIL_CANCELADO])('$estado: sin "Editar"', async (grupo) => {
+    await open(grupo);
+    expect([...page().querySelectorAll('sm-detail-header a')].map((l) => l.textContent?.trim())).not.toContain(
+      'Editar',
+    );
   });
 
   describe('los avisos fijos', () => {

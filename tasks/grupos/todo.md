@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Área y `V-28` Grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-30` datos del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-29` registrar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-29` editar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-29` editar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Cambios de estado, cancelar y eliminar | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. Horarios del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. `V-27` Ocupación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -237,6 +237,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `GrupoForm` en edición: el formulario relleno y limpio; los campos deshabilitados según el estado; el cuerpo con los valores sin cambio; sin formulario en Finalizado y Cancelado; `409 RN-08` arriba; el destino y el aviso.
   - A mano, con la API: editar un grupo Planificado y uno Abierto; cambiar el aula a una ocupada (`409 RN-08`). **Punto de verificación:** registrar, ver y editar.
 - Files: `src/app/features/grupos/grupos.routes.ts` (+ `.spec.ts`), `grupo-form/*`, `grupo-detail/grupo-detail.{ts,html}`, `grupo-list/grupo-list.html`
+- **Resultado (2026-12-04):**
+  - La ruta `/grupos/:id/editar` con `rolGuard('Administrador')`, `unsavedChangesGuard` y el título "Editar grupo · Sistema de Matrícula".
+  - `grupo-editable.ts`: `editableFields(estado)` da si el grupo se edita y los campos bloqueados (NRC, periodo y curso en Abierto, Cerrado y En curso). `toGrupoForm` en `grupo-request.ts`.
+  - `GrupoForm` en modo edición: carga el grupo con `ContentState` (su `404` y el id inválido con "Ir a Grupos"), lo rellena con los textos de los selectores, pide el aula para su capacidad y queda limpio. El encabezado es "Editar grupo 1003". En Abierto, Cerrado y En curso, el aviso del wireframe y los tres campos deshabilitados; junto al cupo, "No puede ser menor que los N cupos ocupados." si tiene matrículas. Finalizado y Cancelado: "Un grupo Finalizado o Cancelado no se puede editar." con "Ver el grupo". Guarda con `PUT` y `getRawValue()`, y vuelve a `V-30` con "Cambios guardados"; Cancelar vuelve al detalle.
+  - `PeriodosApi.vigenteResource(enabled)`: la edición no pide el vigente.
+  - "Editar" en `V-30`, del administrador, salvo en Finalizado y Cancelado. El menú de `V-28` ya lo tenía desde T4.
+  - Pruebas: `editableFields` (7), `toGrupoForm` (2), `GrupoForm` en edición (10), `GrupoDetail` (3), las rutas (3) y `vigenteResource` (1).
+  - Build: la carga inicial sigue en 507,31 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (109 archivos, 1253 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API: edición de un grupo Planificado y uno Abierto, `409 RN-08` y el punto de verificación (registrar, ver y editar).
 
 ### T8. Cambios de estado, cancelar y eliminar
 - Acceptance:

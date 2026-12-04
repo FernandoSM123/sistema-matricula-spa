@@ -261,6 +261,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN, rol);
       expect((await go('/grupos/nuevo')).url).toBe('/sin-permiso');
     });
+    it('/grupos/:id/editar con el administrador muestra V-29, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/grupos/abc/editar')).url).toBe('/grupos/abc/editar');
+      expect(TestBed.inject(Title).getTitle()).toBe('Editar grupo · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/grupos/:id/editar con %s lleva a /sin-permiso', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/grupos/61/editar')).url).toBe('/sin-permiso');
+    });
     it.each<Rol>(['Administrador', 'Profesor', 'Estudiante'])(
       '/grupos/:id con %s muestra V-30, con su título y sin pedir un id inválido',
       async (rol) => {

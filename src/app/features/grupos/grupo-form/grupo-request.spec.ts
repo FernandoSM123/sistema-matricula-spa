@@ -1,4 +1,5 @@
-import { GrupoFormValue, toGrupoRequest } from './grupo-request';
+import { GRUPO_DETAIL_ABIERTO, GRUPO_DETAIL_VIRTUAL } from '../../../../testing/grupos';
+import { GrupoFormValue, toGrupoForm, toGrupoRequest } from './grupo-request';
 
 const VALUE: GrupoFormValue = {
   nrc: ' 1010a ',
@@ -29,5 +30,23 @@ describe('toGrupoRequest', () => {
 
   it('el cupo como número', () => {
     expect(toGrupoRequest({ ...VALUE, cupo: '25' as unknown as number }).cupo).toBe(25);
+  });
+});
+
+describe('toGrupoForm', () => {
+  it('los ids, la modalidad y el cupo del grupo', () => {
+    expect(toGrupoForm(GRUPO_DETAIL_ABIERTO)).toEqual({
+      nrc: '1001',
+      periodoId: GRUPO_DETAIL_ABIERTO.periodoId,
+      cursoId: GRUPO_DETAIL_ABIERTO.cursoId,
+      profesorId: GRUPO_DETAIL_ABIERTO.profesorId,
+      modalidad: 'Presencial',
+      aulaId: GRUPO_DETAIL_ABIERTO.aulaId,
+      cupo: 25,
+    });
+  });
+
+  it('virtual: sin aula', () => {
+    expect(toGrupoForm(GRUPO_DETAIL_VIRTUAL).aulaId).toBeNull();
   });
 });

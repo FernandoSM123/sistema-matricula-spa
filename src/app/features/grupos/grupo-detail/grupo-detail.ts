@@ -23,8 +23,8 @@ interface Breadcrumb {
  * `V-30` Detalle de grupo (RFF-25), para los tres roles: la API decide qué grupos ve cada uno
  * (RN-18), y un `403` lleva al aviso de `V-09` (`ContentState`). La miga sigue al rol: "Grupos"
  * (administrador), "Mis grupos" (profesor) o el curso (estudiante). Los datos, los cupos, los
- * horarios y los avisos fijos según el estado. Las acciones del administrador llegan con
- * `GrupoActions` (T8) y los cambios de horario con `HorarioDialog` (T9).
+ * horarios y los avisos fijos según el estado. El administrador tiene "Editar"; las demás acciones
+ * llegan con `GrupoActions` (T8) y los cambios de horario con `HorarioDialog` (T9).
  */
 @Component({
   selector: 'sm-grupo-detail',
@@ -54,6 +54,14 @@ export class GrupoDetail {
 
   /** "Ir a Grupos", "Ir a Mis grupos" o "Ir a Mis matrículas", según el rol. */
   protected readonly home = computed(() => homeLink(this.session));
+
+  /** Las acciones son del administrador; el profesor y el estudiante solo consultan. */
+  protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
+
+  /** "Editar", salvo en Finalizado y Cancelado (RFF-24, supuesto 3). */
+  protected canEdit(grupo: GrupoDetailResponse): boolean {
+    return grupo.estado !== 'Finalizado' && grupo.estado !== 'Cancelado';
+  }
 
   protected breadcrumb(grupo: GrupoDetailResponse): Breadcrumb {
     switch (this.session.rol()) {

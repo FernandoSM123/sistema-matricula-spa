@@ -9,7 +9,11 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import {
   AULA_ACTIVA,
   CURSO_ACTIVO,
+  GRUPO_DETAIL_ABIERTO,
+  GRUPO_DETAIL_CANCELADO,
+  GRUPO_DETAIL_FINALIZADO,
   GRUPO_DETAIL_NUEVO,
+  GRUPO_DETAIL_VIRTUAL,
   pageOf,
   PERIODO_VIGENTE,
   PROFESOR_ACTIVO,
@@ -24,6 +28,7 @@ import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SEARCH_DELAY_MS } from '../../../shared/ui/search-select/search-select';
+import type { GrupoDetailResponse } from '../../../api/models';
 import { GrupoForm } from './grupo-form';
 
 const API = 'http://api.prueba/api/v1';
@@ -31,7 +36,7 @@ const API = 'http://api.prueba/api/v1';
 @Component({ template: '<h1>Otra vista</h1>' })
 class View {}
 
-describe('GrupoForm (V-29, RFF-24): registro', () => {
+describe('GrupoForm (V-29, RFF-24)', () => {
   let harness: RouterTestingHarness;
   let notified: string[];
 
@@ -46,6 +51,7 @@ describe('GrupoForm (V-29, RFF-24): registro', () => {
           [
             { path: 'grupos', component: View },
             { path: 'grupos/nuevo', component: GrupoForm },
+            { path: 'grupos/:id/editar', component: GrupoForm },
             { path: 'grupos/:id', component: View },
           ],
           withComponentInputBinding(),
@@ -317,5 +323,143 @@ describe('GrupoForm (V-29, RFF-24): registro', () => {
     expect(component().hasUnsavedChanges()).toBe(false);
     type('NRC', '1010');
     expect(component().hasUnsavedChanges()).toBe(true);
+  });
+
+  describe('edición (/grupos/:id/editar)', () => {
+    /** Abre la edición, responde el grupo y, si tiene aula, el aula para su capacidad. */
+    async function openEdit(grupo: GrupoDetailResponse) {
+      harness = await RouterTestingHarness.create(`/grupos/${grupo.id}/editar`);
+      http().expectOne(`${API}/grupos/${grupo.id}`).flush(grupo);
+      await settle();
+      if (grupo.aulaId !== null) {
+        http().expectOne(`${API}/aulas/${grupo.aulaId}`).flush(AULA_ACTIVA);
+        await settle();
+      }
+      http().expectNone(`${API}/periodos/vigente`);
+    }
+
+    it('el formulario relleno y limpio, con los textos de los selectores', async () => {
+      await openEdit(GRUPO_DETAIL_NUEVO);
+
+      expect(text('h1')).toBe('Editar grupo 1003');
+      expect(texts('.breadcrumb > *')).toEqual(['Grupos', 'Editar']);
+      expect(input('NRC').value).toBe('1003');
+      expect(input('Periodo').value).toBe('2026-III');
+      expect(input('Curso').value).toBe('EXC-110 · Excel para la oficina');
+      expect(input('Profesor').value).toBe('Laura Jiménez Mora');
+      expect(input('Aula').value).toBe('B-201');
+      expect(input('Cupo').value).toBe('25');
+      expect(hint('Periodo')).toBe('');
+      expect(hint('Cupo')).toBe('Capacidad del aula B-201: 18.');
+      expect(component().hasUnsavedChanges()).toBe(false);
+      const cancel = [...page().querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Cancelar');
+      expect(cancel?.getAttribute('href')).toBe(`/grupos/${GRUPO_DETAIL_NUEVO.id}`);
+    });
+
+    it('Planificado: todo editable y sin aviso', async () => {
+      await openEdit(GRUPO_DETAIL_NUEVO);
+      expect(page().querySelector('sm-banner')).toBeNull();
+      expect(input('NRC').disabled).toBe(false);
+      expect(input('Periodo').disabled).toBe(false);
+      expect(input('Curso').disabled).toBe(false);
+    });
+
+    it('Abierto: NRC, periodo y curso deshabilitados, el aviso y el mínimo de los ocupados', async () => {
+      await openEdit(GRUPO_DETAIL_ABIERTO);
+
+      expect(text('sm-banner')).toBe(
+        'El grupo está Abierto: solo se pueden cambiar el profesor, la modalidad, el aula y el cupo.',
+      );
+      expect(input('NRC').disabled).toBe(true);
+      expect(input('Periodo').disabled).toBe(true);
+      expect(input('Curso').disabled).toBe(true);
+      expect(input('Profesor').disabled).toBe(false);
+      expect(input('Aula').disabled).toBe(false);
+      expect(input('Cupo').disabled).toBe(false);
+      expect(hint('Cupo')).toBe('Capacidad del aula B-201: 18. No puede ser menor que los 18 cupos ocupados.');
+    });
+
+    it('virtual: sin aula ni su petición', async () => {
+      await openEdit(GRUPO_DETAIL_VIRTUAL);
+      expect(formField('Aula')).toBeUndefined();
+      expect(hint('Cupo')).toBe(
+        'Sin aula: el cupo no depende de una capacidad. No puede ser menor que los 30 cupos ocupados.',
+      );
+    });
+
+    it('guarda con PUT, con los campos deshabilitados sin cambio, y vuelve a V-30 con "Cambios guardados"', async () => {
+      await openEdit(GRUPO_DETAIL_ABIERTO);
+      type('Cupo', '20');
+      expect(component().hasUnsavedChanges()).toBe(true);
+      await submit();
+
+      const request = http().expectOne({ method: 'PUT', url: `${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}` });
+      expect(request.request.body).toEqual({
+        nrc: '1001',
+        periodoId: GRUPO_DETAIL_ABIERTO.periodoId,
+        cursoId: GRUPO_DETAIL_ABIERTO.cursoId,
+        profesorId: GRUPO_DETAIL_ABIERTO.profesorId,
+        modalidad: 'Presencial',
+        aulaId: GRUPO_DETAIL_ABIERTO.aulaId,
+        cupo: 20,
+      });
+      await respond(request, { ...GRUPO_DETAIL_ABIERTO, cupo: 20 });
+
+      expect(notified).toEqual(['Cambios guardados']);
+      expect(url()).toBe(`/grupos/${GRUPO_DETAIL_ABIERTO.id}`);
+    });
+
+    it('409 RN-08: el detail arriba, sin perder lo escrito', async () => {
+      await openEdit(GRUPO_DETAIL_ABIERTO);
+      type('Cupo', '20');
+      await submit();
+      await respond(
+        http().expectOne(`${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}`),
+        {
+          status: 409,
+          code: 'RN-08',
+          detail: 'El aula B-201 ya está ocupada en ese horario por el grupo 1003.',
+          traceId: TRACE_ID,
+        },
+        409,
+      );
+      expect(text('sm-action-error')).toBe('El aula B-201 ya está ocupada en ese horario por el grupo 1003.');
+      expect(input('Cupo').value).toBe('20');
+      expect(component().hasUnsavedChanges()).toBe(true);
+    });
+
+    it.each([GRUPO_DETAIL_FINALIZADO, GRUPO_DETAIL_CANCELADO])(
+      '$estado: sin formulario, con el enlace al detalle',
+      async (grupo) => {
+        harness = await RouterTestingHarness.create(`/grupos/${grupo.id}/editar`);
+        http().expectOne(`${API}/grupos/${grupo.id}`).flush(grupo);
+        await settle();
+        // El aula se pide igual; no se muestra.
+        http()
+          .match(`${API}/aulas/${grupo.aulaId}`)
+          .forEach((r) => r.flush(AULA_ACTIVA));
+        await settle();
+
+        expect(page().querySelector('form')).toBeNull();
+        expect(text('.state .title')).toBe('Un grupo Finalizado o Cancelado no se puede editar.');
+        expect(page().querySelector('.state a')?.getAttribute('href')).toBe(`/grupos/${grupo.id}`);
+      },
+    );
+
+    it('404: "no existe" y "Ir a Grupos"', async () => {
+      harness = await RouterTestingHarness.create('/grupos/999/editar');
+      http()
+        .expectOne(`${API}/grupos/999`)
+        .flush({ status: 404, detail: 'No existe el grupo 999.' }, { status: 404, statusText: 'Not Found' });
+      await settle();
+      expect(text('.not-found .title')).toBe('El grupo que busca no existe.');
+      expect(page().querySelector('.not-found a')?.getAttribute('href')).toBe('/grupos');
+    });
+
+    it('un id inválido: "no existe", sin pedir nada', async () => {
+      harness = await RouterTestingHarness.create('/grupos/abc/editar');
+      await settle();
+      expect(text('.state .title')).toBe('El grupo que busca no existe.');
+    });
   });
 });

@@ -1,4 +1,4 @@
-import type { CreateGrupoRequest, Modalidad } from '../../../api/models';
+import type { CreateGrupoRequest, GrupoDetailResponse, Modalidad } from '../../../api/models';
 import { usesAula } from './grupo-aula';
 
 /** Los valores del formulario de `V-29`. Los ids y el cupo quedan `null` mientras no se eligen. */
@@ -10,6 +10,19 @@ export interface GrupoFormValue {
   modalidad: Modalidad | null;
   aulaId: number | null;
   cupo: number | null;
+}
+
+/** Del grupo al formulario de edición. */
+export function toGrupoForm(grupo: GrupoDetailResponse): GrupoFormValue {
+  return {
+    nrc: grupo.nrc,
+    periodoId: grupo.periodoId,
+    cursoId: grupo.cursoId,
+    profesorId: grupo.profesorId,
+    modalidad: grupo.modalidad,
+    aulaId: grupo.aulaId,
+    cupo: grupo.cupo,
+  };
 }
 
 /**

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
 import { authGuard } from '../../core/guards/auth-guard';
 import { rolGuard } from '../../core/guards/rol-guard';
+import { unsavedChangesGuard } from '../../core/guards/unsaved-changes-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
 
@@ -22,6 +23,13 @@ export default [
         title: `Grupos · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador')],
         loadComponent: () => import('./grupo-list/grupo-list').then((m) => m.GrupoList),
+      },
+      {
+        path: 'nuevo',
+        title: `Registrar grupo · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./grupo-form/grupo-form').then((m) => m.GrupoForm),
       },
       {
         path: ':id',

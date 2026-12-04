@@ -45,6 +45,15 @@ describe('AulasApi', () => {
     expect(resource.value()).toEqual(AULAS_PAGE);
   });
 
+  it('list() pide GET /aulas con los filtros y devuelve la página', async () => {
+    const result = firstValueFrom(api.list({ search: 'a-1', pageSize: 10 }));
+    const request = http.expectOne((r) => r.url === `${API}/aulas`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.toString()).toBe('search=a-1&pageSize=10');
+    request.flush(AULAS_PAGE);
+    expect(await result).toEqual(AULAS_PAGE);
+  });
+
   it('getResource() pide GET /aulas/{id}, y con un id null no pide nada', async () => {
     const resource = inContext(() => api.getResource(() => 21));
     const none = inContext(() => api.getResource(() => null));

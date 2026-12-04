@@ -37,7 +37,7 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { NIVELES } from '../curso-list/curso-params';
 import { toId } from '../../route-id';
-import { uppercase } from '../uppercase';
+import { uppercase } from '../../uppercase';
 
 /** El costo: un `decimal(10, 2)` del backend (`CursoRules.Costo`). */
 const COSTO_DIGITS = { integers: 8, decimals: 2 } as const;

@@ -7,6 +7,7 @@ import { AULA_ACTIVA, CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } fr
 // `features/grupos`.
 export {
   AULA_ACTIVA,
+  AULAS_PAGE,
   CURSO_ACTIVO,
   CURSO_INACTIVO,
   CURSOS_PAGE,

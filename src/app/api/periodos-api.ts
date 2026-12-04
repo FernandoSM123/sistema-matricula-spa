@@ -22,6 +22,11 @@ export class PeriodosApi {
     return httpResource<Page<PeriodoResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /** `GET /periodos` como `Observable`, para la búsqueda del periodo de `V-29` (`SearchSelect`). */
+  list(filters: PeriodosFilters) {
+    return this.http.get<Page<PeriodoResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /**
    * `GET /periodos/vigente` (RF-38), anónimo. Sin periodo vigente responde `404`, que no es un error
    * para la vista (RFF-07).

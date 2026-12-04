@@ -1,0 +1,110 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/grupos">Grupos</a>
+      <span aria-current="page">Registrar</span>
+    </nav>
+    <h1>Registrar grupo</h1>
+  </header>
+
+  <div class="content">
+    <sm-banner
+      tone="info"
+      message="El grupo se crea en estado Planificado. Después de crearlo, agregue sus horarios para poder abrirlo."
+    />
+
+    <!-- Los 409 y el 404 de un curso, profesor, periodo o aula, arriba y sin perder lo escrito. -->
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors [messages]="formErrors()" heading="No se pudo registrar el grupo." />
+      <p class="required-note">Los campos con * son obligatorios.</p>
+
+      <fieldset>
+        <legend>Grupo</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>NRC</mat-label>
+            <input
+              #nrc
+              matInput
+              formControlName="nrc"
+              autocomplete="off"
+              placeholder="1001"
+              required
+              (input)="uppercase(form.controls.nrc, nrc)"
+            />
+            <sm-clear-button matSuffix [control]="form.controls.nrc" label="NRC" />
+            <mat-hint>Único en todo el sistema.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.nrc" field="el NRC" /></mat-error>
+          </mat-form-field>
+
+          <sm-search-select
+            formControlName="periodoId"
+            label="Periodo"
+            field="el periodo"
+            hint="Empieza en el periodo vigente."
+            [search]="searchPeriodos"
+            [initialText]="periodoInitialText()"
+          />
+
+          <sm-search-select
+            formControlName="cursoId"
+            label="Curso"
+            field="el curso"
+            hint="Solo cursos activos."
+            [search]="searchCursos"
+          />
+
+          <sm-search-select
+            formControlName="profesorId"
+            label="Profesor"
+            field="el profesor"
+            hint="Solo profesores activos."
+            [search]="searchProfesores"
+          />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Modalidad y cupo</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Modalidad</mat-label>
+            <mat-select formControlName="modalidad" placeholder="Elija una modalidad" required>
+              @for (modalidad of modalidades; track modalidad) {
+                <mat-option [value]="modalidad">{{ modalidad | smLabel: 'modalidad' }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Presencial e híbrida usan aula; virtual, no.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.modalidad" field="la modalidad" /></mat-error>
+          </mat-form-field>
+
+          @if (showAula()) {
+            <sm-search-select
+              formControlName="aulaId"
+              label="Aula"
+              field="el aula"
+              hint="Solo aulas activas."
+              [search]="searchAulas"
+            />
+          }
+
+          <mat-form-field>
+            <mat-label>Cupo</mat-label>
+            <input matInput type="number" inputmode="numeric" min="1" step="1" formControlName="cupo" required />
+            <mat-hint>{{ capacidad() }}</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.cupo" field="un cupo mayor que cero" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button routerLink="/grupos">Cancelar</a>
+        <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+          Registrar grupo
+        </sm-submit-button>
+      </div>
+    </form>
+  </div>
+</div>

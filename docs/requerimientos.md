@@ -402,7 +402,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     | Finalizado, Cancelado | Ninguno: la acción "Editar" no se ofrece |
 
     El cupo no puede bajar de los cupos ocupados; el campo lo indica.
-  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa en su campo.
+  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa arriba del formulario, con el `detail` de la API ("No existe el profesor 12."), también sin perder lo escrito: la API no dice en qué campo está (decisión 2 de `SPEC-grupos`).
   - Al crearlo, abre `V-30` con el aviso de que el grupo nace "Planificado" y necesita al menos un horario para abrirse.
 
 - **RFF-25 Detalle de grupo** (`V-30`, RF-44):

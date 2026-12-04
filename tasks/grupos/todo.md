@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. `WeeklySchedule` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-28` Grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-30` datos del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `V-29` registrar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-29` registrar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-29` editar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Cambios de estado, cancelar y eliminar | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. Horarios del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -211,6 +211,18 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `GrupoForm`: el vigente por defecto; el aula según la modalidad; la capacidad; la validación en el cliente; `400`, `409 RN-13` y `404` arriba; el destino y el aviso del éxito; cambios sin guardar.
   - A mano, con la API: contra `admin/V-29-grupo-form.html` (registro presencial y virtual, errores, NRC repetido) en escritorio y a 360 px; provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
 - Files: `src/app/features/grupos/grupos.routes.ts` (+ `.spec.ts`), `grupo-form/*` (nuevo, con `grupo-aula.ts` y su prueba), `grupo-list/grupo-list.html`, `src/app/features/uppercase.ts` (+ `.spec.ts`, movidos) y los imports de `catalogos`, `docs/requerimientos.md`
+- **Resultado (2026-12-04):**
+  - La ruta `/grupos/nuevo` con `rolGuard('Administrador')`, `unsavedChangesGuard` y el título "Registrar grupo · Sistema de Matrícula", antes de `:id`.
+  - `grupo-aula.ts`: en lugar de un validador cruzado, `syncAula` deshabilita y vacía el aula en virtual (queda fuera de la validación) y la habilita en presencial e híbrida, donde `Validators.required` da el asterisco y "Indique el aula.". `grupo-request.ts`: `toGrupoRequest` (NRC recortado y en mayúsculas, `aulaId: null` en virtual).
+  - `GrupoForm` en modo registro: el aviso de Planificado, los grupos "Grupo" y "Modalidad y cupo" en la grilla de §5.1, los cuatro `SearchSelect` (hasta 10 opciones; el periodo empieza en el vigente sin contar como cambio), la capacidad del aula elegida junto al cupo con los tres textos del wireframe, el `400` por campo y el `409` y el `404` arriba con `ActionError`, sin perder lo escrito.
+  - `AulasApi.list()` y `PeriodosApi.list()` para las búsquedas, con su prueba.
+  - `uppercase` pasó a `features/uppercase.ts`; `catalogos` lo importa de ahí.
+  - `grupo-list` no cambia: "Registrar grupo" y el vacío ya enlazaban a `/grupos/nuevo` desde T4.
+  - `docs/requerimientos.md`, RFF-24: el `404` de un dato referenciado va arriba del formulario.
+  - Pruebas: `grupo-aula` (5), `toGrupoRequest` (3), `GrupoForm` (15), las rutas (3) y los clientes (2).
+  - Build: la carga inicial queda en 507,31 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (108 archivos, 1227 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API: registro presencial y virtual, errores, NRC repetido y cambios sin guardar.
 
 ### T7. `V-29` editar grupo
 - Acceptance:

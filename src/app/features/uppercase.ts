@@ -9,7 +9,8 @@ import type { FormControl } from '@angular/forms';
  * ```
  *
  * Escribe el valor en el campo y en el control, y devuelve el cursor a donde estaba: cambiar el
- * valor de un campo lo manda al final. La API también lo guarda en mayúsculas.
+ * valor de un campo lo manda al final. La API también lo guarda en mayúsculas. Lo usan `catalogos`
+ * y el NRC de `grupos` (supuesto 2 de SPEC-grupos), por eso vive fuera de un área, como `toId`.
  */
 export function uppercase(control: FormControl<string>, input: HTMLInputElement): void {
   const value = input.value.toLocaleUpperCase('es-CR');

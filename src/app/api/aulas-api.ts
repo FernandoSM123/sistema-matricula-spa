@@ -22,6 +22,11 @@ export class AulasApi {
     return httpResource<Page<AulaResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /** `GET /aulas` como `Observable`, para la búsqueda del aula de `V-29` (`SearchSelect`). */
+  list(filters: AulasFilters) {
+    return this.http.get<Page<AulaResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /** `GET /aulas/{id}`: `404` si no existe. */
   getResource(id: () => number | null) {
     return httpResource<AulaResponse>(() => {

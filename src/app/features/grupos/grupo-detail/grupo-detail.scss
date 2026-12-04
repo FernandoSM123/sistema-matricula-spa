@@ -1,0 +1,108 @@
+// A todo el ancho, como los demás detalles (`.wf-vista`). Sin padding: el margen lo da `main`.
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+sm-content-state {
+  display: grid;
+  gap: var(--sm-space-4);
+}
+
+// "Datos del grupo" y "Cupos", lado a lado en pantallas anchas, como el wireframe.
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--sm-space-4);
+  align-items: start;
+}
+
+.box {
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+h2 {
+  margin: 0 0 var(--sm-space-3);
+  font-size: 1.125rem;
+}
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sm-space-3);
+  margin: 0;
+}
+
+dt {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// La tabla de horarios, de solo lectura, alineada a la izquierda como los listados (§6.2).
+.horarios {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--sm-space-2) var(--sm-space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--sm-secondary-active);
+  }
+
+  th {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sm-text-secondary);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+// El "no existe" con un id inválido, igual que el de `ContentState` (RUI-13).
+.state,
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+  padding: var(--sm-space-5) var(--sm-space-3);
+  text-align: center;
+}
+
+.state {
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 959.98px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .box {
+    padding: var(--sm-space-3);
+  }
+}

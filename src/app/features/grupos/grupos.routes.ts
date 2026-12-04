@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { provideMaterialDefaults } from '../../core/config/material-defaults';
+import { authGuard } from '../../core/guards/auth-guard';
 import { rolGuard } from '../../core/guards/rol-guard';
 
 const APP_NAME = 'Sistema de Matrícula';
@@ -21,6 +22,12 @@ export default [
         title: `Grupos · ${APP_NAME}`,
         canActivate: [rolGuard('Administrador')],
         loadComponent: () => import('./grupo-list/grupo-list').then((m) => m.GrupoList),
+      },
+      {
+        path: ':id',
+        title: `Grupo · ${APP_NAME}`,
+        canActivate: [authGuard],
+        loadComponent: () => import('./grupo-detail/grupo-detail').then((m) => m.GrupoDetail),
       },
     ],
   },

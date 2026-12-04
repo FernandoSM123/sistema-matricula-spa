@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `WeeklySchedule` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-28` Grupos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `V-30` datos del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-30` datos del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-29` registrar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-29` editar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Cambios de estado, cancelar y eliminar | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -181,6 +181,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - A mano, con la API: contra `compartidas/V-30-grupo.html` con los tres roles (el profesor en un grupo ajeno y el estudiante en uno no abierto ven el aviso de `V-09`).
   - Verificación heredada de `catalogos`: "Ver grupos" de `V-23` abre `V-28` filtrado por su periodo, y un grupo de la sección "Grupos" de `V-22` abre su `V-30`. Se quita del mapa.
 - Files: `src/app/features/grupos/grupos.routes.ts` (+ `.spec.ts`), `grupo-detail/*` (nuevo), `grupo-list/grupo-list.{ts,html}`, `specs/mapa-modulos.md`
+- **Resultado (2026-12-04):**
+  - La ruta `/grupos/:id` con `authGuard` y el título "Grupo · Sistema de Matrícula". Sus pruebas van en `app.routes.spec.ts`, con las del área: los tres roles llegan a `V-30`, `/grupos/abc` no pide nada, y sin sesión lleva al inicio de sesión.
+  - `GrupoDetail` (`V-30`), de solo lectura: el encabezado con la miga según el rol, "Datos del grupo" y "Cupos" lado a lado (uno debajo del otro por debajo de 960 px), "Horarios" como una tabla simple (Día, Inicio, Fin) con su vacío, y los avisos fijos de Planificado sin horarios (sin el botón, T9) y de Cancelado. El `404` y el id inválido muestran "El grupo que busca no existe." con el enlace de `homeLink` ("Ir a Grupos", "Ir a Mis grupos" o "Ir a Mis matrículas"); el `403 RN-18` lo resuelve `ContentState` (el aviso de `V-09`).
+  - `grupo-list` no cambia: su menú ya enlazaba a `/grupos/:id` desde T4.
+  - Las explicaciones de la sección "Horarios" ("Los horarios solo se pueden quitar…" y "Un grupo Finalizado o Cancelado…") llegan en T9, con "Agregar horario" y "Quitar", que son lo que explican.
+  - Pruebas: `GrupoDetail` (15) y las rutas (4).
+  - Build: la carga inicial sigue en 507,43 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (105 archivos, 1199 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API y los tres roles (el profesor en un grupo ajeno y el estudiante en uno no abierto ven el aviso de `V-09`). Se cumple la verificación heredada de `catalogos`: "Ver grupos" de `V-23` abre `V-28` filtrado y cada grupo de `V-22` abre su `V-30`; se quita del mapa.
 
 ### T6. `V-29` registrar grupo
 - Acceptance:

@@ -1,0 +1,109 @@
+<div class="page">
+  @if (grupoId() === null) {
+    <div class="state">
+      <p class="title">El grupo que busca no existe.</p>
+      <a mat-stroked-button [routerLink]="home().path">{{ home().label }}</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="grupo" loadingLabel="Cargando el grupo">
+      <div smNotFound class="not-found">
+        <p class="title">El grupo que busca no existe.</p>
+        <a mat-stroked-button [routerLink]="home().path">{{ home().label }}</a>
+      </div>
+      <ng-template [smContent]="grupo" let-g>
+        <sm-detail-header [heading]="'Grupo ' + g.nrc + ' · ' + g.cursoNombre">
+          <a detailBreadcrumb [routerLink]="breadcrumb(g).link">{{ breadcrumb(g).label }}</a>
+          <sm-status-badge detailStatus kind="estadoGrupo" [value]="g.estado" />
+        </sm-detail-header>
+
+        <!-- Los avisos fijos salen del estado del grupo: siguen al recargar (supuesto 4). -->
+        @if (g.estado === 'Planificado' && g.horarios.length === 0) {
+          <sm-banner
+            tone="warning"
+            heading="El grupo se creó en estado Planificado."
+            message="Para abrirlo a matrícula, agréguele al menos un horario."
+          />
+        }
+        @if (g.estado === 'Cancelado') {
+          <sm-banner tone="info" message="Este grupo fue cancelado. Sus matrículas se retiraron." />
+        }
+
+        <div class="columns">
+          <section class="box" aria-labelledby="datos-heading">
+            <h2 id="datos-heading">Datos del grupo</h2>
+            <dl class="data">
+              <div>
+                <dt>NRC</dt>
+                <dd>{{ g.nrc }}</dd>
+              </div>
+              <div>
+                <dt>Curso</dt>
+                <dd>{{ g.cursoCodigo }} · {{ g.cursoNombre }}</dd>
+              </div>
+              <div>
+                <dt>Profesor</dt>
+                <dd>{{ g.profesorNombre }}</dd>
+              </div>
+              <div>
+                <dt>Periodo</dt>
+                <dd>{{ g.periodoNombre }}</dd>
+              </div>
+              <div>
+                <dt>Modalidad</dt>
+                <dd>{{ g.modalidad | smLabel: 'modalidad' }}</dd>
+              </div>
+              <div>
+                <dt>Aula</dt>
+                <dd>{{ g.aulaCodigo ?? '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="box" aria-labelledby="cupos-heading">
+            <h2 id="cupos-heading">Cupos</h2>
+            <dl class="data">
+              <div>
+                <dt>Total</dt>
+                <dd>{{ g.cupo }}</dd>
+              </div>
+              <div>
+                <dt>Ocupados</dt>
+                <dd>{{ g.cuposOcupados }}</dd>
+              </div>
+              <div>
+                <dt>Disponibles</dt>
+                <dd>{{ g.cuposDisponibles }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <section class="box" aria-labelledby="horarios-heading">
+          <h2 id="horarios-heading">Horarios</h2>
+          @if (g.horarios.length === 0) {
+            <p class="empty">El grupo todavía no tiene horarios.</p>
+          } @else {
+            <table class="horarios">
+              <thead>
+                <tr>
+                  <th scope="col">Día</th>
+                  <th scope="col">Inicio</th>
+                  <th scope="col">Fin</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (horario of g.horarios; track horario.id) {
+                  <tr>
+                    <td>{{ horario.dia | smLabel: 'dia' }}</td>
+                    <td>{{ horario.horaInicio | smTime }}</td>
+                    <td>{{ horario.horaFin | smTime }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

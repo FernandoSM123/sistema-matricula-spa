@@ -44,7 +44,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-02: plan y tareas de `personas` aprobados (11 tareas). T1 completada: los clientes de la API (499,80 kB). T2 completada: la identidad en la sesión; la carga inicial pasa a 500,33 kB y el usuario sube la meta a 550 kB (`docs/arquitectura.md` §8.3). T3 completada: `ActionFailure` en `ConfirmDialog`, la marca "Usted" y `toId` fuera de `catalogos`. T4 completada: el área `personas` y `V-14` Estudiantes (500,49 kB). T5 completada: `V-16` y el menú completo de `V-14`; "Desactivar en su lugar" desactiva en la misma ventana y se agrega el ícono `mail` (500,50 kB). T6 completada: `V-15` y la confirmación del cambio de correo; punto de verificación con el ciclo completo de un estudiante (500,47 kB). T7 completada: `V-17` y `V-19` Profesores, generados desde los del estudiante. T8 completada: `V-18`; punto de verificación con el ciclo completo de un profesor. T9 completada: `V-11` y `V-13`, con "Usted" y la desactivación de la propia cuenta. T10 completada: `V-12` y "Editar mis datos" desde `V-06`; punto de verificación con el ciclo completo de un administrador.
 - 2026-12-03: `personas` completado (11/11 tareas, versión 0.7.0), en la rama `personas`; el pull request a `main` lo abre el usuario. Se cumplen los 12 criterios de éxito. La carga inicial queda en 500,48 kB, dentro de la meta de 550 kB. La verificación de `cross-spawn` pasa a `grupos`, porque el cierre es antes del 2026-12-06, con el identificador del crítico corregido (GHSA-ghv9-86vm-4v8m). Siguiente módulo: `grupos`.
 - 2026-12-04: `personas` integrado a `main` (PR #9). Empieza `grupos`, en la rama `grupos`, con su spec en revisión y cuatro preguntas abiertas: las acciones del menú de `V-28`, sus filtros de curso y profesor, el `404` de un dato referenciado en `V-29` y "Cancelar el grupo en su lugar" ante el `409 RN-34`. El usuario las resuelve el mismo día (decisiones 1 a 4 de `SPEC-grupos`): el menú con todas las acciones y cinco íconos nuevos, los filtros de curso y profesor como selectores con búsqueda que buscan al presionar Enter, el `404` arriba del formulario, y "Cancelar el grupo en su lugar" que abre la confirmación de cancelar. Spec en revisión, sin preguntas abiertas.
-- 2026-12-04: spec de `grupos` aprobada. Plan y tareas aprobados (11 tareas).
+- 2026-12-04: spec de `grupos` aprobada. Plan y tareas aprobados (11 tareas). T1 completada: los clientes de la API (500,48 kB).
 
 ## Módulos
 
@@ -77,7 +77,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `oferta` | [Aprobada](SPEC-oferta.md) | [Aprobado](../tasks/oferta/plan.md) | [Aprobadas](../tasks/oferta/todo.md) | 6/6 | Completado |
 | `catalogos` | [Aprobada](SPEC-catalogos.md) | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 11/11 | Completado |
 | `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 | Completado |
-| `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 0/11 | En implementación |
+| `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 1/11 | En implementación |
 | `matricula` | — | — | — | — | Sin empezar |
 | `sistema` | — | — | — | — | Sin empezar |
 

@@ -74,6 +74,25 @@ export type EstadoGrupo = Esquemas['EstadoGrupo'];
 /** Un grupo en los listados (`GET /cursos/{id}/grupos`, `GET /grupos`…), con sus horarios (COR-05). */
 export type GrupoResponse = Esquemas['GrupoResponse'];
 
+/** El detalle de un grupo (`GET /grupos/{id}`, RF-44), que también devuelven su edición y agregar un bloque. */
+export type GrupoDetailResponse = Esquemas['GrupoDetailResponse'];
+
+/** Cuerpos de `POST /grupos` y `PUT /grupos/{id}` (RF-42, RF-45). `aulaId` es `null` en virtual. */
+export type CreateGrupoRequest = Esquemas['CreateGrupoRequest'];
+export type UpdateGrupoRequest = Esquemas['UpdateGrupoRequest'];
+
+/** Cuerpo de `POST /grupos/{id}/estado` (RF-47). */
+export type ChangeEstadoRequest = Esquemas['ChangeEstadoRequest'];
+
+/** Cuerpo de `POST /grupos/{id}/horarios` (RF-48): el día y las horas como `'HH:mm:ss'`. */
+export type AddHorarioRequest = Esquemas['AddHorarioRequest'];
+
+/**
+ * Un bloque de un horario semanal que reúne varios grupos: la ocupación de un aula (RF-41) y los
+ * horarios de las personas (RF-21, RF-28).
+ */
+export type BloqueHorarioResponse = Esquemas['BloqueHorarioResponse'];
+
 /**
  * Un administrador (`/administradores`, RF-04, RF-55), la respuesta de su registro (con
  * `correoEnviado`: si salió el correo con la temporal, RF-05) y los cuerpos de su registro y su edición.

@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. `WeeklySchedule` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Área y `V-28` Grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -61,6 +61,21 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
     - Si algo difiere, se detiene y se pregunta.
   - Anotar lo que tiene `datos-prueba` para la revisión manual: grupos en cada estado, uno con matrículas activas, un aula con ocupación en el periodo vigente, si hay periodo vigente, y un profesor y un estudiante con grupos para probar `403 RN-18`.
 - Files: `src/app/api/models.ts`, `grupos-api.ts` (+ `.spec.ts`), `aulas-api.ts` (+ `.spec.ts`), `src/testing/grupos.ts`
+- **Resultado (2026-12-04):**
+  - Los alias, `GruposApi` y `AulasApi.ocupacionResource`, como en la lista. `listResource` de `GruposApi` no pide nada con filtros `undefined` (mientras la vista sabe si hay vigente, como `gruposResource` de `CursosApi`). `ocupacionResource` no pide nada con el periodo `undefined` y, con `null`, pide el vigente (sin `periodoId`). Los tipos generados ya coincidían con el OpenAPI en marcha: no hizo falta `pnpm api:types`.
+  - Datos de prueba en `src/testing/grupos.ts`: un `GrupoDetailResponse` en cada estado (y uno virtual), `toGrupoResponse`, una página y la ocupación de un aula con un bloque el domingo.
+  - **Con la API en marcha** (un script que el usuario ejecutó con la contraseña de las cuentas de prueba; el SPA no lee los user-secrets de la API):
+    - Los seis filtros de `GET /grupos` en minúscula dan lo mismo que con mayúscula inicial.
+    - Los rechazos traen el `code` previsto: abrir sin horarios y Planificado → Finalizado, `409 RF-47`; un bloque que choca, `RN-14` (mismo grupo), `RN-07` (profesor) y `RN-08` (aula), con el NRC en el mensaje; quitar un bloque de un grupo Abierto, `RF-48`; un cupo mayor que la capacidad, `RN-09`; un NRC repetido, `RN-13`; eliminar un grupo con matrículas, `RN-34` ("Cancélelo en su lugar"). Un curso inexistente en `POST /grupos` da `404` sin `code`, con "No existe el curso 999999." (decisión 2). Un bloque con fin igual al inicio da `400` con el error por campo. Un grupo sin matrículas, aunque esté Abierto, se elimina (`204`).
+    - RN-18: `estudiante1` ve solo los 2 grupos `Abierto`, y un grupo Planificado le da `403 RN-18` ("No tiene acceso a este grupo.").
+    - Los mensajes de la API escriben los días sin tilde ("el Sabado de 14:00 a 16:00", "el Lunes de 08:00 a 10:00"). Se muestran como llegan (RUI-01).
+  - **Para la revisión manual:**
+    - `datos-prueba`: 15 grupos (5 en el periodo vigente, `2026-T4`, id 2): 6 Planificado, 2 Abierto, 1 Cerrado, 0 En curso (se llega cerrando e iniciando un grupo), 4 Finalizado y 2 Cancelado; 5 presenciales, 5 virtuales y 5 híbridos. El periodo futuro es `2027-T2`.
+    - Con matrículas activas y cancelable: NRC `76650` (id 10, Cerrado, 5 de 30).
+    - Aulas con ocupación en el vigente: A-101 (2 bloques), A-104 (3) y A-105 (2); A-102 y A-103, sin bloques (para el vacío).
+    - `profesor1@prueba.test` no inició sesión (`401`): su contraseña ya no es la de `datos-prueba`. RN-18 con un profesor se prueba a mano en T5, con esa cuenta o con otro profesor.
+  - Build: la carga inicial sigue en 500,48 kB (los clientes todavía no los usa ninguna vista).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (99 archivos, 1120 pruebas) y `pnpm build` en verde.
 
 ### T2. Piezas compartidas
 - Acceptance:

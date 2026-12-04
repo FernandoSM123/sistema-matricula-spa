@@ -1,9 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
+import { ApplicationRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { AULA_ACTIVA, AULAS_PAGE } from '../../testing/catalogos';
+import { OCUPACION } from '../../testing/grupos';
 import { API_URL } from './api-url';
 import { AulasApi } from './aulas-api';
 import { CreateAulaRequest } from './models';
@@ -54,6 +55,37 @@ describe('AulasApi', () => {
 
     expect(resource.value()).toEqual(AULA_ACTIVA);
     expect(none.status()).toBe('idle');
+  });
+
+  it('ocupacionResource() pide GET /aulas/{id}/ocupacion con el periodo, o sin él para el vigente', async () => {
+    const periodo = signal<number | null | undefined>(undefined);
+    const resource = inContext(() => api.ocupacionResource(() => 21, periodo));
+    const none = inContext(() =>
+      api.ocupacionResource(
+        () => null,
+        () => 2,
+      ),
+    );
+    TestBed.tick();
+
+    // Sin decidir el periodo, ni con un id null, pide nada.
+    http.expectNone((r) => r.url.endsWith('/ocupacion'));
+    expect(resource.status()).toBe('idle');
+    expect(none.status()).toBe('idle');
+
+    periodo.set(2);
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/aulas/21/ocupacion`);
+    expect(request.request.params.get('periodoId')).toBe('2');
+    request.flush(OCUPACION);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(OCUPACION);
+
+    periodo.set(null);
+    TestBed.tick();
+    const vigente = http.expectOne((r) => r.url === `${API}/aulas/21/ocupacion`);
+    expect(vigente.request.params.keys()).toEqual([]);
+    vigente.flush([]);
   });
 
   it('create() envía POST /aulas y update() PUT /aulas/{id}, con el cuerpo', async () => {

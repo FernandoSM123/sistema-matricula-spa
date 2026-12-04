@@ -23,7 +23,7 @@ Cada tarea termina con:
 | T8. Cambios de estado, cancelar y eliminar | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. Horarios del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. `V-27` Ocupación | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T11. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -43,7 +43,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
 | `componentes` | La carga inicial quedó en 500,48 kB al cerrar `personas`, con la meta de 550 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 550 kB, se decide antes de seguir | Cada tarea; T11 |
 | `arquitectura` §1 | La grilla de `WeeklySchedule` (FullCalendar con `temporal-polyfill`) funciona en Chrome, Edge y Brave. Firefox y Safari, con `sistema` | T3 (en `/componentes`) y T10 (con datos reales) |
 | `catalogos` | Los enlaces que `catalogos` dejó hacia `grupos`: "Ver grupos" de `V-23` abre `V-28` filtrado por el periodo, y cada grupo de la sección "Grupos" de `V-22` abre su `V-30` | T5 |
-| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-ghv9-86vm-4v8m). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11 (si es antes del 2026-12-06, pasa a `matricula`) |
+| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-ghv9-86vm-4v8m). Desde el 2026-12-06 (`minimumReleaseAge`), `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos | T11: el cierre es el 2026-12-04, así que pasa a `matricula` |
 
 ## Detalle
 
@@ -334,4 +334,31 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Los 12 criterios de éxito de la spec, con su resultado.
   - Documentos: en el mapa, las verificaciones cumplidas (§1 de la arquitectura y `catalogos`), la de la carga inicial, la de `cross-spawn`, la decisión 2 (la ocupación de `V-27` hecha) y el avance; spec, plan y tareas al día.
 - Verify: el comando de cierre en verde y la revisión manual.
-- Files: `package.json`, `pnpm-lock.yaml` (si se actualiza `cross-spawn`), `specs/SPEC-grupos.md`, `specs/mapa-modulos.md`, `tasks/grupos/*`
+- **Resultado (2026-12-04):**
+  - Versión `0.8.0`.
+  - Antes del cierre, el usuario pidió tres ajustes de diseño, en un commit aparte (anotados en `docs/arquitectura.md`):
+    - la barra superior y el menú lateral quedan fijos y solo se desplaza el contenido, con el pie al final del contenido (RUI-23); el contenido vuelve arriba al cambiar de vista, no al cambiar los filtros o la página ni con un `#fragmento`. Alcanza a toda la aplicación;
+    - `FilterBar` acepta `columns`; `V-28` pone sus filtros en una grilla de 3 columnas (Buscar, Curso y Profesor; Estado, Modalidad y Periodo; "Limpiar filtros");
+    - en `V-30`, "Datos del grupo" y "Cupos" tienen el mismo alto.
+    Antes, también el botón de acciones de los listados quedó centrado verticalmente en su celda (los siete listados).
+  - Revisión final del usuario, con la API: las tres vistas y la ocupación de `V-27`, en escritorio y a 360 px, y con el teclado, junto con los ajustes.
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` en verde: 113 archivos, 1320 pruebas.
+  - La carga inicial queda en 507,68 kB (130,21 kB comprimida), dentro de la meta de 550 kB. Subió 7,2 kB en el módulo: unos 5 kB de código de Angular que usa `@fullcalendar/angular` (T3), los cinco íconos y el layout fijo. Revisado con `--stats-json`: `main` y los 6 chunks que precarga `index.html` no tienen ningún archivo de `features/` ni de FullCalendar o `temporal-polyfill`; FullCalendar va en el chunk diferido `weekly-schedule-calendar` (290,78 kB).
+  - `pnpm audit`: 5 hallazgos, todos solo de desarrollo (llegan por ESLint y typescript-eslint; ninguno entra en la aplicación):
+    - `cross-spawn` 7.0.6: el crítico ya anotado (GHSA-ghv9-86vm-4v8m) y dos altos nuevos del mismo paquete, también de Windows (GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f). Los tres se corrigen con la 7.1.2, la misma que decidió instalar el usuario y que `minimumReleaseAge` bloquea hasta el 2026-12-06. Como el cierre es antes, la verificación pasa a `matricula`, ahora con los dos altos.
+    - Los dos moderados de `minimatch`, ya aceptados en los módulos anteriores.
+  - Documentos: en el mapa, se quita la verificación heredada de `WeeklySchedule` en Chrome, Edge y Brave (cumplida en T3 y T10), se actualiza la de la carga inicial, la de `cross-spawn` pasa a `matricula` y la decisión 2 marca la ocupación de `V-27` como hecha.
+  - **Criterios de éxito de la spec:**
+    1. ✅ Las tres vistas en sus rutas del área diferida `grupos`, con sus guardas; el estudiante o el profesor en `/grupos` ve `V-09` (pruebas de las rutas; a mano en T4 a T7).
+    2. ✅ El comando de cierre en verde; la carga inicial en 507,68 kB, sin el área `grupos` ni FullCalendar.
+    3. ✅ Las pruebas de la estrategia: clientes (T1), `PeriodoSelect` y `SearchSelect` (T2), `WeeklySchedule` y su configuración (T3), vistas, formulario, rutas, `GrupoActions`, `HorarioDialog` y la ocupación.
+    4. ✅ Con la API, el administrador registra, edita, lleva por todos los estados, cancela y elimina grupos, y agrega y quita bloques (T6 a T9).
+    5. ✅ Los rechazos junto a la acción, con la alternativa de `RN-34`, el `400` de RN-15 en la hora de fin y el `404` de un dato referenciado arriba del formulario (decisión 2; T6 a T9).
+    6. ✅ `V-30` por rol: las acciones del administrador según el estado; el profesor y el estudiante, solo los datos; `403 RN-18` muestra `V-09` (T5, T8).
+    7. ✅ La ocupación de `V-27`: la grilla en pantallas anchas y la lista por día a 360 px, un bloque abre `V-30`, sin vigente pide un periodo y "Ver la ocupación" lleva a ella (T10).
+    8. ✅ Filtros, página y periodo de la ocupación en la URL; "Ver grupos" de `V-23` y los grupos de `V-22` llegan a `V-28` y `V-30` (T4, T5, T10).
+    9. ✅ `WeeklySchedule` en Chrome, Edge y Brave (T3 y, con datos reales, T10).
+    10. ✅ Escritorio, 360 px y teclado (revisión final del usuario, con la API, junto con los ajustes).
+    11. ✅ `pnpm audit`: el crítico y los dos altos de `cross-spawn` y los moderados de `minimatch`, anotados con su justificación (solo de desarrollo; la corrección, bloqueada hasta el 2026-12-06, pasa a `matricula`).
+    12. ✅ Versión `0.8.0`.
+- Files: `package.json`, `specs/SPEC-grupos.md`, `specs/mapa-modulos.md`, `tasks/grupos/*`

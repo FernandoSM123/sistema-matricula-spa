@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. `WeeklySchedule` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `WeeklySchedule` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Área y `V-28` Grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-30` datos del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-29` registrar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -120,6 +120,19 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build` con `--stats-json`: FullCalendar y `temporal-polyfill` solo en el chunk del bloque `@defer`; la carga inicial anotada.
   - A mano, en `/componentes`: la grilla en Chrome, Edge y Brave (verificación heredada de §1); la lista a 360 px, sin descargar FullCalendar (pestaña Red); con el teclado y con un lector de pantalla, la lista oculta.
 - Files: `package.json`, `pnpm-lock.yaml`, `src/app/shared/ui/weekly-schedule/*` (nuevo), `src/styles/*`, `src/app/core/pages/component-catalog/{catalog-sections.ts,examples/*}`, `docs/arquitectura.md`
+- **Resultado (2026-12-04):**
+  - Dependencias: `pnpm view` de los tres paquetes (MIT, sin scripts de instalación; `@fullcalendar/angular` pide `@angular/core 16 - 22`), y `pnpm add`. `pnpm audit` no tiene hallazgos nuevos: siguen los de `cross-spawn` y `minimatch` por ESLint (la verificación heredada de `catalogos`). `pnpm peers check` muestra los mismos avisos que antes (`@emnapi`, `openapi-typescript`), ninguno de FullCalendar.
+  - `weekly-schedule-config.ts`: `toCalendarOptions`, `toDayList` (con `hours` y `text` ya armados) y `slotLabel`. Un día desconocido no se dibuja en la grilla y va al final de la lista. Sin bloques, de 8:00 a 18:00.
+  - `WeeklyScheduleCalendar`: FullCalendar con `FullCalendarModule` (su componente no es standalone), los rótulos de las horas con `slotLabel` y los bloques con una plantilla `#eventContent` (horas, NRC y curso, y el detalle).
+  - `WeeklySchedule`: el calendario dentro de `@if` (pantalla ancha) y `@defer`, con una barra de progreso mientras carga; la lista por día con botones en pantalla angosta y, con el calendario, como texto oculto (`cdk-visually-hidden`, con sus reglas en el `scss` del componente, porque la clase del CDK no se carga sola).
+  - **Cambio respecto del plan (decisión del usuario):** los estilos de FullCalendar (16 kB) no cabían en el presupuesto `anyComponentStyle` (falla en 8 kB). Van en `src/styles/fullcalendar.scss`, una hoja aparte de `angular.json` (`bundleName: 'fullcalendar'`, `inject: false`), que el calendario agrega la primera vez y espera antes de dibujarse.
+  - Las variables `--fc-classic-*` mapeadas en `_palette.scss`; no se carga su `palette.css`.
+  - Catálogo, sección 10: el horario de lunes a domingo, con `PeriodoSelect` sin "Todos", y las casillas "Sin periodo vigente" ("Elija un periodo") y "Sin bloques" (el vacío). Muestra el grupo elegido.
+  - `docs/arquitectura.md`: §2.5 (el tamaño), §6.3 (las tres piezas, la hoja aparte y la lista oculta), §6.6 (las variables) y §8.3 (el presupuesto).
+  - Pruebas: `weekly-schedule-config` (12) y `WeeklySchedule` (4: la lista sin calendario, `grupoSelect`, el vacío y el bloque diferido en pantalla ancha).
+  - Build: `weekly-schedule-calendar` es un chunk diferido de 290,78 kB (73 kB comprimido), con FullCalendar y `temporal-polyfill`; `fullcalendar.css`, 15,75 kB (3 kB). La carga inicial pasa de 500,63 kB a 507,24 kB: +1,2 kB del mapeo de las variables y unos +5,4 kB de código de Angular (núcleo y `CommonModule`) que usa el envoltorio `@fullcalendar/angular`, y que el build pone en los módulos de Angular que la carga inicial ya tiene. Queda bajo la meta de 550 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (102 archivos, 1146 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario en `/componentes`, sección 10: la grilla en Chrome, Edge y Brave (se cumple la verificación heredada de §1 de la arquitectura), el clic y el teclado en los bloques, el vacío y "Elija un periodo", y la lista a 360 px sin descargar FullCalendar.
 
 ### T4. Área y `V-28` Grupos
 - Acceptance:

@@ -4,7 +4,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 2/11 tareas |
+| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 3/11 tareas |
 
 **Historial:**
 - 2026-12-04: v1 en revisión, en la rama `grupos`. Cuatro preguntas abiertas: las acciones del menú de `V-28` y sus íconos (pregunta 1), los filtros de curso y profesor de `V-28` (pregunta 2), el `404` de un dato referenciado en `V-29` (pregunta 3) y "Cancelar el grupo en su lugar" ante el `409 RN-34` (pregunta 4).
@@ -14,6 +14,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 - 2026-12-04: plan y tareas aprobados (11 tareas).
 - 2026-12-04: T1 completada: `GruposApi` y la ocupación del aula; los filtros en minúscula y los `code` de los rechazos coinciden con la API en marcha.
 - 2026-12-04: T2 completada: `PeriodoSelect` (también en `V-22`), `SearchSelect` con `searchOn: 'enter'` y la "x" al escribir, y los cinco íconos de la decisión 1.
+- 2026-12-04: T3 completada: `WeeklySchedule`, con FullCalendar instalado. Por decisión del usuario, los estilos de FullCalendar van en una hoja aparte (`fullcalendar.css`, sin inyectar), porque no cabían en el presupuesto de un componente. La grilla funciona en Chrome, Edge y Brave.
 
 ## Objetivo
 

@@ -9,6 +9,7 @@ import { ContentStateExample } from './examples/content-state-example';
 import { DateTimeExample } from './examples/date-time-example';
 import { DetailExample } from './examples/detail-example';
 import { FiltersExample } from './examples/filters-example';
+import { ScheduleExample } from './examples/schedule-example';
 import { ListExample } from './examples/list-example';
 import { MessagesExample } from './examples/messages-example';
 import { SearchSelectExample } from './examples/search-select-example';
@@ -32,6 +33,7 @@ import { SearchSelectExample } from './examples/search-select-example';
     DateTimeExample,
     DetailExample,
     FiltersExample,
+    ScheduleExample,
     ListExample,
     MessagesExample,
     RouterLink,

@@ -175,7 +175,7 @@ En total son 38 vistas: 4 + 1 + 3 + 9 + 8 + 3 + 5 + 3 + 2.
 - **Áreas sin un prefijo común** (`acceso` y `cuenta`, `acceso` T2): sus rutas (`/iniciar-sesion`, `/registro`…, `/mi-perfil`…) no comparten un primer segmento. En `app.routes.ts`, el área es una ruta con `matcher: firstSegmentIn(AREA_SEGMENTS.<area>)`, que acepta la dirección si su primer segmento está en la lista sin consumir ninguno, y sus rutas hijas resuelven la dirección completa. Así el área se descarga solo al abrir una de sus vistas; una ruta con `path: ''` y `loadChildren` la descargaría al buscar cualquier otra dirección. Una prueba comprueba que cada ruta del área está en la lista de su matcher.
 - **Opciones de Material:** cada área registra `provideMaterialDefaults()` en los `providers` de su ruta raíz (`<area>.routes.ts`), para que los módulos de los campos, el paginador y el selector de fecha no entren en la carga inicial (§6.1).
 - **Por rol:** las áreas de un solo rol (`personas`, `sistema`) se protegen con `canMatch`, no con `canActivate`. Así su código ni siquiera se descarga para los demás roles. Las áreas compartidas filtran por rol en cada ruta.
-- **FullCalendar:** `WeeklySchedule` lo carga con `@defer`, y solo en pantallas anchas. Agrega unos 400 kB (T1), que solo se descargan en `V-16`, `V-19`, `V-27` y `V-34`, al mostrar la grilla. En pantallas angostas no se descarga.
+- **FullCalendar:** `WeeklySchedule` lo carga con `@defer`, y solo en pantallas anchas. Agrega unos 290 kB y su hoja de estilos, unos 16 kB (`grupos` T3), que solo se descargan en `V-16`, `V-19`, `V-27` y `V-34`, al mostrar la grilla. En pantallas angostas no se descarga. Lo que sí entra en la carga inicial son unos 5 kB de código de Angular que usa el envoltorio `@fullcalendar/angular` (el build pone ese código en los módulos de Angular que la carga inicial ya tiene).
 - La meta concreta de la carga inicial y los presupuestos de tamaño se fijan en §8.
 
 ### 2.6 Flujo de una vista (ej. matricular desde la oferta)
@@ -535,6 +535,12 @@ Cada componente de `docs/wireframes/componentes.html` tiene su pieza:
 - **Pantalla angosta (menos de 600 px): una lista propia por día**, hecha con un `@for` agrupado, como en el wireframe. No descarga FullCalendar. La vista de lista de FullCalendar no se usa, porque no cabe en 360 px (T1).
 - **Accesibilidad:** cuando se muestra la grilla, la misma lista por día queda disponible para los lectores de pantalla (oculta a la vista con la clase `cdk-visually-hidden`). Así el horario se puede leer sin depender de la grilla.
 - **Sin bloques**, muestra el mensaje de horario vacío (RFF-29).
+- **En tres piezas** (`shared/ui/weekly-schedule/`, `grupos` T3):
+  - `weekly-schedule-config.ts`: funciones puras, sin FullCalendar. `toCalendarOptions(blocks)` (los eventos, `hiddenDays`, `slotMinTime` y `slotMaxTime`), `toDayList(blocks)` (la lista por día) y `slotLabel` (el rótulo de una fila). `ScheduleBlock` es el tipo de entrada.
+  - `weekly-schedule-calendar.ts` (`WeeklyScheduleCalendar`): el único archivo que importa FullCalendar, y solo se carga dentro del `@defer`. Con `ViewEncapsulation.None`, para que las clases propias de sus opciones (`sm-schedule-event`, `sm-schedule-day`, `sm-schedule-slot`) alcancen lo que dibuja.
+  - `weekly-schedule.ts` (`WeeklySchedule`): entradas `blocks` y `emptyMessage` (texto y detalle), salida `grupoSelect`. Con `BreakpointObserver` (`CARDS_QUERY`, 600 px) elige entre el calendario diferido y la lista.
+- **Los estilos de FullCalendar** (su `skeleton.css` y el tema `classic`) van en `src/styles/fullcalendar.scss`, una hoja aparte de `angular.json` que no se inyecta (`bundleName: 'fullcalendar'`, `inject: false`): `WeeklyScheduleCalendar` agrega su `<link>` (`fullcalendar.css`, del propio sitio) la primera vez que se dibuja, y espera a que cargue para dibujar el calendario. Así no entran en la carga inicial ni en el presupuesto de un componente (decisión del usuario, `grupos` T3). La hoja no lleva hash en el nombre.
+- **La lista oculta** es solo texto, sin botones, para que el foco no caiga en algo que no se ve; con el calendario, se eligen sus bloques.
 
 ### 6.4 Diseño adaptable
 
@@ -616,7 +622,7 @@ Un color nuevo o cambiado vuelve a calcular su contraste antes de usarse (§10).
 **Cómo se aplica a Material:**
 - En `styles.scss`, `@include mat.theme(...)` define el tema claro con una paleta generada desde el acento con `ng generate @angular/material:theme-color`.
 - `@include mat.theme-overrides(...)` fija los tokens de sistema que importan (`primary`, `on-primary`, `surface`, `on-surface`, `outline`, `error`…) a las variables `--sm-*`.
-- Las variables de FullCalendar (`--fc-classic-*`) se mapean a las mismas en ese archivo, cuando se instale FullCalendar (`grupos`, con `WeeklySchedule`).
+- Las variables de FullCalendar (`--fc-classic-*`) se mapean a las mismas en `_palette.scss` (`grupos` T3): el evento en `--sm-brand`, sin resaltar el día de hoy (`--fc-classic-today: transparent`). Reemplazan su `palette.css`, que no se carga; los grises de bordes y fondos son los suyos.
 - Solo hay tema claro, porque el modo oscuro está fuera del alcance (§1.3 de los requerimientos).
 
 **Tipografía:** la fuente del sistema (`system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), con la escala de tipos de Material y una base de 16 px. No se descarga ninguna fuente, así que no hay CDN ni dependencia, y la carga inicial no espera una fuente.
@@ -694,7 +700,7 @@ Lo estándar de Angular 22 se nombra sin explicarlo. Lo que sigue es lo que este
 **Meta:** la carga inicial (lo que se descarga antes de la primera vista) **no supera 550 kB sin comprimir** (500 kB hasta el 2026-12-02: el usuario la subió en `personas` T2, con la carga inicial en 500,33 kB por la identidad de la sesión; comprimida pesa unos 127 kB y el LCP medido en `componentes` fue de 0,8 s), y la primera vista se pinta en **menos de 2,5 s** (LCP) en Lighthouse, con el perfil de escritorio y el build de producción servido en local.
 
 Cómo se cumple:
-- **Presupuestos en `angular.json`:** `initial` avisa en 550 kB (la meta) y falla en 750 kB; `anyComponentStyle` avisa en 4 kB y falla en 8 kB (los valores del CLI). Un build que falla el presupuesto no se acepta.
+- **Presupuestos en `angular.json`:** `initial` avisa en 550 kB (la meta) y falla en 750 kB; `anyComponentStyle` avisa en 4 kB y falla en 8 kB (los valores del CLI). Un build que falla el presupuesto no se acepta. Los estilos de FullCalendar (16 kB) no caben en el presupuesto de un componente: van en una hoja aparte que no se inyecta (§6.3).
 - **Carga diferida por área y por rol**, y FullCalendar (unos 400 kB) con `@defer` (§2.5).
 - **El menú de la cuenta, con `@defer (on idle)`:** `mat-menu` arrastra el overlay del CDK (unos 60 kB) y solo se usa con sesión. Mientras carga, la barra muestra el rol. Con el layout, la carga inicial quedó en 438,6 kB (`nucleo` T6).
 - **Imports por componente:** cada componente importa solo lo que usa de Material, sin módulos "compartidos" que lo traigan todo.

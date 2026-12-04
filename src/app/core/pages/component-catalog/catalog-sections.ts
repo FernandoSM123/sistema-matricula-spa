@@ -33,7 +33,7 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
     pending: 'componentes T7',
   },
   { id: 'c-etiquetas', title: 'Etiquetas de estado', rules: 'RUI-19 · RUI-20 · RUI-12', pending: 'componentes T8' },
-  { id: 'c-horario', title: 'Grilla del horario semanal', rules: 'RFF-29 · RUI-17', pending: 'el módulo grupos' },
+  { id: 'c-horario', title: 'Grilla del horario semanal', rules: 'RFF-29 · RUI-17', pending: 'grupos T3' },
   {
     id: 'c-detalle',
     title: 'Encabezado de detalle y pestañas',

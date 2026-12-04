@@ -32,7 +32,14 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "src/styles.scss",
+              {
+                "input": "src/styles/fullcalendar.scss",
+                "bundleName": "fullcalendar",
+                "inject": false
+              }
+            ]
           },
           "configurations": {
             "production": {

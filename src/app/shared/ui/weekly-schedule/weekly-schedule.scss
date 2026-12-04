@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.empty {
+  padding: var(--sm-space-4) var(--sm-space-3);
+  text-align: center;
+
+  .title {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .hint {
+    margin: var(--sm-space-1) 0 0;
+    color: var(--sm-text-secondary);
+  }
+}
+
+.day + .day {
+  margin-top: var(--sm-space-3);
+}
+
+h3 {
+  margin: 0 0 var(--sm-space-2);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+ul {
+  display: grid;
+  gap: var(--sm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block {
+  width: 100%;
+  padding: var(--sm-space-2) var(--sm-space-3);
+  border: 1px solid var(--sm-neutral-border);
+  border-left: 4px solid var(--sm-brand);
+  border-radius: 4px;
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sm-secondary-soft);
+  }
+}
+
+.hours {
+  font-weight: 600;
+}
+
+// Las mismas reglas que la clase del CDK, que aquí no se carga sola (§6.3).
+.cdk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  outline: 0;
+}

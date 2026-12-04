@@ -1,0 +1,37 @@
+sm-weekly-schedule-calendar {
+  display: block;
+}
+
+// Solo las clases propias de las opciones eventClass, dayHeaderClass y slotHeaderClass; nunca las
+// internas de FullCalendar (§6.3).
+.sm-schedule-event {
+  cursor: pointer;
+}
+
+.sm-schedule-event-hours,
+.sm-schedule-event-title,
+.sm-schedule-event-detail {
+  display: block;
+  padding: 0 var(--sm-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-schedule-event-hours,
+.sm-schedule-event-detail {
+  font-size: 0.75rem;
+}
+
+.sm-schedule-event-title {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.sm-schedule-day {
+  font-weight: 600;
+}
+
+.sm-schedule-slot {
+  color: var(--sm-text-secondary);
+  font-size: 0.75rem;
+}

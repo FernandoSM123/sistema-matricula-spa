@@ -80,7 +80,10 @@ h1 {
 }
 
 // El botón de tres puntos de la columna "Acciones", sin agrandar la fila (docs/arquitectura.md §6.2).
+// Como caja de bloque (`flex`), la celda lo centra verticalmente; en línea quedaría sobre la línea
+// base del texto, más abajo que el centro.
 .row-menu {
+  display: flex;
   margin-block: -8px;
 }
 

@@ -1,7 +1,7 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from './api-url';
-import { AulaResponse, CreateAulaRequest, UpdateAulaRequest } from './models';
+import { AulaResponse, BloqueHorarioResponse, CreateAulaRequest, UpdateAulaRequest } from './models';
 import { ListParams, Page, toParams } from './pagination';
 
 /** Filtros de `GET /aulas` (RFF-18): `search` busca por código o ubicación. */
@@ -9,8 +9,8 @@ export type AulasFilters = ListParams;
 
 /**
  * `/aulas` (RF-39, RF-40). Las consultas son del administrador y del profesor; las acciones, del
- * administrador. La ocupación (`GET /aulas/{id}/ocupacion`) la agrega `grupos`. Las consultas se
- * llaman desde un inicializador de campo del componente; con un id `null`, no piden nada.
+ * administrador, como la ocupación. Las consultas se llaman desde un inicializador de campo del
+ * componente; con un id `null`, no piden nada.
  */
 @Injectable({ providedIn: 'root' })
 export class AulasApi {
@@ -22,11 +22,32 @@ export class AulasApi {
     return httpResource<Page<AulaResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /** `GET /aulas` como `Observable`, para la búsqueda del aula de `V-29` (`SearchSelect`). */
+  list(filters: AulasFilters) {
+    return this.http.get<Page<AulaResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /** `GET /aulas/{id}`: `404` si no existe. */
   getResource(id: () => number | null) {
     return httpResource<AulaResponse>(() => {
       const value = id();
       return value === null ? undefined : `${this.url}/${value}`;
+    });
+  }
+
+  /**
+   * `GET /aulas/{id}/ocupacion` (RF-41, consulta 8), del administrador: los bloques de los grupos
+   * no cancelados del aula en el periodo, ordenados por día y hora. Sin `periodoId`, el vigente; si
+   * no hay vigente, `404`. Con un id `null` o un periodo `undefined` (todavía sin decidir), no pide
+   * nada; con `null`, pide el vigente.
+   */
+  ocupacionResource(id: () => number | null, periodoId: () => number | null | undefined) {
+    return httpResource<BloqueHorarioResponse[]>(() => {
+      const value = id();
+      const periodo = periodoId();
+      return value === null || periodo === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/ocupacion`, params: toParams({ periodoId: periodo }) };
     });
   }
 

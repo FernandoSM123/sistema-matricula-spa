@@ -5,19 +5,14 @@
 <!-- Los filtros y la tabla (o el mensaje sin grupos), en una card como los listados (§6.2). -->
 <div class="card">
   <div class="filters">
-    <mat-form-field class="filter">
-      <mat-label>Periodo</mat-label>
-      <mat-select [value]="periodoValue()" (selectionChange)="applyPeriodo($event.value)">
-        @if (periodos.hasValue()) {
-          @for (periodo of periodos.value().items; track periodo.id) {
-            <mat-option [value]="periodo.id"
-              >{{ periodo.nombre }}{{ periodo.id === vigenteId() ? ' (vigente)' : '' }}</mat-option
-            >
-          }
-        }
-        <mat-option [value]="todos">Todos los periodos</mat-option>
-      </mat-select>
-    </mat-form-field>
+    <sm-periodo-select
+      class="filter"
+      allowAll
+      [periodos]="periodos.hasValue() ? periodos.value().items : []"
+      [vigenteId]="vigenteId() ?? null"
+      [value]="periodoValue()"
+      (valueChange)="applyPeriodo($event)"
+    />
     @if (isAdmin()) {
       <mat-form-field class="filter">
         <mat-label>Estado</mat-label>

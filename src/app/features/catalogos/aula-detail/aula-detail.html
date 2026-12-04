@@ -48,6 +48,13 @@
             </div>
           </dl>
         </section>
+
+        @if (isAdmin()) {
+          <section #ocupacion id="ocupacion" class="box" tabindex="-1" aria-labelledby="ocupacion-heading">
+            <h2 id="ocupacion-heading">Ocupación</h2>
+            <sm-aula-ocupacion [aulaId]="a.id" [periodoId]="periodoId()" />
+          </section>
+        }
       </ng-template>
     </sm-content-state>
   }

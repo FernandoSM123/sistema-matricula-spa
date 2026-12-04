@@ -37,7 +37,7 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import type { PeriodoListState } from '../periodo-list/periodo-list';
 import { toId } from '../../route-id';
-import { uppercase } from '../uppercase';
+import { uppercase } from '../../uppercase';
 import { periodoDateError, periodoDates, periodoDatesMatcher } from './periodo-dates';
 
 /** Los valores del formulario: las fechas son el `Date` del selector (medianoche local), o `null`. */

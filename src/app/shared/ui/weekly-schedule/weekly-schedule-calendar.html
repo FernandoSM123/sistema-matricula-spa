@@ -1,0 +1,13 @@
+@if (stylesReady()) {
+  <full-calendar [options]="options()">
+    <ng-template #eventContent let-arg>
+      <span class="sm-schedule-event-hours">{{ hours(arg.event) }}</span>
+      <span class="sm-schedule-event-title">{{ arg.event.title }}</span>
+      @if (blockOf(arg.event).detail; as detail) {
+        <span class="sm-schedule-event-detail">{{ detail }}</span>
+      }
+    </ng-template>
+  </full-calendar>
+} @else {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el horario" />
+}

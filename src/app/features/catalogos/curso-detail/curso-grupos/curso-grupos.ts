@@ -9,6 +9,7 @@ import { SmLabelPipe } from '../../../../shared/formatting/label-pipe';
 import { SmSchedulePipe } from '../../../../shared/formatting/schedule-pipe';
 import { ContentState, ContentTemplate } from '../../../../shared/ui/content-state/content-state';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../../shared/ui/paginated-list/paginated-list';
+import { PeriodoSelect } from '../../../../shared/ui/periodo-select/periodo-select';
 import { StatusBadge } from '../../../../shared/ui/status-badge/status-badge';
 import {
   ESTADOS_GRUPO,
@@ -39,6 +40,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
     MatOption,
     MatSelect,
     PaginatedList,
+    PeriodoSelect,
     SmLabelPipe,
     SmSchedulePipe,
     StatusBadge,
@@ -60,7 +62,6 @@ export class CursoGrupos {
   readonly pageSize = input<string>();
 
   protected readonly estados = ESTADOS_GRUPO;
-  protected readonly todos = TODOS;
 
   protected readonly selection = computed(() =>
     toGruposSelection(

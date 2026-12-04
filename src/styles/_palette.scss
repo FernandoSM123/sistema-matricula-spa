@@ -51,4 +51,34 @@
 
   // Tipografía: la del sistema, sin descargar fuentes
   --sm-font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  // FullCalendar (WeeklySchedule, §6.3): su paleta "classic", mapeada a la del SPA. Reemplaza su
+  // palette.css, que no se carga. Los grises de bordes y fondos son los suyos (no son texto).
+  --fc-classic-button: var(--sm-brand);
+  --fc-classic-button-border: var(--sm-brand);
+  --fc-classic-button-strong: var(--sm-brand);
+  --fc-classic-button-strong-border: var(--sm-brand);
+  --fc-classic-button-outline: var(--sm-focus-on-brand);
+  --fc-classic-button-foreground: var(--sm-text-on-brand);
+  --fc-classic-primary: var(--sm-accent);
+  --fc-classic-primary-foreground: var(--sm-text-on-accent);
+  --fc-classic-event: var(--sm-brand);
+  --fc-classic-event-contrast: var(--sm-text-on-brand);
+  --fc-classic-background-event: var(--sm-secondary-soft);
+  --fc-classic-background-event-opacity: 100%;
+  --fc-classic-background-event-foreground-opacity: 100%;
+  --fc-classic-highlight: var(--sm-secondary-soft);
+  --fc-classic-today: transparent; // un horario semanal no resalta el día de hoy
+  --fc-classic-now: var(--sm-error-border);
+  --fc-classic-small-dot-width: 8px;
+  --fc-classic-large-dot-width: 10px;
+  --fc-classic-background: var(--sm-surface);
+  --fc-classic-faint: #0000000a;
+  --fc-classic-muted: #00000014;
+  --fc-classic-strong: #00000024;
+  --fc-classic-foreground: var(--sm-text);
+  --fc-classic-faint-foreground: var(--sm-text-disabled);
+  --fc-classic-muted-foreground: var(--sm-text-secondary);
+  --fc-classic-border: #dde2e9;
+  --fc-classic-strong-border: var(--sm-control-border);
 }

@@ -72,6 +72,8 @@ export class Layout {
   protected readonly fixedSidenav = computed(() => this.variant() === 'rol' && this.isWide());
 
   private readonly sidenav = viewChild(MatSidenav);
+  /** El área que se desplaza: la vista y el pie. */
+  private readonly content = viewChild(MatSidenavContent);
 
   protected toggleSidenav(): void {
     void this.sidenav()?.toggle();
@@ -79,13 +81,23 @@ export class Layout {
 
   constructor() {
     // En modo plegable, el menú se cierra al navegar: al elegir una opción o con Atrás.
-    inject(Router)
-      .events.pipe(
+    // Al cambiar de vista, el contenido vuelve arriba: solo él se desplaza, así que el router no lo
+    // hace por la ventana. Cambiar los filtros o la página (la query) no lo mueve, y un `#fragmento`
+    // lo resuelve la vista con el foco.
+    const router = inject(Router);
+    let path = router.url.split(/[?#]/)[0];
+    router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => {
+      .subscribe((event) => {
         if (!this.fixedSidenav()) void this.sidenav()?.close();
+        const [nextPath] = event.urlAfterRedirects.split(/[?#]/);
+        const hasFragment = event.urlAfterRedirects.includes('#');
+        const content = this.content()?.getElementRef().nativeElement;
+        if (content && nextPath !== path && !hasFragment) content.scrollTop = 0;
+        path = nextPath;
       });
   }
 

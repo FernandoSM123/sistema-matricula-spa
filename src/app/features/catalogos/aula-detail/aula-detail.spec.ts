@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -7,7 +8,8 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { AULA_ACTIVA, AULA_INACTIVA } from '../../../../testing/catalogos';
+import { of } from 'rxjs';
+import { AULA_ACTIVA, AULA_INACTIVA, OCUPACION, PERIODO_VIGENTE, PERIODOS_PAGE } from '../../../../testing/catalogos';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -48,13 +50,16 @@ describe('AulaDetail (V-27, RFF-22)', () => {
         { provide: CLOCK, useValue: () => NOW },
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
+        // Pantalla angosta: la ocupación como lista por día, sin cargar FullCalendar.
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: true, breakpoints: {} }) } },
       ],
     });
     overlay = TestBed.inject(OverlayContainer).getContainerElement();
     signIn('Administrador');
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await flushOcupacion();
     TestBed.inject(OverlayContainer).ngOnDestroy();
     http().verify();
   });
@@ -86,9 +91,25 @@ describe('AulaDetail (V-27, RFF-22)', () => {
     harness.detectChanges();
   }
 
-  async function open(aula: AulaResponse = AULA_ACTIVA) {
+  async function open(aula: AulaResponse = AULA_ACTIVA, ocupacion = OCUPACION) {
     harness = await RouterTestingHarness.create(`/aulas/${aula.id}`);
     http().expectOne(`${API}/aulas/${aula.id}`).flush(aula);
+    await settle();
+    await flushOcupacion(ocupacion);
+  }
+
+  /** Responde lo que pide la sección "Ocupación" del administrador: los periodos, el vigente y los bloques. */
+  async function flushOcupacion(ocupacion = OCUPACION) {
+    http()
+      .match(`${API}/periodos?pageSize=100`)
+      .forEach((r) => r.flush(PERIODOS_PAGE));
+    http()
+      .match(`${API}/periodos/vigente`)
+      .forEach((r) => r.flush(PERIODO_VIGENTE));
+    await settle();
+    http()
+      .match((r) => r.url.endsWith('/ocupacion'))
+      .forEach((r) => r.flush(ocupacion));
     await settle();
   }
 
@@ -142,6 +163,22 @@ describe('AulaDetail (V-27, RFF-22)', () => {
     expect(actions()).toEqual([]);
     expect(page().querySelector('sm-detail-header sm-status-badge')).toBeNull();
     expect(text('h1')).toBe('Aula C-001');
+    expect(page().querySelector('#ocupacion')).toBeNull();
+    http().expectNone((r) => r.url.endsWith('/ocupacion'));
+  });
+
+  it('el administrador: la sección "Ocupación" con los bloques del aula', async () => {
+    await open();
+    expect(text('#ocupacion h2')).toBe('Ocupación');
+    expect(page().querySelectorAll('#ocupacion button.block')).toHaveLength(OCUPACION.length);
+  });
+
+  it('con #ocupacion en la dirección ("Ver la ocupación" desde V-25), la sección recibe el foco', async () => {
+    harness = await RouterTestingHarness.create(`/aulas/${AULA_ACTIVA.id}#ocupacion`);
+    http().expectOne(`${API}/aulas/${AULA_ACTIVA.id}`).flush(AULA_ACTIVA);
+    await settle();
+    await flushOcupacion();
+    expect(document.activeElement?.id).toBe('ocupacion');
   });
 
   it('404: "El aula que busca no existe." con el enlace a Aulas', async () => {
@@ -185,7 +222,7 @@ describe('AulaDetail (V-27, RFF-22)', () => {
       expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
     });
 
-    it('Desactivar con 409 RN-37: solo el mensaje, sin acción adicional (supuesto 8)', async () => {
+    it('Desactivar con 409 RN-37: "Ver la ocupación" cierra la ventana y lleva a la sección (supuesto 8)', async () => {
       await open();
       pageButton('Desactivar').click();
       await settle();
@@ -196,9 +233,12 @@ describe('AulaDetail (V-27, RFF-22)', () => {
       await settle();
 
       expect(dialogText()).toContain('No se puede desactivar el aula porque tiene grupos vigentes.');
-      expect([...dialog()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Cerrar']);
-      dialogButton('Cerrar')!.click();
+      dialogButton('Ver la ocupación')!.click();
       await settle();
+
+      expect(dialog()).toBeNull();
+      expect(TestBed.inject(Router).url).toBe('/aulas/21#ocupacion');
+      expect(document.activeElement?.id).toBe('ocupacion');
       expect(notified).toEqual([]);
     });
 

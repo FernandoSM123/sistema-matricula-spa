@@ -1,0 +1,38 @@
+@if (blocks().length === 0) {
+  <div class="empty">
+    <p class="title">{{ emptyMessage().text }}</p>
+    @if (emptyMessage().detail; as detail) {
+      <p class="hint">{{ detail }}</p>
+    }
+  </div>
+} @else {
+  @if (!narrow()) {
+    @defer {
+      <sm-weekly-schedule-calendar [blocks]="blocks()" (grupoSelect)="grupoSelect.emit($event)" />
+    } @placeholder (minimum 300ms) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando el horario" />
+    }
+  }
+  <!-- La lista: visible en pantallas angostas. Con el calendario, queda solo para los lectores de
+       pantalla, como texto: sin botones, para que el foco no caiga en algo que no se ve. -->
+  <div class="day-list" [class.cdk-visually-hidden]="!narrow()">
+    @for (day of days(); track day.dia) {
+      <section class="day" [attr.aria-labelledby]="'day-' + day.dia">
+        <h3 [id]="'day-' + day.dia">{{ day.label }}</h3>
+        <ul>
+          @for (block of day.blocks; track $index) {
+            <li>
+              @if (narrow()) {
+                <button type="button" class="block" (click)="grupoSelect.emit(block.grupoId)">
+                  <span class="hours">{{ block.hours }}</span> · {{ block.text }}
+                </button>
+              } @else {
+                <span class="hours">{{ block.hours }}</span> · {{ block.text }}
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

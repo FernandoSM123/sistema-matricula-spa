@@ -12,9 +12,10 @@
     [errorStateMatcher]="errorMatcher"
     [matAutocomplete]="auto"
     (input)="onInput(box.value)"
+    (keydown.enter)="onEnter($event)"
     (blur)="blur()"
   />
-  @if (value() !== null && !disabled()) {
+  @if (clearable()) {
     <button matIconButton matSuffix type="button" [attr.aria-label]="clearLabel()" (click)="clear()">
       <mat-icon svgIcon="close" aria-hidden="true" />
     </button>

@@ -22,12 +22,17 @@ export class PeriodosApi {
     return httpResource<Page<PeriodoResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /** `GET /periodos` como `Observable`, para la búsqueda del periodo de `V-29` (`SearchSelect`). */
+  list(filters: PeriodosFilters) {
+    return this.http.get<Page<PeriodoResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /**
    * `GET /periodos/vigente` (RF-38), anónimo. Sin periodo vigente responde `404`, que no es un error
-   * para la vista (RFF-07).
+   * para la vista (RFF-07). Con `enabled` en `false`, no pide nada (la edición de `V-29`).
    */
-  vigenteResource() {
-    return httpResource<PeriodoResponse>(() => `${this.url}/vigente`);
+  vigenteResource(enabled: () => boolean = () => true) {
+    return httpResource<PeriodoResponse>(() => (enabled() ? `${this.url}/vigente` : undefined));
   }
 
   /** `GET /periodos/{id}` (RF-36): `404` si no existe. */

@@ -69,3 +69,8 @@ dd {
   margin: 0;
   font-weight: 600;
 }
+
+// El foco de "Ver la ocupación" (RN-37) solo desplaza a la sección; no la enmarca.
+#ocupacion:focus {
+  outline: none;
+}

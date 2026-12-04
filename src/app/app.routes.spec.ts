@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, Routes, UrlSegment, UrlSegmentGroup, withComponentInputBinding } from '@angular/router';
@@ -24,6 +24,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
         import('./features/oferta/oferta.routes'),
         import('./features/catalogos/catalogos.routes'),
         import('./features/personas/personas.routes'),
+        import('./features/grupos/grupos.routes'),
       ]),
     30_000,
   );
@@ -239,6 +240,50 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     });
     it('/cursos sin sesión lleva al inicio de sesión (authGuard)', async () => {
       expect((await go('/cursos')).url).toBe('/iniciar-sesion?volver=%2Fcursos');
+    });
+  });
+  describe('área grupos', () => {
+    it('/grupos con el administrador muestra V-28, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/grupos?estado=Abierto')).toEqual({ url: '/grupos?estado=Abierto', heading: 'Grupos' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Grupos · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/grupos con %s lleva a /sin-permiso (rolGuard)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/grupos')).url).toBe('/sin-permiso');
+    });
+    it('/grupos/nuevo con el administrador muestra V-29, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/grupos/nuevo')).toEqual({ url: '/grupos/nuevo', heading: 'Registrar grupo' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Registrar grupo · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/grupos/nuevo con %s lleva a /sin-permiso (rolGuard)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/grupos/nuevo')).url).toBe('/sin-permiso');
+    });
+    it('/grupos/:id/editar con el administrador muestra V-29, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/grupos/abc/editar')).url).toBe('/grupos/abc/editar');
+      expect(TestBed.inject(Title).getTitle()).toBe('Editar grupo · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/grupos/:id/editar con %s lleva a /sin-permiso', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/grupos/61/editar')).url).toBe('/sin-permiso');
+    });
+    it.each<Rol>(['Administrador', 'Profesor', 'Estudiante'])(
+      '/grupos/:id con %s muestra V-30, con su título y sin pedir un id inválido',
+      async (rol) => {
+        withSession(ESTUDIANTE_TOKEN, rol);
+        expect((await go('/grupos/abc')).url).toBe('/grupos/abc');
+        expect(TestBed.inject(Title).getTitle()).toBe('Grupo · Sistema de Matrícula');
+        TestBed.inject(HttpTestingController).expectNone(() => true);
+      },
+    );
+    it('/grupos/:id sin sesión lleva al inicio de sesión (authGuard)', async () => {
+      expect((await go('/grupos/61')).url).toBe('/iniciar-sesion?volver=%2Fgrupos%2F61');
+    });
+    it('/grupos sin sesión lleva al inicio de sesión', async () => {
+      expect((await go('/grupos')).url).toBe('/iniciar-sesion?volver=%2Fgrupos');
     });
   });
   describe('área personas', () => {

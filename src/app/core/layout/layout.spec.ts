@@ -143,6 +143,39 @@ describe('Layout (§6.1, RUI-23)', () => {
     expect(identification).toBe('Sistema de Matrícula · Instituto de Cursos Libres · © 2026');
     expect(version).toMatch(/^Versión \d+\.\d+\.\d+/);
   });
+
+  it('el pie va dentro del área que se desplaza, después de la vista: no queda fijo (RUI-23)', async () => {
+    const { root } = await create({ token: ESTUDIANTE_TOKEN });
+    const content = root.querySelector('mat-sidenav-content');
+    expect(content?.querySelector('main + sm-footer')).not.toBeNull();
+    expect(root.querySelector('header')?.closest('mat-sidenav-content')).toBeNull();
+  });
+
+  describe('el desplazamiento del contenido (decisión del usuario, 2026-12-04)', () => {
+    async function scrolledTo(from: string, to: string): Promise<number> {
+      const { fixture, root } = await create({ token: ESTUDIANTE_TOKEN });
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl(from);
+      await fixture.whenStable();
+      const content = root.querySelector<HTMLElement>('mat-sidenav-content')!;
+      content.scrollTop = 400;
+      await router.navigateByUrl(to);
+      await fixture.whenStable();
+      return content.scrollTop;
+    }
+
+    it('al cambiar de vista, vuelve arriba', async () => {
+      expect(await scrolledTo('/grupos', '/grupos/61')).toBe(0);
+    });
+
+    it('al cambiar los filtros o la página, se queda donde estaba', async () => {
+      expect(await scrolledTo('/grupos', '/grupos?page=2')).toBe(400);
+    });
+
+    it('con un #fragmento, lo deja a la vista', async () => {
+      expect(await scrolledTo('/aulas/21', '/aulas/22#ocupacion')).toBe(400);
+    });
+  });
 });
 
 describe('navFor (§2.3)', () => {

@@ -3,6 +3,7 @@ import type { CursoGruposFilters } from '../../../../api/cursos-api';
 import type { EstadoGrupo } from '../../../../api/models';
 import { toListQueryParams, toOption, toPage, toPageSize } from '../../../../shared/ui/paginated-list/list-query';
 import { toId } from '../../../route-id';
+import { TODOS_PERIODOS } from '../../../../shared/ui/periodo-select/periodo-select';
 
 /** Los seis estados de RUI-19, en el orden del ciclo del grupo, para el filtro del administrador. */
 export const ESTADOS_GRUPO: readonly EstadoGrupo[] = [
@@ -14,8 +15,8 @@ export const ESTADOS_GRUPO: readonly EstadoGrupo[] = [
   'Cancelado',
 ];
 
-/** "Todos los periodos" en la URL (`?periodoId=todos`). */
-export const TODOS = 'todos';
+/** "Todos los periodos" en la URL (`?periodoId=todos`), el valor de `PeriodoSelect`. */
+export const TODOS = TODOS_PERIODOS;
 
 /** Los parámetros de la sección "Grupos" tal como llegan de la URL del detalle (§3.4). */
 export interface GruposQuery {

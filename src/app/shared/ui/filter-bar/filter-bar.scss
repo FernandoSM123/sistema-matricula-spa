@@ -6,6 +6,23 @@
   gap: var(--sm-space-2) var(--sm-space-3);
 }
 
+// En grilla (`columns`): cada campo ocupa su celda, y "Limpiar filtros" va solo en la última fila
+// (decisión del usuario, 2026-12-04).
+.bar.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sm-filter-columns), minmax(0, 1fr));
+  align-items: start;
+
+  > * {
+    min-width: 0;
+  }
+
+  .clear {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
 .search {
   display: flex;
   flex: 1 1 20rem;
@@ -54,6 +71,10 @@
   .bar {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .bar.grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .search {

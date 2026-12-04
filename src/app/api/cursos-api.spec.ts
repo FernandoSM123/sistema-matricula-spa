@@ -63,6 +63,15 @@ describe('CursosApi', () => {
     request.flush(CURSOS_PAGE);
   });
 
+  it('list() pide GET /cursos con los filtros y devuelve la página', async () => {
+    const result = firstValueFrom(api.list({ search: ' ing ', incluirInactivos: true, pageSize: 10 }));
+    const request = http.expectOne((r) => r.url === `${API}/cursos`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.toString()).toBe('search=ing&incluirInactivos=true&pageSize=10');
+    request.flush(CURSOS_PAGE);
+    expect(await result).toEqual(CURSOS_PAGE);
+  });
+
   it('getResource() pide GET /cursos/{id} y entrega el curso', async () => {
     const resource = inContext(() => api.getResource(() => 11));
     TestBed.tick();

@@ -1,4 +1,10 @@
-import type { AulaResponse, CursoResponse, GrupoResponse, PeriodoResponse } from '../app/api/models';
+import type {
+  AulaResponse,
+  BloqueHorarioResponse,
+  CursoResponse,
+  GrupoResponse,
+  PeriodoResponse,
+} from '../app/api/models';
 import type { Page } from '../app/api/pagination';
 import { PERIODO_VIGENTE } from './oferta';
 
@@ -138,3 +144,49 @@ export const GRUPO_PLANIFICADO: GrupoResponse = {
 };
 
 export const GRUPOS_CURSO_PAGE: Page<GrupoResponse> = pageOf([GRUPO_ABIERTO, GRUPO_FINALIZADO, GRUPO_PLANIFICADO]);
+
+/** La ocupación de un aula (RF-41): dos grupos, uno con un bloque el domingo. */
+export const OCUPACION: BloqueHorarioResponse[] = [
+  {
+    dia: 'Lunes',
+    horaInicio: '17:30:00',
+    horaFin: '20:30:00',
+    grupoId: 91,
+    nrc: '1005',
+    cursoCodigo: 'PRG-210',
+    cursoNombre: 'Programación en Python',
+    profesorId: 42,
+    profesorNombre: 'Carlos Vargas Solís',
+    aulaCodigo: AULA_ACTIVA.codigo,
+    modalidad: 'Presencial',
+    estado: 'Cerrado',
+  },
+  {
+    dia: 'Martes',
+    horaInicio: '17:00:00',
+    horaFin: '19:00:00',
+    grupoId: 92,
+    nrc: '1004',
+    cursoCodigo: 'EXC-110',
+    cursoNombre: 'Excel para la oficina',
+    profesorId: 42,
+    profesorNombre: 'Carlos Vargas Solís',
+    aulaCodigo: AULA_ACTIVA.codigo,
+    modalidad: 'Presencial',
+    estado: 'Abierto',
+  },
+  {
+    dia: 'Domingo',
+    horaInicio: '08:00:00',
+    horaFin: '10:00:00',
+    grupoId: 92,
+    nrc: '1004',
+    cursoCodigo: 'EXC-110',
+    cursoNombre: 'Excel para la oficina',
+    profesorId: 42,
+    profesorNombre: 'Carlos Vargas Solís',
+    aulaCodigo: AULA_ACTIVA.codigo,
+    modalidad: 'Presencial',
+    estado: 'Abierto',
+  },
+];

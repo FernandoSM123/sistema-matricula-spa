@@ -97,20 +97,21 @@ export class AulaList {
 
   // Las acciones de cada fila, del administrador (RUI-07): las mismas confirmaciones que el detalle.
   protected async deactivate(aula: AulaResponse): Promise<void> {
-    this.after(await this.actions.deactivate(aula));
+    this.after(aula, await this.actions.deactivate(aula));
   }
 
   protected async reactivate(aula: AulaResponse): Promise<void> {
-    this.after(await this.actions.reactivate(aula));
+    this.after(aula, await this.actions.reactivate(aula));
   }
 
   protected async remove(aula: AulaResponse): Promise<void> {
-    this.after(await this.actions.remove(aula));
+    this.after(aula, await this.actions.remove(aula));
   }
 
-  /** Después de una acción: recarga la página. */
-  private after(result: AulaActionResult): void {
-    if (result !== null) this.aulas.reload();
+  /** Después de una acción: recarga la página, o abre el detalle en su ocupación ("Ver la ocupación", RN-37). */
+  private after(aula: AulaResponse, result: AulaActionResult): void {
+    if (result === 'showOcupacion') void this.router.navigate(['/aulas', aula.id], { fragment: 'ocupacion' });
+    else if (result !== null) this.aulas.reload();
   }
 
   private navigate(filters: AulaListFilters): void {

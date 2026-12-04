@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-sesiones.md)). Spec: [SPEC-requerimientos.md](../specs/SPEC-requerimientos.md) · Tareas: [tasks/requerimientos/todo.md](../tasks/requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)). Spec: [SPEC-requerimientos.md](../specs/SPEC-requerimientos.md) · Tareas: [tasks/requerimientos/todo.md](../tasks/requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -402,7 +402,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     | Finalizado, Cancelado | Ninguno: la acción "Editar" no se ofrece |
 
     El cupo no puede bajar de los cupos ocupados; el campo lo indica.
-  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa en su campo.
+  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa arriba del formulario, con el `detail` de la API ("No existe el profesor 12."), también sin perder lo escrito: la API no dice en qué campo está (decisión 2 de `SPEC-grupos`).
   - Al crearlo, abre `V-30` con el aviso de que el grupo nace "Planificado" y necesita al menos un horario para abrirse.
 
 - **RFF-25 Detalle de grupo** (`V-30`, RF-44):
@@ -619,6 +619,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
   - La búsqueda por texto no se ejecuta mientras se escribe. Se aplica al presionar Enter en el campo o el botón "Buscar", que está junto a él. Lo mismo vale para los demás filtros que se escriben, como el id del registro en la auditoría o el código de error.
   - Los filtros que se eligen (listas, casillas y fechas) se aplican al cambiarlos, junto con el texto de búsqueda ya aplicado.
   - Los selectores con búsqueda de los formularios (glosario) no siguen esta regla: sugieren opciones mientras se escribe.
+  - Los filtros que eligen un registro de una lista larga, como el curso y el profesor de `V-28`, son selectores con búsqueda que siguen esta regla: buscan al presionar Enter, sin botón "Buscar", y el filtro se aplica al elegir una de las coincidencias. La "x" lo quita (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)).
   - Cambiar la búsqueda o un filtro vuelve a la página 1.
   - Hay una acción "Limpiar filtros" cuando hay alguno aplicado.
   - La búsqueda, los filtros y la página se reflejan en la dirección de la vista, así que se conservan al volver atrás, al recargar y al compartir el enlace.

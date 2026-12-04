@@ -72,6 +72,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/personas/personas.routes'),
   },
   {
+    // Área grupos: V-28 a V-30, en /grupos.
+    path: 'grupos',
+    loadChildren: () => import('./features/grupos/grupos.routes'),
+  },
+  {
     path: '**',
     title: `Página no encontrada · ${APP_NAME}`,
     loadComponent: () => import('./core/pages/not-found/not-found').then((m) => m.NotFound),

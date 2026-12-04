@@ -225,6 +225,25 @@ describe('AulaList (V-25, RFF-22)', () => {
       await settle();
     });
 
+    it('Desactivar con 409 RN-37: "Ver la ocupación" abre el detalle en su sección (supuesto 8)', async () => {
+      await open();
+      (await rowAction(AULA_ACTIVA.codigo, 'Desactivar')).click();
+      await settle();
+      dialogButton('Desactivar aula')!.click();
+      http()
+        .expectOne(`${API}/aulas/21/desactivar`)
+        .flush(
+          { status: 409, code: 'RN-37', detail: 'No se puede desactivar el aula porque tiene grupos vigentes.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+
+      dialogButton('Ver la ocupación')!.click();
+      await settle();
+      expect(url()).toBe('/aulas/21#ocupacion');
+      expect(notified).toEqual([]);
+    });
+
     it('Reactivar en la fila inactiva', async () => {
       await open();
       (await rowAction(AULA_INACTIVA.codigo, 'Reactivar')).click();

@@ -1,0 +1,18 @@
+<sm-periodo-select
+  class="periodo"
+  [periodos]="periodos.hasValue() ? periodos.value().items : []"
+  [vigenteId]="vigenteId() ?? null"
+  [value]="periodo() ?? null"
+  (valueChange)="applyPeriodo($event)"
+/>
+
+@if (periodo() === null) {
+  <!-- Sin vigente ni periodo elegido: no se consulta (RFF-29). -->
+  <sm-weekly-schedule [blocks]="[]" [emptyMessage]="emptyMessage()" />
+} @else {
+  <sm-content-state [resource]="ocupacion" [isEmpty]="neverEmpty" loadingLabel="Cargando la ocupación">
+    <ng-template [smContent]="ocupacion">
+      <sm-weekly-schedule [blocks]="blocks()" [emptyMessage]="emptyMessage()" (grupoSelect)="openGrupo($event)" />
+    </ng-template>
+  </sm-content-state>
+}

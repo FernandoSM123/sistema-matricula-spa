@@ -33,6 +33,12 @@ export const ICONS = [
   'reactivate',
   'groups',
   'mail',
+  // Los cambios de estado de un grupo (decisión 1 de SPEC-grupos).
+  'lock-open',
+  'lock',
+  'play',
+  'flag',
+  'cancel',
   // Las opciones del menú principal (core/layout/nav-items.ts).
   'enrollment',
   'timetable',

@@ -63,6 +63,15 @@ describe('ProfesoresApi', () => {
     request.flush(PROFESORES_PAGE);
   });
 
+  it('list() pide GET /profesores con los filtros y devuelve la página', async () => {
+    const result = firstValueFrom(api.list({ search: 'vargas', incluirInactivos: true, pageSize: 10 }));
+    const request = http.expectOne((r) => r.url === `${API}/profesores`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.toString()).toBe('search=vargas&incluirInactivos=true&pageSize=10');
+    request.flush(PROFESORES_PAGE);
+    expect(await result).toEqual(PROFESORES_PAGE);
+  });
+
   it('getResource() pide GET /profesores/{id} y entrega el profesor', async () => {
     const resource = inContext(() => api.getResource(() => 31));
     TestBed.tick();

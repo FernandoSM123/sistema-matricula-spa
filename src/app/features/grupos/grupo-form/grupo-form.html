@@ -1,0 +1,166 @@
+<div class="page">
+  <header>
+    <nav class="breadcrumb" aria-label="Migas de pan">
+      <a routerLink="/grupos">Grupos</a>
+      <span aria-current="page">{{ editing() ? 'Editar' : 'Registrar' }}</span>
+    </nav>
+    <h1>
+      @if (!editing()) {
+        Registrar grupo
+      } @else if (grupo.hasValue()) {
+        Editar grupo {{ grupo.value().nrc }}
+      } @else {
+        Editar grupo
+      }
+    </h1>
+  </header>
+
+  @if (!editing()) {
+    <ng-container [ngTemplateOutlet]="formTemplate" />
+  } @else if (grupoId() === null) {
+    <div class="state">
+      <p class="title">El grupo que busca no existe.</p>
+      <a mat-stroked-button routerLink="/grupos">Ir a Grupos</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="grupo" loadingLabel="Cargando el grupo">
+      <div smNotFound class="not-found">
+        <p class="title">El grupo que busca no existe.</p>
+        <a mat-stroked-button routerLink="/grupos">Ir a Grupos</a>
+      </div>
+      <ng-template [smContent]="grupo">
+        @if (editable().editable) {
+          <ng-container [ngTemplateOutlet]="formTemplate" />
+        } @else {
+          <!-- Finalizado o Cancelado, abierto por su dirección (supuesto 3). -->
+          <div class="state">
+            <p class="title">Un grupo Finalizado o Cancelado no se puede editar.</p>
+            <a mat-stroked-button [routerLink]="['/grupos', grupoId()]">Ver el grupo</a>
+          </div>
+        }
+      </ng-template>
+    </sm-content-state>
+  }
+</div>
+
+<ng-template #formTemplate>
+  <div class="content">
+    @if (!editing()) {
+      <sm-banner
+        tone="info"
+        message="El grupo se crea en estado Planificado. Después de crearlo, agregue sus horarios para poder abrirlo."
+      />
+    } @else if (limitedEstado(); as estado) {
+      <sm-banner
+        tone="info"
+        [message]="'El grupo está ' + estado + ': solo se pueden cambiar el profesor, la modalidad, el aula y el cupo.'"
+      />
+    }
+
+    <!-- Los 409 y el 404 de un curso, profesor, periodo o aula, arriba y sin perder lo escrito. -->
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+
+    <form class="box" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors
+        [messages]="formErrors()"
+        [heading]="editing() ? 'No se pudieron guardar los cambios.' : 'No se pudo registrar el grupo.'"
+      />
+      <p class="required-note">Los campos con * son obligatorios.</p>
+
+      <fieldset>
+        <legend>Grupo</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>NRC</mat-label>
+            <input
+              #nrc
+              matInput
+              formControlName="nrc"
+              autocomplete="off"
+              placeholder="1001"
+              required
+              (input)="uppercase(form.controls.nrc, nrc)"
+            />
+            <sm-clear-button matSuffix [control]="form.controls.nrc" label="NRC" />
+            <mat-hint>Único en todo el sistema.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.nrc" field="el NRC" /></mat-error>
+          </mat-form-field>
+
+          <sm-search-select
+            formControlName="periodoId"
+            label="Periodo"
+            field="el periodo"
+            [hint]="editing() ? undefined : 'Empieza en el periodo vigente.'"
+            [search]="searchPeriodos"
+            [initialText]="initialText().periodo"
+          />
+
+          <sm-search-select
+            formControlName="cursoId"
+            label="Curso"
+            field="el curso"
+            hint="Solo cursos activos."
+            [search]="searchCursos"
+            [initialText]="initialText().curso"
+          />
+
+          <sm-search-select
+            formControlName="profesorId"
+            label="Profesor"
+            field="el profesor"
+            hint="Solo profesores activos."
+            [search]="searchProfesores"
+            [initialText]="initialText().profesor"
+          />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Modalidad y cupo</legend>
+        <div class="fields">
+          <mat-form-field>
+            <mat-label>Modalidad</mat-label>
+            <mat-select formControlName="modalidad" placeholder="Elija una modalidad" required>
+              @for (modalidad of modalidades; track modalidad) {
+                <mat-option [value]="modalidad">{{ modalidad | smLabel: 'modalidad' }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Presencial e híbrida usan aula; virtual, no.</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.modalidad" field="la modalidad" /></mat-error>
+          </mat-form-field>
+
+          @if (showAula()) {
+            <sm-search-select
+              formControlName="aulaId"
+              label="Aula"
+              field="el aula"
+              hint="Solo aulas activas."
+              [search]="searchAulas"
+              [initialText]="initialText().aula"
+            />
+          }
+
+          <mat-form-field>
+            <mat-label>Cupo</mat-label>
+            <input matInput type="number" inputmode="numeric" min="1" step="1" formControlName="cupo" required />
+            <mat-hint>{{ capacidad() }}</mat-hint>
+            <mat-error><sm-field-error [control]="form.controls.cupo" field="un cupo mayor que cero" /></mat-error>
+          </mat-form-field>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <a mat-stroked-button [routerLink]="cancelLink()">Cancelar</a>
+        @if (editing()) {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+            Guardar cambios
+          </sm-submit-button>
+        } @else {
+          <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Registrando…">
+            Registrar grupo
+          </sm-submit-button>
+        }
+      </div>
+    </form>
+  </div>
+</ng-template>

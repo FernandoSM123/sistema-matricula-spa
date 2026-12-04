@@ -1,0 +1,7 @@
+// Los estilos de FullCalendar (WeeklySchedule, docs/arquitectura.md §6.3): su esqueleto y su tema
+// "classic". Es una hoja aparte que no se inyecta sola (angular.json, `inject: false`): la agrega
+// WeeklyScheduleCalendar la primera vez que se dibuja, así que solo se descarga con la grilla y no
+// entra en la carga inicial. Sus variables --fc-classic-* están mapeadas a la paleta del SPA en
+// _palette.scss (§6.6); por eso no se usa su palette.css.
+@use 'fullcalendar/skeleton.css';
+@use 'fullcalendar/themes/classic/theme.css';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { Observable, of, throwError } from 'rxjs';
@@ -170,5 +170,118 @@ describe('SearchSelect (RUI-11, excepción)', () => {
     host.form.controls.cursoId.disable();
     fixture.detectChanges();
     expect(input.disabled).toBe(true);
+  });
+
+  it('la "x" aparece también al escribir, y borra lo escrito', async () => {
+    const { fixture, input, control } = create();
+    await type(fixture, input, 'curso');
+
+    const clear = fixture.nativeElement.querySelector('button[aria-label="Quitar curso"]') as HTMLButtonElement;
+    clear.click();
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    expect(control.value).toBeNull();
+  });
+});
+
+/** Un filtro de un listado (decisión 3 de SPEC-grupos): un `FormControl` suelto, sin formulario. */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, SearchSelect],
+  template: `<sm-search-select [formControl]="control" label="Profesor" searchOn="enter" [search]="search" />`,
+})
+class FilterHost {
+  readonly control = new FormControl<number | null>(null);
+  readonly searched: string[] = [];
+  readonly search = (text: string) => {
+    this.searched.push(text);
+    return of(CURSOS.filter((c) => c.text.toLowerCase().includes(text.toLowerCase())));
+  };
+}
+
+describe('SearchSelect con searchOn: "enter" (decisión 3 de SPEC-grupos)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  function create() {
+    TestBed.configureTestingModule({
+      imports: [MatIconTestingModule],
+      providers: [{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
+    });
+    const fixture = TestBed.createComponent(FilterHost);
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    return { fixture, host: fixture.componentInstance, input };
+  }
+
+  async function write(fixture: ComponentFixture<FilterHost>, input: HTMLInputElement, text: string) {
+    input.focus();
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(SEARCH_DELAY_MS * 2);
+    fixture.detectChanges();
+  }
+
+  async function enter(fixture: ComponentFixture<FilterHost>, input: HTMLInputElement) {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+  }
+
+  const options = () => [...document.querySelectorAll<HTMLElement>('mat-option')];
+
+  it('no busca mientras se escribe', async () => {
+    const { fixture, host, input } = create();
+    await write(fixture, input, 'curso 3');
+    expect(host.searched).toEqual([]);
+    expect(options()).toHaveLength(0);
+  });
+
+  it('busca al presionar Enter, sin retardo, y muestra las coincidencias', async () => {
+    const { fixture, host, input } = create();
+    await write(fixture, input, ' curso 3 ');
+    await enter(fixture, input);
+
+    expect(host.searched).toEqual(['curso 3']);
+    expect(options().map((o) => o.querySelector('.option-text')?.textContent)).toEqual(['PRO-102 · Curso 3']);
+  });
+
+  it('elegir una coincidencia guarda su id en el control', async () => {
+    const { fixture, host, input } = create();
+    await write(fixture, input, 'curso 3');
+    await enter(fixture, input);
+
+    options()[0].click();
+    fixture.detectChanges();
+    expect(host.control.value).toBe(3);
+    expect(input.value).toBe('PRO-102 · Curso 3');
+  });
+
+  it('escribir otra vez quita las coincidencias anteriores hasta el próximo Enter', async () => {
+    const { fixture, host, input } = create();
+    await write(fixture, input, 'curso 3');
+    await enter(fixture, input);
+    await write(fixture, input, 'curso 1');
+
+    expect(options()).toHaveLength(0);
+    expect(host.searched).toEqual(['curso 3']);
+  });
+
+  it('la "x" borra el texto y la elección', async () => {
+    const { fixture, host, input } = create();
+    host.control.setValue(3);
+    fixture.detectChanges();
+    await write(fixture, input, 'curso');
+    await enter(fixture, input);
+    options()[0].click();
+    fixture.detectChanges();
+
+    const clear = fixture.nativeElement.querySelector('button[aria-label="Quitar profesor"]') as HTMLButtonElement;
+    clear.click();
+    fixture.detectChanges();
+    expect(host.control.value).toBeNull();
+    expect(input.value).toBe('');
   });
 });

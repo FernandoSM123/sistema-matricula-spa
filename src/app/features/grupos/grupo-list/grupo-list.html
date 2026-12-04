@@ -1,0 +1,148 @@
+<div class="page">
+  <header>
+    <div>
+      <p class="breadcrumb">Académico</p>
+      <h1>Grupos</h1>
+    </div>
+    <div class="actions">
+      <a mat-flat-button routerLink="/grupos/nuevo">Registrar grupo</a>
+    </div>
+  </header>
+
+  @if (noVigente()) {
+    <sm-banner tone="info" message="No hay un periodo vigente. Se muestran los grupos de todos los periodos." />
+  }
+
+  <!-- Los filtros y la tabla, en una card como los formularios (§6.2). -->
+  <div class="card">
+    <sm-filter-bar
+      searchPlaceholder="NRC"
+      [search]="selection().search ?? ''"
+      [filtered]="filtered()"
+      (searchChange)="applySearch($event)"
+      (clear)="clearFilters()"
+    >
+      <sm-periodo-select
+        class="filter"
+        allowAll
+        [periodos]="periodos.hasValue() ? periodos.value().items : []"
+        [vigenteId]="vigenteSelectId()"
+        [value]="periodoValue()"
+        (valueChange)="applyPeriodo($event)"
+      />
+      <sm-search-select
+        class="filter wide"
+        label="Curso"
+        searchOn="enter"
+        placeholder="Código o nombre, y Enter"
+        noResults="No hay cursos que coincidan."
+        [formControl]="curso"
+        [search]="searchCursos"
+        [initialText]="cursoInitialText()"
+      />
+      <sm-search-select
+        class="filter wide"
+        label="Profesor"
+        searchOn="enter"
+        placeholder="Nombre o cédula, y Enter"
+        noResults="No hay profesores que coincidan."
+        [formControl]="profesor"
+        [search]="searchProfesores"
+        [initialText]="profesorInitialText()"
+      />
+      <mat-form-field class="filter">
+        <mat-label>Estado</mat-label>
+        <mat-select [value]="selection().estado ?? null" (selectionChange)="applyEstado($event.value ?? undefined)">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado | smLabel: 'estadoGrupo' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="filter">
+        <mat-label>Modalidad</mat-label>
+        <mat-select
+          [value]="selection().modalidad ?? null"
+          (selectionChange)="applyModalidad($event.value ?? undefined)"
+        >
+          <mat-option [value]="null">Todas</mat-option>
+          @for (modalidad of modalidades; track modalidad) {
+            <mat-option [value]="modalidad">{{ modalidad | smLabel: 'modalidad' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </sm-filter-bar>
+
+    <div class="frame">
+      <sm-content-state
+        [resource]="grupos"
+        [filtered]="filtered()"
+        loadingLabel="Cargando los grupos"
+        (clearFilters)="clearFilters()"
+      >
+        <div smEmpty class="empty">
+          @if (periodoNombre(); as nombre) {
+            <p class="title">No hay grupos en el periodo {{ nombre }}.</p>
+          } @else {
+            <p class="title">No hay grupos registrados.</p>
+          }
+          <a mat-stroked-button routerLink="/grupos/nuevo">Registrar grupo</a>
+        </div>
+        <ng-template [smContent]="grupos" let-page>
+          <sm-paginated-list label="Grupos" [page]="page" (pageChange)="changePage($event)">
+            <ng-template [smColumn]="page" name="nrc" header="NRC" primary let-g>{{ g.nrc }}</ng-template>
+            <ng-template [smColumn]="page" name="curso" header="Curso" let-g>
+              <span class="nowrap">{{ g.cursoCodigo }}</span> · {{ g.cursoNombre }}
+            </ng-template>
+            <ng-template [smColumn]="page" name="profesor" header="Profesor" let-g>{{ g.profesorNombre }}</ng-template>
+            <ng-template [smColumn]="page" name="periodo" header="Periodo" let-g>
+              <span class="nowrap">{{ g.periodoNombre }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="modalidad" header="Modalidad" let-g>{{
+              g.modalidad | smLabel: 'modalidad'
+            }}</ng-template>
+            <ng-template [smColumn]="page" name="aula" header="Aula" let-g>
+              <span class="nowrap">{{ g.aulaCodigo ?? '—' }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="cupos" header="Cupos" let-g>
+              <span class="nowrap">{{ g.cuposOcupados }} de {{ g.cupo }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="estado" header="Estado" let-g>
+              <sm-status-badge kind="estadoGrupo" [value]="g.estado" />
+            </ng-template>
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" let-g>
+              <button
+                mat-icon-button
+                type="button"
+                class="row-menu"
+                matTooltip="Acciones"
+                [attr.aria-label]="'Acciones del grupo ' + g.nrc"
+                [matMenuTriggerFor]="rowMenu"
+                [matMenuTriggerData]="{ $implicit: g }"
+              >
+                <mat-icon svgIcon="more" />
+              </button>
+            </ng-template>
+          </sm-paginated-list>
+        </ng-template>
+      </sm-content-state>
+    </div>
+  </div>
+</div>
+
+<!-- Un solo menú para todas las filas: cada botón le pasa su fila (matMenuTriggerData). Las acciones
+     de estado, "Cancelar grupo" y Eliminar llegan con GrupoActions (T8). -->
+<mat-menu #rowMenu="matMenu" xPosition="after">
+  <ng-template matMenuContent let-g>
+    <a mat-menu-item [routerLink]="['/grupos', g.id]">
+      <mat-icon svgIcon="visibility" />
+      <span>Ver detalle</span>
+    </a>
+    @if (canEdit(g.estado)) {
+      <a mat-menu-item [routerLink]="['/grupos', g.id, 'editar']">
+        <mat-icon svgIcon="edit" />
+        <span>Editar</span>
+      </a>
+    }
+  </ng-template>
+</mat-menu>

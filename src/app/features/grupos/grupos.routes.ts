@@ -1,0 +1,27 @@
+import { Routes } from '@angular/router';
+import { provideMaterialDefaults } from '../../core/config/material-defaults';
+import { rolGuard } from '../../core/guards/rol-guard';
+
+const APP_NAME = 'Sistema de Matrícula';
+
+/**
+ * Área `grupos` (§2.4): `V-28` a `V-30`, en `/grupos`. Se carga en diferido desde `app.routes.ts`.
+ * El listado y el formulario son del administrador; el detalle (`V-30`) lo abren también el
+ * profesor y el estudiante, y la API decide qué grupos ve cada uno (RN-18). Registra las opciones de
+ * Material, como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-grupos).
+ */
+export default [
+  {
+    path: '',
+    providers: [provideMaterialDefaults()],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: `Grupos · ${APP_NAME}`,
+        canActivate: [rolGuard('Administrador')],
+        loadComponent: () => import('./grupo-list/grupo-list').then((m) => m.GrupoList),
+      },
+    ],
+  },
+] satisfies Routes;

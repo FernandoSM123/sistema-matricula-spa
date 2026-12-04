@@ -2,6 +2,21 @@ import type { BloqueHorarioResponse, GrupoDetailResponse, GrupoResponse } from '
 import type { Page } from '../app/api/pagination';
 import { AULA_ACTIVA, CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
 
+// Los datos de otras áreas que usan las pruebas de grupos. Se vuelven a exportar aquí porque la regla
+// de ESLint entre áreas (§2.4) no deja importar `testing/catalogos` ni `testing/personas` desde
+// `features/grupos`.
+export {
+  AULA_ACTIVA,
+  CURSO_ACTIVO,
+  CURSO_INACTIVO,
+  CURSOS_PAGE,
+  pageOf,
+  PERIODO_PASADO,
+  PERIODO_VIGENTE,
+  PERIODOS_PAGE,
+} from './catalogos';
+export { PROFESOR_ACTIVO, PROFESORES_PAGE } from './personas';
+
 /** Abierto, presencial, con matrículas y dos bloques (lunes y miércoles). */
 export const GRUPO_DETAIL_ABIERTO: GrupoDetailResponse = {
   id: 61,

@@ -39,6 +39,14 @@ export class CursosApi {
     return httpResource<Page<CursoResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /**
+   * `GET /cursos` como `Observable`, para las búsquedas de `SearchSelect` (el filtro de curso de
+   * `V-28` y el curso de `V-29`), que buscan con cada texto nuevo.
+   */
+  list(filters: CursosFilters) {
+    return this.http.get<Page<CursoResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /** `GET /cursos/{id}` (RF-31): `404` si no existe. */
   getResource(id: () => number | null) {
     return httpResource<CursoResponse>(() => {

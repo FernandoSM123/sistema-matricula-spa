@@ -24,6 +24,14 @@ export class ProfesoresApi {
     return httpResource<Page<ProfesorResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
+  /**
+   * `GET /profesores` como `Observable`, para las búsquedas de `SearchSelect` (el filtro de profesor
+   * de `V-28` y el profesor de `V-29`), que buscan con cada texto nuevo.
+   */
+  list(filters: ProfesoresFilters) {
+    return this.http.get<Page<ProfesorResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /** `GET /profesores/{id}` (RF-24): `404` si no existe. */
   getResource(id: () => number | null) {
     return httpResource<ProfesorResponse>(() => {

@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `WeeklySchedule` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Área y `V-28` Grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Área y `V-28` Grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-30` datos del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-29` registrar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-29` editar grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -154,6 +154,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: el área en su propio chunk; la carga inicial anotada.
   - A mano, con la API: contra `admin/V-28-grupos.html` en escritorio y a 360 px, con el teclado; el administrador entra a `/` y llega a `V-28`.
 - Files: `src/app/app.routes.ts`, `src/app/features/grupos/grupos.routes.ts` (+ `.spec.ts`), `grupo-params.ts` (+ `.spec.ts`), `grupo-list/*` (nuevo)
+- **Resultado (2026-12-04):**
+  - El área `grupos` en `app.routes.ts` (`path: 'grupos'`) y `grupos.routes.ts` con `/grupos` (`rolGuard('Administrador')`). Las pruebas de la ruta van en `app.routes.spec.ts`, como las de las demás áreas: `V-28` con el administrador, `/sin-permiso` con estudiante y profesor, y el inicio de sesión sin sesión.
+  - `grupo-list/grupo-params.ts`: `ESTADOS_GRUPO`, `MODALIDADES`, `toGrupoSelection`, `toGruposApiFilters` y `toGrupoQueryParams`. `ESTADOS_GRUPO` repite la lista de `curso-grupos-params.ts`, porque las áreas no se importan entre sí.
+  - **Agregado a `api/`:** `CursosApi.list()` y `ProfesoresApi.list()`, `GET` como `Observable` para las búsquedas de `SearchSelect` (los filtros de `V-28` y, en T6, los selectores de `V-29`), con su prueba. `HttpClient` sigue solo en `api/`.
+  - `GrupoList`: el curso y el profesor con un `FormControl` suelto que sigue a la URL; elegir una coincidencia (hasta 10, con los inactivos marcados "Inactivo") navega con el filtro, y la "x" o escribir otra vez lo quita. Con su id en la URL, pide `GET /cursos/{id}` o `GET /profesores/{id}` para el texto (`initialText`); con `404`, navega sin ese filtro con `replaceUrl`. "Limpiar filtros" conserva el periodo, que no cuenta como filtro. El menú lleva "Ver detalle" y Editar (salvo Finalizado y Cancelado); el resto, en T8.
+  - Las pruebas importan los datos de `catalogos` y `personas` desde `src/testing/grupos.ts`, que los vuelve a exportar: la regla de ESLint entre áreas no deja importar `testing/catalogos` desde `features/grupos`.
+  - Pruebas: `grupo-params` (11), `GrupoList` (17), las rutas (4) y los clientes (2).
+  - Build: `V-28` en su chunk diferido (14,9 kB) y las rutas del área en otro (0,7 kB). La carga inicial pasa de 507,24 kB a 507,43 kB (la ruta del área en `app.routes.ts`).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (104 archivos, 1180 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API: el administrador llega a `V-28` desde `/`, los filtros (también curso y profesor con Enter, la "x", el nombre al recargar y el id inexistente), "Ver grupos" de `V-23`, el teclado y la vista contra el wireframe en escritorio y a 360 px.
 
 ### T5. `V-30` datos del grupo
 - Acceptance:

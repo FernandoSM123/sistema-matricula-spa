@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Piezas compartidas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Piezas compartidas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `WeeklySchedule` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Área y `V-28` Grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-30` datos del grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -89,6 +89,17 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `PeriodoSelect` ("(vigente)", "Todos los periodos" solo con `allowAll`, "Elija un periodo", `valueChange`) y de `SearchSelect` con `'enter'` (no busca al escribir, busca con Enter, elegir guarda el id, la "x" limpia). Las pruebas actuales de `SearchSelect` y de `CursoGrupos` siguen en verde sin cambios.
   - A mano, en `/componentes` y en `V-22`: los dos selectores, también con el teclado.
 - Files: `src/app/shared/ui/periodo-select/*` (nuevo), `src/app/shared/ui/search-select/search-select.{ts,html}` (+ `.spec.ts`), `src/app/features/catalogos/curso-detail/curso-grupos/curso-grupos.{ts,html}`, `public/icons/*.svg`, `src/app/core/config/icons.ts`, `src/app/core/pages/component-catalog/examples/*`, `docs/arquitectura.md`, `docs/requerimientos.md`
+- **Resultado (2026-12-04):**
+  - `PeriodoSelect` en `shared/ui/periodo-select/`, con `TODOS_PERIODOS` (`'todos'`, el valor de la URL) y `PeriodoValue`. `allowAll` es un atributo booleano (`<sm-periodo-select allowAll>`).
+  - `CursoGrupos` (`V-22`) usa `PeriodoSelect`; su `TODOS` pasa a ser `TODOS_PERIODOS`. Sus pruebas siguen en verde sin cambios.
+  - `SearchSelect`: la entrada `searchOn` (`'typing'` por defecto, o `'enter'`). Con `'enter'`, Enter busca lo escrito sin retardo y abre el panel; si hay una opción activa en el panel, Enter la elige y no busca; escribir otra vez quita las coincidencias anteriores. La "x" aparece con texto escrito o con una opción elegida, en los dos modos (antes, solo con una opción elegida), y borra los dos.
+  - Los cinco íconos de la decisión 1, de Material Symbols (Outlined, 24 px), descargados del repositorio `google/material-design-icons` y revisados (solo `<svg>` y `<path>`): `lock-open`, `lock`, `play`, `flag` y `cancel`, en `public/icons/` y en `ICONS`.
+  - Catálogo de componentes, sección 2 (filtros): el periodo con "Todos los periodos" y el profesor con `searchOn: 'enter'` en un `FormControl` suelto, como en `V-28`. `PeriodoSelect` sin "Todos" y sin vigente va con la grilla, en la sección 10 (T3).
+  - `docs/arquitectura.md`: §6.2 (fila 5, `searchOn` y la "x"; fila 10, `PeriodoSelect`) y §6.6 (los cinco íconos). `docs/requerimientos.md`: RUI-11.
+  - Pruebas: `SearchSelect` (6 nuevas: la "x" al escribir y 5 del modo `'enter'`) y `PeriodoSelect` (4).
+  - Build: la carga inicial pasa de 500,48 kB a 500,63 kB (+0,15 kB: los nombres de los íconos en `icons.ts`, que está en la carga inicial).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (100 archivos, 1130 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario: en `/componentes`, el periodo y el profesor de la sección 2 (también con el teclado) y la "x" de la sección 5; en `V-22`, el filtro de periodo como antes.
 
 ### T3. `WeeklySchedule`
 - Acceptance:

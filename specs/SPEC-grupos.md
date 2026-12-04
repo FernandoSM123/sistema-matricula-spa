@@ -4,7 +4,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 1/11 tareas |
+| **Aprobada** | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 2/11 tareas |
 
 **Historial:**
 - 2026-12-04: v1 en revisión, en la rama `grupos`. Cuatro preguntas abiertas: las acciones del menú de `V-28` y sus íconos (pregunta 1), los filtros de curso y profesor de `V-28` (pregunta 2), el `404` de un dato referenciado en `V-29` (pregunta 3) y "Cancelar el grupo en su lugar" ante el `409 RN-34` (pregunta 4).
@@ -13,6 +13,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 - 2026-12-04: v1 aprobada por el usuario. Plan y tareas en revisión (11 tareas).
 - 2026-12-04: plan y tareas aprobados (11 tareas).
 - 2026-12-04: T1 completada: `GruposApi` y la ocupación del aula; los filtros en minúscula y los `code` de los rechazos coinciden con la API en marcha.
+- 2026-12-04: T2 completada: `PeriodoSelect` (también en `V-22`), `SearchSelect` con `searchOn: 'enter'` y la "x" al escribir, y los cinco íconos de la decisión 1.
 
 ## Objetivo
 

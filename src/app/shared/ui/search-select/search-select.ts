@@ -19,7 +19,18 @@ import { MatAutocomplete, MatAutocompleteTrigger, MatOption } from '@angular/mat
 import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { catchError, debounceTime, distinctUntilChanged, map, Observable, of, startWith, switchMap } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  Observable,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 import { FieldError } from '../../forms/field-error/field-error';
 
 /** Una opción del selector: el id que se guarda, el texto que se muestra y un dato secundario. */
@@ -35,6 +46,9 @@ export const SEARCH_DELAY_MS = 300;
 /** Opciones que se muestran como máximo (§6.2, fila 5). */
 export const MAX_OPTIONS = 10;
 
+/** Cuándo busca: mientras se escribe (formularios) o al presionar Enter (filtros de un listado). */
+export type SearchOn = 'typing' | 'enter';
+
 type Results =
   | { state: 'idle' }
   | { state: 'searching' }
@@ -46,10 +60,13 @@ type Results =
  * `mat-autocomplete`. Es un control de formulario (`formControlName`) cuyo valor es el `id` de la
  * opción elegida; muestra su `text`.
  *
- * - Sugiere mientras se escribe, con 300 ms de retardo y hasta 10 opciones.
+ * - Sugiere mientras se escribe, con 300 ms de retardo y hasta 10 opciones. Con `searchOn: 'enter'`
+ *   (los filtros de `V-28`, decisión 3 de SPEC-grupos), busca solo al presionar Enter, sin retardo,
+ *   como la búsqueda de `FilterBar` (RUI-11); escribir otra vez quita las coincidencias anteriores.
  * - Escribir después de elegir quita la elección: el valor queda `null` hasta elegir otra opción.
  * - En un formulario de edición, `initialText` es el texto del valor que trae el formulario.
- * - Con una opción elegida, el botón "Quitar" la borra.
+ * - Con texto o una opción elegida, la "x" ("Quitar") borra los dos. Funciona también con un
+ *   `FormControl` suelto, fuera de un formulario.
  */
 @Component({
   selector: 'sm-search-select',
@@ -87,9 +104,11 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
   readonly placeholder = input('');
   /** El mensaje cuando la búsqueda no trae nada: "No hay profesores activos que coincidan." */
   readonly noResults = input('Sin resultados.');
+  readonly searchOn = input<SearchOn>('typing');
 
   private readonly inputElement = viewChild.required<ElementRef<HTMLInputElement>>('box');
   private readonly matInput = viewChild(MatInput);
+  private readonly trigger = viewChild.required(MatAutocompleteTrigger);
 
   protected readonly value = signal<number | null>(null);
   protected readonly disabled = signal(false);
@@ -97,6 +116,8 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
   private readonly chosen = signal<SearchOption | null>(null);
   /** Lo que se está escribiendo; `null` si se muestra la opción elegida. */
   private readonly typed = signal<string | null>(null);
+  /** Con `searchOn: 'enter'`, lo que se buscó con Enter (un objeto nuevo cada vez, para repetir la búsqueda). */
+  private readonly entered = signal<{ text: string } | null>(null);
 
   protected readonly text = computed(() => {
     const typed = this.typed();
@@ -108,10 +129,18 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
   });
 
   protected readonly results = toSignal(
-    toObservable(this.typed).pipe(
-      map((text) => text?.trim() ?? ''),
-      distinctUntilChanged(),
-      debounceTime(SEARCH_DELAY_MS),
+    merge(
+      toObservable(this.typed).pipe(
+        filter(() => this.searchOn() === 'typing'),
+        map((text) => text?.trim() ?? ''),
+        distinctUntilChanged(),
+        debounceTime(SEARCH_DELAY_MS),
+      ),
+      toObservable(this.entered).pipe(
+        filter(() => this.searchOn() === 'enter'),
+        map((entered) => entered?.text.trim() ?? ''),
+      ),
+    ).pipe(
       switchMap((text) =>
         text === ''
           ? of<Results>({ state: 'idle' })
@@ -138,6 +167,9 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
     if (results.state === 'done' && results.options.length === 0) return this.noResults();
     return null;
   });
+
+  /** La "x": con texto escrito o con una opción elegida. */
+  protected readonly clearable = computed(() => !this.disabled() && this.text() !== '');
 
   protected readonly clearLabel = computed(() => `Quitar ${this.label().toLocaleLowerCase('es-CR')}`);
 
@@ -177,6 +209,7 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
   writeValue(value: number | null): void {
     this.value.set(value ?? null);
     this.typed.set(null);
+    this.entered.set(null);
     if (this.chosen()?.id !== value) this.chosen.set(null);
   }
 
@@ -197,7 +230,23 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
 
   protected onInput(text: string): void {
     this.typed.set(text);
+    this.entered.set(null);
     if (this.value() !== null) this.update(null);
+  }
+
+  /**
+   * Enter con `searchOn: 'enter'`: busca lo escrito y abre el panel. Si hay una opción activa en el
+   * panel, Enter la elige (lo hace `mat-autocomplete`) y no busca.
+   */
+  protected onEnter(event: Event): void {
+    if (this.searchOn() !== 'enter') return;
+    const trigger = this.trigger();
+    if (trigger.panelOpen && trigger.activeOption) return;
+    event.preventDefault();
+    const text = this.typed();
+    if (text === null) return;
+    this.entered.set({ text });
+    trigger.openPanel();
   }
 
   protected select(option: SearchOption): void {
@@ -213,6 +262,7 @@ export class SearchSelect implements ControlValueAccessor, AfterContentInit {
   protected clear(): void {
     this.chosen.set(null);
     this.typed.set(null);
+    this.entered.set(null);
     this.update(null);
     this.inputElement().nativeElement.focus();
   }

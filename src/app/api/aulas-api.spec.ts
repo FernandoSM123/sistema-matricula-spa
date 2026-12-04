@@ -4,7 +4,7 @@ import { ApplicationRef, Injector, runInInjectionContext, signal } from '@angula
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { AULA_ACTIVA, AULAS_PAGE } from '../../testing/catalogos';
-import { OCUPACION } from '../../testing/grupos';
+import { OCUPACION } from '../../testing/catalogos';
 import { API_URL } from './api-url';
 import { AulasApi } from './aulas-api';
 import { CreateAulaRequest } from './models';

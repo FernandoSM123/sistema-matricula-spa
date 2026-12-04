@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-29` editar grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Cambios de estado, cancelar y eliminar | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. Horarios del grupo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T10. `V-27` Ocupación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. `V-27` Ocupación | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -314,6 +314,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `pnpm build`: FullCalendar sigue solo en el chunk de `@defer`; la carga inicial anotada.
   - A mano, con la API: contra `compartidas/V-27-aula.html` con el administrador y el profesor (sin la sección), la grilla en Chrome, Edge y Brave (verificación heredada de §1, con datos reales) y la lista a 360 px; un bloque abre su grupo.
 - Files: `src/app/features/catalogos/aula-detail/{aula-detail.{ts,html},aula-ocupacion/*}`, `src/app/features/catalogos/aula-actions.ts`, `aula-list/aula-list.ts`, sus pruebas, `specs/SPEC-catalogos.md`
+- **Resultado (2026-12-04):**
+  - `AulaOcupacion` (`features/catalogos/aula-detail/aula-ocupacion/`): `PeriodoSelect` sin "Todos" que empieza en el vigente, con el periodo en la URL del detalle (`periodoId`, con `#ocupacion`); sin vigente, "Elija un periodo para ver la ocupación." sin consultar; `WeeklySchedule` con NRC, curso y profesor (`toScheduleBlock`), y un bloque abre `/grupos/<grupoId>`. El vacío lo dibuja la grilla, con el nombre del periodo.
+  - `V-27`: la sección "Ocupación" (`#ocupacion`), solo del administrador. Recibe el foco con `#ocupacion` en la dirección, una sola vez.
+  - `AulaActions.deactivate`: con `409 RN-37`, "Ver la ocupación" (`showOcupacion`). En `V-27` cierra la ventana y lleva a la sección; en `V-25` abre `/aulas/<id>#ocupacion`.
+  - `OCUPACION` pasó de `testing/grupos.ts` a `testing/catalogos.ts` (`grupos` lo vuelve a exportar), porque `catalogos` no puede importar los datos de `grupos`.
+  - `specs/SPEC-catalogos.md`: la nota del supuesto 8.
+  - Pruebas: `AulaOcupacion` (7), `AulaDetail` (3 nuevas y `RN-37` reescrita) y `AulaList` (1).
+  - Build: FullCalendar sigue solo en el chunk diferido de `weekly-schedule-calendar` (290,78 kB; ningún archivo inicial lo contiene). La carga inicial sigue en 507,31 kB.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (113 archivos, 1315 pruebas) y `pnpm build` en verde.
+  - Verificación a mano del usuario con la API: la ocupación con el administrador (la grilla en Chrome, Edge y Brave con datos reales, y la lista a 360 px), "Ver la ocupación" desde `V-27` y `V-25`, un bloque que abre su grupo, y el profesor sin la sección.
 
 ### T11. Cierre
 - Acceptance:

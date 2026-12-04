@@ -1,4 +1,4 @@
-import type { BloqueHorarioResponse, GrupoDetailResponse, GrupoResponse } from '../app/api/models';
+import type { GrupoDetailResponse, GrupoResponse } from '../app/api/models';
 import type { Page } from '../app/api/pagination';
 import { AULA_ACTIVA, CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
 
@@ -8,6 +8,7 @@ import { AULA_ACTIVA, CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } fr
 export {
   AULA_ACTIVA,
   AULAS_PAGE,
+  OCUPACION,
   CURSO_ACTIVO,
   CURSO_INACTIVO,
   CURSOS_PAGE,
@@ -121,49 +122,3 @@ export function toGrupoResponse(detail: GrupoDetailResponse): GrupoResponse {
 export const GRUPOS_PAGE: Page<GrupoResponse> = pageOf(
   [GRUPO_DETAIL_ABIERTO, GRUPO_DETAIL_VIRTUAL, GRUPO_DETAIL_NUEVO, GRUPO_DETAIL_CANCELADO].map(toGrupoResponse),
 );
-
-/** La ocupación de un aula (RF-41): dos grupos, uno con un bloque el domingo. */
-export const OCUPACION: BloqueHorarioResponse[] = [
-  {
-    dia: 'Lunes',
-    horaInicio: '17:30:00',
-    horaFin: '20:30:00',
-    grupoId: 91,
-    nrc: '1005',
-    cursoCodigo: 'PRG-210',
-    cursoNombre: 'Programación en Python',
-    profesorId: 42,
-    profesorNombre: 'Carlos Vargas Solís',
-    aulaCodigo: AULA_ACTIVA.codigo,
-    modalidad: 'Presencial',
-    estado: 'Cerrado',
-  },
-  {
-    dia: 'Martes',
-    horaInicio: '17:00:00',
-    horaFin: '19:00:00',
-    grupoId: 92,
-    nrc: '1004',
-    cursoCodigo: 'EXC-110',
-    cursoNombre: 'Excel para la oficina',
-    profesorId: 42,
-    profesorNombre: 'Carlos Vargas Solís',
-    aulaCodigo: AULA_ACTIVA.codigo,
-    modalidad: 'Presencial',
-    estado: 'Abierto',
-  },
-  {
-    dia: 'Domingo',
-    horaInicio: '08:00:00',
-    horaFin: '10:00:00',
-    grupoId: 92,
-    nrc: '1004',
-    cursoCodigo: 'EXC-110',
-    cursoNombre: 'Excel para la oficina',
-    profesorId: 42,
-    profesorNombre: 'Carlos Vargas Solís',
-    aulaCodigo: AULA_ACTIVA.codigo,
-    modalidad: 'Presencial',
-    estado: 'Abierto',
-  },
-];

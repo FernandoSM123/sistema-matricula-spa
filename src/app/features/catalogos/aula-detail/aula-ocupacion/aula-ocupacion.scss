@@ -1,0 +1,8 @@
+:host {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+.periodo {
+  width: min(100%, 16rem);
+}

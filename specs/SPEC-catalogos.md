@@ -223,7 +223,7 @@ protected async remove(curso: CursoResponse): Promise<void> {
 5. **"Incluir inactivos" es del administrador.** La API lo permite a todo rol con lectura (supuesto 3 de su `SPEC-catalogos`), pero RFF-18 dice que estudiante y profesor ven solo los activos. El detalle de un curso inactivo, abierto por su dirección, sí se les muestra (la API lo permite), sin etiqueta de estado.
 6. **Los enlaces a `V-28` y `V-30` se ponen ya** (`/grupos?periodoId=<id>` y `/grupos/:id`): navegar no es depender (§2.3), y RFF-20 y RFF-21 los piden. Hasta que `grupos` construya esas rutas, llevan a `V-10`. Se agrega al mapa la verificación heredada para `grupos`: que los dos enlaces abran su vista con el filtro correcto (decisión 2).
 7. **"Nuevo" en `V-23`** marca el periodo recién registrado, como el wireframe. El id viaja en el estado de la navegación (no en la URL), así que desaparece al recargar o al cambiar de página.
-8. **`409 RN-37` del aula** solo muestra el mensaje: el enlace "Ver la ocupación" lleva a una sección que todavía no existe, y lo agrega `grupos` con ella.
+8. **`409 RN-37` del aula** solo muestra el mensaje: el enlace "Ver la ocupación" lleva a una sección que todavía no existe, y lo agrega `grupos` con ella. **Nota (2026-12-04):** `grupos` (T10) agregó la sección "Ocupación" de `V-27` (`AulaOcupacion`) y la alternativa "Ver la ocupación": en `V-27` cierra la ventana y lleva a la sección; desde `V-25`, abre `/aulas/<id>#ocupacion`, que recibe el foco.
 
 ## Decisiones
 

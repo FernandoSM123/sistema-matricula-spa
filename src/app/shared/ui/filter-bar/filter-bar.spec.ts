@@ -12,6 +12,7 @@ import { FilterBar } from './filter-bar';
       [showInactive]="showInactive()"
       [inactive]="inactive()"
       [filtered]="filtered()"
+      [columns]="columns()"
       (searchChange)="searches.push($event); search.set($event)"
       (inactiveChange)="inactives.push($event)"
       (clear)="clears = clears + 1"
@@ -25,6 +26,7 @@ class Host {
   readonly showInactive = signal(false);
   readonly inactive = signal(false);
   readonly filtered = signal(false);
+  readonly columns = signal(0);
   readonly searches: string[] = [];
   readonly inactives: boolean[] = [];
   clears = 0;
@@ -158,5 +160,17 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
   it('proyecta los filtros de la vista, dentro del formulario de búsqueda', () => {
     const { element } = create();
     expect(element.querySelector('form[role="search"] .projected')?.textContent).toBe('Estado');
+  });
+
+  it('sin columnas, los filtros se acomodan en filas; con `columns`, en una grilla de esas columnas', () => {
+    const { fixture, element, host } = create();
+    const form = element.querySelector<HTMLElement>('form[role="search"]')!;
+    expect(form.classList).not.toContain('grid');
+    expect(form.style.getPropertyValue('--sm-filter-columns')).toBe('');
+
+    host.columns.set(3);
+    fixture.detectChanges();
+    expect(form.classList).toContain('grid');
+    expect(form.style.getPropertyValue('--sm-filter-columns')).toBe('3');
   });
 });

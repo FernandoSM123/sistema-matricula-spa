@@ -13,25 +13,18 @@
     <sm-banner tone="info" message="No hay un periodo vigente. Se muestran los grupos de todos los periodos." />
   }
 
-  <!-- Los filtros y la tabla, en una card como los formularios (§6.2). -->
+  <!-- Los filtros y la tabla, en una card como los formularios (§6.2). Los filtros, en una grilla de
+       3 columnas: Buscar, Curso y Profesor; Estado, Modalidad y Periodo; y "Limpiar filtros". -->
   <div class="card">
     <sm-filter-bar
       searchPlaceholder="NRC"
       [search]="selection().search ?? ''"
       [filtered]="filtered()"
+      columns="3"
       (searchChange)="applySearch($event)"
       (clear)="clearFilters()"
     >
-      <sm-periodo-select
-        class="filter"
-        allowAll
-        [periodos]="periodos.hasValue() ? periodos.value().items : []"
-        [vigenteId]="vigenteSelectId()"
-        [value]="periodoValue()"
-        (valueChange)="applyPeriodo($event)"
-      />
       <sm-search-select
-        class="filter wide"
         label="Curso"
         searchOn="enter"
         placeholder="Código o nombre, y Enter"
@@ -41,7 +34,6 @@
         [initialText]="cursoInitialText()"
       />
       <sm-search-select
-        class="filter wide"
         label="Profesor"
         searchOn="enter"
         placeholder="Nombre o cédula, y Enter"
@@ -50,7 +42,7 @@
         [search]="searchProfesores"
         [initialText]="profesorInitialText()"
       />
-      <mat-form-field class="filter">
+      <mat-form-field>
         <mat-label>Estado</mat-label>
         <mat-select [value]="selection().estado ?? null" (selectionChange)="applyEstado($event.value ?? undefined)">
           <mat-option [value]="null">Todos</mat-option>
@@ -59,7 +51,7 @@
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field class="filter">
+      <mat-form-field>
         <mat-label>Modalidad</mat-label>
         <mat-select
           [value]="selection().modalidad ?? null"
@@ -71,6 +63,13 @@
           }
         </mat-select>
       </mat-form-field>
+      <sm-periodo-select
+        allowAll
+        [periodos]="periodos.hasValue() ? periodos.value().items : []"
+        [vigenteId]="vigenteSelectId()"
+        [value]="periodoValue()"
+        (valueChange)="applyPeriodo($event)"
+      />
     </sm-filter-bar>
 
     <div class="frame">

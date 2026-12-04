@@ -1,4 +1,10 @@
-<form class="bar" role="search" (submit)="applySearch($event)">
+<form
+  class="bar"
+  role="search"
+  [class.grid]="columns() > 0"
+  [style.--sm-filter-columns]="columns() || null"
+  (submit)="applySearch($event)"
+>
   <div class="search">
     <mat-form-field>
       <mat-label>Buscar</mat-label>

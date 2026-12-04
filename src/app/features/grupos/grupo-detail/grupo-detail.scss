@@ -9,12 +9,13 @@ sm-content-state {
   gap: var(--sm-space-4);
 }
 
-// "Datos del grupo" y "Cupos", lado a lado en pantallas anchas, como el wireframe.
+// "Datos del grupo" y "Cupos", lado a lado en pantallas anchas, como el wireframe, y del mismo alto:
+// la más corta se estira hasta la otra (decisión del usuario, 2026-12-04).
 .columns {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: var(--sm-space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .box {

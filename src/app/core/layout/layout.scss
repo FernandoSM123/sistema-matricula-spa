@@ -1,8 +1,15 @@
-// El pie queda al final de la ventana aunque la vista sea corta (wireframes), y no es fijo (RUI-23).
+// La barra y el menú lateral quedan fijos: el layout ocupa la ventana y solo el contenido se desplaza
+// (decisión del usuario, 2026-12-04). `dvh` sigue al alto visible en el celular, con su barra de
+// direcciones.
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+}
+
+header {
+  flex: none;
 }
 
 .toolbar {
@@ -54,8 +61,11 @@
   }
 }
 
+// Ocupa el resto de la ventana; `mat-sidenav-content` se desplaza (`overflow: auto` de Material) y
+// el menú lateral, con su propio desplazamiento si no cabe, queda quieto.
 .body {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   --mat-sidenav-content-background-color: var(--sm-background);
   --mat-sidenav-container-background-color: var(--sm-secondary-soft);
   --mat-sidenav-container-shape: 0;
@@ -119,7 +129,15 @@
   }
 }
 
+// El pie queda al final de la ventana aunque la vista sea corta (wireframes), y al final del
+// contenido cuando es larga: no es fijo (RUI-23).
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
 main {
+  flex: 1 0 auto;
   min-width: 0;
   padding: var(--sm-space-4) var(--sm-space-4) var(--sm-space-5);
 }

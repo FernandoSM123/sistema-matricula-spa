@@ -1,4 +1,12 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+  numberAttribute,
+  output,
+} from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
@@ -14,6 +22,9 @@ import { MatTooltip } from '@angular/material/tooltip';
  * - Los filtros de la vista (listas, fechas) se proyectan y se aplican al cambiarlos.
  * - "Incluir inactivos", si la vista lo pide con `showInactive`; desmarcado por defecto.
  * - "Limpiar filtros", solo con `filtered`. También vacía el campo, aunque lo escrito no se haya aplicado.
+ * - Con `columns`, la búsqueda y los filtros van en una grilla de esa cantidad de columnas, en el
+ *   orden en que se proyectan, y "Limpiar filtros" en una fila propia; sin él, se acomodan en filas
+ *   según su ancho. Por debajo de 600 px, siempre uno debajo del otro.
  *
  * Solo avisa: la vista navega con los nuevos parámetros y vuelve a la página 1 (§3.4).
  */
@@ -32,6 +43,8 @@ export class FilterBar {
   readonly inactive = input(false);
   /** Si hay algún filtro aplicado: muestra "Limpiar filtros". */
   readonly filtered = input(false);
+  /** Columnas de la grilla de filtros; 0, sin grilla. */
+  readonly columns = input(0, { transform: numberAttribute });
 
   readonly searchChange = output<string>();
   readonly inactiveChange = output<boolean>();

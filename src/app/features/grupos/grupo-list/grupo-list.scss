@@ -31,22 +31,6 @@ h1 {
   gap: var(--sm-space-2);
 }
 
-.filter {
-  width: 12rem;
-}
-
-// El curso y el profesor llevan textos más largos.
-.wide {
-  width: 16rem;
-}
-
-@media (max-width: 599.98px) {
-  .filter,
-  .wide {
-    width: auto;
-  }
-}
-
 // Los filtros y la tabla, en una card como el `form` de los formularios: superficie blanca, borde
 // y esquinas de 8 px (docs/arquitectura.md §6.2).
 .card {

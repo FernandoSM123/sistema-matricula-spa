@@ -120,12 +120,13 @@ header {
     height: 20px;
   }
 
-  // Opción activa (§6.6): fondo activo, texto de la marca y la barra del acento.
+  // Opción activa (§6.6): fondo activo, y el texto y la barra de la marca (`--sm-brand-text`, que en
+  // modo oscuro es el morado claro).
   &.active {
     font-weight: 700;
-    color: var(--sm-brand);
+    color: var(--sm-brand-text);
     background: var(--sm-secondary-active);
-    border-left-color: var(--sm-brand);
+    border-left-color: var(--sm-brand-text);
   }
 }
 

@@ -45,7 +45,7 @@ $badge-size: 88px;
   border-radius: 50%;
   box-sizing: border-box;
   background: var(--sm-access-brand);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  box-shadow: 0 4px 12px var(--sm-shadow);
 
   mat-icon {
     width: 36px;

@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 7/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 8/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -16,6 +16,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T5 completada y fase 1 aprobada por el usuario: la sección "Paleta" del catálogo, el enlace a la vista previa y la vista previa con la paleta global (`--sm-access-*`, punto 12). 512,36 kB.
 - 2026-12-05: T6 completada: `AccessCard` y `V-02` en la card con degradado, íconos en los campos y los enlaces en el pie. 512,36 kB.
 - 2026-12-05: T7 completada: `V-03` y `V-04` en la card plana, con los íconos `key` y `lock-reset`. A pedido del usuario, sus campos también llevan ícono (`FieldIcon`, decisión 6 ampliada) y `V-03` es más ancha y compacta. 512,37 kB.
+- 2026-12-05: T8 completada: revisión de acceso, cuenta, oferta, sistema y el layout. Se agrega `--sm-brand-text` para la marca como texto o borde, que en oscuro era ilegible. 512,44 kB.
 
 ## Objetivo
 
@@ -138,6 +139,7 @@ Con esta corrección:
 15. **`V-05` Registro, `V-07` Cambiar contraseña** y todas las demás vistas: el mismo diseño de hoy, con la paleta nueva y el modo oscuro (decisiones 4 y 13).
 
 16. **Revisión de todas las áreas en los dos modos:** acceso, cuenta, oferta, catálogos, personas, grupos y las páginas del sistema. Hay que corregir el texto ilegible, los bloques que quedan blancos en modo oscuro y los colores fijos fuera de la paleta. Al terminar, el botón del modo se muestra en todas las vistas.
+    - **Hallazgo de T8:** la marca no sirve como texto o borde en modo oscuro (1,23:1). Se usa `--sm-brand-text`: la marca en claro y `#c7b5e4` en oscuro, valores que ya estaban en la paleta.
 
 17. **Documentos:**
     - **`docs/requerimientos.md`:**

@@ -20,8 +20,8 @@ Cada tarea termina con:
 | T5. Catálogo y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `AccessCard` y `V-02` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-03` y `V-04` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. Revisión: acceso, cuenta, oferta y sistema | En progreso | ⬜ | ➖ | ⬜ | ⬜ |
-| T9. Revisión: catálogos, personas y grupos | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T8. Revisión: acceso, cuenta, oferta y sistema | Completada | ✅ | ➖ | ✅ | ✅ |
+| T9. Revisión: catálogos, personas y grupos | En progreso | ⬜ | ➖ | ⬜ | ⬜ |
 | T10. Modo en toda la aplicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Documentos | Pendiente | ⬜ | ➖ | ➖ | ⬜ |
 | T12. Cierre | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
@@ -217,7 +217,12 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
 
   Lo que no se vea bien se corrige con las variables o con los `*-overrides` de Material, nunca con selectores internos. Un color nuevo se pregunta antes (supuesto 3).
 - Verify: la revisión con la API, anotada en esta tarea con lo que se corrigió. En cada formulario se provoca el error de un campo.
-- Files: según lo que aparezca. Se anotan aquí al terminar.
+- Files: `src/styles/_palette.scss`, `src/styles/_theme.scss`, `src/app/core/layout/layout.scss`, `src/app/features/oferta/oferta-list/oferta-list.scss`, `src/app/shared/ui/weekly-schedule/weekly-schedule.scss`, `src/app/core/pages/login-preview/login-preview.scss`, `src/app/core/pages/component-catalog/examples/palette-example.ts`
+- **Resultado (2026-12-05):**
+  - **Revisión estática:** no hay colores fijos en `acceso`, `cuenta`, `oferta`, `core` ni `shared`, salvo una sombra de la vista previa, que pasa a `--sm-shadow`. Los tokens de Material que no se sobrescriben siguen el modo con `light-dark()`. El botón de peligro de `ConfirmDialog` queda legible en oscuro (el texto de error claro con la superficie oscura).
+  - **Corregido: la marca como texto o borde.** `--sm-brand` se usaba como color de texto o de borde sobre fondos claros: el texto de la opción activa del menú lateral, su barra, `on-secondary-container` del tema, el borde de la franja de `V-01` y el de los bloques de `WeeklySchedule`. En modo oscuro la marca es casi negra: 1,23:1 en el menú activo y 1,13:1 en los bordes. Se agrega `--sm-brand-text`, sin colores nuevos: en claro es la marca (`#452c6f`, sin cambio visible) y en oscuro el morado claro de la paleta (`#c7b5e4`): 6,50:1 sobre la opción activa y 9,06:1 sobre la superficie. Va también en la sección "Paleta" del catálogo.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (117 archivos, 1354 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,44 kB (+0,07 kB).
+  - Revisión visual con la API: el usuario revisó las vistas y el layout en los dos modos, sin observaciones.
 
 ### T9. Revisión: catálogos, personas y grupos
 - Acceptance: lo mismo que T8, para:

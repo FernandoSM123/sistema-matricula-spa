@@ -13,6 +13,8 @@
   // 30 %, secundario: una escala de morados (el porcentaje es su luminosidad en ella, SPEC-apariencia)
   --sm-brand: #452c6f; // 30 %: blanco 11,40
   --sm-text-on-brand: #ffffff;
+  // La marca como texto o borde sobre los fondos de la página: el menú activo, los bordes de la marca.
+  --sm-brand-text: #452c6f; // la marca: sobre la opción activa 7,21
   --sm-secondary-soft: #e3daf1; // 90 %: texto 11,83 · secundario 5,60
   --sm-secondary-active: #d5c8ea; // 85 %: marca 7,21
 
@@ -109,6 +111,8 @@ html.sm-dark {
 
   // 30 %, secundario
   --sm-brand: #2e1d4a; // 20 %: blanco 15,10
+  // La marca oscura desaparece sobre los fondos oscuros (1,23:1): como texto o borde, el morado claro.
+  --sm-brand-text: #c7b5e4; // 80 %: sobre la opción activa 6,50, sobre la superficie 9,06
   --sm-secondary-soft: #26212f; // texto 12,98
   --sm-secondary-active: #3a3149; // texto 10,15
 

@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Paleta clara y tema | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Paleta oscura | Completada | ✅ | ➖ | ✅ | ✅ |
-| T3. `ThemeService` | En progreso | ⬜ | ⬜ | ➖ | ⬜ |
+| T3. `ThemeService` | Completada | ✅ | ✅ | ➖ | ✅ |
 | T4. `ThemeToggle` e íconos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Catálogo y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `AccessCard` y `V-02` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -104,6 +104,11 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - sin permiso no hay clase, con permiso sí, y al quitarlo se va;
   - con `localStorage` que lanza un error, el modo cambia igual.
 - Files: `src/app/core/theme/theme-service.ts`, `src/app/core/theme/theme-service.spec.ts`
+- **Resultado (2026-12-05):**
+  - `ThemeService` con `mode()`, `toggle()`, `allow()` y `available()`, y la clave `THEME_KEY` (`matricula.theme`). El modo del sistema se lee con `matchMedia` desde `DOCUMENT`; sin `matchMedia` (jsdom), es el claro. `allow()` cuenta los permisos: dos páginas pueden darlo a la vez, y retirar dos veces el mismo no cuenta.
+  - `theme-service.spec.ts` (11 pruebas), escrita primero y en rojo hasta tener el servicio: los dos modos guardados, el valor desconocido, el sistema sin valor guardado (sin guardar nada), lo guardado sobre el sistema, `toggle()`, el límite de la fase 1 (sin permiso, con permiso, al retirarlo y con dos permisos) y `localStorage` bloqueado.
+  - **No previsto:** el comentario del `effect` de `SessionService` decía que era el único de la aplicación; ahora dice para qué es, sin "único".
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (114 archivos, 1331 pruebas) y `pnpm build` en verde. **Carga inicial:** 510,74 kB, sin cambio (nada usa el servicio todavía).
 
 ### T4. `ThemeToggle` e íconos
 - Acceptance:

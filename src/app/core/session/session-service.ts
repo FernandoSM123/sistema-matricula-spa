@@ -73,7 +73,7 @@ export class SessionService {
   readonly ended = this.wasEnded.asReadonly();
 
   constructor() {
-    // §8.1: el único effect de la aplicación, para sincronizar la sesión con sessionStorage.
+    // §8.1: un effect para sincronizar con algo externo a Angular, la sesión con sessionStorage.
     effect(() => write(this.session(), this.tabOpen));
     this.watchTab();
   }

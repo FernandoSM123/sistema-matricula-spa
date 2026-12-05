@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `AccessCard` y `V-02` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-03` y `V-04` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Revisión: acceso, cuenta, oferta y sistema | Completada | ✅ | ➖ | ✅ | ✅ |
-| T9. Revisión: catálogos, personas y grupos | En progreso | ⬜ | ➖ | ⬜ | ⬜ |
+| T9. Revisión: catálogos, personas y grupos | Completada | ✅ | ➖ | ✅ | ✅ |
 | T10. Modo en toda la aplicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Documentos | Pendiente | ⬜ | ➖ | ➖ | ⬜ |
 | T12. Cierre | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
@@ -231,7 +231,13 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - **Grupos:** `V-28` a `V-30`.
   - **Lo que se abre desde ellas:** ventanas de confirmación, menús de acciones, avisos temporales, el selector de fecha y hora, `SearchSelect` y `WeeklySchedule`, en pantalla ancha (FullCalendar) y angosta.
 - Verify: la revisión con la API y los datos de prueba, anotada en esta tarea. La grilla con datos reales en Chrome, Edge y Brave.
-- Files: según lo que aparezca. Se anotan aquí al terminar.
+- Files: ninguno, salvo que la revisión del usuario encuentre algo.
+- **Resultado (2026-12-05):**
+  - **Revisión estática:** `catalogos`, `personas` y `grupos` no tienen colores fijos y usan solo variables de la paleta, todas con versión oscura (T2).
+  - **`WeeklySchedule`:** los eventos y la grilla de FullCalendar tienen su versión oscura (T2). `--fc-classic-button*` sigue en `--sm-brand`, que en oscuro se perdería sobre la superficie, pero `headerToolbar: false` no muestra esos botones.
+  - **Lo que se abre desde ellas** (`ConfirmDialog`, menús, avisos, selector de fecha y hora, `SearchSelect`): tokens de Material sobrescritos hacia la paleta o generados con `light-dark()`. `on-secondary-container` ya usa `--sm-brand-text` (T8).
+  - Sin cambios de código; las pruebas y el build siguen como en T8.
+  - Revisión visual con la API: el usuario revisó las tres áreas, lo que se abre desde ellas y el horario en los dos modos, sin observaciones.
 
 ### T10. Modo en toda la aplicación
 - Acceptance:

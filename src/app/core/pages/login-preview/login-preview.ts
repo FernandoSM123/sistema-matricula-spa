@@ -10,7 +10,7 @@ import { FieldError } from '../../../shared/forms/field-error/field-error';
 import { LIMITS } from '../../../shared/forms/limits';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
-import { ThemePreviewService } from '../../layout/theme-toggle/theme-preview-service';
+import { ThemeService } from '../../theme/theme-service';
 
 /**
  * Las paletas que se están evaluando: un solo tono, con los colores de una escala de morados (el
@@ -105,20 +105,20 @@ export class LoginPreview {
 
   constructor() {
     const root = inject(DOCUMENT).documentElement;
-    // El modo lo elige el botón de la barra (core/layout/theme-toggle); aparece mientras esta
-    // página está abierta. El modo oscuro está fuera del alcance de la aplicación (§1.3).
-    const theme = inject(ThemePreviewService);
-    theme.setAvailable(true);
+    // El modo lo elige el botón de la barra (core/layout/theme-toggle), que aparece mientras esta
+    // página da permiso (límite de la fase 1 de SPEC-apariencia). La paleta propia se va en T5.
+    const theme = inject(ThemeService);
+    const release = theme.allow();
     effect(() => {
-      const palette = theme.dark() ? DARK_PALETTE : LIGHT_PALETTE;
+      const palette = theme.mode() === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
       for (const [name, value] of Object.entries(palette)) {
         root.style.setProperty(name, value);
       }
       // Barras de desplazamiento y controles nativos del navegador, del mismo modo.
-      root.style.colorScheme = theme.dark() ? 'dark' : 'light';
+      root.style.colorScheme = theme.mode();
     });
     inject(DestroyRef).onDestroy(() => {
-      theme.setAvailable(false);
+      release();
       for (const name of Object.keys(LIGHT_PALETTE)) {
         root.style.removeProperty(name);
       }

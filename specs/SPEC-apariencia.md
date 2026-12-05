@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 3/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 4/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -12,6 +12,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: plan y tareas aprobados (12 tareas). T1 completada: la paleta clara morada en toda la aplicación, el tema de Material regenerado desde `#6841A6` con `theme-type: color-scheme` y los enlaces en el acento (509,64 kB).
 - 2026-12-05: T2 completada: la paleta oscura en `html.sm-dark`, con los estados, las sombras y FullCalendar; sus bloques van en `#6841A6` (punto 4). 510,74 kB.
 - 2026-12-05: T3 completada: `ThemeService`, con el modo guardado o el del sistema, `localStorage` dentro de un `try` y el límite de la fase 1 (`allow()`).
+- 2026-12-05: T4 completada: `ThemeToggle` con `ThemeService` en la barra, diferido y con un marcador; sin `ThemePreviewService`. Los íconos oficiales de Material Symbols resultaron idénticos a los del prototipo. 512,05 kB.
 
 ## Objetivo
 

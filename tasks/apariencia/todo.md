@@ -16,8 +16,8 @@ Cada tarea termina con:
 | T1. Paleta clara y tema | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Paleta oscura | Completada | ✅ | ➖ | ✅ | ✅ |
 | T3. `ThemeService` | Completada | ✅ | ✅ | ➖ | ✅ |
-| T4. `ThemeToggle` e íconos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
-| T5. Catálogo y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `ThemeToggle` e íconos | Completada | ✅ | ✅ | ✅ | ✅ |
+| T5. Catálogo y vista previa | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `AccessCard` y `V-02` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-03` y `V-04` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Revisión: acceso, cuenta, oferta y sistema | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -121,6 +121,15 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - En la vista previa, el botón alterna el modo, y al salir de ella desaparece de la barra y la aplicación vuelve al modo claro.
   - En las herramientas de red: `MatTooltip` no entra en la carga inicial.
 - Files: `public/icons/light-mode.svg`, `public/icons/dark-mode.svg`, `src/app/core/layout/theme-toggle/theme-toggle.ts` (+ `.spec.ts`), `src/app/core/layout/layout.html`, `src/app/core/layout/layout.ts`, `src/app/core/pages/login-preview/login-preview.ts`
+- **Resultado (2026-12-05):**
+  - **Íconos:** los SVG oficiales de `light_mode` y `dark_mode` (Outlined, 24 px), bajados del repositorio público de Material Symbols de Google, son idénticos byte a byte a los del prototipo. `public/icons/` no cambia.
+  - `ThemeToggle` usa `ThemeService`. El texto del tooltip va en `theme-toggle-label.ts`.
+  - **El layout** muestra el botón con `@defer (on idle)`: al final con el visitante, y antes de la cuenta con rol y antes de "Cerrar sesión" con el cambio pendiente (la spec solo fijaba el caso con rol). Se arma una sola vez, en un `ng-template`. El marcador es el mismo botón sin el tooltip, y también cambia el modo.
+  - Se quita `ThemePreviewService`. La vista previa da el permiso con `allow()` y aplica su paleta según `ThemeService.mode()`. Al salir de ella el modo queda guardado, pero la clase se va: el resto de la aplicación sigue en modo claro.
+  - **No previsto:** con `themeToggleLabel` exportada desde `theme-toggle.ts`, el layout la importaba de forma directa y el archivo entero, con `MatTooltip`, entraba en la carga inicial: 579,48 kB, por encima del presupuesto de 550 kB. Va en su propio archivo (§8.3) y la carga vuelve a 512,05 kB.
+  - Pruebas: `theme-toggle.spec.ts` (3: el sol y la luna con su tooltip, su nombre y `aria-pressed`, y el clic) y 5 casos nuevos en `layout.spec.ts`: sin permiso no aparece; su lugar con el visitante, con rol y con el cambio pendiente; se va al retirar el permiso; y el marcador.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (115 archivos, 1339 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,05 kB, +1,31 kB (`ThemeService`, el marcador y `NgTemplateOutlet`).
+  - Revisión manual: el usuario revisó en la vista previa el botón, su tooltip, el cambio de modo, el modo recordado al recargar y que el botón desaparece al salir, sin observaciones.
 
 ### T5. Catálogo y vista previa
 - Acceptance:

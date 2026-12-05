@@ -14,6 +14,15 @@ body {
   color: var(--sm-text);
 }
 
+// Enlaces en el acento (§6.6), también los visitados: sin el azul y el morado del navegador.
+a {
+  color: var(--sm-accent);
+
+  &:hover {
+    color: var(--sm-accent-hover);
+  }
+}
+
 // El foco siempre es visible: 2 px del acento (§6.5).
 :focus-visible {
   outline: 2px solid var(--sm-accent);

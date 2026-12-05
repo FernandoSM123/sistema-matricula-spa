@@ -3,24 +3,24 @@
 
 :root {
   // 60 %, neutro
-  --sm-background: #f5f7fa;
+  --sm-background: #f1edf8; // 95 % de la escala: texto 13,84 · secundario 6,55 · borde de control 3,23 · error 5,70
   --sm-surface: #ffffff;
   --sm-text: #1a2230;
   --sm-text-secondary: #4a5565;
   --sm-control-border: #7a8597;
   --sm-text-disabled: #8b95a5;
 
-  // 30 %, secundario
-  --sm-brand: #1e3a5f;
+  // 30 %, secundario: una escala de morados (el porcentaje es su luminosidad en ella, SPEC-apariencia)
+  --sm-brand: #452c6f; // 30 %: blanco 11,40
   --sm-text-on-brand: #ffffff;
-  --sm-secondary-soft: #e3eaf3;
-  --sm-secondary-active: #c9d7e8;
+  --sm-secondary-soft: #e3daf1; // 90 %: texto 11,83 · secundario 5,60
+  --sm-secondary-active: #d5c8ea; // 85 %: marca 7,21
 
   // 10 %, acento
-  --sm-accent: #0f766e;
+  --sm-accent: #6841a6; // 45 %: blanco 7,25 · sobre el fondo 6,29
   --sm-text-on-accent: #ffffff;
-  --sm-accent-hover: #115e59;
-  --sm-focus-on-brand: #7dd3c8;
+  --sm-accent-hover: #5d3a93; // 40 %: blanco 8,43
+  --sm-focus-on-brand: #c7b5e4; // 80 %: sobre la marca 6,05
 
   // Estados (RUI-20): siempre con texto
   --sm-success-text: #166534;

@@ -1,5 +1,6 @@
-// Tema de Angular Material (docs/arquitectura.md §6.6). Solo tema claro: el modo oscuro
-// está fuera del alcance (§1.3 de los requerimientos).
+// Tema de Angular Material (docs/arquitectura.md §6.6). Con `theme-type: color-scheme`, los tokens
+// que la paleta propia no cubre se generan con `light-dark()`, y siguen al `color-scheme` de `html`
+// (SPEC-apariencia). El modo oscuro llega con la clase `sm-dark` (T2).
 @use '@angular/material' as mat;
 @use 'theme-colors' as colors;
 
@@ -8,13 +9,13 @@ $font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 html {
   color-scheme: light;
 
-  // Paleta generada con `ng generate @angular/material:theme-color` desde el acento #0F766E.
+  // Paleta generada con `ng generate @angular/material:theme-color` desde el acento #6841A6.
   @include mat.theme(
     (
       color: (
         primary: colors.$primary-palette,
         tertiary: colors.$tertiary-palette,
-        theme-type: light,
+        theme-type: color-scheme,
       ),
       typography: (
         plain-family: $font,

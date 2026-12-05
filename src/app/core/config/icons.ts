@@ -53,6 +53,9 @@ export const ICONS = [
   'bug',
   'login',
   'person-add',
+  // El modo claro u oscuro de la vista previa del login (core/layout/theme-toggle).
+  'light-mode',
+  'dark-mode',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

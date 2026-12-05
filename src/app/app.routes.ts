@@ -47,6 +47,13 @@ export const routes: Routes = [
     loadChildren: () => import('./core/pages/component-catalog/component-catalog.routes'),
   },
   {
+    // Vista previa del rediseño del login, con la paleta morada (decisión del usuario, 2026-12-04).
+    // Como el catálogo: sin sesión y sin enlaces desde la aplicación.
+    path: 'vista-previa/login',
+    title: `Vista previa del inicio de sesión · ${APP_NAME}`,
+    loadChildren: () => import('./core/pages/login-preview/login-preview.routes'),
+  },
+  {
     // Área acceso: V-02 a V-05.
     matcher: firstSegmentIn(AREA_SEGMENTS.acceso),
     loadChildren: () => import('./features/acceso/acceso.routes'),

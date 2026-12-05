@@ -46,6 +46,13 @@
         <button mat-stroked-button type="button" class="logout" (click)="logout()">Cerrar sesión</button>
       }
     }
+
+    <!-- El modo claro u oscuro, solo en la vista previa del login. Diferido por MatTooltip (§8.3). -->
+    @if (themePreview.available()) {
+      @defer {
+        <sm-theme-toggle />
+      }
+    }
   </mat-toolbar>
 </header>
 

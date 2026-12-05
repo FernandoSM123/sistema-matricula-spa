@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -19,6 +20,7 @@ import { Banner } from '../../../shared/ui/banner/banner';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { AccessCard } from '../access-card/access-card';
 import { navigateAfterLogin } from '../after-login-navigation';
 
 /** Lo que `V-05` deja en el estado de la navegación después del registro (supuesto 3 de SPEC-acceso). */
@@ -29,12 +31,14 @@ export interface LoginState {
 /**
  * `V-02` Inicio de sesión (RFF-01). Con éxito guarda la sesión y abre el cambio obligatorio, la
  * vista pedida (`volver`, si el rol puede usarla) o la página de inicio del rol. Los errores van
- * arriba del formulario, no en un campo: el `401` no dice si el correo existe (wireframe).
+ * arriba del formulario, no en un campo: el `401` no dice si el correo existe (wireframe). Va en la
+ * card de acceso con degradado y un ícono al inicio de cada campo (SPEC-apariencia, punto 12).
  */
 @Component({
   selector: 'sm-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AccessCard,
     ActionError,
     Banner,
     ClearButton,
@@ -42,6 +46,7 @@ export interface LoginState {
     FormErrors,
     MatError,
     MatFormField,
+    MatIcon,
     MatInput,
     MatLabel,
     MatSuffix,

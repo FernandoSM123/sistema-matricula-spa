@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
@@ -15,6 +15,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
   selector: 'sm-submit-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, MatProgressSpinner],
+  host: { '[class.full-width]': 'fullWidth()' },
   template: `
     <button mat-flat-button type="submit" [disabled]="disabled()">
       @if (submitting()) {
@@ -26,6 +27,15 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
     </button>
   `,
   styles: `
+    // A todo el ancho de su contenedor, con el alto normal (densidad -1, §6.1): la card de acceso.
+    :host(.full-width) {
+      display: block;
+    }
+
+    :host(.full-width) button {
+      width: 100%;
+    }
+
     .spinner {
       display: inline-block;
       margin-inline-end: var(--sm-space-2);
@@ -40,6 +50,8 @@ export class SubmitButton {
   readonly working = input('Enviando…');
   /** Segundos que faltan de la espera de un `429` (de `retryCountdown`, T6). */
   readonly waitSeconds = input(0);
+  /** Ocupa todo el ancho de su contenedor (las vistas de acceso, SPEC-apariencia). */
+  readonly fullWidth = input(false, { transform: booleanAttribute });
 
   protected readonly disabled = computed(() => this.submitting() || this.waitSeconds() > 0);
 }

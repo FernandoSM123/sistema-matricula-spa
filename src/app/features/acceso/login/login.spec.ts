@@ -184,6 +184,24 @@ describe('Login (V-02, RFF-01)', () => {
     expect(page().textContent).toContain('Al ingresar, volverá a la página donde estaba.');
   });
 
+  it('va en la card de acceso con degradado, íconos decorativos y los enlaces en el pie (SPEC-apariencia, punto 12)', async () => {
+    await open();
+
+    const card = page().querySelector('sm-access-card')!;
+    expect(card.classList).toContain('gradient');
+    expect(card.querySelector('h1')?.textContent?.trim()).toBe('Iniciar sesión');
+    const addons = [...page().querySelectorAll('.addon')];
+    expect(addons.map((a) => a.querySelector('mat-icon')?.getAttribute('data-mat-icon-name'))).toEqual([
+      'mail',
+      'lock',
+    ]);
+    expect(addons.every((a) => a.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect([...card.querySelectorAll('.card-footer a')].map((a) => a.getAttribute('href'))).toEqual([
+      '/registro',
+      '/olvido-contrasena',
+    ]);
+  });
+
   it('sin el aviso, no lo muestra', async () => {
     await open();
     expect(page().textContent).not.toContain('Su sesión terminó');

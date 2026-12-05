@@ -18,8 +18,8 @@ Cada tarea termina con:
 | T3. `ThemeService` | Completada | ✅ | ✅ | ➖ | ✅ |
 | T4. `ThemeToggle` e íconos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Catálogo y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `AccessCard` y `V-02` | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
-| T7. `V-03` y `V-04` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `AccessCard` y `V-02` | Completada | ✅ | ✅ | ✅ | ✅ |
+| T7. `V-03` y `V-04` | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Revisión: acceso, cuenta, oferta y sistema | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T9. Revisión: catálogos, personas y grupos | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T10. Modo en toda la aplicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -175,6 +175,14 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
     - la sesión terminada (`?sesion=terminada`);
     - el error de un campo, sin que el otro campo cambie de alto.
 - Files: `src/app/features/acceso/access-card/` (`.ts`, `.html`, `.scss`, `.spec.ts`), `src/app/features/acceso/login/` (`.html`, `.scss`, `.ts`, `.spec.ts`), `src/app/shared/ui/submit-button/submit-button.ts`
+- **Resultado (2026-12-05):**
+  - **`AccessCard`:** entradas `icon`, `heading`, `subtitle` y `gradient` (con `booleanAttribute`, para escribirla como atributo). El título es el `h1` y da nombre a la card (`aria-labelledby`). Sin degradado, el encabezado y el pie van en `--sm-access-brand` liso. Los enlaces del pie toman el blanco cambiando `--sm-accent` dentro del pie, porque los estilos de la card no alcanzan a lo proyectado; el foco global, que usa el acento, también queda blanco (11,40:1). En celular el pie apila los enlaces.
+  - **`SubmitButton`:** la entrada `fullWidth` (`booleanAttribute`) pone una clase en el anfitrión; sin `::ng-deep`.
+  - **`V-02`:** la card con degradado y el candado, los íconos `mail` y `lock` al inicio de los campos y el pie con los dos enlaces. Se conservan el aviso, `ActionError`, `FormErrors`, la espera del `429`, el correo de `V-05` y la vuelta. El texto del registro pasa de "Regístrese como estudiante" (wireframe) a "¿No tiene cuenta? Regístrese", como en la vista previa y en este criterio.
+  - El parámetro del aviso es `?aviso=sesion-terminada` (no `?sesion=terminada`, como decía el criterio).
+  - Pruebas: `access-card.spec.ts` (5), 2 de `fullWidth` en `submit-button.spec.ts` y 1 en `login.spec.ts` (la card, los íconos y los enlaces del pie). Los casos existentes de `login.spec.ts` pasan sin cambios.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (116 archivos, 1350 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,36 kB, sin cambio (`V-02` se carga en diferido).
+  - Revisión manual con la API: el usuario revisó el login en los dos modos, sin observaciones.
 
 ### T7. `V-03` y `V-04`
 - Acceptance:

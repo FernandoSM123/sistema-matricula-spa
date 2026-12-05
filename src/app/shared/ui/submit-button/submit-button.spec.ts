@@ -54,4 +54,22 @@ describe('SubmitButton (RUI-08)', () => {
     expect(button().disabled).toBe(true);
     expect(button().textContent?.trim()).toBe('Registrar estudiante');
   });
+
+  it('con fullWidth, ocupa todo el ancho (SPEC-apariencia)', () => {
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [SubmitButton],
+      template: `<sm-submit-button fullWidth>Iniciar sesión</sm-submit-button>`,
+    })
+    class FullWidthHost {}
+
+    const fixture = TestBed.createComponent(FullWidthHost);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('sm-submit-button').classList).toContain('full-width');
+  });
+
+  it('sin fullWidth, el ancho de su texto', () => {
+    const { fixture } = create();
+    expect(fixture.nativeElement.querySelector('sm-submit-button').classList).not.toContain('full-width');
+  });
 });

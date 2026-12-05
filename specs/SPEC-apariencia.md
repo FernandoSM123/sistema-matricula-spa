@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 5/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 6/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -14,6 +14,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T3 completada: `ThemeService`, con el modo guardado o el del sistema, `localStorage` dentro de un `try` y el límite de la fase 1 (`allow()`).
 - 2026-12-05: T4 completada: `ThemeToggle` con `ThemeService` en la barra, diferido y con un marcador; sin `ThemePreviewService`. Los íconos oficiales de Material Symbols resultaron idénticos a los del prototipo. 512,05 kB.
 - 2026-12-05: T5 completada y fase 1 aprobada por el usuario: la sección "Paleta" del catálogo, el enlace a la vista previa y la vista previa con la paleta global (`--sm-access-*`, punto 12). 512,36 kB.
+- 2026-12-05: T6 completada: `AccessCard` y `V-02` en la card con degradado, íconos en los campos y los enlaces en el pie. 512,36 kB.
 
 ## Objetivo
 

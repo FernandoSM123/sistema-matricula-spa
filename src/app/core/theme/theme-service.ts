@@ -1,4 +1,4 @@
-import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -14,24 +14,20 @@ const DARK_CLASS = 'sm-dark';
  * guarda la elección del usuario con `toggle()`. Si el navegador bloquea `localStorage`, el modo
  * funciona igual sin recordarse.
  *
- * **Límite de la fase 1** (decisión 16, lo quita T10): la clase `sm-dark` se aplica solo mientras
- * alguna página da permiso con `allow()`, como el catálogo de componentes y la vista previa del
- * login. En las demás vistas, que todavía no se revisaron en modo oscuro, se ve el modo claro.
+ * Antes de Angular, el script en línea de `src/index.html` pone la misma clase con las mismas reglas,
+ * para que al cargar en modo oscuro no se vea un destello del claro (decisión 15).
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly modeState = signal<ThemeMode>(read() ?? this.systemMode());
-  private readonly permits = signal(0);
 
   readonly mode = this.modeState.asReadonly();
-  /** Alguna página permite el modo oscuro (límite de la fase 1). */
-  readonly available = computed(() => this.permits() > 0);
 
   constructor() {
     // §8.1: un effect para sincronizar con algo externo a Angular, la clase de <html>.
     effect(() => {
-      this.document.documentElement.classList.toggle(DARK_CLASS, this.available() && this.mode() === 'dark');
+      this.document.documentElement.classList.toggle(DARK_CLASS, this.mode() === 'dark');
     });
   }
 
@@ -39,17 +35,6 @@ export class ThemeService {
     const next: ThemeMode = this.mode() === 'dark' ? 'light' : 'dark';
     this.modeState.set(next);
     write(next);
-  }
-
-  /** Permite el modo oscuro mientras la página está abierta. Devuelve la función que lo retira. */
-  allow(): () => void {
-    this.permits.update((count) => count + 1);
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      this.permits.update((count) => count - 1);
-    };
   }
 
   private systemMode(): ThemeMode {

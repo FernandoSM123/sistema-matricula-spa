@@ -22,8 +22,8 @@ Cada tarea termina con:
 | T7. `V-03` y `V-04` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Revisión: acceso, cuenta, oferta y sistema | Completada | ✅ | ➖ | ✅ | ✅ |
 | T9. Revisión: catálogos, personas y grupos | Completada | ✅ | ➖ | ✅ | ✅ |
-| T10. Modo en toda la aplicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
-| T11. Documentos | Pendiente | ⬜ | ➖ | ➖ | ⬜ |
+| T10. Modo en toda la aplicación | Completada | ✅ | ✅ | ✅ | ✅ |
+| T11. Documentos | En progreso | ⬜ | ➖ | ➖ | ⬜ |
 | T12. Cierre | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -253,6 +253,16 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
     - cerrar sesión e iniciar otra conserva el modo;
     - borrar `matricula.theme` con el sistema operativo en modo oscuro: la aplicación abre oscura.
 - Files: `src/app/core/theme/theme-service.ts` (+ `.spec.ts`), `src/app/core/layout/layout.html`, `layout.ts`, `layout.spec.ts`, `src/index.html`, las dos páginas que daban el permiso
+- **Resultado (2026-12-05):**
+  - **`ThemeService`:** sin `allow()` ni `available()`; la clase `sm-dark` sigue al modo desde el arranque. Se borra `allowThemeModes()`; el catálogo, su formulario de ejemplo y la vista previa dejan de llamarla (eran tres páginas, no dos).
+  - **El layout** muestra el botón siempre, en los tres layouts.
+  - **`src/index.html`:** el script en línea en el `<head>`, con su comentario. Si el modo guardado es `light`, no mira el sistema; si `localStorage` falla, no hace nada. `ThemeService` quita la clase si el modo resulta claro.
+  - **Pruebas:**
+    - `theme-service.spec.ts`: sin los 3 casos del límite y con 5 de la clase: según el modo guardado (2 casos), según el sistema, con `toggle()` y quitándola si el script la puso de más.
+    - `layout.spec.ts`: el botón en los tres layouts sin permiso, y el marcador que también cambia el modo. `create()` gana la opción `defer` para dejar los bloques diferidos en su marcador.
+    - La prueba de RFF-02 ("solo Cerrar sesión") ahora espera también el botón del modo.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (117 archivos, 1355 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,18 kB (−0,26 kB, sin el límite). El script está en el `index.html` del build.
+  - Revisión manual: el usuario comprobó la recarga sin destello, la pestaña nueva, el cambio de sesión y el modo del sistema sin valor guardado, sin observaciones.
 
 ### T11. Documentos
 - Acceptance:

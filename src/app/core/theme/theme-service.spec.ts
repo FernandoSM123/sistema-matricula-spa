@@ -68,46 +68,36 @@ describe('ThemeService (RUI-24, SPEC-apariencia)', () => {
     expect(localStorage.getItem(THEME_KEY)).toBe('light');
   });
 
-  describe('límite de la fase 1 (decisión 16)', () => {
-    it('sin permiso no pone la clase, aunque el modo sea oscuro', () => {
-      localStorage.setItem(THEME_KEY, 'dark');
-      const service = create();
-      expect(service.available()).toBe(false);
-      expect(isDark()).toBe(false);
+  describe('la clase sm-dark de <html>', () => {
+    it.each([
+      ['dark', true],
+      ['light', false],
+    ] as const)('desde el arranque sigue al modo guardado (%s)', (mode, dark) => {
+      localStorage.setItem(THEME_KEY, mode);
+      create();
+      expect(isDark()).toBe(dark);
     });
 
-    it('con permiso la clase sigue al modo, y al quitarlo se va', () => {
-      localStorage.setItem(THEME_KEY, 'dark');
-      const service = create();
-      const release = service.allow();
-      TestBed.tick();
-      expect(service.available()).toBe(true);
+    it('sin modo guardado, sigue al sistema', () => {
+      systemDark = true;
+      create();
       expect(isDark()).toBe(true);
+    });
 
+    it('cambia con toggle()', () => {
+      const service = create();
+      service.toggle();
+      TestBed.tick();
+      expect(isDark()).toBe(true);
       service.toggle();
       TestBed.tick();
       expect(isDark()).toBe(false);
-      service.toggle();
-      TestBed.tick();
-      expect(isDark()).toBe(true);
-
-      release();
-      TestBed.tick();
-      expect(service.available()).toBe(false);
-      expect(isDark()).toBe(false);
     });
 
-    it('con dos permisos, la clase se va solo al quitar los dos; quitar uno dos veces no cuenta', () => {
-      localStorage.setItem(THEME_KEY, 'dark');
-      const service = create();
-      const first = service.allow();
-      const second = service.allow();
-      first();
-      first();
-      TestBed.tick();
-      expect(isDark()).toBe(true);
-      second();
-      TestBed.tick();
+    it('la quita si el script de index.html la puso y el modo resulta claro', () => {
+      document.documentElement.classList.add('sm-dark');
+      localStorage.setItem(THEME_KEY, 'light');
+      create();
       expect(isDark()).toBe(false);
     });
   });

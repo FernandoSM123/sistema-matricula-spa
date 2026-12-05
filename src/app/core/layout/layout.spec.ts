@@ -17,7 +17,16 @@ import { navFor } from './nav-items';
 const API = 'http://api.prueba/api/v1';
 
 describe('Layout (§6.1, RUI-23)', () => {
-  async function create(options: { wide?: boolean; token?: TokenResponse; rol?: Rol; nombre?: string | null } = {}) {
+  async function create(
+    options: {
+      wide?: boolean;
+      token?: TokenResponse;
+      rol?: Rol;
+      nombre?: string | null;
+      /** El estado en que se dejan los bloques diferidos: por omisión, cargados. */
+      defer?: DeferBlockState;
+    } = {},
+  ) {
     sessionStorage.clear();
     if (options.token) {
       const { token, rol = token.rol, nombre = null } = options;
@@ -38,7 +47,8 @@ describe('Layout (§6.1, RUI-23)', () => {
     });
     const fixture = TestBed.createComponent(Layout);
     fixture.detectChanges();
-    for (const block of await fixture.getDeferBlocks()) await block.render(DeferBlockState.Complete);
+    const deferState = options.defer ?? DeferBlockState.Complete;
+    for (const block of await fixture.getDeferBlocks()) await block.render(deferState);
     const root = fixture.nativeElement as HTMLElement;
     const texts = (selector: string) => Array.from(root.querySelectorAll(selector), (e) => e.textContent?.trim() ?? '');
     return { fixture, root, texts };
@@ -126,11 +136,17 @@ describe('Layout (§6.1, RUI-23)', () => {
   });
 
   it('con un cambio pendiente, solo "Cerrar sesión": sin menú ni enlace de inicio (RFF-02)', async () => {
-    const { root, texts } = await create({ token: PASSWORD_CHANGE_TOKEN });
+    const { root } = await create({ token: PASSWORD_CHANGE_TOKEN });
     expect(root.querySelector('mat-sidenav')?.classList).toContain('hidden');
     expect(root.querySelector('sm-user-menu')).toBeNull();
     expect(root.querySelector('a.app-name')).toBeNull();
-    expect(texts('.toolbar button')).toEqual(['Cerrar sesión']);
+    // Y el botón del modo, que está en los tres layouts (SPEC-apariencia).
+    expect(
+      Array.from(
+        root.querySelectorAll('.toolbar button'),
+        (b) => b.getAttribute('aria-label') ?? b.textContent?.trim(),
+      ),
+    ).toEqual(['Cambiar a modo oscuro', 'Cerrar sesión']);
   });
 
   it('el nombre del sistema lleva a la página de inicio del rol', async () => {
@@ -178,8 +194,11 @@ describe('Layout (§6.1, RUI-23)', () => {
     });
   });
 
-  describe('el botón del modo (RUI-24, fase 1 de SPEC-apariencia)', () => {
-    afterEach(() => document.documentElement.classList.remove('sm-dark'));
+  describe('el botón del modo (RUI-24, SPEC-apariencia)', () => {
+    afterEach(() => {
+      document.documentElement.classList.remove('sm-dark');
+      localStorage.clear();
+    });
 
     /** Los botones de la barra, en orden, por su nombre accesible o su texto. */
     const toolbarButtons = (root: HTMLElement) =>
@@ -188,22 +207,8 @@ describe('Layout (§6.1, RUI-23)', () => {
         (e) => e.getAttribute('aria-label') ?? e.textContent?.trim(),
       );
 
-    async function allowed(options: Parameters<typeof create>[0] = {}) {
-      const result = await create(options);
-      const release = TestBed.inject(ThemeService).allow();
-      result.fixture.detectChanges();
-      for (const block of await result.fixture.getDeferBlocks()) await block.render(DeferBlockState.Complete);
-      return { ...result, release };
-    }
-
-    it('sin permiso no aparece', async () => {
-      const { root } = await create({ token: ESTUDIANTE_TOKEN });
-      expect(root.querySelector('sm-theme-toggle')).toBeNull();
-      expect(toolbarButtons(root)).not.toContain('Cambiar a modo oscuro');
-    });
-
     it('con el visitante, va después de los enlaces', async () => {
-      const { root } = await allowed();
+      const { root } = await create();
       expect(toolbarButtons(root)).toEqual([
         'Oferta académica',
         'Iniciar sesión',
@@ -212,28 +217,29 @@ describe('Layout (§6.1, RUI-23)', () => {
       ]);
     });
 
-    it('con rol, va antes del menú de la cuenta, y se va al retirar el permiso', async () => {
-      const { fixture, root, release } = await allowed({ token: ESTUDIANTE_TOKEN });
+    it('con rol, va antes del menú de la cuenta', async () => {
+      const { root } = await create({ token: ESTUDIANTE_TOKEN });
       const buttons = Array.from(root.querySelectorAll('.toolbar button'));
       expect(buttons.at(-2)?.getAttribute('aria-label')).toBe('Cambiar a modo oscuro');
       expect(buttons.at(-1)?.classList).toContain('account');
-
-      release();
-      fixture.detectChanges();
-      expect(root.querySelector('sm-theme-toggle')).toBeNull();
     });
 
     it('con el cambio pendiente, va antes de "Cerrar sesión"', async () => {
-      const { root } = await allowed({ token: PASSWORD_CHANGE_TOKEN });
+      const { root } = await create({ token: PASSWORD_CHANGE_TOKEN });
       expect(toolbarButtons(root)).toEqual(['Cambiar a modo oscuro', 'Cerrar sesión']);
     });
 
-    it('mientras carga, el marcador es el mismo botón sin el tooltip', async () => {
-      const { fixture, root } = await create();
-      TestBed.inject(ThemeService).allow();
-      fixture.detectChanges();
+    it('mientras carga, el marcador es el mismo botón sin el tooltip, y cambia el modo', async () => {
+      const { fixture, root } = await create({ defer: DeferBlockState.Placeholder });
       expect(root.querySelector('sm-theme-toggle')).toBeNull();
-      expect(toolbarButtons(root)).toContain('Cambiar a modo oscuro');
+      const button = root.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Cambiar a modo oscuro"]')!;
+
+      button.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(TestBed.inject(ThemeService).mode()).toBe('dark');
+      expect(document.documentElement.classList).toContain('sm-dark');
+      expect(toolbarButtons(root)).toContain('Cambiar a modo claro');
     });
   });
 });

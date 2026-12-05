@@ -9,7 +9,6 @@ import { FieldError } from '../../../shared/forms/field-error/field-error';
 import { LIMITS } from '../../../shared/forms/limits';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
-import { allowThemeModes } from '../../theme/allow-theme-modes';
 
 /**
  * Vista previa del rediseño de `V-02` (decisión del usuario, 2026-12-04): una card centrada sobre el
@@ -45,12 +44,6 @@ export class LoginPreview {
 
   /** Se muestra al enviar un formulario válido: la vista previa no inicia sesión. */
   protected readonly submitted = signal(false);
-
-  constructor() {
-    // El botón del modo aparece en la barra mientras esta página está abierta (fase 1 de
-    // SPEC-apariencia). Los colores son los de la paleta global, en los dos modos.
-    allowThemeModes();
-  }
 
   protected submit(): void {
     this.form.markAllAsTouched();

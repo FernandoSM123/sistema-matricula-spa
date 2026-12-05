@@ -54,23 +54,21 @@
   <!--
     El botón del modo (RUI-24): al final con el visitante y antes de la cuenta con rol o con el cambio
     pendiente. Diferido por MatTooltip (§8.3); el marcador es el mismo botón sin el tooltip, para que la
-    barra no se mueva. En la fase 1 de SPEC-apariencia, solo donde ThemeService lo permite (T10 lo quita).
+    barra no se mueva (SPEC-apariencia).
   -->
   <ng-template #themeToggle>
-    @if (theme.available()) {
-      @defer (on idle) {
-        <sm-theme-toggle />
-      } @placeholder {
-        <button
-          mat-icon-button
-          type="button"
-          [attr.aria-label]="themeLabel()"
-          [attr.aria-pressed]="theme.mode() === 'dark'"
-          (click)="theme.toggle()"
-        >
-          <mat-icon [svgIcon]="theme.mode() === 'dark' ? 'dark-mode' : 'light-mode'" aria-hidden="true" />
-        </button>
-      }
+    @defer (on idle) {
+      <sm-theme-toggle />
+    } @placeholder {
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="themeLabel()"
+        [attr.aria-pressed]="theme.mode() === 'dark'"
+        (click)="theme.toggle()"
+      >
+        <mat-icon [svgIcon]="theme.mode() === 'dark' ? 'dark-mode' : 'light-mode'" aria-hidden="true" />
+      </button>
     }
   </ng-template>
 </header>

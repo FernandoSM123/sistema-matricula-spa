@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { allowThemeModes } from '../../theme/allow-theme-modes';
 import { CATALOG_SECTIONS } from './catalog-sections';
 import { ActionErrorExample } from './examples/action-error-example';
 import { BadgesExample } from './examples/badges-example';
@@ -48,12 +47,6 @@ import { SearchSelectExample } from './examples/search-select-example';
 export class ComponentCatalog {
   private readonly document = inject(DOCUMENT);
   protected readonly sections = CATALOG_SECTIONS;
-
-  constructor() {
-    // El botón del modo aparece en la barra mientras el catálogo está abierto (fase 1 de
-    // SPEC-apariencia, decisión 16).
-    allowThemeModes();
-  }
 
   /**
    * El índice salta a la sección sin pasar por el router: un `href="#…"` navegaría a la raíz por

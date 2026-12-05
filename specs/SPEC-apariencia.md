@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 9/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 10/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -18,6 +18,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T7 completada: `V-03` y `V-04` en la card plana, con los íconos `key` y `lock-reset`. A pedido del usuario, sus campos también llevan ícono (`FieldIcon`, decisión 6 ampliada) y `V-03` es más ancha y compacta. 512,37 kB.
 - 2026-12-05: T8 completada: revisión de acceso, cuenta, oferta, sistema y el layout. Se agrega `--sm-brand-text` para la marca como texto o borde, que en oscuro era ilegible. 512,44 kB.
 - 2026-12-05: T9 completada: revisión de catálogos, personas y grupos en los dos modos, sin cambios de código.
+- 2026-12-05: T10 completada: el modo en toda la aplicación, sin el límite de la fase 1, con el botón en los tres layouts y el script de `index.html`. 512,18 kB.
 
 ## Objetivo
 

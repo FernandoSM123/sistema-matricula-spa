@@ -45,6 +45,14 @@
   // Sombras propias (las de Material las ajusta su tema)
   --sm-shadow: rgb(0 0 0 / 0.08);
 
+  // La card de las vistas de acceso (SPEC-apariencia, punto 12): un paso más clara que la barra, con
+  // el encabezado y el pie en degradado. El encabezado no lleva texto; el pie, enlaces en blanco.
+  --sm-access-title: #452c6f; // 30 %: sobre la superficie 11,40
+  --sm-access-brand: #513381; // 35 %: blanco 9,81
+  --sm-access-header-from: #9d7ecf; // 65 %, sin texto encima
+  --sm-access-footer-from: #764abc; // 51 %: blanco 6,04
+  --sm-access-footer-to: #452c6f; // 30 %: blanco 11,40
+
   // Espaciado
   --sm-space-1: 4px;
   --sm-space-2: 8px;
@@ -131,6 +139,12 @@ html.sm-dark {
   --sm-muted-border: #8a8396; // 4,69, discontinuo (RUI-12)
 
   --sm-shadow: rgb(0 0 0 / 0.5);
+
+  --sm-access-title: #c7b5e4; // 80 %: sobre la superficie 9,06
+  --sm-access-brand: #452c6f; // 30 %: blanco 11,40
+  --sm-access-header-from: #6841a6; // 45 %, sin texto encima
+  --sm-access-footer-from: #452c6f; // 30 %: blanco 11,40
+  --sm-access-footer-to: #231637; // 15 %: blanco 16,92
 
   // FullCalendar: los bloques en el 45 % de la escala (blanco 7,25; 2,35 contra la superficie, en
   // lugar del 1,50 de la marca oscura), y sus grises fijos en blanco translúcido.

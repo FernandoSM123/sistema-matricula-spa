@@ -40,4 +40,6 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
     rules: 'Patrón de los detalles',
     pending: 'componentes T9',
   },
+  // No está en los wireframes: va al final para no cambiar la numeración de las demás.
+  { id: 'c-paleta', title: 'Paleta', rules: '§6.6 · RUI-20 · RUI-24', pending: 'apariencia T5' },
 ];

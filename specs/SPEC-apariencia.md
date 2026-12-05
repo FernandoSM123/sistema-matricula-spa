@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 4/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 5/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -13,6 +13,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T2 completada: la paleta oscura en `html.sm-dark`, con los estados, las sombras y FullCalendar; sus bloques van en `#6841A6` (punto 4). 510,74 kB.
 - 2026-12-05: T3 completada: `ThemeService`, con el modo guardado o el del sistema, `localStorage` dentro de un `try` y el límite de la fase 1 (`allow()`).
 - 2026-12-05: T4 completada: `ThemeToggle` con `ThemeService` en la barra, diferido y con un marcador; sin `ThemePreviewService`. Los íconos oficiales de Material Symbols resultaron idénticos a los del prototipo. 512,05 kB.
+- 2026-12-05: T5 completada y fase 1 aprobada por el usuario: la sección "Paleta" del catálogo, el enlace a la vista previa y la vista previa con la paleta global (`--sm-access-*`, punto 12). 512,36 kB.
 
 ## Objetivo
 
@@ -124,6 +125,7 @@ Con esta corrección:
       - La vuelta a la vista pedida.
       - Los textos de RFF-01.
 
+    - **Los colores de la card** van en la paleta global, en los dos modos (T5): `--sm-access-title`, `--sm-access-brand` (35 % en modo claro, 30 % en oscuro), `--sm-access-header-from` y los dos extremos del pie, `--sm-access-footer-from` y `--sm-access-footer-to`. Son los valores del prototipo, con su contraste en `_palette.scss`.
 13. **`V-03` Cambio obligatorio y `V-04` Olvido de contraseña** (decisión 13): la misma card, con el encabezado y el pie de la marca en color plano. Sin íconos en los campos. Su contenido, sus avisos y su comportamiento no cambian.
     - **Encabezado:** un ícono acorde a cada vista.
     - **Pie de `V-03`:** la nota de que solo puede cerrar sesión desde el encabezado.

@@ -1,7 +1,8 @@
 // Vista previa del login: una card centrada sobre el fondo de siempre, con el encabezado y el pie
 // de la marca y el ícono sobre el borde entre el encabezado y el cuerpo.
 
-// Los colores de la card salen de las variables `--preview-*` del modo activo (login-preview.ts).
+// Los colores de la card son los de la paleta global (`--sm-access-*`, en los dos modos), un paso
+// más claros que la barra para que no se confundan.
 
 :host {
   display: flex;
@@ -10,15 +11,13 @@
 }
 
 .card {
-  // La card va un paso más clara que la barra, para que no se confundan.
-  --card-brand: var(--preview-card-brand);
   width: 100%;
   max-width: 420px;
   overflow: hidden;
   background: var(--sm-surface);
   border: 1px solid var(--sm-secondary-active);
   border-radius: 16px;
-  box-shadow: 0 8px 24px var(--preview-shadow);
+  box-shadow: 0 8px 24px var(--sm-shadow);
 }
 
 $badge-size: 88px;
@@ -28,7 +27,7 @@ $badge-size: 88px;
   position: relative;
   height: 72px;
   // Sin texto encima: el degradado puede empezar en un tono claro.
-  background: linear-gradient(135deg, var(--preview-header-from), var(--card-brand));
+  background: linear-gradient(135deg, var(--sm-access-header-from), var(--sm-access-brand));
 }
 
 .badge {
@@ -45,7 +44,7 @@ $badge-size: 88px;
   border: 6px solid var(--sm-surface);
   border-radius: 50%;
   box-sizing: border-box;
-  background: var(--card-brand);
+  background: var(--sm-access-brand);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
 
   mat-icon {
@@ -66,7 +65,7 @@ header {
   h1 {
     margin: 0 0 var(--sm-space-1);
     font-size: 1.5rem;
-    color: var(--preview-title);
+    color: var(--sm-access-title);
   }
 }
 
@@ -137,7 +136,7 @@ form {
   gap: var(--sm-space-2) var(--sm-space-3);
   padding: var(--sm-space-3) var(--sm-space-4);
   // Con texto blanco: ningún punto baja de 4,5:1 (6,04:1 en el modo claro).
-  background: linear-gradient(135deg, var(--preview-footer-from), var(--preview-footer-to));
+  background: linear-gradient(135deg, var(--sm-access-footer-from), var(--sm-access-footer-to));
 
   a {
     color: var(--sm-text-on-brand);

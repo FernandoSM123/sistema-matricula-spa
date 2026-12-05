@@ -17,8 +17,8 @@ Cada tarea termina con:
 | T2. Paleta oscura | Completada | ✅ | ➖ | ✅ | ✅ |
 | T3. `ThemeService` | Completada | ✅ | ✅ | ➖ | ✅ |
 | T4. `ThemeToggle` e íconos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Catálogo y vista previa | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
-| T6. `AccessCard` y `V-02` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Catálogo y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
+| T6. `AccessCard` y `V-02` | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-03` y `V-04` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Revisión: acceso, cuenta, oferta y sistema | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T9. Revisión: catálogos, personas y grupos | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -143,6 +143,14 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - Las pruebas de rutas: `/vista-previa/login` abre la vista previa sin sesión.
   - **Revisión del usuario:** `/componentes`, la sección "Paleta" y la vista previa, en los dos modos, en Chrome, Edge y Brave. Con su aprobación termina la fase 1.
 - Files: `src/app/core/pages/component-catalog/` (`catalog-sections.ts`, `component-catalog.html`, `component-catalog.ts`, `examples/palette-example.ts`), `src/app/core/pages/login-preview/login-preview.ts`, `login-preview.scss`, `src/app/app.routes.spec.ts`
+- **Resultado (2026-12-05):**
+  - **Permiso del modo:** una función `allowThemeModes()` (`core/theme/allow-theme-modes.ts`) da el permiso mientras la página está abierta. La llaman el catálogo, su formulario de ejemplo (`/componentes/formulario`, que es otra ruta y no quedaba cubierto) y la vista previa. T10 la quita.
+  - **Catálogo:** la sección 12, "Paleta", al final para no cambiar la numeración de los wireframes, con las variables por grupo y los seis tonos de estado. En el encabezado, el enlace "abrir la vista previa".
+  - **Vista previa:** sin `LIGHT_PALETTE` ni `DARK_PALETTE`. Los colores propios de la card pasan a la paleta global como `--sm-access-*`, en los dos modos, para que `AccessCard` los use en T6 (anotado en el punto 12 de la spec). La sombra usa `--sm-shadow`.
+  - De T2 no quedó nada por corregir.
+  - Pruebas: la de las secciones del catálogo pasa de 11 a 12 (las 11 de los wireframes en su orden y la paleta al final), una nueva del enlace a la vista previa y dos de la ruta `/vista-previa/login` (sin sesión y con sesión).
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (115 archivos, 1342 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,36 kB, +0,31 kB (las variables `--sm-access-*`).
+  - Revisión del usuario (fin de la fase 1): el catálogo, su formulario y la vista previa en los dos modos, y el modo claro al salir, sin observaciones. Aprobada la fase 1.
 
 ### Fase 2: las vistas
 

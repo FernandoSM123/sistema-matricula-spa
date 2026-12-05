@@ -26,6 +26,7 @@ import { NotificationService } from '../../../../shared/ui/notification-service'
 import { PasswordField } from '../../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../../shared/ui/submit-button/submit-button';
 import { HasUnsavedChanges } from '../../../guards/unsaved-changes-guard';
+import { allowThemeModes } from '../../../theme/allow-theme-modes';
 
 /** El 400 que simula el ejemplo: un error con campo y uno sin campo (RUI-02). */
 const SAMPLE_400: ApiError = {
@@ -97,6 +98,8 @@ export class FormExample implements HasUnsavedChanges {
 
   constructor() {
     warnBeforeUnload(() => this.hasUnsavedChanges());
+    // El botón del modo, también aquí (fase 1 de SPEC-apariencia).
+    allowThemeModes();
   }
 
   hasUnsavedChanges(): boolean {

@@ -52,6 +52,28 @@ describe('ForgotPassword (V-04, RFF-05)', () => {
     return request;
   }
 
+  it('va en la card de acceso plana, con el ícono y la vuelta en el pie (SPEC-apariencia, punto 13)', () => {
+    const card = page().querySelector('sm-access-card')!;
+    expect(card.classList).not.toContain('gradient');
+    expect(card.querySelector('h1')?.textContent?.trim()).toBe('¿Olvidó su contraseña?');
+    expect(card.querySelector('.subtitle')?.textContent).toContain('le enviaremos una contraseña temporal');
+    expect(card.querySelector('.badge mat-icon')?.getAttribute('data-mat-icon-name')).toBe('lock-reset');
+    expect(card.querySelector('.card-footer a[href="/iniciar-sesion"]')).not.toBeNull();
+    // El correo con su ícono al inicio (decisión 6, ampliada a V-04 por el usuario).
+    const field = card.querySelector('sm-field-icon')!;
+    expect(field.querySelector('.addon mat-icon')?.getAttribute('data-mat-icon-name')).toBe('mail');
+    expect(field.querySelector('input[formcontrolname="correo"]')).not.toBeNull();
+  });
+
+  it('el resultado va en el cuerpo de la card, sin el subtítulo', async () => {
+    submit('maria@prueba.test');
+    await respond({ mensaje: MENSAJE });
+
+    const card = page().querySelector('sm-access-card')!;
+    expect(card.querySelector('.card-body .result')?.textContent).toContain(MENSAJE);
+    expect(card.querySelector('.subtitle')).toBeNull();
+  });
+
   it('con la respuesta, reemplaza el formulario por el mensaje de la API y lo que agrega el frontend', async () => {
     submit('maria@prueba.test');
     const request = await respond({ mensaje: MENSAJE });

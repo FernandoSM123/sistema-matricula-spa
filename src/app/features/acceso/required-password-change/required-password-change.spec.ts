@@ -80,6 +80,27 @@ describe('RequiredPasswordChange (V-03, RFF-02)', () => {
     return request;
   }
 
+  it('va en la card de acceso plana, con la llave y la nota en el pie (SPEC-apariencia, punto 13)', async () => {
+    await open();
+
+    const card = page().querySelector('sm-access-card')!;
+    expect(card.classList).not.toContain('gradient');
+    expect(card.querySelector('h1')?.textContent?.trim()).toBe('Defina su contraseña');
+    expect(card.querySelector('.badge mat-icon')?.getAttribute('data-mat-icon-name')).toBe('key');
+    expect(card.querySelector('.card-body form')).not.toBeNull();
+    // Los dos campos con el candado al inicio (decisión 6, ampliada a V-03 por el usuario).
+    expect(
+      [...card.querySelectorAll('sm-field-icon')].map((f) => [
+        f.querySelector('.addon mat-icon')?.getAttribute('data-mat-icon-name'),
+        f.querySelector('sm-password-field') !== null,
+      ]),
+    ).toEqual([
+      ['lock', true],
+      ['lock', true],
+    ]);
+    expect(card.querySelector('.card-footer')?.textContent).toContain('Puede cerrar sesión desde el encabezado.');
+  });
+
   it('muestra la política de contraseñas antes de escribir (RN-26)', async () => {
     await open();
     expect(page().textContent).toContain('al menos 8 caracteres, una letra mayúscula y un número');

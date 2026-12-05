@@ -3,16 +3,19 @@
 
 $badge-size: 88px;
 
-// Centrada en el `main` del layout, que da el margen (§5.1).
+// Centrada en el `main` del layout, que da el margen (§5.1). Una vista con más contenido puede
+// compactarla con las variables `--sm-access-card-*` (V-03: el espacio de arriba y abajo, el alto del
+// encabezado y el espacio bajo el título).
 :host {
   display: flex;
   justify-content: center;
-  padding-block: var(--sm-space-4);
+  padding-block: var(--sm-access-card-padding-block, var(--sm-space-4));
 }
 
 .card {
   width: 100%;
-  max-width: 420px;
+  // 420 px; una vista puede ensancharla con la variable (V-03, por sus dos contraseñas).
+  max-width: var(--sm-access-card-width, 420px);
   overflow: hidden;
   background: var(--sm-surface);
   border: 1px solid var(--sm-secondary-active);
@@ -23,7 +26,7 @@ $badge-size: 88px;
 // Sin texto encima: el degradado (solo V-02) puede empezar en un tono claro.
 .card-header {
   position: relative;
-  height: 72px;
+  height: var(--sm-access-card-header-height, 72px);
   background: var(--sm-access-brand);
 }
 
@@ -60,7 +63,7 @@ $badge-size: 88px;
 }
 
 header {
-  margin-bottom: var(--sm-space-4);
+  margin-bottom: var(--sm-access-card-header-gap, var(--sm-space-4));
   text-align: center;
 }
 

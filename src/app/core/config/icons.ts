@@ -53,9 +53,12 @@ export const ICONS = [
   'bug',
   'login',
   'person-add',
-  // El modo claro u oscuro de la vista previa del login (core/layout/theme-toggle).
+  // El modo claro u oscuro (core/layout/theme-toggle, SPEC-apariencia).
   'light-mode',
   'dark-mode',
+  // El círculo de la card de acceso en V-03 y V-04 (SPEC-apariencia, punto 13).
+  'key',
+  'lock-reset',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

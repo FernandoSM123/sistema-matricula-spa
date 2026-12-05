@@ -6,39 +6,3 @@ form {
   gap: var(--sm-space-3);
   align-items: start;
 }
-
-// El ícono decorativo de cada campo, fuera del campo y pegado a su borde izquierdo, como la lupa de
-// FilterBar al otro lado: del alto del campo, con solo las esquinas izquierdas redondeadas y montado
-// sobre las esquinas del campo (sus 4 px), para que se vean como una pieza sin tocar las clases
-// internas de Material (§10). El error del campo queda debajo, sin mover el ícono.
-.with-addon {
-  display: flex;
-  align-items: flex-start;
-
-  mat-form-field,
-  sm-password-field {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.addon {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  flex: none;
-  place-items: center;
-  box-sizing: border-box;
-  width: var(--mat-form-field-container-height, 52px);
-  height: var(--mat-form-field-container-height, 52px);
-  margin-inline-end: -4px;
-  border: 1px solid var(--sm-control-border);
-  border-radius: 4px 0 0 4px;
-  background: var(--sm-secondary-soft);
-  color: var(--sm-text-secondary);
-
-  mat-icon {
-    width: 24px;
-    height: 24px;
-  }
-}

@@ -12,21 +12,18 @@
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <sm-form-errors [messages]="formErrors()" heading="No se pudo iniciar sesión." />
 
-      <!-- Cada campo con un ícono decorativo al inicio, pegado a su borde (decisión 6 de SPEC-apariencia). -->
-      <div class="with-addon">
-        <span class="addon" aria-hidden="true"><mat-icon svgIcon="mail" /></span>
+      <sm-field-icon icon="mail">
         <mat-form-field>
           <mat-label>Correo</mat-label>
           <input matInput type="email" formControlName="correo" autocomplete="username" required />
           <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
           <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
         </mat-form-field>
-      </div>
+      </sm-field-icon>
 
-      <div class="with-addon">
-        <span class="addon" aria-hidden="true"><mat-icon svgIcon="lock" /></span>
+      <sm-field-icon icon="lock">
         <sm-password-field [control]="form.controls.contrasena" label="Contraseña" field="la contraseña" />
-      </div>
+      </sm-field-icon>
 
       <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Ingresando…" fullWidth>
         Iniciar sesión

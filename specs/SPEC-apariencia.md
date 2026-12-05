@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 6/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 7/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -15,6 +15,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T4 completada: `ThemeToggle` con `ThemeService` en la barra, diferido y con un marcador; sin `ThemePreviewService`. Los íconos oficiales de Material Symbols resultaron idénticos a los del prototipo. 512,05 kB.
 - 2026-12-05: T5 completada y fase 1 aprobada por el usuario: la sección "Paleta" del catálogo, el enlace a la vista previa y la vista previa con la paleta global (`--sm-access-*`, punto 12). 512,36 kB.
 - 2026-12-05: T6 completada: `AccessCard` y `V-02` en la card con degradado, íconos en los campos y los enlaces en el pie. 512,36 kB.
+- 2026-12-05: T7 completada: `V-03` y `V-04` en la card plana, con los íconos `key` y `lock-reset`. A pedido del usuario, sus campos también llevan ícono (`FieldIcon`, decisión 6 ampliada) y `V-03` es más ancha y compacta. 512,37 kB.
 
 ## Objetivo
 
@@ -127,7 +128,7 @@ Con esta corrección:
       - Los textos de RFF-01.
 
     - **Los colores de la card** van en la paleta global, en los dos modos (T5): `--sm-access-title`, `--sm-access-brand` (35 % en modo claro, 30 % en oscuro), `--sm-access-header-from` y los dos extremos del pie, `--sm-access-footer-from` y `--sm-access-footer-to`. Son los valores del prototipo, con su contraste en `_palette.scss`.
-13. **`V-03` Cambio obligatorio y `V-04` Olvido de contraseña** (decisión 13): la misma card, con el encabezado y el pie de la marca en color plano. Sin íconos en los campos. Su contenido, sus avisos y su comportamiento no cambian.
+13. **`V-03` Cambio obligatorio y `V-04` Olvido de contraseña** (decisión 13): la misma card, con el encabezado y el pie de la marca en color plano. Sus campos llevan el ícono al inicio, como `V-02` (decisión 6, ampliada el 2026-12-05). La de `V-03` es más ancha, de 560 px, y más compacta (sin el espacio de arriba y abajo, con el encabezado de 48 px y 16 px bajo el título), para que la vista entre sin desplazarse (`--sm-access-card-width`). Su contenido, sus avisos y su comportamiento no cambian.
     - **Encabezado:** un ícono acorde a cada vista.
     - **Pie de `V-03`:** la nota de que solo puede cerrar sesión desde el encabezado.
     - **Pie de `V-04`:** el enlace de vuelta al inicio de sesión.
@@ -166,7 +167,7 @@ Con esta corrección:
 ### Fuera de alcance
 
 - **Un modo "automático" como tercera opción del botón**, que sigue al sistema operativo sin guardar nada. El botón alterna solo entre claro y oscuro.
-- **Degradados fuera de `V-02`** (decisión 5) y **los íconos en los campos de otros formularios** (decisión 6).
+- **Degradados fuera de `V-02`** (decisión 5) y **los íconos en los campos de formularios fuera de `V-02`, `V-03` y `V-04`** (decisión 6).
 - **Rediseñar `V-05` y `V-07`** (decisiones 4 y 13).
 - **Actualizar los wireframes** (decisión 8).
 - **Las vistas de `matricula` y `sistema`:** las construyen esos módulos, ya con la paleta y los dos modos.
@@ -316,7 +317,7 @@ Respuestas del usuario del 2026-12-05:
 3. **Los colores de estado tienen su paleta oscura** (punto 2).
 4. **Rediseño:** `V-02` y el cambio de contraseña (`V-03`, decisión 13). El registro (`V-05`) mantiene su diseño y solo toma los colores y el modo oscuro.
 5. **El degradado va solo en `V-02`.**
-6. **Los íconos de los campos van solo en `V-02`, por ahora.**
+6. **Los íconos de los campos van solo en las vistas de la card de acceso, `V-02`, `V-03` y `V-04`, por ahora.** Al principio eran solo de `V-02`; el usuario los extendió a `V-03` y `V-04` al revisar T7 (2026-12-05).
 7. **La vista previa del login queda como referencia,** enlazada desde el catálogo.
 8. **Los wireframes no cambian.**
 9. **Primero, un commit con el prototipo.** Hecho en la rama, antes de esta spec. Después, primero el catálogo (fase 1) y luego las vistas reales (fase 2).

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
-import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -21,6 +20,7 @@ import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { AccessCard } from '../access-card/access-card';
+import { FieldIcon } from '../access-card/field-icon';
 import { navigateAfterLogin } from '../after-login-navigation';
 
 /** Lo que `V-05` deja en el estado de la navegación después del registro (supuesto 3 de SPEC-acceso). */
@@ -43,10 +43,10 @@ export interface LoginState {
     Banner,
     ClearButton,
     FieldError,
+    FieldIcon,
     FormErrors,
     MatError,
     MatFormField,
-    MatIcon,
     MatInput,
     MatLabel,
     MatSuffix,

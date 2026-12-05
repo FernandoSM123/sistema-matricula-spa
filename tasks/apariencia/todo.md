@@ -19,8 +19,8 @@ Cada tarea termina con:
 | T4. `ThemeToggle` e íconos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Catálogo y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `AccessCard` y `V-02` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-03` y `V-04` | En progreso | ⬜ | ⬜ | ⬜ | ⬜ |
-| T8. Revisión: acceso, cuenta, oferta y sistema | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T7. `V-03` y `V-04` | Completada | ✅ | ✅ | ✅ | ✅ |
+| T8. Revisión: acceso, cuenta, oferta y sistema | En progreso | ⬜ | ➖ | ⬜ | ⬜ |
 | T9. Revisión: catálogos, personas y grupos | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T10. Modo en toda la aplicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Documentos | Pendiente | ⬜ | ➖ | ➖ | ⬜ |
@@ -195,6 +195,20 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
     - `V-03` con un usuario con temporal;
     - `V-04` con un envío correcto y con el `429`.
 - Files: `src/app/features/acceso/required-password-change/` (`.html`, `.scss`, `.spec.ts`), `src/app/features/acceso/forgot-password/` (`.html`, `.scss`, `.spec.ts`), `src/app/core/config/icons.ts`
+- **Resultado (2026-12-05):**
+  - **Íconos nuevos:** `key` (V-03) y `lock_reset` (V-04, como `lock-reset`), los SVG oficiales de Material Symbols (Outlined, 24 px), copiados a `public/icons/` y registrados en `icons.ts`.
+  - **`V-03`:** la card plana con la llave. El banner de la política, los dos campos, los errores y el comportamiento no cambian; el botón va a todo el ancho, como en `V-02`. La nota de cerrar sesión va en el pie.
+  - **`V-04`:** la card plana con `lock-reset`. El subtítulo solo antes del envío; el resultado (aviso y lista) va en el cuerpo, y "← Volver a iniciar sesión", en el pie. El botón, a todo el ancho.
+  - Se quitan los estilos de `.page` y de la caja de las dos vistas: la card los reemplaza.
+  - Pruebas: 1 en `required-password-change.spec.ts` (la card, la llave, el formulario en el cuerpo y la nota en el pie) y 2 en `forgot-password.spec.ts` (la card con su ícono, subtítulo y enlace en el pie; el resultado en el cuerpo sin el subtítulo). Los casos existentes pasan sin cambios.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (116 archivos, 1353 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,37 kB (+0,01 kB, los dos nombres en `icons.ts`).
+  - **Ajustes de la revisión del usuario:**
+    - La card de `V-03` es más ancha: 560 px, con la variable `--sm-access-card-width` de `AccessCard` (420 px por omisión). Primero se probó con 480 px, pero la vista seguía con desplazamiento vertical; con 560 px seguía. Se compacta también, con variables nuevas de `AccessCard` que solo usa `V-03`: `--sm-access-card-padding-block` (0), `--sm-access-card-header-height` (48 px) y `--sm-access-card-header-gap` (16 px), unos 80 px menos de alto.
+    - Los campos de `V-03` (los dos con `lock`) y de `V-04` (`mail`) llevan el ícono al inicio, como `V-02`: la decisión 6 se amplía a las tres vistas de la card.
+    - El ícono pasa a un componente, `FieldIcon` (`features/acceso/access-card/field-icon.ts`), que usan las tres vistas; el `scss` de `V-02` pierde sus estilos.
+    - Pruebas: `field-icon.spec.ts` (1), y las de la card de `V-03` y `V-04` comprueban sus íconos.
+    - Checks en verde: 117 archivos, 1354 pruebas. **Carga inicial:** 512,37 kB, sin cambio.
+  - Revisión manual con la API: el usuario revisó `V-03` (sin desplazamiento después de los ajustes) y `V-04`, sin más observaciones.
 
 ### T8. Revisión: acceso, cuenta, oferta y sistema
 - Acceptance: en los dos modos, sin texto ilegible, bloques que no cambian de modo ni colores fuera de la paleta:

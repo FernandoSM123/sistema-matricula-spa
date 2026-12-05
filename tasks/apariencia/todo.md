@@ -14,8 +14,8 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Paleta clara y tema | Completada | ✅ | ➖ | ✅ | ✅ |
-| T2. Paleta oscura | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
-| T3. `ThemeService` | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T2. Paleta oscura | Completada | ✅ | ➖ | ✅ | ✅ |
+| T3. `ThemeService` | En progreso | ⬜ | ⬜ | ➖ | ⬜ |
 | T4. `ThemeToggle` e íconos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Catálogo y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `AccessCard` y `V-02` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -80,6 +80,12 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
 
   Se anota lo que no se ve bien, para corregirlo aquí o en T5.
 - Files: `src/styles/_palette.scss`, `src/styles/_theme.scss`
+- **Resultado (2026-12-05):**
+  - `html.sm-dark` en `_palette.scss` con los valores del punto 2 de la spec, cada uno con su contraste, y `color-scheme: dark` en `_theme.scss`.
+  - Sombras propias en `--sm-shadow`: `rgb(0 0 0 / 0.08)` en modo claro y `0.5` en oscuro.
+  - **No previsto:** en modo oscuro, los bloques de FullCalendar con la marca (`#2E1D4A`) casi no se distinguen de la grilla (1,50 contra la superficie). Van en `#6841A6` (45 %), con texto blanco 7,25 y 2,35 contra la superficie. Anotado en el punto 4 de la spec.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (1320 pruebas) y `pnpm build` en verde. **Carga inicial:** 510,74 kB, +1,10 kB (el bloque oscuro en los estilos globales).
+  - Revisión manual: el usuario recorrió `/componentes` con la clase `sm-dark` puesta a mano, sin observaciones.
 
 ### T3. `ThemeService`
 - Acceptance:

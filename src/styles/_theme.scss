@@ -9,6 +9,11 @@ $font: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 html {
   color-scheme: light;
 
+  // Modo oscuro: Material toma la versión oscura de sus tokens con `light-dark()`.
+  &.sm-dark {
+    color-scheme: dark;
+  }
+
   // Paleta generada con `ng generate @angular/material:theme-color` desde el acento #6841A6.
   @include mat.theme(
     (

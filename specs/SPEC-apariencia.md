@@ -4,12 +4,13 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 1/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 2/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
 - 2026-12-05: v1 aprobada. El usuario resuelve las cinco preguntas con las recomendaciones (decisiones 13 a 17): la card va en `V-02`, `V-03` y `V-04`, y `V-07` no cambia; sin elección guardada se sigue al sistema operativo; un script en línea evita el destello; el botón se ve solo en el catálogo y la vista previa durante la fase 1; la versión no cambia. Plan y tareas en revisión.
 - 2026-12-05: plan y tareas aprobados (12 tareas). T1 completada: la paleta clara morada en toda la aplicación, el tema de Material regenerado desde `#6841A6` con `theme-type: color-scheme` y los enlaces en el acento (509,64 kB).
+- 2026-12-05: T2 completada: la paleta oscura en `html.sm-dark`, con los estados, las sombras y FullCalendar; sus bloques van en `#6841A6` (punto 4). 510,74 kB.
 
 ## Objetivo
 
@@ -76,7 +77,7 @@ Con esta corrección:
    - `html` lleva `color-scheme: light`, y `html.sm-dark`, `color-scheme: dark`.
    - Las sombras de la card y de las ventanas se oscurecen en modo oscuro.
 
-4. **FullCalendar:** sus grises fijos de `_palette.scss` (`--fc-classic-faint`, `-muted`, `-strong` y `-border`) tienen su versión oscura.
+4. **FullCalendar:** sus grises fijos de `_palette.scss` (`--fc-classic-faint`, `-muted`, `-strong` y `-border`) tienen su versión oscura: blanco translúcido y el borde `#3A3446`. En modo oscuro, los bloques del horario van en `#6841A6` (45 %), con texto blanco (7,25), y no en la marca: contra la superficie, la marca oscura da 1,50 y `#6841A6`, 2,35 (T2).
 
 5. **`ThemeService`** (`core/theme/theme-service.ts`), una sola instancia:
    - Expone `mode()` (`'light' | 'dark'`) y `toggle()`.

@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. "Matricular" en `V-22` y `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-33` Cambiar de grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-34` Mi horario | Completada | ✅ | ✅ | ✅ | ✅ |
-| T9. `V-35` Mis grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-35` Mis grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. Inscritos de `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Pestañas de `V-16` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T12. `V-32` del administrador | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -214,6 +214,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `ProfesorGrupos` (vigente y sin vigente, "18 de 25", "—" sin aula, vacío, URL) y de `MyGrupos`.
   - A mano, como profesor, contra el wireframe de `V-35`.
 - Files: `src/app/features/matricula/profesor-grupos/*`, `my-grupos/*`, `matricula.routes.ts`, `index.ts`
+- **Resultado (2026-12-07):**
+  - `profesor-grupos/profesor-grupos-params.ts`: la selección de la URL (periodo, `'todos'`, página), los filtros de la API (sin periodo elegido, el vigente; sin vigente, todos; mientras se sabe, nada) y los `queryParams`.
+  - `ProfesorGrupos`: `profesorId` opcional (sin él, `/me/grupos`; con él, `/profesores/{id}/grupos`), `periodoId`, `page` y `pageSize`. Card con `PeriodoSelect` con "Todos los periodos"; columnas NRC, Curso ("ING-101 · Inglés conversacional I"), Periodo, Modalidad, Aula (o "—"), Horario, Cupos ocupados ("18 de 25"), Estado y Acciones (tres puntos con "Ver grupo", §6.2); el vacío de la spec. Navega con `queryParamsHandling: 'merge'` (para la pestaña de `V-19`).
+  - `MyGrupos` en `/mis-grupos` (`rolGuard('Profesor')`): el encabezado con "Ver mi horario" y la barra del periodo vigente con las fechas de clases (sin vigente, no aparece). La vista y la sección piden cada una el vigente (dos `GET /periodos/vigente`), para que la sección no dependa de la vista en `V-19`.
+  - "Mis grupos" del menú y la página de inicio del profesor ya apuntaban a `/mis-grupos`: ahora abren `V-35` en lugar de `V-10`.
+  - `index.ts` sin cambios: `ProfesorGrupos` entra en T13, cuando la use `V-19`.
+  - De paso: un comentario duplicado en `curso-grupos.ts` (de T7) y uno viejo en el menú de `MatriculaTable`.
+  - Pruebas: los parámetros (4), `ProfesorGrupos` (8) y `MyGrupos` (3). 134 archivos, 1527 pruebas. Carga inicial 513,02 kB.
 
 ### T10. Inscritos de `V-30`
 - Acceptance:

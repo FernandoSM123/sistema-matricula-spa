@@ -1,0 +1,21 @@
+<div class="page">
+  <header>
+    <div>
+      <h1>Mis grupos</h1>
+      <p class="subtitle">Los grupos que imparte. Cada uno abre su detalle con los estudiantes inscritos.</p>
+    </div>
+    <div class="actions">
+      <a mat-stroked-button routerLink="/mi-horario">Ver mi horario</a>
+    </div>
+  </header>
+
+  <!-- La barra del periodo vigente (`.wf-periodo`), con las fechas de clases. -->
+  @if (vigente.hasValue()) {
+    <p class="periodo">
+      <strong>Periodo {{ vigente.value().nombre }}</strong>
+      <span>Clases del {{ vigente.value().inicioClases | smDate }} al {{ vigente.value().finClases | smDate }}</span>
+    </p>
+  }
+
+  <sm-profesor-grupos [periodoId]="periodoId()" [page]="page()" [pageSize]="pageSize()" />
+</div>

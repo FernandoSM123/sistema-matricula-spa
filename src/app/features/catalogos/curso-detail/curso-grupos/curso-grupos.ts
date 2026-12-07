@@ -114,7 +114,6 @@ export class CursoGrupos {
     return { estado: 'Activa', periodoId: filters.periodoId, pageSize: 100 };
   });
 
-  /** Los grupos con matrícula activa; `null` mientras no se saben. */
   /** Las matrículas activas; `null` mientras no se saben. */
   protected readonly activas = computed(() =>
     this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,

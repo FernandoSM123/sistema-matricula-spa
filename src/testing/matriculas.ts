@@ -224,3 +224,6 @@ export const GRUPO_DESTINO_SIN_CUPO: GrupoResponse = {
 };
 
 export const GRUPOS_ING_101_PAGE: Page<GrupoResponse> = pageOf([GRUPO_ORIGEN, GRUPO_DESTINO, GRUPO_DESTINO_SIN_CUPO]);
+
+/** Los grupos de un profesor (`V-35`): el 1001 presencial ("18 de 25") y el 1002 virtual, lleno. */
+export const GRUPOS_PROFESOR_PAGE: Page<GrupoResponse> = pageOf([GRUPO_ORIGEN, GRUPO_DESTINO_SIN_CUPO]);

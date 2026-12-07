@@ -1,0 +1,43 @@
+// A todo el ancho, como los listados (`.wf-vista`). Sin padding: el margen lo da `main` del layout.
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}
+
+// La barra del periodo vigente (`.wf-periodo`), como la de `V-31`: un borde grueso a la izquierda.
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-3);
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-left: 6px solid var(--sm-brand-text);
+  border-radius: var(--sm-space-1);
+}

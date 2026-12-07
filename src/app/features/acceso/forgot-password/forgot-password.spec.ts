@@ -52,9 +52,9 @@ describe('ForgotPassword (V-04, RFF-05)', () => {
     return request;
   }
 
-  it('va en la card de acceso plana, con el ícono y la vuelta en el pie (SPEC-apariencia, punto 13)', () => {
+  it('va en la card de acceso con degradado, con el ícono y la vuelta en el pie (SPEC-apariencia, punto 13)', () => {
     const card = page().querySelector('sm-access-card')!;
-    expect(card.classList).not.toContain('gradient');
+    expect(card.classList).toContain('gradient');
     expect(card.querySelector('h1')?.textContent?.trim()).toBe('¿Olvidó su contraseña?');
     expect(card.querySelector('.subtitle')?.textContent).toContain('le enviaremos una contraseña temporal');
     expect(card.querySelector('.badge mat-icon')?.getAttribute('data-mat-icon-name')).toBe('lock-reset');

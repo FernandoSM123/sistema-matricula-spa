@@ -14,10 +14,17 @@
       </button>
     }
 
+    <!-- En pantalla ancha, con sesión o sin ella, un birrete antes del nombre, decorativo (2026-12-07). -->
+    <ng-template #appName>
+      @if (isWide()) {
+        <mat-icon class="brand-icon" svgIcon="school" aria-hidden="true" />
+      }
+      <span class="app-name-text">Sistema de Matrícula</span>
+    </ng-template>
     @if (variant() === 'password-change') {
-      <span class="app-name">Sistema de Matrícula</span>
+      <span class="app-name"><ng-container [ngTemplateOutlet]="appName" /></span>
     } @else {
-      <a class="app-name" [routerLink]="home()">Sistema de Matrícula</a>
+      <a class="app-name" [routerLink]="home()"><ng-container [ngTemplateOutlet]="appName" /></a>
     }
 
     <span class="spacer"></span>
@@ -36,12 +43,16 @@
         <ng-container [ngTemplateOutlet]="themeToggle" />
       }
       @case ('rol') {
-        <ng-container [ngTemplateOutlet]="themeToggle" />
+        <!-- Con rol, el modo se cambia en el menú de la cuenta (decisión del usuario, 2026-12-07). -->
         <!-- mat-menu arrastra el overlay del CDK (unos 75 kB): fuera de la carga inicial (§8.3). -->
         @defer (on idle) {
           <sm-user-menu />
         } @placeholder {
-          <span class="account-loading">{{ session.rol() | smLabel: 'rol' }}</span>
+          <!-- La misma forma que el botón de la cuenta, sin el menú: la barra no se mueve al cargar. -->
+          <span class="account-loading">
+            <mat-icon class="avatar" svgIcon="account-circle" aria-hidden="true" />
+            <mat-icon class="arrow" svgIcon="expand-more" aria-hidden="true" />
+          </span>
         }
       }
       @case ('password-change') {
@@ -52,8 +63,8 @@
   </mat-toolbar>
 
   <!--
-    El botón del modo (RUI-24): al final con el visitante y antes de la cuenta con rol o con el cambio
-    pendiente. Diferido por MatTooltip (§8.3); el marcador es el mismo botón sin el tooltip, para que la
+    El botón del modo (RUI-24): al final con el visitante y antes de "Cerrar sesión" con el cambio
+    pendiente. Con rol va en el menú de la cuenta. Diferido por MatTooltip (§8.3); el marcador es el mismo botón sin el tooltip, para que la
     barra no se mueva (SPEC-apariencia).
   -->
   <ng-template #themeToggle>

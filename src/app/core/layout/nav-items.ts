@@ -66,8 +66,11 @@ export function navFor(rol: Rol | null): readonly NavSection[] {
   return sections;
 }
 
-/** El menú de la cuenta, para cualquier rol con sesión (§2.3). "Cerrar sesión" es una acción aparte. */
-export const USER_MENU_ITEMS: readonly Pick<NavItem, 'path' | 'label'>[] = [
-  { path: '/mi-perfil', label: 'Mi perfil' },
-  { path: '/cambiar-contrasena', label: 'Cambiar contraseña' },
+/**
+ * El menú de la cuenta, para cualquier rol con sesión (§2.3). "Cerrar sesión" es una acción aparte.
+ * Cada opción lleva su ícono, como "Cerrar sesión" (decisión del usuario, 2026-12-07).
+ */
+export const USER_MENU_ITEMS: readonly Pick<NavItem, 'path' | 'label' | 'icon'>[] = [
+  { path: '/mi-perfil', label: 'Mi perfil', icon: 'person' },
+  { path: '/cambiar-contrasena', label: 'Cambiar contraseña', icon: 'key' },
 ];

@@ -1,34 +1,130 @@
-// Sobre la barra superior (--sm-brand): texto blanco y el foco claro de §6.6.
+// Sobre la barra superior (--sm-brand): de contorno, con el borde y el texto blancos (los tokens de
+// la barra, como "Cerrar sesión" con el cambio pendiente) y el foco claro de §6.6.
 .account {
-  --mat-button-text-label-text-color: var(--sm-text-on-brand);
-  max-width: 100%;
+  // Compacto (decisión del usuario, 2026-12-07): 40 px de alto y 8 px a los lados, en lugar de los
+  // 24 px de Material.
+  --mat-button-outlined-container-height: 40px;
+  --mat-button-outlined-horizontal-padding: var(--sm-space-2);
 
   &:focus-visible {
     outline-color: var(--sm-focus-on-brand);
   }
 }
 
+// El avatar y la flecha, en una fila.
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+}
+
+// Los íconos, como bloques flex del tamaño exacto: `mat-icon` es un elemento en línea, y su SVG
+// quedaba sobre la línea base con un espacio debajo. Por eso no se veían centrados, y la flecha
+// bajaba al girar (el espacio pasaba arriba).
+.avatar,
+.arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+}
+
+// Apunta hacia abajo con el menú cerrado y hacia arriba con el menú abierto.
+.arrow {
+  width: 20px;
+  height: 20px;
+  transform-origin: center;
+  transition: transform 150ms ease;
+
+  &.open {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
+}
+
+// Arriba del menú: el nombre en negrita y más grande, y el rol abajo, más chico.
+.who {
+  display: grid;
+  gap: 2px;
+  max-width: 280px;
+  padding: var(--sm-space-2) var(--sm-space-3);
+}
+
 .name {
-  font-weight: 600;
   overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .rol {
-  font-size: 0.875em;
-  opacity: 0.9;
+  color: var(--sm-text-secondary);
+  font-size: 0.75rem;
 }
 
-// El nombre y el rol van dentro de la etiqueta del botón de Material (`.mdc-button__label`), así
-// que un `gap` en el botón no los separa: el rol lleva su propio margen.
-.name + .rol {
-  margin-inline-start: var(--sm-space-2);
+// La opción del modo: el ícono, el texto y el interruptor al final.
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-space-3);
 }
 
-// En celular solo el rol, como en los wireframes: el nombre no cabe junto al botón del menú.
-@media (max-width: 599.98px) {
-  .name {
-    display: none;
+// El interruptor, propio y solo visual (el clic y el estado son de la opción). Con `mat-slide-toggle`,
+// achicado a este tamaño, la bolita no llegaba al borde: Material la ubica con márgenes fijos para su
+// pista de 52 px. Pista de 36 × 20 px y bolita de 14 px, a 3 px de los bordes; encendido, en el acento.
+.switch {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--sm-control-border);
+  border-radius: 999px;
+  background: var(--sm-surface);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sm-text-secondary);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.switch.on {
+  border-color: var(--sm-accent);
+  background: var(--sm-accent);
+
+  .thumb {
+    // 36 − 2 (bordes) − 14 − 2 × 2 = 16 px: de un extremo al otro.
+    transform: translateX(16px);
+    background: var(--sm-text-on-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .thumb {
+    transition: none;
   }
 }

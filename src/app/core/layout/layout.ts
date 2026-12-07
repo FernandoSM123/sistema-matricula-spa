@@ -8,7 +8,6 @@ import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/mat
 import { MatToolbar } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { SmLabelPipe } from '../../shared/formatting/label-pipe';
 import { homeRoute } from '../session/home-route';
 import { SessionService } from '../session/session-service';
 import { Footer } from './footer/footer';
@@ -47,7 +46,6 @@ export type LayoutVariant = 'guest' | 'rol' | 'password-change';
     ThemeToggle,
     UserMenu,
     Footer,
-    SmLabelPipe,
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',

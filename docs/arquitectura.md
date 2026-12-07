@@ -1,6 +1,6 @@
 # Arquitectura y buenas prácticas — SPA Sistema de Matrícula
 
-> **Estado:** aprobado (2026-11-20). Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-arquitectura.md](../specs/SPEC-arquitectura.md) · Tareas: [tasks/arquitectura/todo.md](../tasks/arquitectura/todo.md).
+> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-arquitectura.md](../specs/SPEC-arquitectura.md) · Tareas: [tasks/arquitectura/todo.md](../tasks/arquitectura/todo.md).
 
 Este documento fija con qué y cómo se construye el frontend del sistema de matrícula: una SPA en Angular que consume la API de `../sistema-matricula-api`. **Qué** hace el frontend está en [`requerimientos.md`](requerimientos.md), y **cómo se ve cada vista**, en [`wireframes/`](wireframes/index.html). Aquí se citan sus códigos (`V-xx`, `RFF-xx`, `RUI-xx`) sin repetirlos.
 
@@ -108,10 +108,11 @@ src/
 
 **`core/`**: piezas que existen una sola vez. Las vistas usan sus servicios, pero no sus componentes.
 - `session/`: `SessionService`, con la sesión como signal (token, refresh token, rol, nombre, cambio pendiente) y su renovación. Es el único que lee y escribe `sessionStorage` (§4).
+- `theme/`: `ThemeService`, el modo claro u oscuro como signal (RUI-24, corrección `apariencia`). Es el único que usa `localStorage`, con la clave `matricula.theme`. Arranca con el modo guardado o, sin él, con el del sistema operativo (`prefers-color-scheme`), que no se guarda; solo `toggle()` guarda. Pone la clase `sm-dark` en `<html>`, que activa la paleta oscura (§6.6). Si el navegador bloquea `localStorage`, el modo funciona sin recordarse.
 - `http/`: los interceptores funcionales. `tokenInterceptor` agrega el token (y lo renueva antes si venció), y `errorInterceptor` convierte las respuestas de error en `ApiError` y maneja el `401` (renovando) y el `403 RN-24` (RFF-03, RUI-03).
 - `guards/`: las guardas funcionales de la §2.5: sesión, invitado, rol, cambio pendiente y cambios sin guardar (§4).
-- `layout/`: el encabezado, el menú por rol de la §2.3, el menú de la cuenta y el pie de página (RUI-23). Es el `Layout`, que en los wireframes se llama "marco".
-- `pages/`: `V-09` Sin permiso y `V-10` Página no encontrada. Y el catálogo de componentes (`/componentes`, decisión 1 de `SPEC-componentes`): las piezas de `shared/ui` y `shared/forms` con datos de ejemplo, para revisarlas contra `docs/wireframes/componentes.html`. No pide sesión, ningún menú ni enlace lleva a él y se carga en diferido. Cada pieza nueva de `shared/` agrega ahí su ejemplo.
+- `layout/`: el encabezado, el menú por rol de la §2.3, el menú de la cuenta, el botón del modo (`ThemeToggle`, RUI-24) y el pie de página (RUI-23). Es el `Layout`, que en los wireframes se llama "marco".
+- `pages/`: `V-09` Sin permiso y `V-10` Página no encontrada. Y el catálogo de componentes (`/componentes`, decisión 1 de `SPEC-componentes`): las piezas de `shared/ui` y `shared/forms` con datos de ejemplo, para revisarlas contra `docs/wireframes/componentes.html`. No pide sesión, ningún menú ni enlace lleva a él y se carga en diferido. Cada pieza nueva de `shared/` agrega ahí su ejemplo. El catálogo termina con la sección "Paleta" (las variables de §6.6 en el modo activo) y enlaza a la vista previa del inicio de sesión (`/vista-previa/login`, corrección `apariencia`), que queda como referencia del diseño de la card de acceso.
 - `config/`: el locale, el adaptador de fechas propio (§7) y las opciones por defecto de Material.
 
 **`shared/`**: piezas sin dependencias de la sesión ni de la API, que reciben todo por `input()` y avisan por `output()`.
@@ -197,7 +198,7 @@ Los componentes nunca usan `HttpClient` ni leen un `ProblemDetails` crudo: recib
 
 - **Por funcionalidad, no por tipo:** las vistas de un área viven juntas; no hay carpetas globales `components/` ni `services/`.
 - **Una vista, un componente de ruta:** el componente de la vista carga sus datos y maneja sus acciones. Sus componentes internos solo reciben datos por `input()` y avisan por `output()`.
-- **Solo `api/` usa `HttpClient`**, y solo `core/session/` usa `sessionStorage`.
+- **Solo `api/` usa `HttpClient`**, solo `core/session/` usa `sessionStorage` y solo `core/theme/` usa `localStorage`. **Única excepción:** el script en línea del `<head>` de `src/index.html` lee `matricula.theme` (y, sin valor, `prefers-color-scheme`) y pone `sm-dark` antes del primer pintado, para que al cargar en modo oscuro no se vea un destello del claro. Solo lee, con las mismas reglas que `ThemeService`, dentro de un `try`, y no es un script externo (decisión 15 de `SPEC-apariencia`).
 - **El estado de un listado vive en la URL:** los filtros y la página son parámetros de la ruta, de modo que recargar la página o volver atrás los conserva (RUI-11, §3).
 - **No se reimplementan reglas de negocio.** La interfaz puede anticipar una regla para orientar, por ejemplo ocultando "Matricular" en un grupo sin cupo, pero la respuesta de la API es la que vale (§1.2 de los requerimientos).
 
@@ -494,13 +495,14 @@ protected async save() {
 - **Opciones por defecto** en `core/config/`:
   - Campos: `MAT_FORM_FIELD_DEFAULT_OPTIONS` con `appearance: 'outline'` y `subscriptSizing: 'dynamic'`.
   - **Densidad -1** en el tema (`src/styles/_theme.scss`; decisión del usuario, 2026-12-01, después de probar -2 en el catálogo de componentes): campos de 52 px de alto y botones de 36 px, en lugar de 56 y 40. Las zonas para tocar siguen sobre 24 px (WCAG 2.5.8). Agrega unos 2 kB de CSS a la carga inicial.
-  - **Menús** (`mat.menu-overrides` en el tema): texto de 13 px con el peso normal, íconos de 18 px, opciones de 40 px y el fondo `--sm-secondary-soft` (§6.2).
+  - **El modo** (corrección `apariencia`): el tema usa `theme-type: color-scheme`, y `<html>` lleva `color-scheme: light`, o `dark` con la clase `sm-dark`. Así Material toma la versión oscura de sus tokens con `light-dark()`, y los controles del navegador (barras de desplazamiento, autocompletado) siguen al modo. Los tokens que importan apuntan a la paleta propia (§6.6).
+  - **Menús** (`mat.menu-overrides` en el tema): texto de 13 px con el peso normal, íconos de 18 px, opciones de 40 px y el fondo `--sm-menu-bg` (§6.2, §6.6).
   - Avisos temporales: duran 5 segundos.
   - Textos en español: `MatPaginatorIntl` ("Filas por página" y el rango "21–40 de 134", RUI-10) y `MatDatepickerIntl`.
 - **Dónde se registran** (decisión del usuario, `fundacion` T6):
   - En `app.config.ts` no va ninguna opción de Material (`nucleo` T1). Hasta entonces, `provideMaterial()` fijaba ahí la duración de los avisos, pero importar el token `MAT_SNACK_BAR_DEFAULT_OPTIONS` metía todo el módulo de avisos (con overlay y botones) en la carga inicial: 129 kB, medido. **La duración de 5 segundos la fija `NotificationService`** (`componentes`) en cada aviso. No puede ir en la ruta de cada área, porque `MatSnackBar` vive en la raíz y lee sus opciones de ahí.
   - `provideMaterialDefaults()` (`core/config/material-defaults.ts`): los campos, el paginador, el selector de fecha y el adaptador de fechas (§7.3). **Cada área lo registra en los `providers` de su ruta diferida** (§2.5), y nada de la carga inicial importa ese archivo. Si la raíz importara `MatDatepickerIntl` o `MAT_FORM_FIELD_DEFAULT_OPTIONS`, el primer uso de esos controles en una vista diferida metería sus módulos completos en un chunk compartido de la carga inicial: medido en `fundacion`, 708 kB contra 500 kB.
-- **El layout** (`core/layout/`): cada opción del menú lateral lleva al inicio su ícono (`icon` en `nav-items.ts`, decorativo, de 20 px; decisión del usuario, 2026-12-01). Usa `mat-toolbar` para la barra superior, `mat-sidenav` para el menú y `mat-menu` para el menú de la cuenta. El menú es lateral fijo desde 960 px y plegable por debajo (wireframes). **Solo el contenido se desplaza** (decisión del usuario, 2026-12-04): el layout ocupa el alto de la ventana (`100dvh`), y la barra superior con el menú de la cuenta y el menú lateral quedan quietos; se desplaza `mat-sidenav-content`, que lleva la vista y, al final, el pie, que así sigue sin quedar fijo (RUI-23). Como el router no desplaza ese contenedor, `Layout` lo devuelve arriba al cambiar de vista; no lo mueve si solo cambia la query (filtros y página) ni con un `#fragmento`, que la vista resuelve con el foco.
+- **El layout** (`core/layout/`): el botón del modo (`ThemeToggle`, RUI-24) va en la barra del visitante, al final, y del cambio pendiente, antes de "Cerrar sesión"; con rol, el modo es un interruptor del menú de la cuenta (decisión del usuario, 2026-12-07). El botón se carga con `@defer (on idle)`, porque `MatTooltip` arrastra el overlay del CDK, y mientras tanto la barra muestra el mismo botón sin el tooltip (§8.3). Cada opción del menú lateral lleva al inicio su ícono (`icon` en `nav-items.ts`, decorativo, de 20 px; decisión del usuario, 2026-12-01). En pantalla ancha (desde 960 px), con sesión o sin ella, el nombre del sistema lleva antes un birrete (`school`, decorativo; decisión del usuario, 2026-12-07). Usa `mat-toolbar` para la barra superior, `mat-sidenav` para el menú y `mat-menu` para el menú de la cuenta. **El menú de la cuenta** (decisión del usuario, 2026-12-07): en la barra, un botón de contorno compacto (40 px de alto) con el avatar, una flecha que gira con el menú abierto y el tooltip "Menú de usuario". El menú empieza con el nombre en negrita y el rol más chico, y sigue, tras un divisor, con Mi perfil, Cambiar contraseña, el interruptor "Modo oscuro" (`menuitemcheckbox`, con un interruptor propio de CSS, solo visual, y que no cierra el menú) y Cerrar sesión; cada opción lleva su ícono. El menú es lateral fijo desde 960 px y plegable por debajo (wireframes). **Solo el contenido se desplaza** (decisión del usuario, 2026-12-04): el layout ocupa el alto de la ventana (`100dvh`), y la barra superior con el menú de la cuenta y el menú lateral quedan quietos; se desplaza `mat-sidenav-content`, que lleva la vista y, al final, el pie, que así sigue sin quedar fijo (RUI-23). Como el router no desplaza ese contenedor, `Layout` lo devuelve arriba al cambiar de vista; no lo mueve si solo cambia la query (filtros y página) ni con un `#fragmento`, que la vista resuelve con el foco.
 
 ### 6.2 Componentes del catálogo de los wireframes
 
@@ -531,7 +533,7 @@ Cada componente de `docs/wireframes/componentes.html` tiene su pieza:
   - Los bloques se repiten cada semana (`daysOfWeek`, `startTime` y `endTime`), con el día traducido de `Lunes`…`Domingo` a 1…0.
   - Los rótulos de las horas (`slotHeaderContent`) y el contenido de los bloques (`eventContent`) se dibujan con los formateadores de §7, porque FullCalendar no deja el espacio en "8:00 a. m." (T1).
   - El día de hoy no se resalta: es un horario semanal, no un calendario.
-  - **El estilo** se ajusta con las variables de su paleta (`--fc-classic-*`, mapeadas a las de §6.6) y con sus opciones `eventClass`, `dayHeaderClass` y `slotHeaderClass`. **Nunca con selectores de sus clases internas**, que llevan hash y cambian entre versiones.
+  - **El estilo** se ajusta con las variables de su paleta (`--fc-classic-*`, mapeadas a las de §6.6, con su versión para cada modo: en oscuro, el evento en `#6841A6` y los grises como blancos translúcidos) y con sus opciones `eventClass`, `dayHeaderClass` y `slotHeaderClass`. **Nunca con selectores de sus clases internas**, que llevan hash y cambian entre versiones.
 - **Pantalla angosta (menos de 600 px): una lista propia por día**, hecha con un `@for` agrupado, como en el wireframe. No descarga FullCalendar. La vista de lista de FullCalendar no se usa, porque no cabe en 360 px (T1).
 - **Accesibilidad:** cuando se muestra la grilla, la misma lista por día queda disponible para los lectores de pantalla (oculta a la vista con la clase `cdk-visually-hidden`). Así el horario se puede leer sin depender de la grilla.
 - **Sin bloques**, muestra el mensaje de horario vacío (RFF-29).
@@ -567,68 +569,76 @@ Cada componente de `docs/wireframes/componentes.html` tiene su pieza:
 
 ### 6.6 Estilo visual
 
-**Colores con la regla 60-30-10.** Es una paleta propia, porque el proyecto no tiene marca. Vive en un solo archivo, `src/styles/_palette.scss`, como variables CSS (`--sm-*`); cambiarla no toca los componentes.
+**Colores con la regla 60-30-10.** Es una paleta propia, porque el proyecto no tiene marca: una escala de morados a partir del acento `#6841A6` (corrección `apariencia`, 2026-12-05). Vive en un solo archivo, `src/styles/_palette.scss`, como variables CSS (`--sm-*`); cambiarla no toca los componentes. **Hay dos modos** (RUI-24): el claro en `:root` y el oscuro en `html.sm-dark`, con las mismas variables (§2.2, `core/theme/`).
 
-| Proporción | Uso | Variable | Color |
-|---|---|---|---|
-| **60 %, neutro** | Fondo de la página | `--sm-background` | `#F5F7FA` |
-| | Superficies: tarjetas, tablas, formularios, ventanas | `--sm-surface` | `#FFFFFF` |
-| | Texto principal | `--sm-text` | `#1A2230` |
-| | Texto secundario (rótulos, ayudas, rangos) | `--sm-text-secondary` | `#4A5565` |
-| | Borde de los controles | `--sm-control-border` | `#7A8597` |
-| | Texto deshabilitado | `--sm-text-disabled` | `#8B95A5` |
-| **30 %, secundario** | Barra superior | `--sm-brand` (texto `#FFFFFF`) | `#1E3A5F` |
-| | Menú lateral, encabezados de tabla y de detalle | `--sm-secondary-soft` | `#E3EAF3` |
-| | Opción activa del menú | `--sm-secondary-active` (texto `--sm-brand`) | `#C9D7E8` |
-| **10 %, acento** | La acción principal de la vista (una por vista), enlaces, foco, selección (casillas, pestaña activa, página actual) | `--sm-accent` (texto `#FFFFFF`) | `#0F766E` |
-| | Acento al pasar el puntero o presionar | `--sm-accent-hover` | `#115E59` |
-| | Foco sobre la barra superior | `--sm-focus-on-brand` | `#7DD3C8` |
-
-- **Los botones secundarios** son de contorno, con el color del texto principal, no del acento. Así el acento queda solo para lo que debe llamar la atención.
-- **Los colores de estado van aparte de la regla.** Se usan poco y siempre con texto (RUI-20):
-
-| Tono | Texto | Fondo | Borde | Se usa en |
+| Proporción | Uso | Variable | Claro | Oscuro |
 |---|---|---|---|---|
-| Éxito | `#166534` | `#DCFCE7` | `#16A34A` | Grupo `Abierto`, matrícula `Activa`, "Activo"; aviso de éxito |
-| Error | `#B42318` | `#FEE4E2` | `#B42318` | Grupo `Cancelado`; errores de campo y de acción |
-| Aviso | `#854D0E` | `#FEF3C7` | `#B45309` | Grupo `Cerrado`; avisos fijos (`correoEnviado: false`) |
-| Información | `#1E40AF` | `#DBEAFE` | `#1E40AF` | Grupo `EnCurso` |
-| Neutro | `#374151` | `#F1F3F6` | `#7A8597` | Grupo `Planificado` |
-| Apagado | `#4A5565` | `#F1F3F6` | `#7A8597` (discontinuo) | Grupo `Finalizado`, matrícula `Retirada`, "Inactivo" (RUI-12) |
+| **60 %, neutro** | Fondo de la página | `--sm-background` | `#F1EDF8` | `#121016` |
+| | Superficies: tarjetas, tablas, formularios, ventanas | `--sm-surface` | `#FFFFFF` | `#1E1A26` |
+| | Texto principal | `--sm-text` | `#1A2230` | `#ECE8F3` |
+| | Texto secundario (rótulos, ayudas, rangos) | `--sm-text-secondary` | `#4A5565` | `#B5AEC2` |
+| | Borde de los controles | `--sm-control-border` | `#7A8597` | `#8A8396` |
+| | Texto deshabilitado | `--sm-text-disabled` | `#8B95A5` | `#6F6A7A` |
+| **30 %, secundario** | Barra superior | `--sm-brand` (texto `#FFFFFF`) | `#452C6F` | `#2E1D4A` |
+| | La marca como texto o borde (opción activa del menú, franjas) | `--sm-brand-text` | `#452C6F` | `#C7B5E4` |
+| | Menú lateral, encabezados de tabla y de detalle | `--sm-secondary-soft` | `#E3DAF1` | `#26212F` |
+| | Opción activa del menú | `--sm-secondary-active` (texto `--sm-brand-text`) | `#D5C8EA` | `#3A3149` |
+| | Fondo de los menús (acciones de una fila, cuenta) | `--sm-menu-bg` | `#E3DAF1` (el secundario suave) | `#3A3149` (el secundario activo, decisión del usuario, 2026-12-05) |
+| **10 %, acento** | La acción principal de la vista (una por vista), enlaces, foco, selección (casillas, pestaña activa, página actual) | `--sm-accent` (texto `--sm-text-on-accent`: `#FFFFFF` / `#170F25`) | `#6841A6` | `#B9A3DD` |
+| | Acento al pasar el puntero o presionar | `--sm-accent-hover` | `#5D3A93` | `#C7B5E4` |
+| | Foco sobre la barra superior | `--sm-focus-on-brand` | `#C7B5E4` | `#C7B5E4` |
+| **Card de acceso** (`V-02` a `V-04`) | Título | `--sm-access-title` | `#452C6F` | `#C7B5E4` |
+| | Encabezado y círculo | `--sm-access-brand` | `#513381` | `#452C6F` |
+| | Degradados de `V-02` a `V-04`: encabezado desde, pie desde y hasta | `--sm-access-header-from`, `--sm-access-footer-from`, `--sm-access-footer-to` | `#9D7ECF`, `#764ABC`, `#452C6F` | `#6841A6`, `#452C6F`, `#231637` |
 
-**Contraste calculado** (fórmula de WCAG 2, 2026-11-20). El mínimo es 4,5:1 para el texto normal, y 3:1 para el texto grande, los bordes de los controles y los indicadores de foco:
+- **La marca no se usa como texto ni como borde:** en modo oscuro es casi negra y desaparece sobre los fondos (1,23:1). Para eso está `--sm-brand-text`, igual a la marca en modo claro (`apariencia` T8).
+- **Los botones secundarios** son de contorno, con el color del texto principal, no del acento. Así el acento queda solo para lo que debe llamar la atención.
+- **Los enlaces** van en el acento, también los visitados, y en `--sm-accent-hover` al pasar el puntero (`styles.scss`).
+- **Los colores de estado van aparte de la regla.** Se usan poco y siempre con texto (RUI-20). Cada uno tiene su versión oscura: texto claro sobre un fondo oscuro del mismo tono.
 
-| Combinación | Relación | Mínimo |
-|---|---|---|
-| Texto principal sobre fondo / superficie | 14,88 / 15,96 | 4,5 |
-| Texto secundario sobre superficie / fondo | 7,56 / 7,04 | 4,5 |
-| Texto principal / secundario sobre secundario suave | 13,17 / 6,24 | 4,5 |
-| Marca sobre secundario activo (opción activa del menú) | 7,87 | 4,5 |
-| Blanco sobre la barra superior | 11,50 | 4,5 |
-| Foco sobre la barra superior | 6,59 | 3 |
-| Blanco sobre acento / acento hover (botón principal) | 5,47 / 7,58 | 4,5 |
-| Acento como enlace sobre superficie / fondo | 5,47 / 5,10 | 4,5 |
-| Acento como foco sobre superficie | 5,47 | 3 |
-| Borde de control sobre superficie / fondo | 3,73 / 3,48 | 3 |
-| Éxito: texto sobre su fondo · borde sobre superficie | 6,49 · 3,30 | 4,5 · 3 |
-| Error: texto sobre su fondo · sobre superficie | 5,45 · 6,57 | 4,5 |
-| Aviso: texto sobre su fondo · borde sobre superficie | 6,15 · 5,02 | 4,5 · 3 |
-| Información: texto sobre su fondo | 7,15 | 4,5 |
-| Neutro / apagado: texto sobre su fondo | 9,27 / 6,80 | 4,5 |
-| Texto deshabilitado sobre superficie | 3,03 | — (WCAG no exige contraste a lo deshabilitado) |
+| Tono | Claro: texto · fondo · borde | Oscuro: texto · fondo · borde | Se usa en |
+|---|---|---|---|
+| Éxito | `#166534` · `#DCFCE7` · `#16A34A` | `#86EFAC` · `#132E1F` · `#22C55E` | Grupo `Abierto`, matrícula `Activa`, "Activo"; aviso de éxito |
+| Error | `#B42318` · `#FEE4E2` · `#B42318` | `#FDA29B` · `#3B1714` · `#F97066` | Grupo `Cancelado`; errores de campo y de acción |
+| Aviso | `#854D0E` · `#FEF3C7` · `#B45309` | `#FCD34D` · `#3A2B0B` · `#F59E0B` | Grupo `Cerrado`; avisos fijos (`correoEnviado: false`) |
+| Información | `#1E40AF` · `#DBEAFE` · `#1E40AF` | `#93C5FD` · `#13254A` · `#60A5FA` | Grupo `EnCurso` |
+| Neutro | `#374151` · `#F1F3F6` · `#7A8597` | `#D4D0DC` · `#2A2633` · `#8A8396` | Grupo `Planificado` |
+| Apagado | `#4A5565` · `#F1F3F6` · `#7A8597` (discontinuo) | `#B5AEC2` · `#2A2633` · `#8A8396` (discontinuo) | Grupo `Finalizado`, matrícula `Retirada`, "Inactivo" (RUI-12) |
 
-Un color nuevo o cambiado vuelve a calcular su contraste antes de usarse (§10).
+**Contraste calculado** (fórmula de WCAG 2, 2026-12-05, en los dos modos). El mínimo es 4,5:1 para el texto normal, y 3:1 para el texto grande, los bordes de los controles y los indicadores de foco:
+
+| Combinación | Claro | Oscuro | Mínimo |
+|---|---|---|---|
+| Texto principal sobre fondo / superficie | 13,84 / 15,96 | 15,66 / 14,14 | 4,5 |
+| Texto secundario sobre superficie / fondo | 7,56 / 6,55 | 7,96 / 8,82 | 4,5 |
+| Texto principal / secundario sobre secundario suave | 11,83 / 5,60 | 12,98 / 7,31 | 4,5 |
+| Marca como texto sobre secundario activo (opción activa del menú) | 7,21 | 6,50 | 4,5 |
+| Marca como borde sobre superficie | 11,40 | 9,06 | 3 |
+| Blanco sobre la barra superior | 11,40 | 15,10 | 4,5 |
+| Foco sobre la barra superior | 6,05 | 8,02 | 3 |
+| Texto sobre acento / acento hover (botón principal) | 7,25 / 8,43 | 8,26 / 9,86 | 4,5 |
+| Acento como enlace sobre superficie / fondo | 7,25 / 6,29 | 7,59 / 8,41 | 4,5 |
+| Borde de control sobre superficie / fondo | 3,73 / 3,23 | 4,69 / 5,19 | 3 |
+| Éxito: texto sobre su fondo · borde sobre superficie | 6,49 · 3,30 | 10,40 · 7,49 | 4,5 · 3 |
+| Error: texto sobre su fondo · sobre superficie | 5,45 · 6,57 | 8,20 · 8,79 | 4,5 |
+| Aviso: texto sobre su fondo · borde sobre superficie | 6,15 · 5,02 | 9,52 · 7,94 | 4,5 · 3 |
+| Información: texto sobre su fondo | 7,15 | 8,37 | 4,5 |
+| Neutro / apagado: texto sobre su fondo | 9,27 / 6,80 | 9,73 / 6,88 | 4,5 |
+| Card de acceso: título sobre superficie · blanco sobre el pie (su punto más claro) | 11,40 · 6,04 | 9,06 · 11,40 | 4,5 |
+| Texto / íconos / "Eliminar" sobre el fondo de los menús | 11,83 / 5,60 / 4,87 | 10,15 / 5,71 / 6,31 | 4,5 |
+| Texto deshabilitado sobre superficie | 3,03 | 3,26 | — (WCAG no exige contraste a lo deshabilitado) |
+
+Un color nuevo o cambiado vuelve a calcular su contraste en los dos modos antes de usarse (§10).
 
 **Cómo se aplica a Material:**
-- En `styles.scss`, `@include mat.theme(...)` define el tema claro con una paleta generada desde el acento con `ng generate @angular/material:theme-color`.
-- `@include mat.theme-overrides(...)` fija los tokens de sistema que importan (`primary`, `on-primary`, `surface`, `on-surface`, `outline`, `error`…) a las variables `--sm-*`.
-- Las variables de FullCalendar (`--fc-classic-*`) se mapean a las mismas en `_palette.scss` (`grupos` T3): el evento en `--sm-brand`, sin resaltar el día de hoy (`--fc-classic-today: transparent`). Reemplazan su `palette.css`, que no se carga; los grises de bordes y fondos son los suyos.
-- Solo hay tema claro, porque el modo oscuro está fuera del alcance (§1.3 de los requerimientos).
+- En `styles.scss`, `@include mat.theme(...)` define el tema con una paleta generada desde el acento `#6841A6` con `ng generate @angular/material:theme-color`, y `theme-type: color-scheme`: los tokens que la paleta propia no cubre se generan con `light-dark()` y siguen al `color-scheme` de `<html>` (§6.1).
+- `@include mat.theme-overrides(...)` fija los tokens de sistema que importan (`primary`, `on-primary`, `surface`, `on-surface`, `outline`, `error`, `on-secondary-container`…) a las variables `--sm-*`, que cambian con el modo.
+- Las variables de FullCalendar (`--fc-classic-*`) se mapean a las mismas en `_palette.scss` (`grupos` T3), sin resaltar el día de hoy (`--fc-classic-today: transparent`). Reemplazan su `palette.css`, que no se carga. En modo claro, el evento va en la marca y los grises de bordes y fondos son los suyos. En modo oscuro, el evento va en el acento del modo claro (`#6841A6`, 2,35:1 sobre la superficie oscura; la marca oscura no se distinguía) y los grises pasan a blancos translúcidos y a un borde oscuro (§6.3).
 
 **Tipografía:** la fuente del sistema (`system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), con la escala de tipos de Material y una base de 16 px. No se descarga ninguna fuente, así que no hay CDN ni dependencia, y la carga inicial no espera una fuente.
 
-**Íconos:** archivos SVG de **Material Symbols** (licencia Apache-2.0) copiados a `public/icons/` y registrados con `MatIconRegistry.addSvgIcon` en `core/config/`. No se usa la fuente de íconos ni un CDN, y no se agrega una dependencia. Solo se copian los que se usan: menú, buscar, cerrar, editar, eliminar, mostrar u ocultar, copiar, calendario, reloj, éxito, aviso, error, información, flechas de paginación, salir; para el menú de acciones de los listados (§6.2), más acciones, desactivar, reactivar, grupos y correo (`mail`, "Reenviar temporal", `personas` T5), y los cambios de estado de un grupo (abrir, cerrar, iniciar clases, finalizar y cancelar, decisión 1 de `SPEC-grupos`); y para el menú principal (§6.1), matrículas (`assignment`), horario (`event_note`), oferta (`menu_book`), cursos (`school`), periodos (`date_range`), aulas (`meeting_room`), estudiantes (`person`), profesores (`co_present`), administradores (`admin_panel_settings`), auditoría (`history`), errores (`bug_report`), iniciar sesión (`login`) y registrarse (`person_add`). El aviso de la licencia queda junto a los archivos.
-- **Registro (`fundacion` T5, nombres en inglés desde la corrección `nombres`):** `provideIcons()` en `core/config/icons.ts` registra cada ícono con su nombre, que es también el nombre del archivo: `menu`, `search`, `close`, `edit`, `delete`, `visibility`, `visibility-off`, `copy`, `calendar`, `clock`, `success`, `warning`, `error`, `info`, `first-page`, `previous`, `next`, `last-page`, `logout`, `more` (`more_vert`), `deactivate` (`block`), `reactivate` (`restart_alt`), `groups`, `mail`, `lock-open` (`lock_open`), `lock`, `play` (`play_arrow`), `flag` y `cancel`. Entre paréntesis, el nombre en Material Symbols cuando difiere. Se usan con `<mat-icon svgIcon="search" />`.
+**Íconos:** archivos SVG de **Material Symbols** (licencia Apache-2.0) copiados a `public/icons/` y registrados con `MatIconRegistry.addSvgIcon` en `core/config/`. No se usa la fuente de íconos ni un CDN, y no se agrega una dependencia. Solo se copian los que se usan: menú, buscar, cerrar, editar, eliminar, mostrar u ocultar, copiar, calendario, reloj, éxito, aviso, error, información, flechas de paginación, salir; para el menú de acciones de los listados (§6.2), más acciones, desactivar, reactivar, grupos y correo (`mail`, "Reenviar temporal", `personas` T5), y los cambios de estado de un grupo (abrir, cerrar, iniciar clases, finalizar y cancelar, decisión 1 de `SPEC-grupos`); para el menú principal (§6.1), matrículas (`assignment`), horario (`event_note`), oferta (`menu_book`), cursos (`school`), periodos (`date_range`), aulas (`meeting_room`), estudiantes (`person`), profesores (`co_present`), administradores (`admin_panel_settings`), auditoría (`history`), errores (`bug_report`), iniciar sesión (`login`) y registrarse (`person_add`); y para la apariencia (`apariencia`), el modo claro y oscuro (`light_mode`, `dark_mode`) los círculos de la card de acceso de `V-03` y `V-04` (`key`, `lock_reset`), y el menú de la cuenta (`account_circle`, `expand_more`; sus opciones usan `person` y `key`). El aviso de la licencia queda junto a los archivos.
+- **Registro (`fundacion` T5, nombres en inglés desde la corrección `nombres`):** `provideIcons()` en `core/config/icons.ts` registra cada ícono con su nombre, que es también el nombre del archivo: `menu`, `search`, `close`, `edit`, `delete`, `visibility`, `visibility-off`, `copy`, `calendar`, `clock`, `success`, `warning`, `error`, `info`, `first-page`, `previous`, `next`, `last-page`, `logout`, `more` (`more_vert`), `deactivate` (`block`), `reactivate` (`restart_alt`), `groups`, `mail`, `lock-open` (`lock_open`), `lock`, `play` (`play_arrow`), `flag`, `cancel`, `light-mode` (`light_mode`), `dark-mode` (`dark_mode`), `key`, `lock-reset` (`lock_reset`), `account-circle` (`account_circle`) y `expand-more` (`expand_more`), además de los del menú principal. Entre paréntesis, el nombre en Material Symbols cuando difiere. Se usan con `<mat-icon svgIcon="search" />`.
 - **Excepción a `bypassSecurityTrust*`** (decisión del usuario, 2026-11-23): `addSvgIcon` exige un `SafeResourceUrl`, que solo se obtiene con `bypassSecurityTrustResourceUrl`. Se usa solo en `icons.ts` y sobre rutas fijas del propio sitio. Material descarga los SVG con `HttpClient`, así que `app.config.ts` registra `provideHttpClient()` desde `fundacion`; `nucleo` le agrega los interceptores.
 
 **Espaciado:** una escala de 4, 8, 16, 24 y 32 px (`--sm-space-1` a `--sm-space-5`). Ningún componente usa medidas sueltas.
@@ -703,6 +713,7 @@ Cómo se cumple:
 - **Presupuestos en `angular.json`:** `initial` avisa en 550 kB (la meta) y falla en 750 kB; `anyComponentStyle` avisa en 4 kB y falla en 8 kB (los valores del CLI). Un build que falla el presupuesto no se acepta. Los estilos de FullCalendar (16 kB) no caben en el presupuesto de un componente: van en una hoja aparte que no se inyecta (§6.3).
 - **Carga diferida por área y por rol**, y FullCalendar (unos 400 kB) con `@defer` (§2.5).
 - **El menú de la cuenta, con `@defer (on idle)`:** `mat-menu` arrastra el overlay del CDK (unos 60 kB) y solo se usa con sesión. Mientras carga, la barra muestra el rol. Con el layout, la carga inicial quedó en 438,6 kB (`nucleo` T6).
+- **El botón del modo, con `@defer (on idle)`** por la misma razón: `MatTooltip` arrastra el overlay del CDK. El texto del botón va en su propio archivo (`theme-toggle-label.ts`), porque el layout lo usa en el marcador: importado de `theme-toggle.ts`, metía el tooltip en la carga inicial (579 kB). Con el modo, la carga inicial quedó en 512,18 kB (`apariencia` T10).
 - **Imports por componente:** cada componente importa solo lo que usa de Material, sin módulos "compartidos" que lo traigan todo.
 - **Un archivo de la carga inicial entra entero:** el build reparte módulos completos entre la carga inicial y los chunks diferidos, sin descartar las exportaciones que solo usan las vistas diferidas. Una pieza de `shared/` que solo usan las áreas va en su propio archivo, no en uno que ya está en la carga inicial (por ejemplo, `formatSchedule` en `shared/formatting/schedule.ts` y no en `formatters.ts`: dentro de este sumaba 0,8 kB, `oferta` T2).
 - La fuente del sistema y los íconos SVG no agregan descargas al arranque (§6.6).
@@ -736,6 +747,7 @@ Como en el backend, primero lo que es puro y transversal. Las pruebas de las vis
 | `SessionService` | Guarda y lee de `sessionStorage`, con el refresh token; el fin de la sesión según `refreshExpiraEn`; `refresh()` (una sola a la vez, cada resultado, respuestas tardías); la pestaña duplicada; reemplaza el token; el cierre de sesión renueva antes si el token venció |
 | Guardas (§4.3) | Una prueba por fila, incluida la ruta `volver` externa rechazada |
 | Componentes de `shared/ui` | `ActionError` con cada respuesta de §3.5 (incluida la cuenta regresiva del `429`), `ContentState` con cada estado, la confirmación irreversible con el foco en "Cancelar", `PaginatedList` en tabla y en tarjetas, y `FilterBar` (Enter y "Limpiar filtros"). Además, cada pieza tiene su ejemplo en el catálogo de componentes (`/componentes`, §2.2), que se revisa a mano contra `componentes.html` |
+| `ThemeService` y `ThemeToggle` (`apariencia`) | El modo guardado, un valor desconocido, el del sistema sin nada guardado, lo guardado sobre el sistema, `toggle()` que guarda, la clase `sm-dark` según el modo (también si el script de `index.html` la puso de más) y `localStorage` bloqueado. El botón: el sol o la luna con su tooltip, su nombre y `aria-pressed`, el clic, y su lugar en los tres layouts |
 | `WeeklySchedule` | La función pura que arma la configuración de la grilla (domingo oculto o visible, el rango de horas, la traducción de los días) y la lista por día. FullCalendar no se prueba: se confía en su biblioteca |
 
 - Las pruebas no llaman a la API real ni dependen de la zona horaria de la máquina: los formateadores reciben la zona por parámetro en las pruebas que la necesitan.

@@ -56,7 +56,7 @@ describe('AccessCard (SPEC-apariencia, punto 12)', () => {
     expect(root.querySelector('.card-body a')).toBeNull();
   });
 
-  it('el degradado solo con gradient (decisión 5)', () => {
+  it('el degradado solo con gradient', () => {
     const { fixture, host, root } = create();
     const card = root.querySelector('sm-access-card')!;
     expect(card.classList).not.toContain('gradient');

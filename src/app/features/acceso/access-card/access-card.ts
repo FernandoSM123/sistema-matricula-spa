@@ -6,8 +6,8 @@ let nextId = 0;
 /**
  * La card de las vistas de acceso (SPEC-apariencia, puntos 12 a 14): `V-02`, `V-03` y `V-04`.
  * Centrada, de 420 px (o `--sm-access-card-width`), con el encabezado y el pie de la marca, y el ícono en un círculo sobre el
- * borde entre el encabezado y el cuerpo. Con `gradient` (solo `V-02`, decisión 5), el encabezado y el
- * pie van en degradado. El contenido va en el cuerpo, y lo que lleva `accessCardFooter`, en el pie:
+ * borde entre el encabezado y el cuerpo. Con `gradient` (las tres vistas, decisión 5), el encabezado y
+ * el pie van en degradado; sin él, en el color de la marca. El contenido va en el cuerpo, y lo que lleva `accessCardFooter`, en el pie:
  *
  * ```html
  * <sm-access-card icon="lock" heading="Iniciar sesión" subtitle="…" gradient>

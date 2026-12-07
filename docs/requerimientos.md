@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)). Spec: [SPEC-requerimientos.md](../specs/SPEC-requerimientos.md) · Tareas: [tasks/requerimientos/todo.md](../tasks/requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-apariencia.md)). Spec: [SPEC-requerimientos.md](../specs/SPEC-requerimientos.md) · Tareas: [tasks/requerimientos/todo.md](../tasks/requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -37,10 +37,10 @@ Ofrecer a cada tipo de usuario del instituto una aplicación web para usar el si
 - Las consultas de la sección 6 del backend: listados, historial de matrículas, horarios semanales, grupos y estudiantes de un grupo, ocupación de aulas.
 - La consulta de la auditoría y del registro de errores (administrador).
 - Una aplicación adaptable a distintos tamaños de pantalla, desde 360 px de ancho.
+- Modo claro y oscuro para todas las vistas y roles (RUI-24).
 
 **Fuera del alcance de esta versión** (posibles mejoras futuras):
 - Exportar listados a Excel o PDF, e imprimir el horario: la API no tiene endpoints de exportación.
-- Modo oscuro.
 - Notificaciones en tiempo real, por ejemplo cuando se libera un cupo: la API no las ofrece.
 - Aviso antes de que termine la sesión (8 horas desde el inicio de sesión, RN-50), con la opción de guardar lo que se está escribiendo. El token de acceso sí se renueva sin intervención del usuario (RFF-03).
 - Varios idiomas: el sistema es solo en español.
@@ -676,6 +676,8 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 
 - **RUI-23 Pie de página:** todas las vistas, también las públicas y el cambio obligatorio de contraseña (`V-03`), terminan con un pie que muestra el nombre del sistema, el nombre del instituto, el año y la versión del frontend (por ejemplo, "Sistema de Matrícula · [Nombre del instituto] · © 2026 · Versión 0.1.0"). La versión ayuda a soporte cuando un usuario reporta un error con su código (RUI-03); sale del build, no de la API. El nombre del instituto es "Instituto de Cursos Libres" (decidido por el usuario el 2026-11-23). El pie no queda fijo en la pantalla, no lleva enlaces ni datos de contacto (la API no los ofrece) y en pantallas angostas se apila.
 
+- **RUI-24 Modo claro y oscuro:** en todas las vistas (también las públicas y el cambio obligatorio de contraseña) se puede cambiar entre el modo claro y el oscuro. Con un rol, es el interruptor "Modo oscuro" del menú de la cuenta, con un sol o una luna según el modo. Sin sesión y con el cambio de contraseña pendiente, que no tienen ese menú, es un botón de la barra superior que muestra el modo activo (un sol o una luna) y dice lo que hace al presionarlo ("Cambiar a modo oscuro"). La elección se recuerda en el navegador entre visitas y sesiones, y vale para todos los usuarios de ese navegador; no se guarda en la API. Sin elección, la aplicación sigue la preferencia del sistema operativo. Al cargar, la página aparece directamente en el modo que corresponde, sin pasar por el otro.
+
 ---
 
 ## 6. Requerimientos no funcionales
@@ -689,7 +691,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 - **Accesibilidad** (buenas prácticas, sin un nivel formal de cumplimiento):
   - Todo se puede usar con el teclado, en un orden lógico, y el foco siempre es visible.
   - Cada campo tiene su etiqueta visible, y sus errores están asociados al campo.
-  - Contraste suficiente entre el texto y el fondo; el color nunca es la única señal (RUI-20).
+  - Contraste suficiente entre el texto y el fondo en los dos modos (RUI-24); el color nunca es la única señal (RUI-20).
   - Las ventanas de confirmación reciben el foco al abrirse y lo devuelven al cerrarse.
   - Los elementos táctiles tienen un tamaño cómodo en celular.
   - Las imágenes e íconos con significado tienen un texto alternativo.

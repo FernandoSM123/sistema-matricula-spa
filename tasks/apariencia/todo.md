@@ -23,8 +23,8 @@ Cada tarea termina con:
 | T8. Revisión: acceso, cuenta, oferta y sistema | Completada | ✅ | ➖ | ✅ | ✅ |
 | T9. Revisión: catálogos, personas y grupos | Completada | ✅ | ➖ | ✅ | ✅ |
 | T10. Modo en toda la aplicación | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Documentos | En progreso | ⬜ | ➖ | ➖ | ⬜ |
-| T12. Cierre | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
+| T11. Documentos | Completada | ✅ | ➖ | ✅ | ✅ |
+| T12. Cierre | En progreso | ➖ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -283,6 +283,40 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - **`specs/mapa-modulos.md`:** el historial, la decisión 8 (la apariencia y el modo oscuro) y el modo oscuro en la verificación heredada de Firefox y Safari.
 - Verify: una lectura de las secciones cambiadas contra la spec. Los wireframes, sin cambios (`git diff --stat docs/wireframes` vacío).
 - Files: `docs/requerimientos.md`, `docs/arquitectura.md`, `AGENTS.md`, `specs/mapa-modulos.md`
+- **Resultado (2026-12-05):**
+  - **`docs/requerimientos.md`:** el modo claro y oscuro pasa de "fuera del alcance" a "incluido" en §1.3; RUI-24 "Modo claro y oscuro" en §5.6, junto a RUI-23; el contraste de §6 en los dos modos; la línea de estado.
+  - **`docs/arquitectura.md`:**
+    - §2.2: `core/theme/`, el botón en `layout/`, y la sección "Paleta" y la vista previa en el catálogo.
+    - §2.7: `localStorage` solo en `core/theme/`, y la excepción del script de `index.html`.
+    - §6.1: `color-scheme` y el lugar del botón en la barra.
+    - §6.3: FullCalendar en los dos modos.
+    - §6.6: la paleta de los dos modos (con `--sm-brand-text` y la card de acceso), los estados en oscuro, la tabla de contraste con las dos columnas (recalculada el 2026-12-05), los enlaces, FullCalendar y los íconos nuevos (`light-mode`, `dark-mode`, `key`, `lock-reset`). Sin la línea "Solo hay tema claro".
+    - §8.3: el botón diferido, el archivo de su texto y la carga de 512,18 kB.
+    - §9: `ThemeService` y `ThemeToggle`.
+    - La línea de estado.
+  - **`AGENTS.md`:** `core/` incluye el modo, con el único acceso a `localStorage`.
+  - **`specs/mapa-modulos.md`:** la decisión 8 (la apariencia y el modo oscuro) y el modo oscuro en la verificación heredada de Firefox y Safari.
+  - `git diff --stat docs/wireframes` vacío. `pnpm format:check` en verde.
+  - **Ajuste pedido por el usuario al revisar (2026-12-05):** en modo oscuro, el fondo de los menús (`#26212F`, el secundario suave) se confundía con la superficie y el fondo. Se agrega `--sm-menu-bg`: en claro, el secundario suave (sin cambio); en oscuro, el secundario activo `#3A3149`, que ya estaba en la paleta (texto 10,15:1, íconos 5,71:1, "Eliminar" 6,31:1). `mat.menu-overrides` la usa, y está en §6.1, §6.6 (paleta y contraste) y en la sección "Paleta" del catálogo. Checks en verde (1355 pruebas); carga inicial 512,25 kB.
+  - **Segundo ajuste pedido por el usuario (2026-12-05):** el degradado del encabezado y del pie también en `V-03` y `V-04` (la decisión 5 se amplía a las tres vistas de la card). Cambian sus plantillas (`gradient`), sus pruebas (esperan el degradado), los comentarios de `AccessCard`, la spec (punto 13, alcance, decisión 5 y criterio 5), §6.6 de la arquitectura y la decisión 8 del mapa. `AccessCard` conserva la opción sin degradado. Checks en verde (1355 pruebas).
+  - **Tercer ajuste pedido por el usuario (2026-12-07): el menú de la cuenta.**
+    - El botón: el avatar (`account_circle`), el nombre en negrita y más grande sobre el rol más chico, y la flecha (`expand_more`), que gira 180° con el menú abierto (sin animación con `prefers-reduced-motion`). En celular, solo el rol, como antes. Botón de 48 px de alto.
+    - Cada opción del menú lleva su ícono: "Mi perfil" `person`, "Cambiar contraseña" `key` y "Cerrar sesión" `logout` (`USER_MENU_ITEMS` gana `icon`).
+    - El marcador del layout, mientras carga el menú, tiene la misma forma: avatar, rol y flecha.
+    - Íconos nuevos, oficiales de Material Symbols: `account-circle` y `expand-more`.
+    - Pruebas: 2 nuevas en `layout.spec.ts` (los íconos de las opciones; el avatar y la flecha con `aria-expanded`). Checks en verde: 1357 pruebas. **Carga inicial:** 512,79 kB (+0,54 kB, el marcador y los nombres de los íconos).
+    - Anotado en la spec (punto 16) y en §6.1 y §6.6 de la arquitectura.
+    - **Segunda revisión (2026-12-07):** el botón pasa a ser de contorno (`mat-stroked-button`, con el borde y el texto blancos de los tokens de la barra) y de 48 px. Los íconos se veían descentrados, y la flecha bajaba al girar: `mat-icon` es un elemento en línea y su SVG quedaba sobre la línea base con un espacio debajo. Ahora son bloques flex del tamaño exacto, y la flecha gira sobre su centro. El marcador tiene el mismo borde. Checks en verde (1357 pruebas); carga inicial 513,09 kB.
+    - **Tercera revisión (2026-12-07):** el relleno horizontal del botón baja de 24 px (el de Material) a 16 px (`--sm-space-3`, con `--mat-button-outlined-horizontal-padding`), igual que el marcador.
+    - **Cuarta revisión (2026-12-07):** el nombre y el rol pasan arriba del menú, en dos filas, seguidos de un divisor y las opciones. En la barra quedan solo el avatar y la flecha (con `aria-label` "Menú de la cuenta"). Con rol, el botón del modo sale de la barra y pasa al menú como el interruptor "Modo oscuro": una opción `menuitemcheckbox` con `aria-checked`, el sol o la luna según el modo y un `mat-slide-toggle` solo visual; al presionarla no se cierra el menú. El visitante y el cambio pendiente conservan el botón de la barra, porque no tienen menú de la cuenta. Las pruebas del layout se ajustan: el nombre y el rol se buscan en el menú, la opción del modo cambia el modo, el ícono y `aria-checked` sin cerrar el menú, y el marcador muestra el avatar y la flecha. Actualizados RUI-24, §6.1 de la arquitectura y los puntos 7 y 16 de la spec. Checks en verde (1357 pruebas); carga inicial 511,72 kB (−1,37 kB: con rol, el botón del modo ya no está en la barra).
+    - **Quinta revisión (2026-12-07):** el botón de la cuenta, más compacto: 40 px de alto, 8 px a los lados y el avatar de 28 px (el marcador igual). El interruptor del modo, más chico: 36 × 20 px en lugar de 52 × 32, con los tokens de `mat-slide-toggle`. El botón lleva el tooltip "Menú de usuario", que también es su nombre accesible. Una prueba más del tooltip. Checks en verde; carga inicial 511,72 kB.
+    - **Sexta revisión (2026-12-07):** con el interruptor más chico, la bolita se salía de la pista: Material la ubica con márgenes fijos para su pista de 52 px (encendida, a 24 px del borde izquierdo). Se recalculan para 36 × 20 px: apagada, 10 px centrada (margen 5 px); encendida, 14 px a 3 px del borde derecho (margen 19 px); presionada, 16 px a 2 px del borde (márgenes 2 y 18 px).
+    - **Séptima revisión (2026-12-07):** aun así, a la derecha de la bolita quedaba espacio (captura del usuario). El `mat-slide-toggle` se reemplaza por un interruptor propio de CSS, que ya era solo visual: pista de 36 × 20 px con borde y bolita de 14 px a 2 px de los bordes; encendido, en el acento con la bolita en `--sm-text-on-accent`. Sin animación con `prefers-reduced-motion`. `MatSlideToggle` sale del menú. La prueba del modo comprueba también el interruptor. Checks en verde (1357 pruebas); carga inicial 511,72 kB.
+    - **El birrete (2026-12-07):** con el menú lateral fijo (rol, desde 960 px), el nombre del sistema lleva antes el ícono `school` (el birrete, ya registrado), decorativo, de 28 px. En celular y con el visitante, que no tienen menú lateral fijo, no. El texto del nombre conserva los puntos suspensivos. 3 pruebas nuevas en `layout.spec.ts`. Anotado en §6.1 de la arquitectura. Checks en verde (1360 pruebas); carga inicial 512,29 kB.
+    - **El birrete, también sin sesión (2026-12-07):** se muestra en pantalla ancha (desde 960 px, `isWide()`) en los tres layouts: visitante, con rol y cambio pendiente. En celular, no. Las pruebas pasan a 5 casos.
+    - **"Limpiar filtros" de `FilterBar` (2026-12-07):** pasa de botón de texto a botón de contorno (`mat-stroked-button`, secundario de §6.6), como el del estado vacío. Llega a todos los listados. La prueba de `FilterBar` lo comprueba.
+    - **`V-05`, contacto (2026-12-07):** el teléfono y el correo ocupaban una columna angosta cada uno: con `repeat(auto-fit, minmax(16rem, 1fr))`, la dirección (`grid-column: 1 / -1`) mantenía todas las columnas que caben. La grilla de contacto pasa a dos columnas fijas (una en celular), y los dos campos van a media fila, como las contraseñas. Pruebas de `acceso` en verde; build sin cambios (512,29 kB).
+  - Revisión del usuario (2026-12-07): aprobados los documentos y los ajustes pedidos durante la revisión.
 
 ### T12. Cierre
 - Acceptance:

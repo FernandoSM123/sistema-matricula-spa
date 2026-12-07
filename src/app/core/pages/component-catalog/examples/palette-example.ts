@@ -32,6 +32,7 @@ const GROUPS: readonly { title: string; swatches: readonly Swatch[] }[] = [
       { name: '--sm-brand-text', use: 'La marca como texto o borde (menú activo)' },
       { name: '--sm-secondary-soft', use: 'Menú lateral y encabezados' },
       { name: '--sm-secondary-active', use: 'Opción activa del menú' },
+      { name: '--sm-menu-bg', use: 'Fondo de los menús' },
     ],
   },
   {

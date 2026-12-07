@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 10/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 11/12 tareas completadas |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -19,6 +19,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T8 completada: revisión de acceso, cuenta, oferta, sistema y el layout. Se agrega `--sm-brand-text` para la marca como texto o borde, que en oscuro era ilegible. 512,44 kB.
 - 2026-12-05: T9 completada: revisión de catálogos, personas y grupos en los dos modos, sin cambios de código.
 - 2026-12-05: T10 completada: el modo en toda la aplicación, sin el límite de la fase 1, con el botón en los tres layouts y el script de `index.html`. 512,18 kB.
+- 2026-12-07: T11 completada: los documentos (`docs/requerimientos.md` con RUI-24, `docs/arquitectura.md`, `AGENTS.md` y el mapa). Con los ajustes que el usuario pidió al revisar: el fondo de los menús en oscuro (`--sm-menu-bg`), el degradado también en `V-03` y `V-04`, el menú de la cuenta nuevo (avatar y flecha en la barra; nombre, rol y el modo como interruptor en el menú), el birrete junto al nombre del sistema en pantalla ancha, el contacto de `V-05` a media fila y "Limpiar filtros" de contorno. 512,29 kB.
 
 ## Objetivo
 
@@ -27,7 +28,7 @@ Hoy la barra es azul marino (`#1E3A5F`) y el acento, teal (`#0F766E`). Son tonos
 Con esta corrección:
 - **La paleta pasa a un solo tono morado.** Usa colores de la escala que eligió el usuario (`#6841a6` al 45 %), y en el modo claro respeta el 60-30-10 de §6.6.
 - **Hay un modo oscuro para toda la aplicación y todos los roles,** con un botón sol/luna en la barra. La elección se recuerda entre visitas.
-- **El login (`V-02`) toma el diseño del prototipo.** El cambio obligatorio (`V-03`) y el olvido de contraseña (`V-04`) usan la misma card, sin degradado.
+- **El login (`V-02`) toma el diseño del prototipo.** El cambio obligatorio (`V-03`) y el olvido de contraseña (`V-04`) usan la misma card, también con degradado (decisión del usuario, 2026-12-05, al revisar T11).
 - **Los enlaces usan el color del acento.**
 
 **Usuarios:** todos, también el visitante.
@@ -96,7 +97,7 @@ Con esta corrección:
 
 6. **Script en línea en `index.html`** (decisión 15): unas cinco líneas, antes de cargar la aplicación, que leen `matricula.theme` (y, si no hay, `prefers-color-scheme`) y ponen la clase `sm-dark` en `<html>`. Así, al cargar en modo oscuro no se ve un destello del modo claro. Es la única excepción a "solo `ThemeService` usa `localStorage`": solo lee, no escribe, y no es un script externo.
 
-7. **`ThemeToggle`** (`core/layout/theme-toggle/`), en la barra de los tres layouts: visitante, con rol y cambio pendiente. Con rol va antes del menú de la cuenta.
+7. **`ThemeToggle`** (`core/layout/theme-toggle/`), en la barra del visitante y del cambio pendiente. Con rol, el modo pasa al menú de la cuenta como interruptor (decisión del usuario, 2026-12-07; ver el punto 16).
    - **Ícono:** el sol en modo claro y la luna en modo oscuro. Muestra el modo activo.
    - **Tooltip y nombre accesible:** el mismo texto, "Cambiar a modo oscuro" o "Cambiar a modo claro".
    - **`aria-pressed`** indica si el modo oscuro está activo.
@@ -131,7 +132,7 @@ Con esta corrección:
       - Los textos de RFF-01.
 
     - **Los colores de la card** van en la paleta global, en los dos modos (T5): `--sm-access-title`, `--sm-access-brand` (35 % en modo claro, 30 % en oscuro), `--sm-access-header-from` y los dos extremos del pie, `--sm-access-footer-from` y `--sm-access-footer-to`. Son los valores del prototipo, con su contraste en `_palette.scss`.
-13. **`V-03` Cambio obligatorio y `V-04` Olvido de contraseña** (decisión 13): la misma card, con el encabezado y el pie de la marca en color plano. Sus campos llevan el ícono al inicio, como `V-02` (decisión 6, ampliada el 2026-12-05). La de `V-03` es más ancha, de 560 px, y más compacta (sin el espacio de arriba y abajo, con el encabezado de 48 px y 16 px bajo el título), para que la vista entre sin desplazarse (`--sm-access-card-width`). Su contenido, sus avisos y su comportamiento no cambian.
+13. **`V-03` Cambio obligatorio y `V-04` Olvido de contraseña** (decisión 13): la misma card, con el encabezado y el pie en degradado, como `V-02` (decisión 5, ampliada el 2026-12-05). Sus campos llevan el ícono al inicio, como `V-02` (decisión 6, ampliada el 2026-12-05). La de `V-03` es más ancha, de 560 px, y más compacta (sin el espacio de arriba y abajo, con el encabezado de 48 px y 16 px bajo el título), para que la vista entre sin desplazarse (`--sm-access-card-width`). Su contenido, sus avisos y su comportamiento no cambian.
     - **Encabezado:** un ícono acorde a cada vista.
     - **Pie de `V-03`:** la nota de que solo puede cerrar sesión desde el encabezado.
     - **Pie de `V-04`:** el enlace de vuelta al inicio de sesión.
@@ -141,6 +142,7 @@ Con esta corrección:
 15. **`V-05` Registro, `V-07` Cambiar contraseña** y todas las demás vistas: el mismo diseño de hoy, con la paleta nueva y el modo oscuro (decisiones 4 y 13).
 
 16. **Revisión de todas las áreas en los dos modos:** acceso, cuenta, oferta, catálogos, personas, grupos y las páginas del sistema. Hay que corregir el texto ilegible, los bloques que quedan blancos en modo oscuro y los colores fijos fuera de la paleta. Al terminar, el botón del modo se muestra en todas las vistas.
+    - **Menú de la cuenta** (decisión del usuario, 2026-12-07, al revisar T11): en la barra, un botón de contorno con el avatar (`account_circle`) y una flecha (`expand_more`) que gira con el menú abierto. El menú empieza con el nombre en negrita y el rol más chico; tras un divisor, Mi perfil (`person`), Cambiar contraseña (`key`), el interruptor "Modo oscuro" (con el sol o la luna, que reemplaza al botón de la barra con rol) y Cerrar sesión (`logout`). El marcador del layout tiene la misma forma.
     - **Hallazgo de T8:** la marca no sirve como texto o borde en modo oscuro (1,23:1). Se usa `--sm-brand-text`: la marca en claro y `#c7b5e4` en oscuro, valores que ya estaban en la paleta.
 
 17. **Documentos:**
@@ -171,7 +173,7 @@ Con esta corrección:
 ### Fuera de alcance
 
 - **Un modo "automático" como tercera opción del botón**, que sigue al sistema operativo sin guardar nada. El botón alterna solo entre claro y oscuro.
-- **Degradados fuera de `V-02`** (decisión 5) y **los íconos en los campos de formularios fuera de `V-02`, `V-03` y `V-04`** (decisión 6).
+- **Degradados fuera de las vistas de la card de acceso** (decisión 5) y **los íconos en los campos de formularios fuera de `V-02`, `V-03` y `V-04`** (decisión 6).
 - **Rediseñar `V-05` y `V-07`** (decisiones 4 y 13).
 - **Actualizar los wireframes** (decisión 8).
 - **Las vistas de `matricula` y `sistema`:** las construyen esos módulos, ya con la paleta y los dos modos.
@@ -300,7 +302,7 @@ El código final puede diferir; lo que fija la spec es el comportamiento. Los no
 2. **Botón:** al terminar la fase 2 está en la barra de los tres layouts, con el sol o la luna según el modo, el tooltip, el nombre accesible y `aria-pressed`.
 3. **Persistencia:** el modo se recuerda al recargar, en una pestaña nueva y entre sesiones. Sin elección guardada se sigue al sistema operativo, y al cargar en modo oscuro no hay destello.
 4. **Revisión visual:** en los dos modos, ninguna vista ni sección del catálogo tiene texto ilegible, bloques que no cambian de modo ni colores fuera de la paleta. Se revisa en Chrome, Edge y Brave.
-5. **Vistas de acceso:** `V-02` coincide con la vista previa y conserva todo su comportamiento. `V-03` y `V-04` usan la misma card, sin degradado. `V-05` y `V-07` mantienen su diseño.
+5. **Vistas de acceso:** `V-02` coincide con la vista previa y conserva todo su comportamiento. `V-03` y `V-04` usan la misma card, también con degradado. `V-05` y `V-07` mantienen su diseño.
 6. **Catálogo:** enlaza a la vista previa, que usa la paleta y el modo globales. La sección "Paleta" muestra los dos modos.
 7. **Comandos:** las pruebas de la tabla están en verde, y `pnpm format:check`, `pnpm lint` y `pnpm build` pasan sin errores. La carga inicial queda en 550 kB o menos. `pnpm audit` no tiene críticos nuevos.
 8. **Documentos:** `docs/requerimientos.md`, `docs/arquitectura.md`, `AGENTS.md` y el mapa describen la apariencia nueva. Los wireframes quedan sin cambios.
@@ -320,7 +322,7 @@ Respuestas del usuario del 2026-12-05:
 2. **El modo se recuerda entre visitas,** en `localStorage`.
 3. **Los colores de estado tienen su paleta oscura** (punto 2).
 4. **Rediseño:** `V-02` y el cambio de contraseña (`V-03`, decisión 13). El registro (`V-05`) mantiene su diseño y solo toma los colores y el modo oscuro.
-5. **El degradado va solo en `V-02`.**
+5. **El degradado va en las tres vistas de la card de acceso, `V-02`, `V-03` y `V-04`.** Al principio era solo de `V-02`; el usuario lo extendió a `V-03` y `V-04` al revisar T11 (2026-12-05).
 6. **Los íconos de los campos van solo en las vistas de la card de acceso, `V-02`, `V-03` y `V-04`, por ahora.** Al principio eran solo de `V-02`; el usuario los extendió a `V-03` y `V-04` al revisar T7 (2026-12-05).
 7. **La vista previa del login queda como referencia,** enlazada desde el catálogo.
 8. **Los wireframes no cambian.**

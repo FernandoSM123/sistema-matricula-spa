@@ -23,7 +23,7 @@ $badge-size: 88px;
   box-shadow: 0 8px 24px var(--sm-shadow);
 }
 
-// Sin texto encima: el degradado (solo V-02) puede empezar en un tono claro.
+// Sin texto encima: el degradado puede empezar en un tono claro.
 .card-header {
   position: relative;
   height: var(--sm-access-card-header-height, 72px);

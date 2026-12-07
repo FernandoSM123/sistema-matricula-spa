@@ -80,11 +80,11 @@ describe('RequiredPasswordChange (V-03, RFF-02)', () => {
     return request;
   }
 
-  it('va en la card de acceso plana, con la llave y la nota en el pie (SPEC-apariencia, punto 13)', async () => {
+  it('va en la card de acceso con degradado, con la llave y la nota en el pie (SPEC-apariencia, punto 13)', async () => {
     await open();
 
     const card = page().querySelector('sm-access-card')!;
-    expect(card.classList).not.toContain('gradient');
+    expect(card.classList).toContain('gradient');
     expect(card.querySelector('h1')?.textContent?.trim()).toBe('Defina su contraseña');
     expect(card.querySelector('.badge mat-icon')?.getAttribute('data-mat-icon-name')).toBe('key');
     expect(card.querySelector('.card-body form')).not.toBeNull();

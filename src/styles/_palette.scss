@@ -17,6 +17,9 @@
   --sm-brand-text: #452c6f; // la marca: sobre la opción activa 7,21
   --sm-secondary-soft: #e3daf1; // 90 %: texto 11,83 · secundario 5,60
   --sm-secondary-active: #d5c8ea; // 85 %: marca 7,21
+  // El fondo de los menús (las acciones de una fila, el menú de la cuenta), para que se distingan de la
+  // superficie: en claro, el secundario suave.
+  --sm-menu-bg: var(--sm-secondary-soft);
 
   // 10 %, acento
   --sm-accent: #6841a6; // 45 %: blanco 7,25 · sobre el fondo 6,29
@@ -115,6 +118,9 @@ html.sm-dark {
   --sm-brand-text: #c7b5e4; // 80 %: sobre la opción activa 6,50, sobre la superficie 9,06
   --sm-secondary-soft: #26212f; // texto 12,98
   --sm-secondary-active: #3a3149; // texto 10,15
+  // El secundario suave oscuro casi no se distinguía de la superficie: los menús van en el activo
+  // (decisión del usuario, 2026-12-05). Texto 10,15 · íconos 5,71 · "Eliminar" 6,31.
+  --sm-menu-bg: var(--sm-secondary-active);
 
   // 10 %, acento
   --sm-accent: #b9a3dd; // 75 %: 7,59

@@ -16,6 +16,8 @@ import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { Banner } from '../../../shared/ui/banner/banner';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { AccessCard } from '../access-card/access-card';
+import { FieldIcon } from '../access-card/field-icon';
 
 /**
  * `V-04` Olvido de contraseña (RFF-05). Con la respuesta, el formulario se reemplaza por el mensaje
@@ -26,10 +28,12 @@ import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
   selector: 'sm-forgot-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AccessCard,
     ActionError,
     Banner,
     ClearButton,
     FieldError,
+    FieldIcon,
     FormErrors,
     MatError,
     MatFormField,

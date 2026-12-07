@@ -106,6 +106,18 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     });
   });
 
+  describe('vista previa del login (decisión 7 de SPEC-apariencia)', () => {
+    beforeAll(() => import('./core/pages/login-preview/login-preview.routes'), 30_000);
+
+    it.each<[string, () => void]>([
+      ['sin sesión', () => undefined],
+      ['con sesión', () => withSession(ESTUDIANTE_TOKEN)],
+    ])('/vista-previa/login abre %s', async (_case, prepare) => {
+      prepare();
+      expect(await go('/vista-previa/login')).toEqual({ url: '/vista-previa/login', heading: 'Iniciar sesión' });
+    });
+  });
+
   it('/sin-permiso sin sesión lleva al inicio de sesión', async () => {
     expect((await go('/sin-permiso')).url).toBe('/iniciar-sesion?volver=%2Fsin-permiso');
   });

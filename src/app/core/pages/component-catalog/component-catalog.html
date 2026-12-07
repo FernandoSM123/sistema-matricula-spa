@@ -6,6 +6,10 @@
       Página de pruebas visuales: muestra las piezas reutilizables con datos de ejemplo, para compararlas con el
       catálogo de los wireframes. No usa datos reales.
     </p>
+    <p class="note">
+      Vista previa del diseño del inicio de sesión (SPEC-apariencia):
+      <a routerLink="/vista-previa/login">abrir la vista previa</a>.
+    </p>
     <nav aria-label="Componentes">
       <ol class="toc">
         @for (section of sections; track section.id) {
@@ -43,6 +47,10 @@
         }
         @case ('c-detalle') {
           <sm-detail-example />
+        }
+        @case ('c-paleta') {
+          <p>Cada variable en el modo activo. Cambie de modo con el botón de la barra.</p>
+          <sm-palette-example />
         }
         @case ('c-formulario') {
           <p>

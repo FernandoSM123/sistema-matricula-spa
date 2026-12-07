@@ -1,0 +1,45 @@
+<section class="card" aria-labelledby="login-title">
+  <!-- Encabezado de la card, de la marca. El ícono queda sobre su borde inferior. -->
+  <div class="card-header">
+    <div class="badge" aria-hidden="true">
+      <mat-icon svgIcon="lock" />
+    </div>
+  </div>
+
+  <div class="card-body">
+    <header>
+      <h1 id="login-title">Iniciar sesión</h1>
+      <p class="subtitle">Ingrese con su correo y su contraseña.</p>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <!-- Cada campo con un ícono decorativo al inicio, pegado a su borde, como la lupa de FilterBar. -->
+      <div class="with-addon">
+        <span class="addon" aria-hidden="true"><mat-icon svgIcon="mail" /></span>
+        <mat-form-field>
+          <mat-label>Correo</mat-label>
+          <input matInput type="email" formControlName="correo" autocomplete="username" required />
+          <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
+          <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="with-addon">
+        <span class="addon" aria-hidden="true"><mat-icon svgIcon="lock" /></span>
+        <sm-password-field [control]="form.controls.contrasena" label="Contraseña" field="la contraseña" />
+      </div>
+
+      <button mat-flat-button type="submit" class="submit">Iniciar sesión</button>
+
+      @if (submitted()) {
+        <p class="note" role="status">Vista previa: este formulario no inicia sesión.</p>
+      }
+    </form>
+  </div>
+
+  <!-- Pie de la card, de la marca, con los enlaces. -->
+  <footer class="card-footer">
+    <a routerLink="/registro">¿No tiene cuenta? Regístrese</a>
+    <a routerLink="/olvido-contrasena">¿Olvidó su contraseña?</a>
+  </footer>
+</section>

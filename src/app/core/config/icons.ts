@@ -53,6 +53,15 @@ export const ICONS = [
   'bug',
   'login',
   'person-add',
+  // El modo claro u oscuro (core/layout/theme-toggle, SPEC-apariencia).
+  'light-mode',
+  'dark-mode',
+  // El círculo de la card de acceso en V-03 y V-04 (SPEC-apariencia, punto 13).
+  'key',
+  'lock-reset',
+  // El menú de la cuenta: el avatar y la flecha que gira al abrirlo (decisión del usuario, 2026-12-07).
+  'account-circle',
+  'expand-more',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

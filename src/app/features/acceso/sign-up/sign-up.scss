@@ -56,6 +56,13 @@ legend {
   grid-column: 1 / -1;
 }
 
+// Contacto: el teléfono y el correo a media fila cada uno, como las contraseñas (decisión del usuario,
+// 2026-12-07). Con `auto-fit`, la dirección (`.wide`) mantenía todas las columnas que caben y los dos
+// campos quedaban angostos.
+.two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -66,5 +73,9 @@ legend {
 @media (max-width: 599.98px) {
   form {
     padding: var(--sm-space-3);
+  }
+
+  .two-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

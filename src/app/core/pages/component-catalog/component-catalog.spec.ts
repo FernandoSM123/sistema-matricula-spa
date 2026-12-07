@@ -13,16 +13,25 @@ describe('ComponentCatalog (decisión 1 de SPEC-componentes)', () => {
     expect(paths.filter((path) => path.startsWith('/componentes'))).toEqual([]);
   });
 
-  it('tiene las 11 secciones del catálogo de los wireframes, en su orden', () => {
+  it('tiene las 11 secciones del catálogo de los wireframes, en su orden, y al final la paleta', () => {
     const fixture = TestBed.createComponent(ComponentCatalog);
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
 
     const headings = [...element.querySelectorAll('section h2')].map((h) => h.textContent?.trim());
-    expect(headings).toHaveLength(11);
+    expect(headings).toHaveLength(12);
     expect(headings[0]).toBe('1. Listado paginado');
     expect(headings[10]).toBe('11. Encabezado de detalle y pestañas');
+    // No está en los wireframes (SPEC-apariencia, punto 10): va al final y no cambia la numeración.
+    expect(headings[11]).toBe('12. Paleta');
     expect(element.querySelectorAll('nav li')).toHaveLength(CATALOG_SECTIONS.length);
+  });
+
+  it('enlaza a la vista previa del login (decisión 7 de SPEC-apariencia)', () => {
+    const fixture = TestBed.createComponent(ComponentCatalog);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('header a[href="/vista-previa/login"]');
+    expect(link?.textContent?.trim()).toBe('abrir la vista previa');
   });
 
   it('el índice lleva el foco a la sección sin navegar', () => {

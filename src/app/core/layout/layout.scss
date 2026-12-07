@@ -30,23 +30,63 @@ header {
 }
 
 .app-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-2);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 1.125rem;
   font-weight: 700;
   color: inherit;
   text-decoration: none;
 }
 
+.app-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// El birrete, como bloque flex del tamaño exacto, para que quede centrado con el texto.
+.brand-icon {
+  display: flex;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 .spacer {
   flex: 1 1 auto;
 }
 
+// El marcador del menú de la cuenta: la misma forma que su botón de contorno (user-menu.scss).
 .account-loading {
-  padding-inline: var(--sm-space-3);
-  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+  box-sizing: border-box;
+  height: 40px;
+  padding-inline: var(--sm-space-2);
+  border: 1px solid var(--sm-text-on-brand);
+  border-radius: 999px;
+
+  .avatar,
+  .arrow {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .arrow {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .guest-links {
@@ -120,12 +160,13 @@ header {
     height: 20px;
   }
 
-  // Opción activa (§6.6): fondo activo, texto de la marca y la barra del acento.
+  // Opción activa (§6.6): fondo activo, y el texto y la barra de la marca (`--sm-brand-text`, que en
+  // modo oscuro es el morado claro).
   &.active {
     font-weight: 700;
-    color: var(--sm-brand);
+    color: var(--sm-brand-text);
     background: var(--sm-secondary-active);
-    border-left-color: var(--sm-brand);
+    border-left-color: var(--sm-brand-text);
   }
 }
 

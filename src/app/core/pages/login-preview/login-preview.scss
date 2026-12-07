@@ -1,0 +1,171 @@
+// Vista previa del login: una card centrada sobre el fondo de siempre, con el encabezado y el pie
+// de la marca y el ícono sobre el borde entre el encabezado y el cuerpo.
+
+// Los colores de la card son los de la paleta global (`--sm-access-*`, en los dos modos), un paso
+// más claros que la barra para que no se confundan.
+
+:host {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--sm-space-4);
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px var(--sm-shadow);
+}
+
+$badge-size: 88px;
+
+// El encabezado deja la mitad del ícono adentro y la otra mitad cae sobre el cuerpo.
+.card-header {
+  position: relative;
+  height: 72px;
+  // Sin texto encima: el degradado puede empezar en un tono claro.
+  background: linear-gradient(135deg, var(--sm-access-header-from), var(--sm-access-brand));
+}
+
+.badge {
+  position: absolute;
+  bottom: calc(-1 * $badge-size / 2);
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: $badge-size;
+  height: $badge-size;
+  transform: translateX(-50%);
+  // Relleno de la marca con el ícono blanco, y un aro blanco que lo separa del encabezado.
+  border: 6px solid var(--sm-surface);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--sm-access-brand);
+  box-shadow: 0 4px 12px var(--sm-shadow);
+
+  mat-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--sm-text-on-brand);
+  }
+}
+
+.card-body {
+  padding: calc($badge-size / 2 + var(--sm-space-3)) var(--sm-space-4) var(--sm-space-4);
+}
+
+header {
+  margin-bottom: var(--sm-space-4);
+  text-align: center;
+
+  h1 {
+    margin: 0 0 var(--sm-space-1);
+    font-size: 1.5rem;
+    color: var(--sm-access-title);
+  }
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+form {
+  display: grid;
+  gap: var(--sm-space-3);
+  align-items: start;
+}
+
+// El ícono decorativo de cada campo, fuera del campo y pegado a su borde izquierdo, como la lupa de
+// FilterBar al otro lado: del alto del campo, con solo las esquinas izquierdas redondeadas y montado
+// sobre las esquinas del campo (sus 4 px), para que se vean como una pieza sin tocar las clases
+// internas de Material (§10). El error del campo queda debajo, sin mover el ícono.
+.with-addon {
+  display: flex;
+  align-items: flex-start;
+
+  mat-form-field,
+  sm-password-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.addon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--mat-form-field-container-height, 52px);
+  height: var(--mat-form-field-container-height, 52px);
+  margin-inline-end: -4px;
+  border: 1px solid var(--sm-control-border);
+  border-radius: 4px 0 0 4px;
+  background: var(--sm-secondary-soft);
+  color: var(--sm-text-secondary);
+
+  mat-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.submit {
+  width: 100%;
+  height: 44px;
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  color: var(--sm-text-secondary);
+  font-size: 0.875rem;
+}
+
+// Pie de la marca: los enlaces en blanco y el foco claro de la barra.
+.card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sm-space-2) var(--sm-space-3);
+  padding: var(--sm-space-3) var(--sm-space-4);
+  // Con texto blanco: ningún punto baja de 4,5:1 (6,04:1 en el modo claro).
+  background: linear-gradient(135deg, var(--sm-access-footer-from), var(--sm-access-footer-to));
+
+  a {
+    color: var(--sm-text-on-brand);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      outline-color: var(--sm-focus-on-brand);
+    }
+  }
+}
+
+@media (max-width: 599.98px) {
+  :host {
+    padding-block: 0;
+  }
+
+  .card-body,
+  .card-footer {
+    padding-inline: var(--sm-space-3);
+  }
+
+  .card-footer {
+    flex-direction: column;
+    align-items: center;
+  }
+}

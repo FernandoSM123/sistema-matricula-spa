@@ -12,6 +12,7 @@ import { FiltersExample } from './examples/filters-example';
 import { ScheduleExample } from './examples/schedule-example';
 import { ListExample } from './examples/list-example';
 import { MessagesExample } from './examples/messages-example';
+import { PaletteExample } from './examples/palette-example';
 import { SearchSelectExample } from './examples/search-select-example';
 
 /**
@@ -36,6 +37,7 @@ import { SearchSelectExample } from './examples/search-select-example';
     ScheduleExample,
     ListExample,
     MessagesExample,
+    PaletteExample,
     RouterLink,
     SearchSelectExample,
   ],

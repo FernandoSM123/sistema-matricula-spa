@@ -153,6 +153,8 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
 
     host.filtered.set(true);
     fixture.detectChanges();
+    // Secundario, de contorno (§6.6).
+    expect(button('Limpiar filtros')!.classList).toContain('mat-mdc-outlined-button');
     button('Limpiar filtros')!.click();
     expect(host.clears).toBe(1);
   });

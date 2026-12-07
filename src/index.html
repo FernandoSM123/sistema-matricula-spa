@@ -6,6 +6,18 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!--
+      El modo oscuro antes del primer pintado, para que no se vea un destello del claro (SPEC-apariencia,
+      decisión 15). Las mismas reglas que ThemeService: el modo guardado o, si no hay, el del sistema.
+      Solo lee localStorage; ThemeService es el único que escribe.
+    -->
+    <script>
+      try {
+        const mode = localStorage.getItem('matricula.theme');
+        const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('sm-dark');
+      } catch {}
+    </script>
   </head>
   <body>
     <sm-root></sm-root>

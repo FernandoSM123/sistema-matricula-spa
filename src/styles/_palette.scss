@@ -3,24 +3,29 @@
 
 :root {
   // 60 %, neutro
-  --sm-background: #f5f7fa;
+  --sm-background: #f1edf8; // 95 % de la escala: texto 13,84 · secundario 6,55 · borde de control 3,23 · error 5,70
   --sm-surface: #ffffff;
   --sm-text: #1a2230;
   --sm-text-secondary: #4a5565;
   --sm-control-border: #7a8597;
   --sm-text-disabled: #8b95a5;
 
-  // 30 %, secundario
-  --sm-brand: #1e3a5f;
+  // 30 %, secundario: una escala de morados (el porcentaje es su luminosidad en ella, SPEC-apariencia)
+  --sm-brand: #452c6f; // 30 %: blanco 11,40
   --sm-text-on-brand: #ffffff;
-  --sm-secondary-soft: #e3eaf3;
-  --sm-secondary-active: #c9d7e8;
+  // La marca como texto o borde sobre los fondos de la página: el menú activo, los bordes de la marca.
+  --sm-brand-text: #452c6f; // la marca: sobre la opción activa 7,21
+  --sm-secondary-soft: #e3daf1; // 90 %: texto 11,83 · secundario 5,60
+  --sm-secondary-active: #d5c8ea; // 85 %: marca 7,21
+  // El fondo de los menús (las acciones de una fila, el menú de la cuenta), para que se distingan de la
+  // superficie: en claro, el secundario suave.
+  --sm-menu-bg: var(--sm-secondary-soft);
 
   // 10 %, acento
-  --sm-accent: #0f766e;
+  --sm-accent: #6841a6; // 45 %: blanco 7,25 · sobre el fondo 6,29
   --sm-text-on-accent: #ffffff;
-  --sm-accent-hover: #115e59;
-  --sm-focus-on-brand: #7dd3c8;
+  --sm-accent-hover: #5d3a93; // 40 %: blanco 8,43
+  --sm-focus-on-brand: #c7b5e4; // 80 %: sobre la marca 6,05
 
   // Estados (RUI-20): siempre con texto
   --sm-success-text: #166534;
@@ -41,6 +46,17 @@
   --sm-muted-text: #4a5565;
   --sm-muted-bg: #f1f3f6;
   --sm-muted-border: #7a8597; // discontinuo (RUI-12)
+
+  // Sombras propias (las de Material las ajusta su tema)
+  --sm-shadow: rgb(0 0 0 / 0.08);
+
+  // La card de las vistas de acceso (SPEC-apariencia, punto 12): un paso más clara que la barra, con
+  // el encabezado y el pie en degradado. El encabezado no lleva texto; el pie, enlaces en blanco.
+  --sm-access-title: #452c6f; // 30 %: sobre la superficie 11,40
+  --sm-access-brand: #513381; // 35 %: blanco 9,81
+  --sm-access-header-from: #9d7ecf; // 65 %, sin texto encima
+  --sm-access-footer-from: #764abc; // 51 %: blanco 6,04
+  --sm-access-footer-to: #452c6f; // 30 %: blanco 11,40
 
   // Espaciado
   --sm-space-1: 4px;
@@ -81,4 +97,71 @@
   --fc-classic-muted-foreground: var(--sm-text-secondary);
   --fc-classic-border: #dde2e9;
   --fc-classic-strong-border: var(--sm-control-border);
+}
+
+// Modo oscuro (SPEC-apariencia, punto 2): las mismas variables, con los valores oscuros. Lo activa la
+// clase `sm-dark` en <html> (ThemeService). Fondos casi negros y grises con un matiz morado, la marca
+// en el 20 % de la escala y el acento claro (75 %) con texto oscuro: un morado medio con texto blanco
+// se pierde sobre gris oscuro. Contrastes sobre la superficie salvo que se indique otra cosa.
+html.sm-dark {
+  // 60 %, neutro
+  --sm-background: #121016; // texto 15,66
+  --sm-surface: #1e1a26; // texto 14,14
+  --sm-text: #ece8f3;
+  --sm-text-secondary: #b5aec2; // 7,96
+  --sm-control-border: #8a8396; // 4,69
+  --sm-text-disabled: #6f6a7a; // 3,26
+
+  // 30 %, secundario
+  --sm-brand: #2e1d4a; // 20 %: blanco 15,10
+  // La marca oscura desaparece sobre los fondos oscuros (1,23:1): como texto o borde, el morado claro.
+  --sm-brand-text: #c7b5e4; // 80 %: sobre la opción activa 6,50, sobre la superficie 9,06
+  --sm-secondary-soft: #26212f; // texto 12,98
+  --sm-secondary-active: #3a3149; // texto 10,15
+  // El secundario suave oscuro casi no se distinguía de la superficie: los menús van en el activo
+  // (decisión del usuario, 2026-12-05). Texto 10,15 · íconos 5,71 · "Eliminar" 6,31.
+  --sm-menu-bg: var(--sm-secondary-active);
+
+  // 10 %, acento
+  --sm-accent: #b9a3dd; // 75 %: 7,59
+  --sm-text-on-accent: #170f25; // sobre el acento 8,26
+  --sm-accent-hover: #c7b5e4; // 80 %: con su texto 9,86
+  --sm-focus-on-brand: #c7b5e4; // sobre la marca 8,02
+
+  // Estados (RUI-20): texto sobre su fondo · texto sobre la superficie · borde sobre la superficie
+  --sm-success-text: #86efac; // 10,40 · 12,15
+  --sm-success-bg: #132e1f;
+  --sm-success-border: #22c55e; // 7,49
+  --sm-error-text: #fda29b; // 8,20 · 8,79
+  --sm-error-bg: #3b1714;
+  --sm-error-border: #f97066; // 6,12
+  --sm-warning-text: #fcd34d; // 9,52 · 11,83
+  --sm-warning-bg: #3a2b0b;
+  --sm-warning-border: #f59e0b; // 7,94
+  --sm-info-text: #93c5fd; // 8,37 · 9,46
+  --sm-info-bg: #13254a;
+  --sm-info-border: #60a5fa; // 6,71
+  --sm-neutral-text: #d4d0dc; // 9,73 · 11,26
+  --sm-neutral-bg: #2a2633;
+  --sm-neutral-border: #8a8396; // 4,69
+  --sm-muted-text: #b5aec2; // 6,88 · 7,96
+  --sm-muted-bg: #2a2633;
+  --sm-muted-border: #8a8396; // 4,69, discontinuo (RUI-12)
+
+  --sm-shadow: rgb(0 0 0 / 0.5);
+
+  --sm-access-title: #c7b5e4; // 80 %: sobre la superficie 9,06
+  --sm-access-brand: #452c6f; // 30 %: blanco 11,40
+  --sm-access-header-from: #6841a6; // 45 %, sin texto encima
+  --sm-access-footer-from: #452c6f; // 30 %: blanco 11,40
+  --sm-access-footer-to: #231637; // 15 %: blanco 16,92
+
+  // FullCalendar: los bloques en el 45 % de la escala (blanco 7,25; 2,35 contra la superficie, en
+  // lugar del 1,50 de la marca oscura), y sus grises fijos en blanco translúcido.
+  --fc-classic-event: #6841a6;
+  --fc-classic-event-contrast: #ffffff;
+  --fc-classic-faint: #ffffff0a;
+  --fc-classic-muted: #ffffff14;
+  --fc-classic-strong: #ffffff24;
+  --fc-classic-border: #3a3446;
 }

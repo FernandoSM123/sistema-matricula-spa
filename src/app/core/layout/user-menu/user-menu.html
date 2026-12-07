@@ -1,14 +1,62 @@
-<button mat-button type="button" class="account" [matMenuTriggerFor]="menu">
-  @if (session.nombre(); as nombre) {
-    <span class="name">{{ nombre }}</span>
-  }
-  <span class="rol">{{ session.rol() | smLabel: 'rol' }}</span>
+<!--
+  El menú de la cuenta (decisión del usuario, 2026-12-07). En la barra, solo el avatar y la flecha, que
+  gira cuando el menú está abierto; el nombre y el rol van arriba del menú. Todo va en un solo span, para
+  que MatButton no separe los íconos. `aria-expanded` lo pone MatMenuTrigger.
+-->
+<button
+  mat-stroked-button
+  type="button"
+  class="account"
+  aria-label="Menú de usuario"
+  matTooltip="Menú de usuario"
+  [matMenuTriggerFor]="menu"
+  (menuOpened)="open.set(true)"
+  (menuClosed)="open.set(false)"
+>
+  <span class="content">
+    <mat-icon class="avatar" svgIcon="account-circle" aria-hidden="true" />
+    <mat-icon class="arrow" [class.open]="open()" svgIcon="expand-more" aria-hidden="true" />
+  </span>
 </button>
 
 <mat-menu #menu="matMenu" xPosition="before">
+  <!-- Quién inició sesión: el nombre arriba y el rol abajo. No es una opción del menú. -->
+  <div class="who">
+    @if (session.nombre(); as nombre) {
+      <span class="name">{{ nombre }}</span>
+    }
+    <span class="rol">{{ session.rol() | smLabel: 'rol' }}</span>
+  </div>
+  <mat-divider />
+
   @for (item of items; track item.path) {
-    <a mat-menu-item [routerLink]="item.path">{{ item.label }}</a>
+    <a mat-menu-item [routerLink]="item.path">
+      <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+      <span>{{ item.label }}</span>
+    </a>
   }
+
+  <!--
+    El modo (RUI-24): una opción que se marca o desmarca. No cierra el menú (el clic no llega al panel),
+    para ver el cambio. El interruptor es solo visual, hecho con CSS: la opción ya dice su estado con
+    aria-checked.
+  -->
+  <button
+    mat-menu-item
+    type="button"
+    role="menuitemcheckbox"
+    class="theme"
+    [attr.aria-checked]="dark()"
+    (click)="$event.stopPropagation(); theme.toggle()"
+  >
+    <mat-icon [svgIcon]="dark() ? 'dark-mode' : 'light-mode'" aria-hidden="true" />
+    <!-- MatMenuItem pone el texto en su propio span: la fila va adentro, con el interruptor al final. -->
+    <span class="theme-row">
+      <span>Modo oscuro</span>
+      <span class="switch" [class.on]="dark()" aria-hidden="true"><span class="thumb"></span></span>
+    </span>
+  </button>
+
   <mat-divider />
   <button mat-menu-item type="button" (click)="logout()">
     <mat-icon svgIcon="logout" aria-hidden="true" />

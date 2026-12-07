@@ -1,0 +1,120 @@
+// La card de acceso (SPEC-apariencia, punto 12). Los colores son los `--sm-access-*` de la paleta,
+// en los dos modos: un paso más claros que la barra, para que no se confundan.
+
+$badge-size: 88px;
+
+// Centrada en el `main` del layout, que da el margen (§5.1). Una vista con más contenido puede
+// compactarla con las variables `--sm-access-card-*` (V-03: el espacio de arriba y abajo, el alto del
+// encabezado y el espacio bajo el título).
+:host {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--sm-access-card-padding-block, var(--sm-space-4));
+}
+
+.card {
+  width: 100%;
+  // 420 px; una vista puede ensancharla con la variable (V-03, por sus dos contraseñas).
+  max-width: var(--sm-access-card-width, 420px);
+  overflow: hidden;
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px var(--sm-shadow);
+}
+
+// Sin texto encima: el degradado puede empezar en un tono claro.
+.card-header {
+  position: relative;
+  height: var(--sm-access-card-header-height, 72px);
+  background: var(--sm-access-brand);
+}
+
+:host(.gradient) .card-header {
+  background: linear-gradient(135deg, var(--sm-access-header-from), var(--sm-access-brand));
+}
+
+// El círculo, la mitad sobre el encabezado y la mitad sobre el cuerpo, con un aro de la superficie.
+.badge {
+  position: absolute;
+  bottom: calc(-1 * $badge-size / 2);
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: $badge-size;
+  height: $badge-size;
+  transform: translateX(-50%);
+  border: 6px solid var(--sm-surface);
+  border-radius: 50%;
+  background: var(--sm-access-brand);
+  box-shadow: 0 4px 12px var(--sm-shadow);
+
+  mat-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--sm-text-on-brand);
+  }
+}
+
+.card-body {
+  padding: calc($badge-size / 2 + var(--sm-space-3)) var(--sm-space-4) var(--sm-space-4);
+}
+
+header {
+  margin-bottom: var(--sm-access-card-header-gap, var(--sm-space-4));
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: var(--sm-access-title);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// El pie, de la marca, con texto blanco (ningún punto del degradado baja de 6,04:1). Los enlaces que
+// pone cada vista toman el acento (`a` global, §6.6), así que aquí el acento es el blanco. El foco
+// global también usa el acento: queda blanco, 11,40:1 sobre la marca. Los estilos de esta card no
+// alcanzan a lo proyectado (encapsulación), por eso va con variables y no con selectores.
+.card-footer {
+  --sm-accent: var(--sm-text-on-brand);
+  --sm-accent-hover: var(--sm-text-on-brand);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sm-space-2) var(--sm-space-3);
+  padding: var(--sm-space-3) var(--sm-space-4);
+  background: var(--sm-access-brand);
+  color: var(--sm-text-on-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+:host(.gradient) .card-footer {
+  background: linear-gradient(135deg, var(--sm-access-footer-from), var(--sm-access-footer-to));
+}
+
+@media (max-width: 599.98px) {
+  :host {
+    padding-block: 0;
+  }
+
+  .card-body,
+  .card-footer {
+    padding-inline: var(--sm-space-3);
+  }
+
+  .card-footer {
+    flex-direction: column;
+    align-items: center;
+  }
+}

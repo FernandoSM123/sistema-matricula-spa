@@ -37,7 +37,7 @@ pnpm audit                       # revisar las dependencias
 ```
 src/app/
   api/        Contrato con la API: schema.d.ts (generado, no se edita), models.ts, paginación, ApiError y un cliente por recurso (*-api.ts). Es la única carpeta que usa HttpClient
-  core/       Una sola instancia: sesión (único acceso a sessionStorage), interceptores, guardas, layout, páginas V-09 y V-10, configuración
+  core/       Una sola instancia: sesión (único acceso a sessionStorage), modo claro u oscuro (único acceso a localStorage), interceptores, guardas, layout, páginas V-09 y V-10, configuración
   shared/     Sin API ni sesión: componentes de ui/, formatting/ (pipes) y forms/ (validadores)
   features/   Una carpeta por área, cargada en diferido: acceso, oferta, cuenta, personas, catalogos, grupos, matricula, sistema
 src/styles/   Paleta (--sm-*), tema de Material y estilos globales

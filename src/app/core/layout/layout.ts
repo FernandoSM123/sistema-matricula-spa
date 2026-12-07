@@ -1,4 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -7,11 +8,13 @@ import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/mat
 import { MatToolbar } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { SmLabelPipe } from '../../shared/formatting/label-pipe';
 import { homeRoute } from '../session/home-route';
 import { SessionService } from '../session/session-service';
 import { Footer } from './footer/footer';
 import { navFor } from './nav-items';
+import { ThemeService } from '../theme/theme-service';
+import { ThemeToggle } from './theme-toggle/theme-toggle';
+import { themeToggleLabel } from './theme-toggle/theme-toggle-label';
 import { UserMenu } from './user-menu/user-menu';
 
 /** Desde este ancho el menú lateral queda fijo; por debajo se pliega (§6.4). */
@@ -37,17 +40,20 @@ export type LayoutVariant = 'guest' | 'rol' | 'password-change';
     MatSidenavContainer,
     MatSidenavContent,
     MatToolbar,
+    NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
+    ThemeToggle,
     UserMenu,
     Footer,
-    SmLabelPipe,
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
 export class Layout {
   protected readonly session = inject(SessionService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly themeLabel = computed(() => themeToggleLabel(this.theme.mode() === 'dark'));
 
   /** Pantalla ancha: menú lateral fijo y enlaces del visitante en la barra. */
   protected readonly isWide = toSignal(

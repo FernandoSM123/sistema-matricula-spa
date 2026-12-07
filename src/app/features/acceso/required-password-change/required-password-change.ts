@@ -18,6 +18,8 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { navigateAfterLogin } from '../after-login-navigation';
+import { AccessCard } from '../access-card/access-card';
+import { FieldIcon } from '../access-card/field-icon';
 
 /** Los `409` que van a un campo (RUI-04): la nueva igual a la temporal o a la actual. */
 const CODE_FIELDS = { 'RN-25': 'nuevaContrasena' } as const;
@@ -30,7 +32,7 @@ const CODE_FIELDS = { 'RN-25': 'nuevaContrasena' } as const;
 @Component({
   selector: 'sm-required-password-change',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionError, Banner, FormErrors, PasswordField, ReactiveFormsModule, SubmitButton],
+  imports: [AccessCard, ActionError, Banner, FieldIcon, FormErrors, PasswordField, ReactiveFormsModule, SubmitButton],
   templateUrl: './required-password-change.html',
   styleUrl: './required-password-change.scss',
 })

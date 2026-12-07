@@ -1,38 +1,36 @@
-<div class="page">
-  <header>
-    <h1>Iniciar sesión</h1>
-    <p class="subtitle">Ingrese con su correo y su contraseña.</p>
-  </header>
+<sm-access-card icon="lock" heading="Iniciar sesión" subtitle="Ingrese con su correo y su contraseña." gradient>
+  <div class="content">
+    @if (sessionEnded) {
+      <sm-banner
+        heading="Su sesión terminó. Inicie sesión de nuevo."
+        [message]="returnsToView ? 'Al ingresar, volverá a la página donde estaba.' : undefined"
+      />
+    }
 
-  @if (sessionEnded) {
-    <sm-banner
-      heading="Su sesión terminó. Inicie sesión de nuevo."
-      [message]="returnsToView ? 'Al ingresar, volverá a la página donde estaba.' : undefined"
-    />
-  }
+    <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
 
-  <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <sm-form-errors [messages]="formErrors()" heading="No se pudo iniciar sesión." />
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <sm-form-errors [messages]="formErrors()" heading="No se pudo iniciar sesión." />
+      <sm-field-icon icon="mail">
+        <mat-form-field>
+          <mat-label>Correo</mat-label>
+          <input matInput type="email" formControlName="correo" autocomplete="username" required />
+          <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
+          <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
+        </mat-form-field>
+      </sm-field-icon>
 
-    <mat-form-field>
-      <mat-label>Correo</mat-label>
-      <input matInput type="email" formControlName="correo" autocomplete="username" required />
-      <sm-clear-button matSuffix [control]="form.controls.correo" label="Correo" />
-      <mat-error><sm-field-error [control]="form.controls.correo" field="el correo" /></mat-error>
-    </mat-form-field>
+      <sm-field-icon icon="lock">
+        <sm-password-field [control]="form.controls.contrasena" label="Contraseña" field="la contraseña" />
+      </sm-field-icon>
 
-    <sm-password-field [control]="form.controls.contrasena" label="Contraseña" field="la contraseña" />
-
-    <div class="actions">
-      <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Ingresando…">
+      <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Ingresando…" fullWidth>
         Iniciar sesión
       </sm-submit-button>
-    </div>
+    </form>
+  </div>
 
-    <p><a routerLink="/olvido-contrasena">¿Olvidó su contraseña?</a></p>
-  </form>
-
-  <p>¿No tiene cuenta? <a routerLink="/registro">Regístrese como estudiante</a></p>
-</div>
+  <a accessCardFooter routerLink="/registro">¿No tiene cuenta? Regístrese</a>
+  <a accessCardFooter routerLink="/olvido-contrasena">¿Olvidó su contraseña?</a>
+</sm-access-card>

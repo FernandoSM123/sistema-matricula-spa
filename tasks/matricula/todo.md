@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
-| T2. Título del error y marca "Nueva" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Título del error y marca "Nueva" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Área y `V-31` Mis matrículas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Retirarse | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -94,6 +94,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `matriculaErrorHeading` (cada `code`, uno desconocido, sin `code`, sin error), de `ActionError` con y sin `heading`, y de `ConfirmDialog` con `errorHeading`. Las pruebas actuales siguen en verde sin cambios.
   - A mano, en `/componentes`: el error con título y la marca, en los dos modos.
 - Files: `src/app/shared/ui/action-error/*`, `src/app/shared/ui/confirm-dialog/*`, `src/app/shared/ui/status-badge/*`, `src/app/features/matricula/matricula-error.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/*`, `docs/arquitectura.md`
+- **Resultado (2026-12-07):**
+  - `ActionError.heading`: un `<p class="heading"><strong>` arriba del `detail`, dentro del `role="alert"`, solo en las filas del `detail` (no en las de texto fijo: `429`, `500`, sin respuesta).
+  - `ConfirmOptions.errorHeading`: la ventana lo calcula con el `ApiError` del rechazo y no lo pasa con un `ActionFailure`.
+  - `matriculaErrorHeading()` en `features/matricula/matricula-error.ts`, con la tabla de la spec más `RN-10` y `RF-52`; `RF-53` y los `code` desconocidos dan `null`.
+  - `StatusBadge`: la marca `nueva` ("Nueva", neutra), como `nuevo`.
+  - Catálogo: "Rechazo con título (RFF-30)" (`RN-03`, "Sin cupo") en los errores y "Nueva" en las marcas. El ejemplo pone el título a mano, porque `core` no importa de `features`.
+  - `docs/arquitectura.md`: §3.5 (título del rechazo), §6.2 filas 6 (`errorHeading`) y 9 (las marcas).
+  - Pruebas: 10 + 2 de `matriculaErrorHeading`, 3 de `ActionError` y 2 de `ConfirmService`; las anteriores, sin cambios. 119 archivos, 1391 pruebas. Carga inicial sin cambios (512,90 kB).
 
 ### T3. Área y `V-31` Mis matrículas
 - Acceptance:

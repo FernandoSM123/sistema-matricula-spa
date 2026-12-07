@@ -27,6 +27,7 @@ import { ActionError } from './action-error';
     <sm-action-error
       [error]="error()"
       [message]="message()"
+      [heading]="heading()"
       [waitSeconds]="wait()"
       (retry)="retries.set(retries() + 1)"
       (retryConcurrency)="concurrencyRetries.set(concurrencyRetries() + 1)"
@@ -38,6 +39,7 @@ import { ActionError } from './action-error';
 class Host {
   readonly error = signal<ApiError | null>(null);
   readonly message = signal<string | null>(null);
+  readonly heading = signal<string | null>(null);
   readonly wait = signal(0);
   readonly retries = signal(0);
   readonly concurrencyRetries = signal(0);
@@ -96,6 +98,32 @@ describe('ActionError (§3.5, RUI-03, RUI-04)', () => {
 
     expect(text()).toBe(ERROR_409_RN39.detail);
     expect(buttons()).toEqual(['Reactivar estudiante']);
+  });
+
+  it('con heading (supuesto 10 de SPEC-matricula): el título en negrita arriba del detail, en la misma alerta', () => {
+    const { fixture, host, element } = create(ERROR_409_RN39);
+    host.heading.set('Sin cupo');
+    fixture.detectChanges();
+
+    const alert = element.querySelector('[role="alert"]')!;
+    const paragraphs = [...alert.querySelectorAll('p')].map((p) => p.textContent?.trim());
+    expect(paragraphs).toEqual(['Sin cupo', ERROR_409_RN39.detail]);
+    expect(alert.querySelector('p strong')?.textContent).toBe('Sin cupo');
+  });
+
+  it('sin heading: solo el detail, como antes', () => {
+    const { element } = create(ERROR_409_RN39);
+
+    expect([...element.querySelectorAll('p')].map((p) => p.textContent?.trim())).toEqual([ERROR_409_RN39.detail]);
+    expect(element.querySelector('strong')).toBeNull();
+  });
+
+  it('el heading no se muestra en las filas de texto fijo (sin respuesta)', () => {
+    const { fixture, host, element } = create(ERROR_NO_RESPONSE);
+    host.heading.set('Sin cupo');
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Sin cupo');
   });
 
   it('409 CONCURRENCIA: "Intentar de nuevo" avisa', () => {

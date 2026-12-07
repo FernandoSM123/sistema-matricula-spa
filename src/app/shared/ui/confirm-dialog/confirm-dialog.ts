@@ -42,6 +42,11 @@ export interface ConfirmOptions {
   running?: string;
   /** La acción adicional ante un rechazo con su `code` (RUI-04). */
   alternative?: ConfirmAlternative;
+  /**
+   * El título del rechazo de `run`, arriba del `detail` (supuesto 10 de SPEC-matricula): la vista lo
+   * calcula con el `code`. Con `null`, el error va sin título.
+   */
+  errorHeading?: (error: ApiError) => string | null;
 }
 
 /**
@@ -90,6 +95,10 @@ export class ConfirmDialog {
   protected readonly alternative = computed(() => {
     const alternative = this.options.alternative;
     return alternative !== undefined && this.error()?.code === alternative.code ? alternative : null;
+  });
+  protected readonly errorHeading = computed(() => {
+    const error = this.error();
+    return error === null || this.options.errorHeading === undefined ? null : this.options.errorHeading(error);
   });
   protected readonly cancelLabel = computed(() =>
     this.error() === null ? (this.options.cancel ?? 'Cancelar') : 'Cerrar',

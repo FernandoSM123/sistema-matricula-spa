@@ -30,6 +30,10 @@ type Kind = 'detail' | 'wait' | 'unexpected' | 'no-response';
  * - Sin respuesta (`status: 0`): el texto fijo y "Reintentar", que avisa por `retry`.
  * - `400` con errores por campo: nada, porque los muestran los campos y `FormErrors` (RUI-02).
  *
+ * Con `heading`, un título en negrita arriba del `detail`, dentro de la misma alerta: el nombre corto
+ * del rechazo que la vista calcula con el `code` (supuesto 10 de SPEC-matricula). Solo en las filas
+ * del `detail`; las del `429`, el `500` y sin respuesta tienen su texto fijo.
+ *
  * Con `message` (un fallo del propio SPA con su texto, como `ActionFailure`, decisión 2 de
  * SPEC-personas), muestra ese texto como un `detail`, con las acciones de `errorActions`.
  */
@@ -46,6 +50,8 @@ export class ActionError {
   readonly error = input<ApiError | null>(null);
   /** Un error del SPA con su texto para el usuario, en lugar de `error` (decisión 2 de SPEC-personas). */
   readonly message = input<string | null>(null);
+  /** El título del rechazo, arriba del `detail`: "Sin cupo" (supuesto 10 de SPEC-matricula). */
+  readonly heading = input<string | null>(null);
   /** Segundos que faltan del `429`, de `retryCountdown()`. */
   readonly waitSeconds = input(0);
   readonly retry = output<void>();

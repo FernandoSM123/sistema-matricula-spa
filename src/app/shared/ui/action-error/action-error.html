@@ -19,6 +19,11 @@
           <p>{{ text.noResponse }}</p>
         }
         @default {
+          @if (heading(); as heading) {
+            <p class="heading">
+              <strong>{{ heading }}</strong>
+            </p>
+          }
           <p>{{ detail() }}</p>
         }
       }

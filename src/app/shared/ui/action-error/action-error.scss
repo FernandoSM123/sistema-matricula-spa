@@ -29,6 +29,10 @@ p {
   margin: 0;
 }
 
+.heading {
+  margin-block-end: var(--sm-space-1);
+}
+
 // El código del 500 es largo y sin espacios: se parte para no desbordar a 360 px.
 .trace-id {
   overflow-wrap: anywhere;

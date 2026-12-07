@@ -1,0 +1,125 @@
+<!-- Los filtros y la tabla, en una card como los formularios (§6.2). Las actuales no tienen filtros. -->
+<div class="card">
+  @if (!actuales()) {
+    <sm-filter-bar
+      searchPlaceholder="Curso o NRC"
+      [search]="selection().search ?? ''"
+      [filtered]="filtered()"
+      (searchChange)="applySearch($event)"
+      (clear)="clearFilters()"
+    >
+      <sm-periodo-select
+        class="filter"
+        allowAll
+        [periodos]="periodos.hasValue() ? periodos.value().items : []"
+        [vigenteId]="vigenteId()"
+        [value]="periodoValue()"
+        (valueChange)="applyPeriodo($event)"
+      />
+      <mat-form-field class="filter">
+        <mat-label>Estado</mat-label>
+        <mat-select [value]="selection().estado ?? null" (selectionChange)="applyEstado($event.value ?? undefined)">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado | smLabel: 'estadoMatricula' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </sm-filter-bar>
+  }
+
+  <div class="frame">
+    <sm-content-state
+      [resource]="matriculas()"
+      [filtered]="filtered()"
+      loadingLabel="Cargando las matrículas"
+      (clearFilters)="clearFilters()"
+    >
+      <div smEmpty class="empty">
+        @switch (actions()) {
+          @case ('actuales') {
+            <p class="title">No tiene matrículas en el periodo {{ vigente()?.nombre }}.</p>
+            <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+          }
+          @case ('historial') {
+            <p class="title">Todavía no tiene matrículas.</p>
+            <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+          }
+          @case ('admin') {
+            <p class="title">Este estudiante todavía no tiene matrículas.</p>
+          }
+        }
+      </div>
+      <ng-template [smContent]="matriculas()" let-page>
+        <sm-paginated-list label="Matrículas" [page]="page" (pageChange)="changePage($event)">
+          <ng-template [smColumn]="page" name="curso" header="Curso" primary let-m>
+            <span class="nowrap">{{ m.cursoCodigo }}</span> · {{ m.cursoNombre }}
+            @if (m.id === nuevaId()) {
+              <sm-status-badge kind="marca" value="nueva" />
+            }
+          </ng-template>
+          <ng-template [smColumn]="page" name="nrc" header="NRC" let-m>{{ m.nrc }}</ng-template>
+          @if (!actuales()) {
+            <ng-template [smColumn]="page" name="periodo" header="Periodo" let-m>
+              <span class="nowrap">{{ m.periodoNombre }}</span>
+            </ng-template>
+          }
+          <ng-template [smColumn]="page" name="profesor" header="Profesor" let-m>{{ m.profesorNombre }}</ng-template>
+          @if (actuales()) {
+            <ng-template [smColumn]="page" name="modalidad" header="Modalidad" let-m>{{
+              m.modalidad | smLabel: 'modalidad'
+            }}</ng-template>
+          }
+          <ng-template [smColumn]="page" name="estadoGrupo" header="Estado del grupo" let-m>
+            <sm-status-badge kind="estadoGrupo" [value]="m.estadoGrupo" />
+          </ng-template>
+          @if (actuales()) {
+            <ng-template [smColumn]="page" name="fecha" header="Matriculado el" let-m>
+              <span class="nowrap">{{ m.fechaMatricula | smDate }}</span>
+            </ng-template>
+          } @else {
+            <ng-template [smColumn]="page" name="matricula" header="Matrícula" let-m>
+              <span class="matricula">
+                <sm-status-badge kind="estadoMatricula" [value]="m.estado" />&ngsp;
+                <span class="nowrap">{{ m.fechaMatricula | smDate }}</span>
+              </span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="retiro" header="Retiro" let-m>
+              @if (m.fechaRetiro) {
+                <span class="nowrap">{{ m.fechaRetiro | smDate }}</span>
+                @if (m.motivoRetiro) {
+                  · {{ m.motivoRetiro | smLabel: 'motivoRetiro' }}
+                }
+              } @else {
+                —
+              }
+            </ng-template>
+          }
+          <ng-template [smColumn]="page" name="acciones" header="Acciones" let-m>
+            <button
+              mat-icon-button
+              type="button"
+              class="row-menu"
+              matTooltip="Acciones"
+              [attr.aria-label]="'Acciones de la matrícula en el grupo ' + m.nrc"
+              [matMenuTriggerFor]="rowMenu"
+              [matMenuTriggerData]="{ $implicit: m }"
+            >
+              <mat-icon svgIcon="more" />
+            </button>
+          </ng-template>
+        </sm-paginated-list>
+      </ng-template>
+    </sm-content-state>
+  </div>
+</div>
+
+<!-- Un solo menú para todas las filas (§6.2). "Cambiar de grupo" y "Retirarme" llegan con T7 y T4. -->
+<mat-menu #rowMenu="matMenu" xPosition="after">
+  <ng-template matMenuContent let-m>
+    <a mat-menu-item [routerLink]="['/grupos', m.grupoId]">
+      <mat-icon svgIcon="visibility" />
+      <span>Ver grupo</span>
+    </a>
+  </ng-template>
+</mat-menu>

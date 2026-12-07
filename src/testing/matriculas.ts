@@ -1,11 +1,20 @@
 import type { BloqueHorarioResponse, EstudianteGrupoResponse, MatriculaResponse } from '../app/api/models';
 import type { Page } from '../app/api/pagination';
-import { CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
+import { pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
 import { ESTUDIANTE_ACTIVO } from './personas';
 
 // Los datos de las pruebas de matricula: las matrículas de un estudiante, los inscritos de un grupo y
 // los horarios de las personas. Se llama `matriculas.ts` (no `matricula.ts`) para que la regla de
 // ESLint entre áreas (§2.4) no lo confunda con la carpeta del área.
+//
+// Los datos de otras áreas que usan estas pruebas se vuelven a exportar aquí, porque la regla de
+// ESLint entre áreas (§2.4) no deja importar `testing/catalogos` ni `testing/personas` desde
+// `features/matricula`.
+export { pageOf, PERIODO_PASADO, PERIODO_VIGENTE, PERIODOS_PAGE } from './catalogos';
+export { ESTUDIANTE_ACTIVO } from './personas';
+
+/** ING-101, el curso de las matrículas 1001 y 1000 (`CURSO_ACTIVO` de `catalogos` es EXC-110). */
+const ING_101 = { id: 10, codigo: 'ING-101', nombre: 'Inglés conversacional I' } as const;
 
 /** Activa, del periodo vigente: el grupo 1001 de ING-101, presencial y Abierto. */
 export const MATRICULA_ACTIVA: MatriculaResponse = {
@@ -17,9 +26,9 @@ export const MATRICULA_ACTIVA: MatriculaResponse = {
   nrc: '1001',
   modalidad: 'Presencial',
   estadoGrupo: 'Abierto',
-  cursoId: CURSO_ACTIVO.id,
-  cursoCodigo: CURSO_ACTIVO.codigo,
-  cursoNombre: CURSO_ACTIVO.nombre,
+  cursoId: ING_101.id,
+  cursoCodigo: ING_101.codigo,
+  cursoNombre: ING_101.nombre,
   periodoId: PERIODO_VIGENTE.id,
   periodoNombre: PERIODO_VIGENTE.nombre,
   profesorNombre: 'Laura Jiménez Mora',
@@ -35,7 +44,7 @@ export const MATRICULA_ACTIVA_OTRO_CURSO: MatriculaResponse = {
   id: 302,
   grupoId: 64,
   nrc: '1004',
-  cursoId: 12,
+  cursoId: 11,
   cursoCodigo: 'EXC-110',
   cursoNombre: 'Excel para la oficina',
   profesorNombre: 'Carlos Vargas Solís',
@@ -130,8 +139,8 @@ export const HORARIO_ESTUDIANTE: BloqueHorarioResponse[] = [
     horaFin: '20:00:00',
     grupoId: 61,
     nrc: '1001',
-    cursoCodigo: CURSO_ACTIVO.codigo,
-    cursoNombre: CURSO_ACTIVO.nombre,
+    cursoCodigo: ING_101.codigo,
+    cursoNombre: ING_101.nombre,
     profesorId: 41,
     profesorNombre: 'Laura Jiménez Mora',
     aulaCodigo: 'A-101',
@@ -163,8 +172,8 @@ export const HORARIO_PROFESOR: BloqueHorarioResponse[] = [
     horaFin: '11:00:00',
     grupoId: 62,
     nrc: '1002',
-    cursoCodigo: CURSO_ACTIVO.codigo,
-    cursoNombre: CURSO_ACTIVO.nombre,
+    cursoCodigo: ING_101.codigo,
+    cursoNombre: ING_101.nombre,
     profesorId: 41,
     profesorNombre: 'Laura Jiménez Mora',
     aulaCodigo: null,

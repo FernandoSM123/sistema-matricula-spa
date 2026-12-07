@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Título del error y marca "Nueva" | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Área y `V-31` Mis matrículas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Área y `V-31` Mis matrículas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Retirarse | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. "Matricular" en `V-22` y `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -113,6 +113,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `matricula-params.ts`. Pruebas de `MatriculaTable` (columnas, "—" sin retiro, el retiro con fecha y motivo, las acciones según `actions`) y de `MyMatriculas` (pestañas en la URL, "Actuales" con y sin vigente, vacíos, filtros en la URL). La prueba de `AREA_SEGMENTS` cubre la ruta nueva.
   - A mano, como estudiante, contra el wireframe de `V-31`, en escritorio y a 360 px.
 - Files: `src/app/app.routes.ts`, `src/app/features/matricula/matricula.routes.ts`, `matricula-table/*`, `my-matriculas/*`
+- **Resultado (2026-12-07):**
+  - El área en `app.routes.ts` (`AREA_SEGMENTS.matricula`, con su prueba) y `matricula.routes.ts` con `/mis-matriculas`.
+  - `MatriculaTable`: `actions` (`'actuales'`, `'historial'` o `'admin'`), `estudianteId` (sin él, `/me/matriculas`), `vigente` (lo pide la vista; las actuales lo esperan y sin él no piden nada) y `nuevaId`. "Actuales" no tiene filtros ni pide los periodos; el historial filtra por búsqueda, periodo ("Todos los periodos" por defecto: `?periodoId=todos` es lo mismo) y estado. Navega con `queryParamsHandling: 'merge'`, así conserva `pestana`. El menú de la fila tiene por ahora solo "Ver grupo".
+  - `PeriodosApi.listResource` acepta los filtros `undefined` (sin petición), para que "Actuales" no pida los periodos.
+  - `MyMatriculas`: encabezado, barra del vigente (con "Retiros hasta"), pestañas con `matTabContent`; "Actuales" espera al vigente con `ContentState` (error con "Reintentar") y, con `404`, muestra el aviso. Cambiar de pestaña deja solo `pestana` (supuesto 8). La marca "Nueva" sale de `MyMatriculasState.nueva`.
+  - `src/testing/matriculas.ts`: la matrícula 1001 pasa a ING-101 (`CURSO_ACTIVO` de `catalogos` es EXC-110), y se vuelven a exportar los datos de otras áreas que usan las pruebas.
+  - Pruebas: `matricula-params` (8), `MatriculaTable` (14), `MyMatriculas` (8) y `PeriodosApi` (1). 122 archivos, 1423 pruebas. Carga inicial 513,01 kB (+0,11 kB, la ruta del área).
 
 ### T4. Retirarse
 - Acceptance:

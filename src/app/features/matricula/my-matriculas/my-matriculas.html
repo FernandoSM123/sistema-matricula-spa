@@ -1,0 +1,71 @@
+<div class="page">
+  <header>
+    <div>
+      <h1>Mis matrículas</h1>
+      <p class="subtitle">Sus cursos del periodo y su historial.</p>
+    </div>
+    <div class="actions">
+      <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+    </div>
+  </header>
+
+  <!-- La barra del periodo vigente (`.wf-periodo`), con la fecha límite de retiro (RN-10). -->
+  @if (vigente.hasValue()) {
+    <p class="periodo">
+      <strong>Periodo {{ vigente.value().nombre }}</strong>
+      <span
+        >Matrícula del {{ vigente.value().inicioMatricula | smDate }} al
+        {{ vigente.value().finMatricula | smDate }}</span
+      >
+      <span>Retiros hasta el {{ vigente.value().fechaLimiteRetiro | smDate }}</span>
+    </p>
+  }
+
+  <mat-tab-group
+    aria-label="Mis matrículas"
+    [selectedIndex]="selectedIndex()"
+    (selectedIndexChange)="selectTab($event)"
+  >
+    <mat-tab label="Actuales">
+      <ng-template matTabContent>
+        <div class="tab">
+          @if (noVigente()) {
+            <div class="card empty">
+              <p class="title">No hay un periodo vigente.</p>
+              <p>Sus matrículas anteriores están en la pestaña Historial.</p>
+            </div>
+          } @else {
+            <!-- Mientras se averigua el vigente, o si falló, el estado de RUI-13 con "Reintentar". -->
+            <sm-content-state [resource]="vigente" loadingLabel="Cargando las matrículas">
+              <ng-template [smContent]="vigente">
+                <sm-matricula-table
+                  actions="actuales"
+                  [vigente]="vigenteValue()"
+                  [nuevaId]="nuevaId"
+                  [page]="page()"
+                  [pageSize]="pageSize()"
+                />
+              </ng-template>
+            </sm-content-state>
+          }
+        </div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Historial">
+      <ng-template matTabContent>
+        <div class="tab">
+          <sm-matricula-table
+            actions="historial"
+            [vigente]="vigenteValue()"
+            [nuevaId]="nuevaId"
+            [search]="search()"
+            [periodoId]="periodoId()"
+            [estado]="estado()"
+            [page]="page()"
+            [pageSize]="pageSize()"
+          />
+        </div>
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group>
+</div>

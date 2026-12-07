@@ -17,9 +17,15 @@ export class PeriodosApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_URL)}/periodos`;
 
-  /** `GET /periodos` (RF-36): los más recientes primero (por inicio de clases). */
-  listResource(filters: () => PeriodosFilters) {
-    return httpResource<Page<PeriodoResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
+  /**
+   * `GET /periodos` (RF-36): los más recientes primero (por inicio de clases). Con los filtros
+   * `undefined`, no pide nada (las matrículas actuales de `V-31` no tienen filtro de periodo).
+   */
+  listResource(filters: () => PeriodosFilters | undefined) {
+    return httpResource<Page<PeriodoResponse>>(() => {
+      const current = filters();
+      return current === undefined ? undefined : { url: this.url, params: toParams(current) };
+    });
   }
 
   /** `GET /periodos` como `Observable`, para la búsqueda del periodo de `V-29` (`SearchSelect`). */

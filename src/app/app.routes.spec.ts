@@ -442,6 +442,7 @@ describe('áreas sin prefijo común (§2.5)', () => {
     ['cuenta', () => import('./features/cuenta/cuenta.routes')],
     ['catalogos', () => import('./features/catalogos/catalogos.routes')],
     ['personas', () => import('./features/personas/personas.routes')],
+    ['matricula', () => import('./features/matricula/matricula.routes')],
   ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
     const [root]: Routes = (await load()).default;
     const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);

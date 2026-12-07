@@ -24,7 +24,7 @@ Cada tarea termina con:
 | T9. Revisión: catálogos, personas y grupos | Completada | ✅ | ➖ | ✅ | ✅ |
 | T10. Modo en toda la aplicación | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Documentos | Completada | ✅ | ➖ | ✅ | ✅ |
-| T12. Cierre | En progreso | ➖ | ⬜ | ⬜ | ⬜ |
+| T12. Cierre | Completada | ➖ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -327,3 +327,18 @@ Las de Firefox y Safari (destino `sistema`) y la de `cross-spawn` (destino `matr
   - **Estado:** la spec y el mapa con la corrección completada. El pull request a `main` lo abre el usuario.
 - Verify: los resultados anotados en esta tarea.
 - Files: `tasks/apariencia/todo.md`, `specs/SPEC-apariencia.md`, `specs/mapa-modulos.md`
+- **Resultado (2026-12-07):**
+  - **Comandos:** `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (117 archivos, 1362 pruebas) y `pnpm build` en verde. **Carga inicial:** 512,29 kB, bajo los 550 kB (al empezar la corrección, 507,68 kB: +4,61 kB por `ThemeService`, el botón del modo y su marcador, las variables de los dos modos y los íconos).
+  - **`pnpm audit`:** sin críticos nuevos. 6 avisos, todos solo de desarrollo (ESLint), y la rama no cambió dependencias:
+    - `cross-spawn`: el crítico GHSA-ghv9-86vm-4v8m y los dos altos de Windows ya anotados, que siguen con `matricula` (verificación heredada).
+    - `minimatch`: el moderado GHSA-c859-jr93-m5j4 ya conocido, y dos que no estaban anotados: GHSA-g3hv-75wg-m249 (moderado) y GHSA-3924-r96c-gp9w (bajo). Se suman a la verificación heredada de `matricula`.
+  - **Lighthouse** (`dist/` con compresión, perfil de escritorio, en incógnito): el usuario midió `V-02` y un listado en los dos modos, **sin avisos de contraste**.
+  - **Criterios de éxito:**
+    1. Paleta: `_palette.scss` con las dos tablas y `--sm-brand-text` y `--sm-menu-bg`, agregadas en la revisión; §6.6 con el contraste de los dos modos, todo sobre el mínimo. ✅
+    2. Botón: en la barra del visitante y del cambio pendiente, con el sol o la luna, el tooltip, el nombre accesible y `aria-pressed`. **Con rol**, por decisión del usuario (2026-12-07), es el interruptor "Modo oscuro" del menú de la cuenta (`menuitemcheckbox` con `aria-checked`), y no un botón de la barra. ✅ con ese cambio.
+    3. Persistencia: el usuario lo comprobó en T10 (recarga sin destello, pestaña nueva, otra sesión, el sistema sin valor guardado). ✅
+    4. Revisión visual: T8 y T9 en Chrome, Edge y Brave, con los ajustes de T11. ✅
+    5. Vistas de acceso: `V-02` como la vista previa; `V-03` y `V-04` en la misma card, con degradado e íconos en los campos. `V-07` sin cambios. **`V-05`** conserva su diseño, con un ajuste de grilla pedido por el usuario: el teléfono y el correo a media fila. ✅ con ese ajuste.
+    6. Catálogo: enlaza a la vista previa, que usa la paleta y el modo globales; la sección "Paleta" muestra cada variable en el modo activo. ✅
+    7. Comandos: arriba. ✅
+    8. Documentos: requerimientos, arquitectura, `AGENTS.md` y el mapa al día (T11). `git diff main -- docs/wireframes` vacío. ✅

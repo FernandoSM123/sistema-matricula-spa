@@ -4,7 +4,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 11/12 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/apariencia/plan.md) | [Aprobadas](../tasks/apariencia/todo.md) | 12/12 tareas completadas. Corrección completada |
 
 **Historial:**
 - 2026-12-05: v1 en revisión, en la rama `apariencia` (antes `estilo`, donde quedó el commit del prototipo). Las decisiones 1 a 10 son las respuestas del usuario del 2026-12-05. Quedan cinco preguntas abiertas, cada una con una recomendación.
@@ -20,6 +20,7 @@ Corrección transversal antes de `matricula`, como [`nombres`](SPEC-nombres.md) 
 - 2026-12-05: T9 completada: revisión de catálogos, personas y grupos en los dos modos, sin cambios de código.
 - 2026-12-05: T10 completada: el modo en toda la aplicación, sin el límite de la fase 1, con el botón en los tres layouts y el script de `index.html`. 512,18 kB.
 - 2026-12-07: T11 completada: los documentos (`docs/requerimientos.md` con RUI-24, `docs/arquitectura.md`, `AGENTS.md` y el mapa). Con los ajustes que el usuario pidió al revisar: el fondo de los menús en oscuro (`--sm-menu-bg`), el degradado también en `V-03` y `V-04`, el menú de la cuenta nuevo (avatar y flecha en la barra; nombre, rol y el modo como interruptor en el menú), el birrete junto al nombre del sistema en pantalla ancha, el contacto de `V-05` a media fila y "Limpiar filtros" de contorno. 512,29 kB.
+- 2026-12-07: T12 completada y corrección completada (12/12 tareas), en la rama `apariencia`; el pull request a `main` lo abre el usuario. Comandos en verde (1362 pruebas), carga inicial de 512,29 kB, `pnpm audit` sin críticos nuevos y Lighthouse sin avisos de contraste en los dos modos.
 
 ## Objetivo
 

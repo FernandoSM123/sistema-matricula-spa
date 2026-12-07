@@ -7,6 +7,7 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { PERIODO_VIGENTE } from '../../../../testing/matriculas';
 import { ESTUDIANTE_ACTIVO, ESTUDIANTE_INACTIVO } from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -72,6 +73,10 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     );
   const pageButton = (label: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label)!;
+  const tabElements = () => [...page().querySelectorAll<HTMLElement>('[role="tab"]')];
+  const tabs = () => tabElements().map((t) => normalizeWhitespace(t.textContent ?? '').trim());
+  const activeTab = () =>
+    normalizeWhitespace(page().querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? '').trim();
   const banner = () => page().querySelector<HTMLElement>('sm-banner');
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
   const dialogButton = (label: string) =>
@@ -94,8 +99,8 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     harness.detectChanges();
   }
 
-  async function open(estudiante: EstudianteResponse = ESTUDIANTE_ACTIVO) {
-    harness = await RouterTestingHarness.create(`/estudiantes/${estudiante.id}`);
+  async function open(estudiante: EstudianteResponse = ESTUDIANTE_ACTIVO, query = '') {
+    harness = await RouterTestingHarness.create(`/estudiantes/${estudiante.id}${query}`);
     http().expectOne(`${API}/estudiantes/${estudiante.id}`).flush(estudiante);
     await settle();
   }
@@ -120,7 +125,7 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     expect(text('sm-detail-header sm-status-badge')).toBe('Activo');
   });
 
-  it('"Datos personales" y "Cuenta", con las fechas formateadas; sin pestañas', async () => {
+  it('"Datos personales" y "Cuenta", con las fechas formateadas, en la pestaña "Datos"', async () => {
     await open();
 
     expect(section('Datos personales')).toEqual([
@@ -138,7 +143,8 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
       ['Cuenta creada', '03/07/2026 9:12 a. m.'],
       ['Último ingreso', '19/11/2026 8:15 a. m.'],
     ]);
-    expect(page().querySelector('[role="tablist"]')).toBeNull();
+    expect(tabs()).toEqual(['Datos', 'Matrículas', 'Horario']);
+    expect(activeTab()).toBe('Datos');
   });
 
   it('sin los datos opcionales, "—" y "Nunca ha ingresado"', async () => {
@@ -260,6 +266,79 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
       await settle();
 
       expect(banner()).not.toBeNull();
+    });
+  });
+
+  describe('las pestañas (SPEC-matricula)', () => {
+    const matriculasUrl = `${API}/estudiantes/21/matriculas`;
+    const horarioUrl = `${API}/estudiantes/21/horario`;
+    const emptyPage = { items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 };
+
+    it('"Datos" no pide matrículas, periodos ni horario', async () => {
+      await open();
+
+      http().expectNone((r) => r.url === matriculasUrl || r.url === horarioUrl || r.url.includes('/periodos'));
+    });
+
+    it('?pestana=matriculas: la lista del estudiante, con su página en la URL, y su vacío', async () => {
+      await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas&pageSize=50');
+
+      expect(activeTab()).toBe('Matrículas');
+      const request = http().expectOne((r) => r.url === matriculasUrl);
+      expect(request.request.params.get('pageSize')).toBe('50');
+      request.flush(emptyPage);
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      await settle();
+      expect(text('sm-matricula-table .empty .title')).toBe('Este estudiante todavía no tiene matrículas.');
+    });
+
+    it('?pestana=horario: el horario del estudiante', async () => {
+      await open(ESTUDIANTE_ACTIVO, '?pestana=horario');
+
+      expect(activeTab()).toBe('Horario');
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+      await settle();
+      http()
+        .expectOne((r) => r.url === horarioUrl)
+        .flush([]);
+      await settle();
+    });
+
+    it('cambiar de pestaña deja solo la pestaña en la URL (supuesto 8)', async () => {
+      await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas&estado=Activa&page=2');
+      http().match((r) => r.url === matriculasUrl || r.url.includes('/periodos'));
+
+      tabElements()[2].click();
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/estudiantes/21?pestana=horario');
+      http().match((r) => r.url.includes('/periodos') || r.url === horarioUrl);
+
+      tabElements()[0].click();
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/estudiantes/21');
+    });
+
+    it('Desactivar con 409 RN-36: "Ver sus matrículas" abre la pestaña "Matrículas"', async () => {
+      await open();
+      pageButton('Desactivar').click();
+      await settle();
+      dialogButton('Desactivar estudiante').click();
+      http()
+        .expectOne(`${API}/estudiantes/21/desactivar`)
+        .flush(
+          { status: 409, code: 'RN-36', detail: 'Tiene matrículas activas.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+      dialogButton('Ver sus matrículas').click();
+      await settle();
+
+      expect(dialog()).toBeNull();
+      expect(TestBed.inject(Router).url).toBe('/estudiantes/21?pestana=matriculas');
+      expect(activeTab()).toBe('Matrículas');
+      expect(notified).toEqual([]);
+      http().match((r) => r.url === matriculasUrl || r.url.includes('/periodos'));
     });
   });
 

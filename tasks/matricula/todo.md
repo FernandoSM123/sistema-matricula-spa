@@ -23,7 +23,7 @@ Cada tarea termina con:
 | T8. `V-34` Mi horario | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-35` Mis grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. Inscritos de `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T11. Pestañas de `V-16` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T11. Pestañas de `V-16` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T12. `V-32` del administrador | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T13. Pestañas de `V-19` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T14. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -251,6 +251,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `EstudianteDetail` (pestañas en la URL; "Datos" no pide matrículas ni horario) y de `EstudianteActions` ("Ver sus matrículas" en los dos lugares). Las pruebas actuales siguen en verde.
   - A mano, como administrador: las tres pestañas, cambiar de grupo y retirar a un estudiante (también en un grupo `Cerrado`), y "Ver sus matrículas".
 - Files: `src/app/features/personas/estudiante-detail/*`, `src/app/features/personas/estudiante-actions.ts` (+ `.spec.ts`), `src/app/features/personas/estudiante-list/*`, `src/app/features/matricula/index.ts`
+- **Resultado (2026-12-07):**
+  - `V-16`: `mat-tab-group` con Datos (las dos secciones de antes), Matrículas y Horario; `?pestana=matriculas|horario` (Datos sin parámetro); cada pestaña con `matTabContent`, así que "Datos" no pide matrículas, periodos ni horario. Cambiar de pestaña deja solo `pestana` en la URL (supuesto 8). El encabezado y sus acciones quedan arriba de las pestañas.
+  - Matrículas: `MatriculaTable` con `actions="admin"`, `estudianteId` y `estudianteNombre` (el nombre, sin apellidos). En las activas, el menú suma "Cambiar de grupo" (`ChangeGrupoAction`) y "Retirar" (`WithdrawAction`, `'estudiante-admin'`: "¿Retirar a María Fernanda de ING-101, grupo 1001?", "Matrícula del grupo 1001 retirada"); con éxito, la lista se recarga. El filtro de periodo no marca "(vigente)": la tabla no recibe el vigente en `V-16`, para no pedirlo en "Datos".
+  - Horario: `HorarioSection` con `{ estudianteId }` y el modo del estudiante (aula y profesor).
+  - `EstudianteActions.deactivate`: con `409 RN-36`, "Ver sus matrículas" cierra la ventana y devuelve `showMatriculas`; `V-16` abre la pestaña y `V-14` navega a `/estudiantes/{id}?pestana=matriculas`. Desde "Desactivar en su lugar" de Eliminar (`RN-34`), un `RN-36` sigue mostrando solo el mensaje, en la misma ventana.
+  - `index.ts`: `MatriculaTable`, `HorarioSection` y sus tipos.
+  - Pruebas: `EstudianteDetail` (5: "Datos" sin peticiones, las dos pestañas por URL, el cambio de pestaña y "Ver sus matrículas"; la de los datos ahora comprueba las pestañas), `EstudianteActions` ("Ver sus matrículas"; la de "Cerrar" ve los dos botones), `EstudianteList` ("Ver sus matrículas" abre `V-16`) y `MatriculaTable` en `'admin'` (el menú y "Retirar"). 136 archivos, 1555 pruebas. Carga inicial 513,02 kB.
 
 ### T12. `V-32` del administrador
 - Acceptance:

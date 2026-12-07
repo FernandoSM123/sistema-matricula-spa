@@ -34,7 +34,8 @@ import {
  *
  * - `'actuales'`: las activas del periodo vigente del estudiante (`V-31`), sin filtros.
  * - `'historial'`: todas las del estudiante (`V-31`), con filtros; solo "Ver grupo".
- * - `'admin'`: todas las de un estudiante, para el administrador (pestaña "Matrículas" de `V-16`).
+ * - `'admin'`: todas las de un estudiante, para el administrador (pestaña "Matrículas" de `V-16`),
+ *   con filtros; "Ver grupo" y, en las activas, "Cambiar de grupo" y "Retirar".
  */
 export type MatriculaTableActions = 'actuales' | 'historial' | 'admin';
 
@@ -88,6 +89,8 @@ export class MatriculaTable {
   /** El estudiante; sin él, el de la sesión. */
   readonly estudianteId = input<number | null>(null);
   readonly actions = input.required<MatriculaTableActions>();
+  /** El nombre del estudiante (sin apellidos), para "¿Retirar a María Fernanda…?" en `'admin'`. */
+  readonly estudianteNombre = input<string>();
   /**
    * El periodo vigente, que la vista ya pidió: las actuales son sus matrículas activas, y el filtro
    * del historial lo marca "(vigente)". `null` si no hay; `undefined` mientras se averigua.
@@ -105,6 +108,7 @@ export class MatriculaTable {
   protected readonly estados = ESTADOS_MATRICULA;
 
   protected readonly actuales = computed(() => this.actions() === 'actuales');
+  protected readonly admin = computed(() => this.actions() === 'admin');
 
   protected readonly selection = computed(() =>
     toMatriculaSelection({
@@ -152,9 +156,18 @@ export class MatriculaTable {
     if (await this.changeGrupoAction.change(matricula)) this.reload();
   }
 
-  /** "Retirarme" (RFF-33): con éxito, la lista se recarga. */
+  /**
+   * "Retirarme" (RFF-33) o, del administrador, "Retirar" (en el contexto de `V-16`, sin la fecha
+   * límite ni el estado del grupo): con éxito, la lista se recarga.
+   */
   protected async withdraw(matricula: MatriculaResponse): Promise<void> {
-    if (await this.withdrawAction.withdraw(matricula, 'estudiante')) this.reload();
+    const done = this.admin()
+      ? await this.withdrawAction.withdraw(
+          { ...matricula, estudianteNombre: this.estudianteNombre() ?? matricula.estudianteNombre },
+          'estudiante-admin',
+        )
+      : await this.withdrawAction.withdraw(matricula, 'estudiante');
+    if (done) this.reload();
   }
 
   protected applySearch(search: string): void {

@@ -48,6 +48,7 @@ let notified: string[] = [];
   template: `<sm-matricula-table
     [actions]="actions"
     [estudianteId]="estudianteId"
+    estudianteNombre="María Fernanda"
     [vigente]="vigente"
     [nuevaId]="nuevaId"
     [search]="search()"
@@ -394,6 +395,46 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
 
       http().expectNone((r) => r.url === ME_URL);
       expect(row('1001')['Retiro']).toBe('—');
+    });
+
+    it('el menú: en las activas, "Ver grupo", "Cambiar de grupo" y "Retirar"; en las retiradas, solo "Ver grupo"', async () => {
+      await open('/matriculas', { listUrl: `${API}/estudiantes/21/matriculas` });
+
+      expect(openMenu().map((i) => i.textContent?.trim())).toEqual(['Ver grupo', 'Cambiar de grupo', 'Retirar']);
+      document.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+      await render();
+      const retirada = [...page().querySelectorAll<HTMLButtonElement>('.row-menu')].find((b) =>
+        b.getAttribute('aria-label')?.endsWith(MATRICULA_CAMBIO_GRUPO.nrc),
+      )!;
+      retirada.click();
+      harness.detectChanges();
+      expect([...document.querySelectorAll('.mat-mdc-menu-item')].map((i) => i.textContent?.trim())).toEqual([
+        'Ver grupo',
+      ]);
+    });
+
+    it('"Retirar" (contexto de V-16): el título con el nombre, retira, avisa y recarga', async () => {
+      await open('/matriculas', { listUrl: `${API}/estudiantes/21/matriculas` });
+
+      openMenu()
+        .find((i) => i.textContent?.trim() === 'Retirar')!
+        .click();
+      await render();
+      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+      expect(overlay.querySelector('sm-confirm-dialog h2')?.textContent).toBe(
+        '¿Retirar a María Fernanda de ING-101, grupo 1001?',
+      );
+      [...overlay.querySelectorAll<HTMLButtonElement>('sm-confirm-dialog button')]
+        .find((b) => b.textContent?.trim() === 'Retirar')!
+        .click();
+      http()
+        .expectOne({ method: 'POST', url: `${API}/matriculas/${MATRICULA_ACTIVA.id}/retiro` })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await render();
+
+      expect(notified).toEqual(['Matrícula del grupo 1001 retirada']);
+      listRequest(`${API}/estudiantes/21/matriculas`).flush(MATRICULAS_PAGE);
+      await render();
     });
 
     it('vacío: "Este estudiante todavía no tiene matrículas."', async () => {

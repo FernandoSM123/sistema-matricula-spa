@@ -2,6 +2,10 @@
 // lo único que pueden importar de ella; cada pieza se agrega en la tarea en que otra área la usa.
 export { EnrollButton } from './enroll-button/enroll-button';
 export { GrupoInscritos } from './grupo-inscritos/grupo-inscritos';
+export { HorarioSection } from './horario-section/horario-section';
+export type { HorarioSource } from './horario-section/horario-section';
+export { MatriculaTable } from './matricula-table/matricula-table';
+export type { MatriculaTableActions } from './matricula-table/matricula-table';
 export { WithdrawAction } from './withdraw-action';
 export type { WithdrawContext, WithdrawTarget } from './withdraw-action';
 export { toEnrollGrupo } from './enroll-button/enroll-state';

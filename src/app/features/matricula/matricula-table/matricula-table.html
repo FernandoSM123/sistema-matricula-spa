@@ -121,14 +121,15 @@
       <mat-icon svgIcon="visibility" />
       <span>Ver grupo</span>
     </a>
-    @if (actuales()) {
+    <!-- "Cambiar de grupo" y el retiro: en "Actuales" del estudiante y en las activas del administrador. -->
+    @if (actuales() || (admin() && m.estado === 'Activa')) {
       <button mat-menu-item type="button" (click)="changeGrupo(m)">
         <mat-icon svgIcon="swap-horiz" />
         <span>Cambiar de grupo</span>
       </button>
       <button mat-menu-item type="button" (click)="withdraw(m)">
         <mat-icon svgIcon="logout" />
-        <span>Retirarme</span>
+        <span>{{ admin() ? 'Retirar' : 'Retirarme' }}</span>
       </button>
     }
   </ng-template>

@@ -233,6 +233,25 @@ describe('EstudianteList (V-14, RFF-11)', () => {
       await settle();
     });
 
+    it('Desactivar con 409 RN-36: "Ver sus matrículas" abre V-16 en la pestaña "Matrículas"', async () => {
+      await open();
+      (await rowAction(ESTUDIANTE_ACTIVO.cedula, 'Desactivar')).click();
+      await settle();
+      dialogButton('Desactivar estudiante').click();
+      http()
+        .expectOne(`${API}/estudiantes/21/desactivar`)
+        .flush(
+          { status: 409, code: 'RN-36', detail: 'Tiene matrículas activas.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+      dialogButton('Ver sus matrículas').click();
+      await settle();
+
+      expect(TestBed.inject(Router).url).toBe('/estudiantes/21?pestana=matriculas');
+      expect(notified).toEqual([]);
+    });
+
     it('Reactivar en la fila inactiva', async () => {
       await open();
       (await rowAction(ESTUDIANTE_INACTIVO.cedula, 'Reactivar')).click();

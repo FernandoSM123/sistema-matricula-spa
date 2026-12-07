@@ -1,0 +1,205 @@
+# Tareas: matricula
+
+Módulo `matricula` del [mapa](../../specs/mapa-modulos.md). Spec: [`specs/SPEC-matricula.md`](../../specs/SPEC-matricula.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-12-07)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada, en los dos modos (decisión 8 del mapa);
+- un solo commit en la rama `matricula`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Título del error y marca "Nueva" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Área y `V-31` Mis matrículas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Retirarse | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-32` del estudiante y "Matricular" en `V-01` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. "Matricular" en `V-22` y `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-33` Cambiar de grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-34` Mi horario | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T9. `V-35` Mis grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. Inscritos de `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T11. Pestañas de `V-16` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T12. `V-32` del administrador | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T13. Pestañas de `V-19` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T14. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `componentes` | La carga inicial quedó en 512,29 kB al cerrar `apariencia`, con la meta de 550 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 550 kB, se decide antes de seguir | Cada tarea; T14 |
+| `catalogos` | `pnpm audit` tiene un crítico solo de desarrollo: `cross-spawn` 7.0.6 por ESLint (GHSA-ghv9-86vm-4v8m), con dos altos de Windows del mismo paquete (GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), que corrige la 7.1.2. Desde el 2026-12-06, `pnpm update cross-spawn`, los comandos de cierre y `pnpm audit` sin críticos. Además, dos avisos de `minimatch`, también solo de desarrollo por ESLint: GHSA-g3hv-75wg-m249 (moderado) y GHSA-3924-r96c-gp9w (bajo) | T1; T14 |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `api/models.ts`: alias de `MatriculaResponse`, `EstudianteGrupoResponse`, `EnrollRequest`, `ChangeGrupoRequest`, `EstadoMatricula` y `MotivoRetiro`.
+  - `api/matriculas-api.ts` (nuevo): `MatriculasApi` con `enroll(estudianteId, grupoId)`, `withdraw(id)` y `changeGrupo(id, grupoDestinoId)`.
+  - `api/me-api.ts`: `matriculasResource(filters)`, `enroll(grupoId)`, `gruposResource(filters)` y `horarioResource(periodoId)`.
+  - `api/estudiantes-api.ts`: `matriculasResource(id, filters)` y `horarioResource(id, periodoId)`. `api/profesores-api.ts`: `gruposResource(id, filters)` y `horarioResource(id, periodoId)`. `api/grupos-api.ts`: `estudiantesResource(id, filters)`.
+  - Los recursos con filtros `undefined` no piden nada (mientras la vista sabe si hay vigente, como `GruposApi.listResource`); los de horario, con el periodo `undefined` no piden nada y con `null` piden el vigente (sin `periodoId`), como `ocupacionResource`.
+  - `src/testing/matriculas.ts`: `MatriculaResponse` activas y retiradas (con los tres motivos), su página, `EstudianteGrupoResponse` activos y retirados, y `BloqueHorarioResponse` de un estudiante y de un profesor (uno virtual).
+  - `cross-spawn` (verificación heredada de `catalogos`): `pnpm update cross-spawn`; si quedan los avisos de `minimatch`, `pnpm update minimatch` dentro del rango de ESLint. Si hace falta un `override` o una versión fuera del rango, se detiene y se pregunta.
+  - `docs/arquitectura.md` §2.3 y §2.4: el `index.ts` de `matricula` exporta las ventanas, el retiro y las secciones de la decisión 1.
+- Verify:
+  - Pruebas con `HttpTestingController`: cada método con su verbo, URL, cuerpo y parámetros (sin los vacíos); los recursos sin filtros o con id `null` no piden nada.
+  - `pnpm audit`: sin críticos ni altos, o anotados con su justificación. Se quita la fila de `cross-spawn` del mapa si se cumple.
+  - Con la API en marcha:
+    - Los parámetros de `/me/matriculas`, `/estudiantes/{id}/matriculas`, `/me/grupos`, `/profesores/{id}/grupos` y `/grupos/{id}/estudiantes` en minúscula filtran igual que con mayúscula inicial.
+    - Los `code` de los rechazos que se puedan provocar: `RN-05` (otro grupo del mismo curso), `RN-02` (grupo no abierto, estudiante), `RN-04` o `RN-10` (fuera de fechas, si el periodo lo permite), `RF-52` (retirar dos veces) y `RF-53` (cambio a otro curso).
+    - `search` de `GET /grupos` encuentra por curso (COR-06).
+    - Si algo difiere, se detiene y se pregunta.
+  - Anotar lo que tiene `datos-prueba` para la revisión manual: el periodo vigente y si hoy está en su rango de matrícula y de retiro; grupos `Abierto` con cupo; un estudiante con matrículas activas y retiradas; un profesor con grupos en el vigente y en otros periodos; y si las cuentas de prueba entran.
+- Files: `src/app/api/models.ts`, `matriculas-api.ts` (+ `.spec.ts`), `me-api.ts`, `estudiantes-api.ts`, `profesores-api.ts`, `grupos-api.ts` (+ sus `.spec.ts`), `src/testing/matriculas.ts`, `pnpm-lock.yaml`, `docs/arquitectura.md`
+
+### T2. Título del error y marca "Nueva"
+- Acceptance:
+  - `ActionError`: la entrada `heading`, arriba del `detail`, en negrita y dentro del mismo `role="alert"`. Sin `heading`, igual que antes.
+  - `ConfirmOptions.errorHeading` (`(error: ApiError) => string | null`): `ConfirmDialog` pasa el título a su `ActionError`.
+  - `features/matricula/matricula-error.ts`: `matriculaErrorHeading(error)`, con la tabla de la spec.
+  - `StatusBadge`: la marca `nueva` ("Nueva").
+  - Catálogo de componentes: un error con título en la sección de los errores, y la marca "Nueva" en la de las etiquetas.
+  - `docs/arquitectura.md` §3.5 (el título del error) y §6.2 (la marca).
+- Verify:
+  - Pruebas primero de `matriculaErrorHeading` (cada `code`, uno desconocido, sin `code`, sin error), de `ActionError` con y sin `heading`, y de `ConfirmDialog` con `errorHeading`. Las pruebas actuales siguen en verde sin cambios.
+  - A mano, en `/componentes`: el error con título y la marca, en los dos modos.
+- Files: `src/app/shared/ui/action-error/*`, `src/app/shared/ui/confirm-dialog/*`, `src/app/shared/ui/status-badge/*`, `src/app/features/matricula/matricula-error.ts` (+ `.spec.ts`), `src/app/core/pages/component-catalog/examples/*`, `docs/arquitectura.md`
+
+### T3. Área y `V-31` Mis matrículas
+- Acceptance:
+  - `app.routes.ts`: el área con `matcher: firstSegmentIn(AREA_SEGMENTS.matricula)` (`mis-matriculas`, `mi-horario`, `mis-grupos`). `matricula.routes.ts` con `provideMaterialDefaults()` y, por ahora, solo `/mis-matriculas` (`rolGuard('Estudiante')`, título "Mis matrículas").
+  - `features/matricula/matricula-table/`: `MatriculaTable` con sus entradas (`estudianteId`, los parámetros, `actions`) y `matricula-params.ts` (normalizar y construir los parámetros: `search`, `periodoId` con `todos`, `estado`, `page`, `pageSize`).
+  - `features/matricula/my-matriculas/`: `MyMatriculas` (`V-31`): encabezado, barra del periodo vigente, pestañas en la URL, "Actuales" (activas del vigente; sin vigente, el aviso) e "Historial" (con `FilterBar`, periodo y estado), con los vacíos de la spec. "Ver grupo" abre `V-30`. "Retirarme" y "Cambiar de grupo" llegan en T4 y T7.
+  - "Mis matrículas" del menú y la página de inicio del estudiante dejan de caer en `V-10`.
+- Verify:
+  - Pruebas primero de `matricula-params.ts`. Pruebas de `MatriculaTable` (columnas, "—" sin retiro, el retiro con fecha y motivo, las acciones según `actions`) y de `MyMatriculas` (pestañas en la URL, "Actuales" con y sin vigente, vacíos, filtros en la URL). La prueba de `AREA_SEGMENTS` cubre la ruta nueva.
+  - A mano, como estudiante, contra el wireframe de `V-31`, en escritorio y a 360 px.
+- Files: `src/app/app.routes.ts`, `src/app/features/matricula/matricula.routes.ts`, `matricula-table/*`, `my-matriculas/*`
+
+### T4. Retirarse
+- Acceptance:
+  - `features/matricula/withdraw-action.ts`: `WithdrawAction.withdraw(matricula, context)`, con los textos, el botón y el aviso de cada contexto (estudiante, `V-16`, `V-30`), la confirmación simple con `run` y `errorHeading`.
+  - "Retirarme" en "Actuales" de `V-31`: con éxito, "Se retiró del grupo 1004" y la lista se recarga.
+- Verify:
+  - Pruebas de `WithdrawAction` (textos de los tres contextos, el aviso, `409 RN-10` y `RF-52` con título, `false` al cancelar) y de `V-31` (retirarse recarga).
+  - A mano: retirarse de una matrícula; el rechazo `RN-10` si los datos lo permiten.
+- Files: `src/app/features/matricula/withdraw-action.ts` (+ `.spec.ts`), `my-matriculas/*`, `matricula-table/*`
+
+### T5. `V-32` del estudiante y "Matricular" en `V-01`
+- Acceptance:
+  - `features/matricula/enroll-dialog/`: `EnrollDialog` en modo estudiante: pide el grupo, el resumen, "Matricular" (`POST /me/matriculas`), "Matriculando…", los rechazos con título sin "Matricular", y "Intentar de nuevo" con `CONCURRENCIA`. "Cambiar de grupo" ante `RN-05` llega en T7.
+  - `features/matricula/enroll-button/`: `EnrollButton` y `enrollState(grupo, activos)`. Con éxito, "Matrícula registrada en el grupo 1007" y `V-31` con la matrícula nueva en el estado de la navegación.
+  - `V-31`: la marca "Nueva" en la fila de la matrícula que llega en el estado.
+  - `features/matricula/index.ts` con `EnrollButton` y `EnrollDialog`.
+  - `V-01` (`OfertaList`): para el estudiante, las matrículas activas del periodo vigente y `EnrollButton` en cada fila.
+- Verify:
+  - Pruebas primero de `enrollState`. Pruebas de `EnrollDialog` (estudiante: el resumen, el cuerpo, cada rechazo con su título, `CONCURRENCIA`), de `EnrollButton` (abre la ventana, navega con el estado) y de `V-01` ("Matricular", "Ya matriculado", nada sin cupo ni para otros roles). Las pruebas actuales de `OfertaList` siguen en verde.
+  - A mano, como estudiante: matricular desde `V-01`, llegar a `V-31` con "Nueva", y "Ya matriculado" al volver a la oferta; un rechazo (`RN-05` o `RN-06`).
+- Files: `src/app/features/matricula/enroll-dialog/*`, `enroll-button/*`, `index.ts`, `my-matriculas/*`, `src/app/features/oferta/oferta-list/*`
+
+### T6. "Matricular" en `V-22` y `V-30`
+- Acceptance:
+  - `V-22` (`CursoGrupos`): para el estudiante, las matrículas activas del periodo elegido y `EnrollButton` en cada grupo.
+  - `V-30` (`GrupoDetail`): para el estudiante, "Matricular" en el encabezado o "Ya matriculado", con las matrículas activas del periodo del grupo.
+- Verify:
+  - Pruebas de `CursoGrupos` y `GrupoDetail` con el estudiante (las dos marcas) y con los demás roles (nada). Sus pruebas actuales siguen en verde.
+  - A mano, como estudiante: matricular desde `V-22` y desde `V-30`.
+- Files: `src/app/features/catalogos/curso-detail/curso-grupos/*`, `src/app/features/grupos/grupo-detail/*`
+
+### T7. `V-33` Cambiar de grupo
+- Acceptance:
+  - `features/matricula/change-grupo-dialog/`: `ChangeGrupoDialog` y `toDestinos(grupos, origenGrupoId)`: el grupo actual, los destinos (`mat-radio-group`), "Sin cupo" deshabilitado, sin destinos, el aviso de "todo o nada", "Cambiar al grupo 1008", los rechazos con título y "Volver a cargar los grupos" con `CONCURRENCIA`. Acepta un destino ya elegido.
+  - "Cambiar de grupo" en "Actuales" de `V-31`: con éxito, "Cambio al grupo 1008 realizado" y la lista se recarga.
+  - `EnrollDialog` (decisión 3): ante `RN-05`, "Cambiar de grupo" si encuentra la matrícula activa del mismo curso y periodo; `EnrollButton` abre entonces `ChangeGrupoDialog` con el grupo como destino.
+  - `index.ts` con `ChangeGrupoDialog`.
+- Verify:
+  - Pruebas primero de `toDestinos`. Pruebas de `ChangeGrupoDialog` (las de la spec) y de `EnrollDialog` con `RN-05` (con y sin la matrícula).
+  - **Punto de verificación**, como estudiante: el ciclo completo de T3 a T7 (ver, matricular desde las tres vistas, "Ya matriculado", retirarse, cambiar de grupo desde `V-31` y desde el rechazo `RN-05`).
+- Files: `src/app/features/matricula/change-grupo-dialog/*`, `enroll-dialog/*`, `enroll-button/*`, `my-matriculas/*`, `index.ts`
+
+### T8. `V-34` Mi horario
+- Acceptance:
+  - `features/matricula/horario-section/`: `HorarioSection` (fuente, modo de los bloques y `periodoId`) y `toHorarioBlock(bloque, mode)`. El vigente por defecto; sin vigente, "Elija un periodo"; el periodo en la URL; el vacío con su detalle.
+  - `features/matricula/my-horario/`: `MyHorario` (`V-34`) en `/mi-horario` (`rolGuard('Estudiante', 'Profesor')`), con el texto de cada rol y "Ver la oferta académica" en el vacío del estudiante.
+- Verify:
+  - Pruebas primero de `toHorarioBlock` (estudiante: aula y profesor; profesor: aula o "Virtual"). Pruebas de `HorarioSection` (vigente, sin vigente, periodo en la URL, vacío) y de `MyHorario` (textos por rol). FullCalendar sigue solo en su chunk diferido (`--stats-json`).
+  - A mano, como estudiante y como profesor: la grilla en escritorio y la lista por día a 360 px; un bloque abre `V-30`.
+- Files: `src/app/features/matricula/horario-section/*`, `my-horario/*`, `matricula.routes.ts`, `index.ts`
+
+### T9. `V-35` Mis grupos
+- Acceptance:
+  - `features/matricula/profesor-grupos/`: `ProfesorGrupos` (`profesorId` opcional, `periodoId`, `page`, `pageSize`): el periodo con "Todos los periodos", que empieza en el vigente o, sin él, en todos; las columnas y el vacío de la spec; "Ver grupo".
+  - `features/matricula/my-grupos/`: `MyGrupos` (`V-35`) en `/mis-grupos` (`rolGuard('Profesor')`), con la barra del periodo vigente y "Ver mi horario".
+  - "Mis grupos" del menú y la página de inicio del profesor dejan de caer en `V-10`.
+- Verify:
+  - Pruebas de `ProfesorGrupos` (vigente y sin vigente, "18 de 25", "—" sin aula, vacío, URL) y de `MyGrupos`.
+  - A mano, como profesor, contra el wireframe de `V-35`.
+- Files: `src/app/features/matricula/profesor-grupos/*`, `my-grupos/*`, `matricula.routes.ts`, `index.ts`
+
+### T10. Inscritos de `V-30`
+- Acceptance:
+  - `features/matricula/grupo-inscritos/`: `GrupoInscritos` (`grupoId`, el estado del grupo, `isAdmin`, sus parámetros): búsqueda, "Activas" o "Retiradas" (supuesto 7), las columnas (con el retiro en "Retiradas"), las acciones del administrador ("Ver estudiante" y "Retirar" con `WithdrawAction` en el contexto de `V-30`), los vacíos (también el de un grupo cancelado).
+  - `V-30`: la sección para el administrador y el profesor, recargada después de un cambio de estado del grupo.
+  - `index.ts` con `GrupoInscritos` y `WithdrawAction`.
+- Verify:
+  - Pruebas de `GrupoInscritos` (las de la spec) y de `GrupoDetail` (la sección solo para administrador y profesor; se recarga después de cancelar).
+  - **Punto de verificación**, como profesor: `V-35`, `V-34` y los inscritos de un grupo suyo, sin acciones. Como administrador: los inscritos y retirar uno.
+- Files: `src/app/features/matricula/grupo-inscritos/*`, `index.ts`, `src/app/features/grupos/grupo-detail/*`
+
+### T11. Pestañas de `V-16`
+- Acceptance:
+  - `V-16` (`EstudianteDetail`): pestañas Datos, Matrículas y Horario, con `?pestana=` y el contenido creado al abrir cada una (supuesto 8).
+  - Matrículas: `MatriculaTable` con `estudianteId` y `actions: 'admin'`: "Cambiar de grupo" (`ChangeGrupoDialog`) y "Retirar" (`WithdrawAction` en el contexto de `V-16`), con sus avisos, y el vacío de la spec. "Matricular" llega en T12.
+  - Horario: `HorarioSection` con `estudianteId`.
+  - "Ver sus matrículas" del `409 RN-36` (`EstudianteActions`), en `V-16` y desde `V-14`.
+  - `index.ts` con `MatriculaTable` y `HorarioSection`.
+- Verify:
+  - Pruebas de `EstudianteDetail` (pestañas en la URL; "Datos" no pide matrículas ni horario) y de `EstudianteActions` ("Ver sus matrículas" en los dos lugares). Las pruebas actuales siguen en verde.
+  - A mano, como administrador: las tres pestañas, cambiar de grupo y retirar a un estudiante (también en un grupo `Cerrado`), y "Ver sus matrículas".
+- Files: `src/app/features/personas/estudiante-detail/*`, `src/app/features/personas/estudiante-actions.ts` (+ `.spec.ts`), `src/app/features/personas/estudiante-list/*`, `src/app/features/matricula/index.ts`
+
+### T12. `V-32` del administrador
+- Acceptance:
+  - `EnrollDialog` en modo administrador: "Matricular a …", el aviso, `PeriodoSelect` (vigente por defecto), el grupo con `SearchSelect` sobre `GET /grupos?periodoId=&search=` (NRC o curso, decisión 2; todos los estados), "Elija un grupo para ver su resumen.", el resumen al elegir y `POST /matriculas`. Ante `RN-05`, "Cambiar de grupo" con las matrículas activas del estudiante (decisión 3).
+  - "Matricular" en la pestaña Matrículas de `V-16`: con éxito, "Matrícula registrada en el grupo 1007" y la lista se recarga.
+- Verify:
+  - Pruebas de `EnrollDialog` en modo administrador (las de la spec) y de `V-16` ("Matricular" abre la ventana y recarga).
+  - **Punto de verificación**, como administrador: el ciclo de `V-16` (matricular, también en un grupo `Cerrado` y buscando por curso; cambiar de grupo; retirar; el horario).
+- Files: `src/app/features/matricula/enroll-dialog/*`, `src/app/features/personas/estudiante-detail/*`
+
+### T13. Pestañas de `V-19`
+- Acceptance:
+  - `V-19` (`ProfesorDetail`): pestañas Datos, Grupos y Horario, con `?pestana=`.
+  - Grupos: `ProfesorGrupos` con `profesorId` y el vacío "Este profesor todavía no tiene grupos.". Horario: `HorarioSection` con `profesorId`.
+  - "Ver sus grupos" del `409 RN-37` (`ProfesorActions`), en `V-19` y desde `V-17`.
+  - `index.ts` con `ProfesorGrupos`.
+- Verify:
+  - Pruebas de `ProfesorDetail` y `ProfesorActions`, como en T11.
+  - A mano, como administrador: las tres pestañas y "Ver sus grupos".
+- Files: `src/app/features/personas/profesor-detail/*`, `src/app/features/personas/profesor-actions.ts` (+ `.spec.ts`), `src/app/features/personas/profesor-list/*`, `src/app/features/matricula/index.ts`
+
+### T14. Cierre
+- Acceptance:
+  - La versión sube a `0.9.0` (§11.3).
+  - `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit`; la carga inicial anotada, sin el área `matricula` y sin FullCalendar.
+  - Se cumplen los 13 criterios de éxito de la spec, con la revisión manual de las vistas y las secciones con los tres roles, en los dos modos, en escritorio y a 360 px.
+  - Documentos: la spec, este archivo y el mapa (el módulo completado, las verificaciones heredadas cumplidas fuera, las decisiones 2 y 7 del mapa con lo que agregó `matricula`); `docs/arquitectura.md` y `docs/requerimientos.md` si algo cambió en la implementación.
+- Verify: la tabla de criterios de éxito, uno por uno.
+- Files: `package.json`, `specs/SPEC-matricula.md`, `specs/mapa-modulos.md`, `tasks/matricula/todo.md`, `docs/*`

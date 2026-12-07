@@ -49,6 +49,9 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-05: antes de `matricula`, la corrección [`apariencia`](SPEC-apariencia.md), en la rama `apariencia`: paleta morada, modo oscuro para toda la aplicación y el rediseño del login. Parte del prototipo `/vista-previa/login`, revisado por el usuario y guardado en un commit. Spec aprobada el mismo día, con las cinco preguntas resueltas como recomendaba (decisiones 13 a 17). Plan y tareas en revisión.
 - 2026-12-05: plan y tareas de `apariencia` aprobados (12 tareas). T1 completada: la paleta clara morada en toda la aplicación (509,64 kB). T2 completada: la paleta oscura, activada con la clase `sm-dark` (510,74 kB). T3 completada: `ThemeService`. T4 completada: el botón del modo en la barra (512,05 kB). T5 completada: la sección "Paleta" del catálogo y la vista previa con la paleta global; fase 1 aprobada (512,36 kB). T6 completada: `AccessCard` y el nuevo inicio de sesión. T7 completada: `V-03` y `V-04` en la card, con íconos en los campos. T8 completada: revisión de acceso, cuenta, oferta y sistema (`--sm-brand-text`). T9 completada: revisión de catálogos, personas y grupos, sin cambios. T10 completada: el modo en toda la aplicación (512,18 kB). T11 completada (2026-12-07): los documentos, con los ajustes de la revisión del usuario (menú de la cuenta, birrete, fondo de los menús y otros; 512,29 kB).
 - 2026-12-07: corrección [`apariencia`](SPEC-apariencia.md) completada (12/12 tareas), en la rama `apariencia`; el pull request a `main` lo abre el usuario. Paleta morada y modo claro u oscuro en toda la aplicación (RUI-24), el inicio de sesión, el cambio obligatorio y el olvido de contraseña en la card de acceso, y el menú de la cuenta nuevo. Carga inicial de 512,29 kB; Lighthouse sin avisos de contraste en los dos modos. Se suman dos avisos de `minimatch` a la verificación de `pnpm audit` de `matricula`. Siguiente módulo: `matricula`.
+- 2026-12-07: corrección `apariencia` integrada a `main` (PR #11). Empieza `matricula`, en la rama `matricula`, con su spec en revisión y tres preguntas abiertas: qué exporta el `index.ts` del área, la búsqueda de grupos por curso del administrador en `V-32` (brecha B-09, anotada en `docs/requerimientos.md` §8 y pendiente de decisión) y "Cambiar de grupo" ante el `409 RN-05`.
+- 2026-12-07: el usuario resuelve las tres preguntas de `matricula` con la opción recomendada (decisiones 1 a 3 de `SPEC-matricula`) y aprueba los nombres (decisión 4). El `index.ts` del área exporta también las secciones que se repiten en `V-16`, `V-19`, `V-30`, `V-01` y `V-22`. B-09 se resuelve en la API con COR-06, cerrada el mismo día (PR #17 de la API) y verificada por el usuario con sesión. Spec en revisión, sin preguntas abiertas.
+- 2026-12-07: spec de `matricula` aprobada. Plan y tareas aprobados (14 tareas).
 
 ## Módulos
 
@@ -82,7 +85,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `catalogos` | [Aprobada](SPEC-catalogos.md) | [Aprobado](../tasks/catalogos/plan.md) | [Aprobadas](../tasks/catalogos/todo.md) | 11/11 | Completado |
 | `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 | Completado |
 | `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 11/11 | Completado |
-| `matricula` | — | — | — | — | Sin empezar |
+| `matricula` | [Aprobada](SPEC-matricula.md) | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 0/14 | En implementación |
 | `sistema` | — | — | — | — | Sin empezar |
 
 **Estados de un documento** (spec, plan o lista de tareas):

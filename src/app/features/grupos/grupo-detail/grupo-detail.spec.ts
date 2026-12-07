@@ -30,6 +30,7 @@ import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
 import { NotificationService } from '../../../shared/ui/notification-service';
+import { GrupoActions } from '../grupo-actions';
 import { HorarioDialog } from '../horario-dialog/horario-dialog';
 import { GrupoDetail } from './grupo-detail';
 
@@ -73,6 +74,8 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
 
   afterEach(() => {
     TestBed.inject(OverlayContainer).ngOnDestroy();
+    // La sección "Estudiantes inscritos" tiene sus propias pruebas (grupo-inscritos.spec.ts).
+    http().match((r) => r.url.endsWith('/estudiantes'));
     http().verify();
   });
 
@@ -428,6 +431,43 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
     it('Cancelado: el aviso de las matrículas retiradas', async () => {
       await open(GRUPO_DETAIL_CANCELADO);
       expect(text('sm-banner')).toBe('Este grupo fue cancelado. Sus matrículas se retiraron.');
+    });
+  });
+
+  describe('"Estudiantes inscritos" (RFF-38)', () => {
+    const inscritosRequests = () =>
+      http().match((r) => r.url === `${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}/estudiantes`);
+
+    it.each<Rol>(['Administrador', 'Profesor'])('%s: la sección, con sus inscritos', async (rol) => {
+      signIn(rol);
+      await open();
+
+      expect(page().querySelector('sm-grupo-inscritos')).not.toBeNull();
+      expect(inscritosRequests()).toHaveLength(1);
+    });
+
+    it('Estudiante: sin la sección ni la petición', async () => {
+      signIn('Estudiante');
+      await open();
+      await flushActivas();
+
+      expect(page().querySelector('sm-grupo-inscritos')).toBeNull();
+      expect(inscritosRequests()).toHaveLength(0);
+    });
+
+    it('después de cancelar el grupo, el detalle y los inscritos se recargan', async () => {
+      await open();
+      inscritosRequests()[0].flush(pageOf([]));
+      await settle();
+      vi.spyOn(TestBed.inject(GrupoActions), 'cancel').mockResolvedValue('changed');
+
+      [...page().querySelectorAll<HTMLButtonElement>('sm-detail-header button')]
+        .find((b) => b.textContent?.trim() === 'Cancelar grupo')!
+        .click();
+      await settle();
+
+      http().expectOne(`${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}`).flush(GRUPO_DETAIL_CANCELADO);
+      expect(inscritosRequests()).toHaveLength(1);
     });
   });
 

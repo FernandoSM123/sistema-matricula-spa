@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 9/14 tareas implementadas |
+| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 10/14 tareas implementadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -21,6 +21,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T7 completada: `V-33` Cambiar de grupo, desde "Actuales" de `V-31` y desde el rechazo `RN-05` de `V-32`; revisado por el usuario (punto de verificación de T3 a T7). Tras el cambio desde `RN-05` se abre `V-31` con la matrícula nueva marcada.
 - 2026-12-07: T8 completada: `V-34` Mi horario con `HorarioSection`, revisado por el usuario. El profesor de cada bloque va con su nombre completo.
 - 2026-12-07: T9 completada: `V-35` Mis grupos con `ProfesorGrupos`, revisado por el usuario.
+- 2026-12-07: T10 completada: los inscritos de `V-30` con `GrupoInscritos`, revisado por el usuario (punto de verificación como profesor y administrador). "Retiradas" sin ninguna: "No hay matrículas retiradas en este grupo.".
 
 ## Objetivo
 

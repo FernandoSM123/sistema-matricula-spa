@@ -153,6 +153,20 @@
             <p class="note">Los horarios solo se pueden quitar mientras el grupo está Planificado.</p>
           }
         </section>
+
+        @if (showInscritos()) {
+          <sm-grupo-inscritos
+            [grupoId]="g.id"
+            [nrc]="g.nrc"
+            [estadoGrupo]="g.estado"
+            [isAdmin]="isAdmin()"
+            [search]="search()"
+            [estado]="estado()"
+            [page]="page()"
+            [pageSize]="pageSize()"
+            (withdrawn)="reloadGrupo()"
+          />
+        }
       </ng-template>
     </sm-content-state>
   }

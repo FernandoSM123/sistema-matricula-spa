@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-33` Cambiar de grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-34` Mi horario | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-35` Mis grupos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T10. Inscritos de `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T10. Inscritos de `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Pestañas de `V-16` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T12. `V-32` del administrador | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T13. Pestañas de `V-19` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -232,6 +232,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `GrupoInscritos` (las de la spec) y de `GrupoDetail` (la sección solo para administrador y profesor; se recarga después de cancelar).
   - **Punto de verificación**, como profesor: `V-35`, `V-34` y los inscritos de un grupo suyo, sin acciones. Como administrador: los inscritos y retirar uno.
 - Files: `src/app/features/matricula/grupo-inscritos/*`, `index.ts`, `src/app/features/grupos/grupo-detail/*`
+- **Resultado (2026-12-07):**
+  - `grupo-inscritos/inscritos-params.ts`: búsqueda, "Activas" (por defecto, sin parámetro en la URL) o "Retiradas" (`estado=Retirada`), página; a la API, el estado siempre explícito. Sin "Todas" (supuesto 7): `?estado=todas` vuelve a las activas.
+  - `GrupoInscritos`: "Estudiantes inscritos", la card con la búsqueda ("Nombre, apellidos o cédula") y "Matrículas"; las columnas de la spec, con Retiro ("30/11/2026 · Cancelación del grupo") en "Retiradas"; para el administrador, Acciones con "Ver estudiante" y, en las activas, "Retirar" (`WithdrawAction`, `'grupo-admin'`; sin rojo, como "Retirarme" en `V-31`). Al retirar, recarga la lista y emite `withdrawn`. `reload()` público.
+  - Vacíos: "Todavía no hay estudiantes inscritos."; en un grupo `Cancelado`, el de la spec; con "Retiradas" sin ninguna, "No hay matrículas retiradas en este grupo." (la spec no lo fijaba); con búsqueda, el vacío filtrado de `ContentState` con "Limpiar filtros", que conserva "Activas" o "Retiradas".
+  - `V-30`: la sección después de los horarios, para el administrador y el profesor, con `search`, `estado`, `page` y `pageSize` de la URL. Después de un cambio de estado (`after('changed')`), recarga el grupo y la sección (`viewChild`); con `withdrawn`, recarga el grupo, por los cupos.
+  - `index.ts`: `GrupoInscritos`, `WithdrawAction` y sus tipos.
+  - Pruebas: los parámetros (4), `GrupoInscritos` (11) y `GrupoDetail` (4: la sección para administrador y profesor, sin ella para el estudiante, y la recarga después de cancelar); en `GrupoDetail`, la limpieza descarta las peticiones de los inscritos. 136 archivos, 1546 pruebas. Carga inicial 513,02 kB.
 
 ### T11. Pestañas de `V-16`
 - Acceptance:

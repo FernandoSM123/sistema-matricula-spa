@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0 0 var(--sm-space-2);
+  font-size: 1.125rem;
+}
+
+// Los filtros y la tabla, en una card como el `form` de los formularios (docs/arquitectura.md §6.2).
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.filter {
+  width: 12rem;
+}
+
+// La tabla conserva su borde dentro de la card, para separarla de los filtros.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-1);
+  text-align: center;
+}
+
+.title,
+.hint {
+  margin: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--sm-text-secondary);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// El botón de tres puntos de la columna "Acciones", sin agrandar la fila (§6.2).
+.row-menu {
+  display: flex;
+  margin-block: -8px;
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+
+  .filter {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}

@@ -12,6 +12,7 @@ import { ESTUDIANTE_ACTIVO } from './personas';
 // `features/matricula`.
 export { pageOf, PERIODO_PASADO, PERIODO_VIGENTE, PERIODOS_PAGE } from './catalogos';
 export { ESTUDIANTE_ACTIVO } from './personas';
+export { GRUPO_DETAIL_ABIERTO, GRUPO_DETAIL_VIRTUAL } from './grupos';
 
 /** ING-101, el curso de las matrículas 1001 y 1000 (`CURSO_ACTIVO` de `catalogos` es EXC-110). */
 const ING_101 = { id: 10, codigo: 'ING-101', nombre: 'Inglés conversacional I' } as const;

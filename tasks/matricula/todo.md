@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Título del error y marca "Nueva" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Área y `V-31` Mis matrículas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Retirarse | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `V-32` del estudiante y "Matricular" en `V-01` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `V-32` del estudiante y "Matricular" en `V-01` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. "Matricular" en `V-22` y `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-33` Cambiar de grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-34` Mi horario | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -146,6 +146,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `enrollState`. Pruebas de `EnrollDialog` (estudiante: el resumen, el cuerpo, cada rechazo con su título, `CONCURRENCIA`), de `EnrollButton` (abre la ventana, navega con el estado) y de `V-01` ("Matricular", "Ya matriculado", nada sin cupo ni para otros roles). Las pruebas actuales de `OfertaList` siguen en verde.
   - A mano, como estudiante: matricular desde `V-01`, llegar a `V-31` con "Nueva", y "Ya matriculado" al volver a la oferta; un rechazo (`RN-05` o `RN-06`).
 - Files: `src/app/features/matricula/enroll-dialog/*`, `enroll-button/*`, `index.ts`, `my-matriculas/*`, `src/app/features/oferta/oferta-list/*`
+- **Resultado (2026-12-07):**
+  - `enrollState(grupo, activos)` en `enroll-button/enroll-state.ts`, con `EnrollGrupo` (`grupoId`, `nrc`, `estado` opcional, `cuposDisponibles`): sin `estado` (la oferta, que solo trae grupos `Abierto`) cuenta como `Abierto`; con `activos` en `null` (mientras no se saben) no ofrece nada.
+  - `EnrollDialog` (estudiante): pide el grupo con `GruposApi.getResource`, el resumen en una lista de definiciones, y la ventana como confirmación. Los rechazos `403`, `404` y `409` quitan "Matricular"; `429`, `500` y sin respuesta lo dejan. `CONCURRENCIA` vuelve a pedir el grupo.
+  - `EnrollButton`: "Matricular", "Ya matriculado" o "—"; abre la ventana y, con éxito, avisa y navega a `/mis-matriculas` con `MyMatriculasState.nueva`. La marca "Nueva" de `V-31` ya estaba desde T3.
+  - `index.ts` del área: `EnrollButton`, `EnrollGrupo`, `EnrollDialog` y `EnrollDialogData`.
+  - `V-01`: para el estudiante, la columna "Acciones" con `EnrollButton` y una sola petición de sus matrículas activas del vigente (`pageSize=100`). La prueba que decía que el estudiante no tiene la columna "Acciones" queda para el profesor y el administrador (y comprueba que no piden matrículas); las demás de `OfertaList`, sin cambios.
+  - `src/testing/matriculas.ts` vuelve a exportar `GRUPO_DETAIL_ABIERTO` y `GRUPO_DETAIL_VIRTUAL`.
+  - Pruebas: `enrollState` (10), `EnrollButton` (3), `EnrollDialog` (13) y 3 del estudiante en `OfertaList`. 126 archivos, 1462 pruebas. Carga inicial sin cambios (513,01 kB).
 
 ### T6. "Matricular" en `V-22` y `V-30`
 - Acceptance:

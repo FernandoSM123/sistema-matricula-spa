@@ -1,0 +1,174 @@
+import type { BloqueHorarioResponse, EstudianteGrupoResponse, MatriculaResponse } from '../app/api/models';
+import type { Page } from '../app/api/pagination';
+import { CURSO_ACTIVO, pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
+import { ESTUDIANTE_ACTIVO } from './personas';
+
+// Los datos de las pruebas de matricula: las matrículas de un estudiante, los inscritos de un grupo y
+// los horarios de las personas. Se llama `matriculas.ts` (no `matricula.ts`) para que la regla de
+// ESLint entre áreas (§2.4) no lo confunda con la carpeta del área.
+
+/** Activa, del periodo vigente: el grupo 1001 de ING-101, presencial y Abierto. */
+export const MATRICULA_ACTIVA: MatriculaResponse = {
+  id: 301,
+  estudianteId: ESTUDIANTE_ACTIVO.id,
+  estudianteCedula: ESTUDIANTE_ACTIVO.cedula,
+  estudianteNombre: `${ESTUDIANTE_ACTIVO.nombre} ${ESTUDIANTE_ACTIVO.apellidos}`,
+  grupoId: 61,
+  nrc: '1001',
+  modalidad: 'Presencial',
+  estadoGrupo: 'Abierto',
+  cursoId: CURSO_ACTIVO.id,
+  cursoCodigo: CURSO_ACTIVO.codigo,
+  cursoNombre: CURSO_ACTIVO.nombre,
+  periodoId: PERIODO_VIGENTE.id,
+  periodoNombre: PERIODO_VIGENTE.nombre,
+  profesorNombre: 'Laura Jiménez Mora',
+  fechaMatricula: '2026-11-10',
+  estado: 'Activa',
+  fechaRetiro: null,
+  motivoRetiro: null,
+};
+
+/** Activa, del periodo vigente, en otro curso (EXC-110, grupo 1004). */
+export const MATRICULA_ACTIVA_OTRO_CURSO: MatriculaResponse = {
+  ...MATRICULA_ACTIVA,
+  id: 302,
+  grupoId: 64,
+  nrc: '1004',
+  cursoId: 12,
+  cursoCodigo: 'EXC-110',
+  cursoNombre: 'Excel para la oficina',
+  profesorNombre: 'Carlos Vargas Solís',
+};
+
+/** Retirada por el estudiante (retiro voluntario). */
+export const MATRICULA_RETIRADA: MatriculaResponse = {
+  ...MATRICULA_ACTIVA_OTRO_CURSO,
+  id: 303,
+  estado: 'Retirada',
+  fechaRetiro: '2026-11-19',
+  motivoRetiro: 'RetiroVoluntario',
+};
+
+/** Retirada por un cambio de grupo: la matrícula de origen. */
+export const MATRICULA_CAMBIO_GRUPO: MatriculaResponse = {
+  ...MATRICULA_ACTIVA,
+  id: 304,
+  grupoId: 60,
+  nrc: '1000',
+  estado: 'Retirada',
+  fechaRetiro: '2026-11-19',
+  motivoRetiro: 'CambioGrupo',
+};
+
+/** Retirada al cancelarse el grupo (RN-12), de un periodo anterior. */
+export const MATRICULA_CANCELACION: MatriculaResponse = {
+  ...MATRICULA_ACTIVA,
+  id: 305,
+  grupoId: 51,
+  nrc: '0901',
+  estadoGrupo: 'Cancelado',
+  periodoId: PERIODO_PASADO.id,
+  periodoNombre: PERIODO_PASADO.nombre,
+  fechaMatricula: '2026-07-08',
+  estado: 'Retirada',
+  fechaRetiro: '2026-08-05',
+  motivoRetiro: 'CancelacionGrupo',
+};
+
+/** Las actuales: las activas del periodo vigente. */
+export const MATRICULAS_ACTUALES_PAGE: Page<MatriculaResponse> = pageOf([
+  MATRICULA_ACTIVA,
+  MATRICULA_ACTIVA_OTRO_CURSO,
+]);
+
+/** El historial: activas y retiradas, de todos los periodos. */
+export const MATRICULAS_PAGE: Page<MatriculaResponse> = pageOf([
+  MATRICULA_ACTIVA,
+  MATRICULA_ACTIVA_OTRO_CURSO,
+  MATRICULA_RETIRADA,
+  MATRICULA_CAMBIO_GRUPO,
+  MATRICULA_CANCELACION,
+]);
+
+/** Un inscrito con la matrícula activa. */
+export const INSCRITO_ACTIVO: EstudianteGrupoResponse = {
+  matriculaId: MATRICULA_ACTIVA.id,
+  estudianteId: ESTUDIANTE_ACTIVO.id,
+  cedula: ESTUDIANTE_ACTIVO.cedula,
+  nombre: ESTUDIANTE_ACTIVO.nombre,
+  apellidos: ESTUDIANTE_ACTIVO.apellidos,
+  correo: ESTUDIANTE_ACTIVO.correo,
+  fechaMatricula: '2026-11-10',
+  estado: 'Activa',
+  fechaRetiro: null,
+  motivoRetiro: null,
+};
+
+/** Un inscrito retirado al cancelarse el grupo. */
+export const INSCRITO_RETIRADO: EstudianteGrupoResponse = {
+  matriculaId: 306,
+  estudianteId: 22,
+  cedula: '2-0812-0567',
+  nombre: 'José Pablo',
+  apellidos: 'Araya Brenes',
+  correo: 'jose.araya@correo.test',
+  fechaMatricula: '2026-11-09',
+  estado: 'Retirada',
+  fechaRetiro: '2026-11-30',
+  motivoRetiro: 'CancelacionGrupo',
+};
+
+export const INSCRITOS_PAGE: Page<EstudianteGrupoResponse> = pageOf([INSCRITO_ACTIVO]);
+export const RETIRADOS_PAGE: Page<EstudianteGrupoResponse> = pageOf([INSCRITO_RETIRADO]);
+
+/** El horario de un estudiante: dos grupos presenciales, con el aula y el profesor. */
+export const HORARIO_ESTUDIANTE: BloqueHorarioResponse[] = [
+  {
+    dia: 'Lunes',
+    horaInicio: '18:00:00',
+    horaFin: '20:00:00',
+    grupoId: 61,
+    nrc: '1001',
+    cursoCodigo: CURSO_ACTIVO.codigo,
+    cursoNombre: CURSO_ACTIVO.nombre,
+    profesorId: 41,
+    profesorNombre: 'Laura Jiménez Mora',
+    aulaCodigo: 'A-101',
+    modalidad: 'Presencial',
+    estado: 'Abierto',
+  },
+  {
+    dia: 'Martes',
+    horaInicio: '17:00:00',
+    horaFin: '19:00:00',
+    grupoId: 64,
+    nrc: '1004',
+    cursoCodigo: 'EXC-110',
+    cursoNombre: 'Excel para la oficina',
+    profesorId: 42,
+    profesorNombre: 'Carlos Vargas Solís',
+    aulaCodigo: 'B-201',
+    modalidad: 'Presencial',
+    estado: 'Abierto',
+  },
+];
+
+/** El horario de un profesor: un grupo presencial y uno virtual (sin aula). */
+export const HORARIO_PROFESOR: BloqueHorarioResponse[] = [
+  HORARIO_ESTUDIANTE[0],
+  {
+    dia: 'Sabado',
+    horaInicio: '08:00:00',
+    horaFin: '11:00:00',
+    grupoId: 62,
+    nrc: '1002',
+    cursoCodigo: CURSO_ACTIVO.codigo,
+    cursoNombre: CURSO_ACTIVO.nombre,
+    profesorId: 41,
+    profesorNombre: 'Laura Jiménez Mora',
+    aulaCodigo: null,
+    modalidad: 'Virtual',
+    estado: 'Abierto',
+  },
+];

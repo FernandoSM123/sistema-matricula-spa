@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Título del error y marca "Nueva" | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. Área y `V-31` Mis matrículas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Retirarse | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -68,6 +68,19 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
     - Si algo difiere, se detiene y se pregunta.
   - Anotar lo que tiene `datos-prueba` para la revisión manual: el periodo vigente y si hoy está en su rango de matrícula y de retiro; grupos `Abierto` con cupo; un estudiante con matrículas activas y retiradas; un profesor con grupos en el vigente y en otros periodos; y si las cuentas de prueba entran.
 - Files: `src/app/api/models.ts`, `matriculas-api.ts` (+ `.spec.ts`), `me-api.ts`, `estudiantes-api.ts`, `profesores-api.ts`, `grupos-api.ts` (+ sus `.spec.ts`), `src/testing/matriculas.ts`, `pnpm-lock.yaml`, `docs/arquitectura.md`
+- **Resultado (2026-12-07):**
+  - Los alias (también `EnrollMeRequest`, el cuerpo de `POST /me/matriculas`, que el OpenAPI declara aparte), `MatriculasApi` y los métodos nuevos de `MeApi`, `EstudiantesApi`, `ProfesoresApi` y `GruposApi`. Los filtros nuevos son `MatriculasFilters` (en `matriculas-api.ts`), `ProfesorGruposFilters` (en `profesores-api.ts`) y `EstudiantesGrupoFilters` (en `grupos-api.ts`). Los recursos no piden nada con un id `null` o los filtros `undefined`; los de horario, con el periodo `null`, piden el vigente.
+  - Datos de prueba en `src/testing/matriculas.ts` (no `matricula.ts`, para que la regla de ESLint entre áreas no lo tome por la carpeta del área).
+  - `docs/arquitectura.md` §2.4: lo que exporta el `index.ts` de `matricula` (decisión 1).
+  - Dependencias (verificación heredada de `catalogos`):
+    - `pnpm update cross-spawn minimatch`: `cross-spawn` 7.0.6 → 7.1.2 (se van el crítico y los dos altos) y `minimatch` 11.0.8 → 11.0.9.
+    - `typescript-eslint` 8.72.1 → 8.73.0 (decisión del usuario, 2026-12-07): la 8.72.1 pedía `minimatch` `^10.2.2`, una rama sin corrección para los dos moderados (GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4). La 8.73.0 pide `^11.0.1`.
+    - `pnpm audit` queda con un solo aviso bajo, solo de desarrollo: GHSA-3924-r96c-gp9w (`minimatch` 11.0.9). Lo corrige la 11.0.10, que `minimumReleaseAge` bloquea hasta el 2026-12-07 a las 19:39 UTC; se actualiza en T14.
+    - El aviso de dependencias pares de `pnpm` (`openapi-typescript` pide TypeScript 5) ya estaba antes.
+  - Pruebas: `MatriculasApi` (3) y 9 casos nuevos en los demás clientes.
+  - Build: la carga inicial pasa de 512,29 kB a 512,90 kB (+0,61 kB): `MeApi` está en la carga inicial, porque la usa `SessionService`, y ganó cuatro métodos.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (118 archivos, 1374 pruebas) y `pnpm build` en verde.
+  - **Pendiente:** la comprobación contra la API en marcha. Hay un script que lo hace sin cambiar datos (`verificar-matricula-t1.mjs`, en el scratchpad de la sesión): los parámetros en minúscula, los `code` de `RF-52`, `RF-53`, `RN-05` y `RN-02`, la búsqueda de COR-06 y lo que tiene `datos-prueba`. El usuario lo corrió, pero la salida no llegó a la sesión, y pidió seguir con T2. Esos puntos se comprueban en las revisiones a mano de T3 en adelante.
 
 ### T2. Título del error y marca "Nueva"
 - Acceptance:

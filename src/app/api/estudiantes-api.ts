@@ -1,10 +1,13 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from './api-url';
+import { MatriculasFilters } from './matriculas-api';
 import {
+  BloqueHorarioResponse,
   CreateEstudianteRequest,
   EstudianteCreatedResponse,
   EstudianteResponse,
+  MatriculaResponse,
   MessageResponse,
   SignUpRequest,
   UpdateEstudianteRequest,
@@ -17,7 +20,7 @@ export type EstudiantesFilters = ListParams;
 /**
  * `/estudiantes`. `acceso` agrega el registro público (anónimo); `personas`, la administración
  * (RF-02, RF-16 a RF-19), solo del administrador. Con un id `null` (una dirección con un id
- * inválido), `getResource` no pide nada. Las matrículas y el horario los agrega `matricula`.
+ * inválido), `getResource` no pide nada. `matricula` agrega las matrículas y el horario.
  */
 @Injectable({ providedIn: 'root' })
 export class EstudiantesApi {
@@ -72,5 +75,35 @@ export class EstudiantesApi {
   /** `DELETE /estudiantes/{id}` (RF-19, RN-35): `204`, o `409 RN-34` si tuvo matrículas. */
   delete(id: number) {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  /**
+   * `GET /estudiantes/{id}/matriculas` (RF-20, RF-54): las matrículas del estudiante, activas y
+   * retiradas, con los filtros de `MatriculasFilters`; `404` si no existe. Con un id `null` o los
+   * filtros `undefined`, no pide nada.
+   */
+  matriculasResource(id: () => number | null, filters: () => MatriculasFilters | undefined) {
+    return httpResource<Page<MatriculaResponse>>(() => {
+      const value = id();
+      const params = filters();
+      return value === null || params === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/matriculas`, params: toParams(params) };
+    });
+  }
+
+  /**
+   * `GET /estudiantes/{id}/horario` (RF-21): los bloques de los grupos con matrícula activa. Con un
+   * id `null` o el periodo `undefined` no pide nada; con `null`, el vigente (sin `periodoId`), y
+   * `404` si no hay vigente o si el estudiante no existe.
+   */
+  horarioResource(id: () => number | null, periodoId: () => number | null | undefined) {
+    return httpResource<BloqueHorarioResponse[]>(() => {
+      const value = id();
+      const periodo = periodoId();
+      return value === null || periodo === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/horario`, params: toParams({ periodoId: periodo }) };
+    });
   }
 }

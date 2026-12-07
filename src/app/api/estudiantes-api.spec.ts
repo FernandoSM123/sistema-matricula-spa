@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
+import { ApplicationRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { HORARIO_ESTUDIANTE, MATRICULAS_PAGE } from '../../testing/matriculas';
 import { ESTUDIANTE_ACTIVO, ESTUDIANTES_PAGE, estudianteCreated } from '../../testing/personas';
 import { API_URL } from './api-url';
 import { EstudiantesApi } from './estudiantes-api';
+import { MatriculasFilters } from './matriculas-api';
 import { CreateEstudianteRequest, SignUpRequest } from './models';
 
 const API = 'http://api.prueba/api/v1';
@@ -139,5 +141,54 @@ describe('EstudiantesApi', () => {
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await result;
+  });
+
+  it('matriculasResource() pide GET /estudiantes/{id}/matriculas con los filtros, o nada sin id ni filtros', async () => {
+    const id = signal<number | null>(null);
+    const filters = signal<MatriculasFilters | undefined>({ periodoId: 2 });
+    const resource = inContext(() => api.matriculasResource(id, filters));
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/matriculas'));
+    expect(resource.status()).toBe('idle');
+
+    id.set(21);
+    filters.set({ search: 'ING', estado: 'Retirada', periodoId: undefined, page: 2 });
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/estudiantes/21/matriculas`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'search']);
+    request.flush(MATRICULAS_PAGE);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(MATRICULAS_PAGE);
+
+    filters.set(undefined);
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/matriculas'));
+  });
+
+  it('horarioResource() pide GET /estudiantes/{id}/horario con el periodo, sin él para el vigente, o nada', async () => {
+    const id = signal<number | null>(21);
+    const periodo = signal<number | null | undefined>(undefined);
+    const resource = inContext(() => api.horarioResource(id, periodo));
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/horario'));
+
+    periodo.set(2);
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/estudiantes/21/horario`);
+    expect(request.request.params.get('periodoId')).toBe('2');
+    request.flush(HORARIO_ESTUDIANTE);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(HORARIO_ESTUDIANTE);
+
+    periodo.set(null);
+    TestBed.tick();
+    const vigente = http.expectOne((r) => r.url === `${API}/estudiantes/21/horario`);
+    expect(vigente.request.params.keys()).toEqual([]);
+    vigente.flush([]);
+
+    id.set(null);
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/horario'));
   });
 });

@@ -114,5 +114,23 @@ export type ProfesorCreatedResponse = Esquemas['ProfesorCreatedResponse'];
 export type CreateProfesorRequest = Esquemas['CreateProfesorRequest'];
 export type UpdateProfesorRequest = Esquemas['UpdateProfesorRequest'];
 
+/** Estado de una matrícula y motivo de su retiro (enums, RUI-19). */
+export type EstadoMatricula = Esquemas['EstadoMatricula'];
+export type MotivoRetiro = Esquemas['MotivoRetiro'];
+
+/**
+ * Una matrícula (RF-20, RF-51 a RF-54), con el grupo, el curso, el periodo y el profesor. La
+ * devuelven las listas de matrículas de un estudiante, matricular y cambiar de grupo.
+ */
+export type MatriculaResponse = Esquemas['MatriculaResponse'];
+
+/** Un estudiante inscrito en un grupo (`GET /grupos/{id}/estudiantes`, RF-49), con su matrícula. */
+export type EstudianteGrupoResponse = Esquemas['EstudianteGrupoResponse'];
+
+/** Cuerpos de `POST /matriculas` (administrador), `POST /me/matriculas` (estudiante, sin su id) y del cambio de grupo. */
+export type EnrollRequest = Esquemas['EnrollRequest'];
+export type EnrollMeRequest = Esquemas['EnrollMeRequest'];
+export type ChangeGrupoRequest = Esquemas['ChangeGrupoRequest'];
+
 /** Respuesta de `POST /usuarios/{id}/reenviar-temporal` (RF-12): si salió el correo. */
 export type ResendTemporaryPasswordResponse = Esquemas['ResendTemporaryPasswordResponse'];

@@ -166,7 +166,7 @@ Las áreas siguen las secciones del catálogo de vistas (§3 de los requerimient
 
 En total son 38 vistas: 4 + 1 + 3 + 9 + 8 + 3 + 5 + 3 + 2.
 
-- **`matricula` es la única área que se comparte**, porque sus ventanas (`V-32` Matricular, `V-33` Cambiar de grupo) y el retiro se abren desde vistas de otras áreas (§3.7 de los requerimientos y supuesto 2 de los wireframes). Su `index.ts` exporta solo esas ventanas y la acción de retiro. Como `matricula` no importa de ninguna otra área, no hay ciclos.
+- **`matricula` es la única área que se comparte**, porque sus ventanas (`V-32` Matricular, `V-33` Cambiar de grupo) y el retiro se abren desde vistas de otras áreas (§3.7 de los requerimientos y supuesto 2 de los wireframes). Su `index.ts` exporta esas ventanas (`EnrollDialog`, `ChangeGrupoDialog`), la acción de retiro (`WithdrawAction`) y las secciones que se repiten en vistas de otras áreas (decisión 1 de [`SPEC-matricula`](../specs/SPEC-matricula.md)): `MatriculaTable` (`V-31` y `V-16`), `ProfesorGrupos` (`V-35` y `V-19`), `HorarioSection` (`V-34`, `V-16` y `V-19`), `GrupoInscritos` (`V-30`) y `EnrollButton` (`V-01`, `V-22` y `V-30`). Las secciones reciben todo por entradas y no conocen la ruta en que están. Como `matricula` no importa de ninguna otra área, no hay ciclos.
 - La ruta de inicio (`/`) lleva a la página de inicio del rol (§2.2 de los requerimientos): `/oferta` para el visitante, `/mis-matriculas` para el estudiante, `/mis-grupos` para el profesor y `/grupos` para el administrador.
 - Los nombres de las rutas son definitivos desde aquí: los enlaces del menú (§2.3 de los requerimientos), las guardas y los avisos de RUI-04 los usan.
 

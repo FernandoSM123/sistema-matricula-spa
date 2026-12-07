@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 0/14 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 1/14 tareas implementadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -12,6 +12,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: COR-06 cerrada en la API (PR #17), verificada por el usuario con sesión: B-09 queda resuelta. La búsqueda distingue tildes (decisión 2).
 - 2026-12-07: v1 aprobada por el usuario. Plan y tareas en revisión (14 tareas).
 - 2026-12-07: plan y tareas aprobados (14 tareas).
+- 2026-12-07: T1 implementada (clientes de la API, `cross-spawn` 7.1.2, `typescript-eslint` 8.73.0). Su comprobación contra la API en marcha queda para las revisiones de las tareas siguientes.
 
 ## Objetivo
 

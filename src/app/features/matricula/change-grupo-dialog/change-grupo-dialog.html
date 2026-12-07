@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>Cambiar de grupo en {{ matricula.cursoCodigo }} · {{ matricula.cursoNombre }}</h2>
+<form (submit)="$event.preventDefault(); submit()" novalidate>
+  <mat-dialog-content>
+    <!-- Los rechazos, arriba, con su título según el code (RUI-04). Con CONCURRENCIA va como mensaje,
+         para ofrecer "Volver a cargar los grupos" en lugar del "Intentar de nuevo" de ActionError. -->
+    <sm-action-error
+      class="error"
+      [error]="concurrency() ? null : error()"
+      [message]="concurrency() ? (error()?.detail ?? null) : null"
+      [heading]="heading()"
+      [waitSeconds]="waitSeconds()"
+      (retry)="submit()"
+    >
+      @if (concurrency()) {
+        <button errorActions mat-stroked-button type="button" (click)="reloadGrupos()">
+          Volver a cargar los grupos
+        </button>
+      }
+    </sm-action-error>
+
+    <sm-content-state [resource]="grupos" loadingLabel="Cargando los grupos">
+      <ng-template [smContent]="grupos">
+        @if (destinos(); as d) {
+          <section class="block" aria-labelledby="actual-heading">
+            <h3 id="actual-heading">Grupo actual</h3>
+            <p>{{ actualLine() }}</p>
+          </section>
+
+          <section class="block" aria-labelledby="destino-heading">
+            <h3 id="destino-heading">Grupo destino</h3>
+            @if (d.elegibles.length === 0) {
+              <p class="empty">
+                No hay otros grupos de {{ matricula.cursoCodigo }} con cupo en el periodo {{ matricula.periodoNombre }}.
+              </p>
+            }
+            @if (d.destinos.length > 0) {
+              <mat-radio-group
+                class="destinos"
+                aria-labelledby="destino-heading"
+                [value]="selected()"
+                (change)="choose($event.value)"
+              >
+                @for (destino of d.destinos; track destino.grupo.id) {
+                  <mat-radio-button class="destino" [value]="destino.grupo.id" [disabled]="destino.sinCupo">
+                    <span class="option">
+                      <strong>{{ grupoSummary(destino.grupo) }}</strong>
+                      <span>{{ detailLine(destino.grupo) }}</span>
+                      <span class="badges">
+                        @if (destino.sinCupo) {
+                          <sm-status-badge kind="marca" value="sinCupo" />
+                        } @else {
+                          <sm-status-badge kind="estadoGrupo" [value]="destino.grupo.estado" />
+                        }
+                      </span>
+                    </span>
+                  </mat-radio-button>
+                }
+              </mat-radio-group>
+            }
+          </section>
+
+          <p class="note">
+            El cambio se hace completo o no se hace: si no se puede matricular en el grupo destino, conserva su
+            matrícula en el grupo {{ matricula.nrc }}.
+          </p>
+        }
+      </ng-template>
+    </sm-content-state>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
+    @if (!rejected() && grupos.hasValue()) {
+      <sm-submit-button
+        [submitting]="submitting()"
+        [waitSeconds]="waitSeconds()"
+        [disabled]="selected() === null"
+        working="Cambiando…"
+      >
+        {{ selectedNrc() ? 'Cambiar al grupo ' + selectedNrc() : 'Cambiar de grupo' }}
+      </sm-submit-button>
+    }
+  </mat-dialog-actions>
+</form>

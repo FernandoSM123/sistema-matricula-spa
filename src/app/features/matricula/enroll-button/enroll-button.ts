@@ -6,7 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import type { MatriculaResponse } from '../../../api/models';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
-import { EnrollDialog, EnrollDialogData } from '../enroll-dialog/enroll-dialog';
+import { ChangeGrupoAction } from '../change-grupo-action';
+import { EnrollDialog, EnrollDialogData, EnrollDialogResult } from '../enroll-dialog/enroll-dialog';
 import type { MyMatriculasState } from '../my-matriculas/my-matriculas';
 import { EnrollGrupo, enrollState } from './enroll-state';
 
@@ -52,31 +53,48 @@ export class EnrollButton {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
+  private readonly changeGrupoAction = inject(ChangeGrupoAction);
 
   readonly grupo = input.required<EnrollGrupo>();
-  /** Los ids de los grupos con matrícula activa del estudiante; `null` mientras no se saben. */
-  readonly activos = input.required<ReadonlySet<number> | null>();
+  /**
+   * Las matrículas activas del estudiante (de su periodo); `null` mientras no se saben. Dan "Ya
+   * matriculado" y, ante el `409 RN-05`, la matrícula que se cambia de grupo (decisión 3).
+   */
+  readonly activas = input.required<readonly MatriculaResponse[] | null>();
   /**
    * `'row'`: en la columna "Acciones" de un listado, con "—" si no hay nada que ofrecer. `'header'`:
    * en el encabezado de `V-30`, como acción principal y sin nada si no hay que ofrecer.
    */
   readonly variant = input<'row' | 'header'>('row');
 
+  private readonly activos = computed(() => {
+    const activas = this.activas();
+    return activas === null ? null : new Set(activas.map((m) => m.grupoId));
+  });
+
   protected readonly state = computed(() => enrollState(this.grupo(), this.activos()));
 
   protected async enroll(): Promise<void> {
     const grupo = this.grupo();
-    const ref = this.dialog.open<EnrollDialog, EnrollDialogData, MatriculaResponse>(EnrollDialog, {
-      data: { grupoId: grupo.grupoId },
+    const ref = this.dialog.open<EnrollDialog, EnrollDialogData, EnrollDialogResult>(EnrollDialog, {
+      data: { grupoId: grupo.grupoId, activas: this.activas() ?? [] },
       autoFocus: 'first-tabbable',
       restoreFocus: true,
       maxWidth: '32rem',
       width: 'calc(100vw - 32px)',
     });
-    const matricula = await firstValueFrom(ref.afterClosed());
-    if (!matricula) return;
-    this.notifications.success(`Matrícula registrada en el grupo ${matricula.nrc}`);
-    const state: MyMatriculasState = { nueva: matricula.id };
+    const result = await firstValueFrom(ref.afterClosed());
+    if (!result) return;
+    let nueva: MatriculaResponse | null;
+    if ('changeFrom' in result) {
+      // `RN-05`: `V-33` sobre la matrícula del mismo curso, con este grupo como destino (decisión 3).
+      nueva = await this.changeGrupoAction.change(result.changeFrom, grupo.grupoId);
+    } else {
+      nueva = result.matricula;
+      this.notifications.success(`Matrícula registrada en el grupo ${nueva.nrc}`);
+    }
+    if (!nueva) return;
+    const state: MyMatriculasState = { nueva: nueva.id };
     await this.router.navigate(['/mis-matriculas'], { state });
   }
 }

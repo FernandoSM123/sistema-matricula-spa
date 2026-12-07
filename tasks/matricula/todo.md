@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Retirarse | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. "Matricular" en `V-22` y `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-33` Cambiar de grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-33` Cambiar de grupo | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. `V-34` Mi horario | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-35` Mis grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. Inscritos de `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -180,6 +180,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `toDestinos`. Pruebas de `ChangeGrupoDialog` (las de la spec) y de `EnrollDialog` con `RN-05` (con y sin la matrícula).
   - **Punto de verificación**, como estudiante: el ciclo completo de T3 a T7 (ver, matricular desde las tres vistas, "Ya matriculado", retirarse, cambiar de grupo desde `V-31` y desde el rechazo `RN-05`).
 - Files: `src/app/features/matricula/change-grupo-dialog/*`, `enroll-dialog/*`, `enroll-button/*`, `my-matriculas/*`, `index.ts`
+- **Resultado (2026-12-07):**
+  - `change-grupo-dialog/destinos.ts`: `toDestinos()` (grupo actual, destinos con "Sin cupo" y los elegibles) y `grupoSummary()` ("1001 · Laura Jiménez Mora · Presencial, A-101"; de la matrícula, sin aula).
+  - `ChangeGrupoDialog`: pide `GET /cursos/{cursoId}/grupos?periodoId=&pageSize=100`; el grupo actual con su horario (o el de la matrícula, supuesto 3); los destinos en `mat-radio-group`, sin cupo deshabilitados; el mensaje sin destinos con cupo; el aviso "todo o nada"; "Cambiar al grupo 1008" (o "Cambiar de grupo" deshabilitado sin elegir), "Cambiando…"; los rechazos con título, sin el botón hasta elegir otro destino; con `CONCURRENCIA`, "Volver a cargar los grupos" en lugar de "Intentar de nuevo". Acepta `destinoId` (solo si se puede elegir).
+  - `ChangeGrupoAction`: abre la ventana y avisa "Cambio al grupo 1008 realizado". La usan "Cambiar de grupo" del menú de "Actuales" (`MatriculaTable`, que recarga la lista) y `EnrollButton`.
+  - Decisión 3: `EnrollButton` recibe `activas` (las matrículas, ya no los ids) y se las pasa a `EnrollDialog`; ante `RN-05`, "Cambiar de grupo" aparece en el rechazo si encuentra la activa del mismo curso y periodo, y cierra `V-32` con `{ changeFrom }` (`EnrollDialogResult`: `{ matricula }` o `{ changeFrom }`). `EnrollButton` abre `V-33` con el grupo como destino y, con el cambio, abre `V-31` con la matrícula nueva marcada, como al matricular. `V-01`, `V-22` y `V-30` pasan las matrículas.
+  - Fuera de `matricula`: `SubmitButton` suma la entrada `disabled` (para "Cambiar" sin destino), con su prueba; el ícono `swap-horiz` (`swap_horiz` de Material Symbols) en `public/icons/`, `core/config/icons.ts` y `docs/arquitectura.md`.
+  - `index.ts`: `ChangeGrupoDialog`, `ChangeGrupoDialogData` y `EnrollDialogResult`.
+  - Pruebas: `toDestinos`/`grupoSummary` (7), `ChangeGrupoDialog` (12), `EnrollDialog` con `RN-05` (3), `EnrollButton` con el cambio desde `RN-05`, `MatriculaTable` (el menú y 2 del cambio). 128 archivos, 1494 pruebas. Carga inicial 513,02 kB.
 
 ### T8. `V-34` Mi horario
 - Acceptance:

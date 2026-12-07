@@ -3,5 +3,7 @@
 export { EnrollButton } from './enroll-button/enroll-button';
 export { toEnrollGrupo } from './enroll-button/enroll-state';
 export type { EnrollGrupo } from './enroll-button/enroll-state';
+export { ChangeGrupoDialog } from './change-grupo-dialog/change-grupo-dialog';
+export type { ChangeGrupoDialogData } from './change-grupo-dialog/change-grupo-dialog';
 export { EnrollDialog } from './enroll-dialog/enroll-dialog';
-export type { EnrollDialogData } from './enroll-dialog/enroll-dialog';
+export type { EnrollDialogData, EnrollDialogResult } from './enroll-dialog/enroll-dialog';

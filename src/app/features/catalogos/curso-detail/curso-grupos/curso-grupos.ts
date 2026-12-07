@@ -108,15 +108,16 @@ export class CursoGrupos {
    * Las matrículas activas del estudiante en el periodo elegido (en todos, con "Todos los periodos"),
    * para "Ya matriculado" (supuesto 6 de SPEC-matricula): una sola petición, con hasta 100.
    */
-  private readonly activas = inject(MeApi).matriculasResource(() => {
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() => {
     const filters = this.apiFilters();
     if (!this.isEstudiante() || filters === undefined) return undefined;
     return { estado: 'Activa', periodoId: filters.periodoId, pageSize: 100 };
   });
 
   /** Los grupos con matrícula activa; `null` mientras no se saben. */
-  protected readonly activos = computed<ReadonlySet<number> | null>(() =>
-    this.activas.hasValue() ? new Set(this.activas.value().items.map((m) => m.grupoId)) : null,
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
   );
 
   protected readonly toEnrollGrupo = toEnrollGrupo;

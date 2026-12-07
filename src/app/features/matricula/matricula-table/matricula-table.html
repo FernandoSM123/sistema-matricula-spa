@@ -122,6 +122,10 @@
       <span>Ver grupo</span>
     </a>
     @if (actuales()) {
+      <button mat-menu-item type="button" (click)="changeGrupo(m)">
+        <mat-icon svgIcon="swap-horiz" />
+        <span>Cambiar de grupo</span>
+      </button>
       <button mat-menu-item type="button" (click)="withdraw(m)">
         <mat-icon svgIcon="logout" />
         <span>Retirarme</span>

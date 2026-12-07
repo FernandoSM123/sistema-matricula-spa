@@ -6,12 +6,17 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { firstValueFrom } from 'rxjs';
-import { GRUPO_DETAIL_ABIERTO, GRUPO_DETAIL_VIRTUAL, MATRICULA_ACTIVA } from '../../../../testing/matriculas';
+import {
+  GRUPO_DETAIL_ABIERTO,
+  GRUPO_DETAIL_VIRTUAL,
+  MATRICULA_ACTIVA,
+  MATRICULA_ACTIVA_OTRO_CURSO,
+} from '../../../../testing/matriculas';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
 import type { GrupoDetailResponse, MatriculaResponse } from '../../../api/models';
 import { errorInterceptor } from '../../../core/http/error-interceptor';
-import { EnrollDialog, EnrollDialogData } from './enroll-dialog';
+import { EnrollDialog, EnrollDialogData, EnrollDialogResult } from './enroll-dialog';
 
 const API = 'http://api.prueba/api/v1';
 const GRUPO_URL = `${API}/grupos/${GRUPO_DETAIL_ABIERTO.id}`;
@@ -72,9 +77,9 @@ describe('EnrollDialog (V-32 del estudiante, RFF-30)', () => {
   }
 
   /** Abre la ventana y responde el grupo. */
-  async function open(grupo: GrupoDetailResponse = GRUPO_DETAIL_ABIERTO) {
-    const ref = TestBed.inject(MatDialog).open<EnrollDialog, EnrollDialogData, MatriculaResponse>(EnrollDialog, {
-      data: { grupoId: grupo.id },
+  async function open(grupo: GrupoDetailResponse = GRUPO_DETAIL_ABIERTO, activas: MatriculaResponse[] = []) {
+    const ref = TestBed.inject(MatDialog).open<EnrollDialog, EnrollDialogData, EnrollDialogResult>(EnrollDialog, {
+      data: { grupoId: grupo.id, activas },
     });
     const closed = firstValueFrom(ref.afterClosed());
     await settle();
@@ -121,7 +126,7 @@ describe('EnrollDialog (V-32 del estudiante, RFF-30)', () => {
     const request = await enroll(MATRICULA_ACTIVA, { status: 201, statusText: 'Created' });
 
     expect(request.request.body).toEqual({ grupoId: GRUPO_DETAIL_ABIERTO.id });
-    await expect(closed).resolves.toEqual(MATRICULA_ACTIVA);
+    await expect(closed).resolves.toEqual({ matricula: MATRICULA_ACTIVA });
   });
 
   it('mientras se envía: "Matriculando…" y los botones deshabilitados (RUI-08)', async () => {
@@ -153,6 +158,33 @@ describe('EnrollDialog (V-32 del estudiante, RFF-30)', () => {
     button('Cancelar').click();
     await settle();
     await expect(closed).resolves.toBeUndefined();
+  });
+
+  describe('409 RN-05 (decisión 3)', () => {
+    const RN_05 = conflict('RN-05', 'Ya tiene una matrícula activa en EXC-110 en el periodo 2026-III.');
+
+    it('con la matrícula activa del mismo curso y periodo: "Cambiar de grupo" cierra con ella', async () => {
+      const { closed } = await open(GRUPO_DETAIL_ABIERTO, [MATRICULA_ACTIVA_OTRO_CURSO]);
+      await enroll(...RN_05);
+
+      button('Cambiar de grupo').click();
+      await settle();
+      await expect(closed).resolves.toEqual({ changeFrom: MATRICULA_ACTIVA_OTRO_CURSO });
+    });
+
+    it('sin esa matrícula (se retiró mientras tanto, u otro curso): sin "Cambiar de grupo"', async () => {
+      await open(GRUPO_DETAIL_ABIERTO, [{ ...MATRICULA_ACTIVA_OTRO_CURSO, cursoId: 99 }]);
+      await enroll(...RN_05);
+
+      expect(button('Cambiar de grupo')).toBeUndefined();
+    });
+
+    it('otro rechazo no ofrece el cambio, aunque haya una matrícula del curso', async () => {
+      await open(GRUPO_DETAIL_ABIERTO, [MATRICULA_ACTIVA_OTRO_CURSO]);
+      await enroll(...conflict('RN-06', 'Choque.'));
+
+      expect(button('Cambiar de grupo')).toBeUndefined();
+    });
   });
 
   it('un code sin título: solo el detail', async () => {

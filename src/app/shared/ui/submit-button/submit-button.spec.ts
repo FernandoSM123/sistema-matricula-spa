@@ -7,7 +7,12 @@ import { SubmitButton } from './submit-button';
   imports: [SubmitButton],
   template: `
     <form (submit)="$event.preventDefault(); submits.set(submits() + 1)">
-      <sm-submit-button [submitting]="submitting()" [waitSeconds]="wait()" working="Registrando…">
+      <sm-submit-button
+        [submitting]="submitting()"
+        [waitSeconds]="wait()"
+        [disabled]="blocked()"
+        working="Registrando…"
+      >
         Registrar estudiante
       </sm-submit-button>
     </form>
@@ -16,6 +21,7 @@ import { SubmitButton } from './submit-button';
 class Host {
   readonly submitting = signal(false);
   readonly wait = signal(0);
+  readonly blocked = signal(false);
   readonly submits = signal(0);
 }
 
@@ -49,6 +55,15 @@ describe('SubmitButton (RUI-08)', () => {
   it('durante la espera de un 429: deshabilitado, con su texto', () => {
     const { fixture, host, button } = create();
     host.wait.set(30);
+    fixture.detectChanges();
+
+    expect(button().disabled).toBe(true);
+    expect(button().textContent?.trim()).toBe('Registrar estudiante');
+  });
+
+  it('con disabled: deshabilitado, con su texto', () => {
+    const { fixture, host, button } = create();
+    host.blocked.set(true);
     fixture.detectChanges();
 
     expect(button().disabled).toBe(true);

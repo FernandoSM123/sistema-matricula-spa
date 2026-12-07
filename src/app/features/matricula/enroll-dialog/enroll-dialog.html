@@ -9,7 +9,11 @@
       [waitSeconds]="waitSeconds()"
       (retry)="submit()"
       (retryConcurrency)="reloadGrupo()"
-    />
+    >
+      @if (changeFrom(); as m) {
+        <button errorActions mat-flat-button type="button" (click)="changeGrupo(m)">Cambiar de grupo</button>
+      }
+    </sm-action-error>
 
     <sm-content-state [resource]="grupo" loadingLabel="Cargando el grupo">
       <p smNotFound class="title">El grupo ya no existe.</p>

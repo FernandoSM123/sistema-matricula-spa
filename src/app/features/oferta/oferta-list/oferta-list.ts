@@ -95,15 +95,16 @@ export class OfertaList {
    * Las matrículas activas del estudiante en el periodo vigente, para "Ya matriculado" (supuesto 6 de
    * SPEC-matricula): una sola petición, con hasta 100.
    */
-  private readonly activas = inject(MeApi).matriculasResource(() =>
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
     this.estudiante() && this.periodo.hasValue()
       ? { estado: 'Activa', periodoId: this.periodo.value().id, pageSize: 100 }
       : undefined,
   );
 
   /** Los grupos con matrícula activa; `null` mientras no se saben (o si no se pudieron pedir). */
-  protected readonly activos = computed<ReadonlySet<number> | null>(() =>
-    this.activas.hasValue() ? new Set(this.activas.value().items.map((m) => m.grupoId)) : null,
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
   );
 
   /** "Cerrar" quita el aviso de la dirección, sin dejarlo en el historial (supuesto 5). */

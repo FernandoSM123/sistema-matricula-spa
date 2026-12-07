@@ -77,14 +77,15 @@ export class GrupoDetail {
   protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
 
   /** Sus matrículas activas del periodo del grupo, para "Ya matriculado" (supuesto 6 de SPEC-matricula). */
-  private readonly activas = inject(MeApi).matriculasResource(() =>
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
     this.isEstudiante() && this.grupo.hasValue()
       ? { estado: 'Activa', periodoId: this.grupo.value().periodoId, pageSize: 100 }
       : undefined,
   );
 
-  protected readonly activos = computed<ReadonlySet<number> | null>(() =>
-    this.activas.hasValue() ? new Set(this.activas.value().items.map((m) => m.grupoId)) : null,
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
   );
 
   protected readonly enrollGrupo = computed(() => (this.grupo.hasValue() ? toEnrollGrupo(this.grupo.value()) : null));

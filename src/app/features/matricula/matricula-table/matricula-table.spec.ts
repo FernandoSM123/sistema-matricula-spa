@@ -9,6 +9,8 @@ import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from 
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
 import {
+  GRUPO_DESTINO,
+  GRUPOS_ING_101_PAGE,
   MATRICULA_ACTIVA,
   MATRICULA_CAMBIO_GRUPO,
   MATRICULA_CANCELACION,
@@ -224,11 +226,11 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
       http().expectNone((r) => r.url === ME_URL);
     });
 
-    it('el menú de la fila: "Ver grupo" (abre V-30) y "Retirarme"', async () => {
+    it('el menú de la fila: "Ver grupo" (abre V-30), "Cambiar de grupo" y "Retirarme"', async () => {
       await open('/matriculas', { matriculas: MATRICULAS_ACTUALES_PAGE });
 
       const items = openMenu();
-      expect(items.map((i) => i.textContent?.trim())).toEqual(['Ver grupo', 'Retirarme']);
+      expect(items.map((i) => i.textContent?.trim())).toEqual(['Ver grupo', 'Cambiar de grupo', 'Retirarme']);
       expect(items[0].getAttribute('href')).toBe(`/grupos/${MATRICULA_ACTIVA.grupoId}`);
     });
 
@@ -253,6 +255,59 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
       listRequest().flush(pageOf([MATRICULAS_ACTUALES_PAGE.items[1]]));
       await render();
       expect(page().querySelectorAll('tr.mat-mdc-row')).toHaveLength(1);
+    });
+  });
+
+  describe('"Cambiar de grupo" en "Actuales" (RFF-34)', () => {
+    beforeEach(() => (actions = 'actuales'));
+
+    it('abre V-33 sobre la matrícula; con el cambio, avisa y recarga la lista', async () => {
+      await open('/matriculas', { matriculas: MATRICULAS_ACTUALES_PAGE });
+
+      openMenu()
+        .find((i) => i.textContent?.trim() === 'Cambiar de grupo')!
+        .click();
+      await render();
+      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+      expect(overlay.querySelector('sm-change-grupo-dialog h2')?.textContent?.trim()).toBe(
+        'Cambiar de grupo en ING-101 · Inglés conversacional I',
+      );
+      http()
+        .expectOne((r) => r.url === `${API}/cursos/${MATRICULA_ACTIVA.cursoId}/grupos`)
+        .flush(GRUPOS_ING_101_PAGE);
+      await render();
+      overlay.querySelector<HTMLInputElement>('mat-radio-button input')!.click();
+      await render();
+      overlay.querySelector<HTMLButtonElement>('sm-submit-button button')!.click();
+      http()
+        .expectOne({ method: 'POST', url: `${API}/matriculas/${MATRICULA_ACTIVA.id}/cambio-grupo` })
+        .flush({ ...MATRICULA_ACTIVA, id: 310, grupoId: GRUPO_DESTINO.id, nrc: '1008' });
+      await render();
+
+      expect(notified).toEqual(['Cambio al grupo 1008 realizado']);
+      listRequest().flush(MATRICULAS_ACTUALES_PAGE);
+      await render();
+    });
+
+    it('cancelar no cambia nada ni recarga', async () => {
+      await open('/matriculas', { matriculas: MATRICULAS_ACTUALES_PAGE });
+
+      openMenu()
+        .find((i) => i.textContent?.trim() === 'Cambiar de grupo')!
+        .click();
+      await render();
+      http()
+        .expectOne((r) => r.url === `${API}/cursos/${MATRICULA_ACTIVA.cursoId}/grupos`)
+        .flush(GRUPOS_ING_101_PAGE);
+      await render();
+      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+      [...overlay.querySelectorAll<HTMLButtonElement>('sm-change-grupo-dialog button')]
+        .find((b) => b.textContent?.trim() === 'Cancelar')!
+        .click();
+      await render();
+
+      expect(notified).toEqual([]);
+      http().expectNone((r) => r.url === `${API}/me/matriculas`);
     });
   });
 

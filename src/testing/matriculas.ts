@@ -1,6 +1,12 @@
-import type { BloqueHorarioResponse, EstudianteGrupoResponse, MatriculaResponse } from '../app/api/models';
+import type {
+  BloqueHorarioResponse,
+  EstudianteGrupoResponse,
+  GrupoResponse,
+  MatriculaResponse,
+} from '../app/api/models';
 import type { Page } from '../app/api/pagination';
 import { pageOf, PERIODO_PASADO, PERIODO_VIGENTE } from './catalogos';
+import { GRUPO_DETAIL_ABIERTO, toGrupoResponse } from './grupos';
 import { ESTUDIANTE_ACTIVO } from './personas';
 
 // Los datos de las pruebas de matricula: las matrículas de un estudiante, los inscritos de un grupo y
@@ -182,3 +188,39 @@ export const HORARIO_PROFESOR: BloqueHorarioResponse[] = [
     estado: 'Abierto',
   },
 ];
+
+/** Los grupos de ING-101 en el vigente, para `V-33`: el de origen (1001), un destino (1008) y uno sin cupo (1002). */
+const GRUPO_ING_101: GrupoResponse = {
+  ...toGrupoResponse(GRUPO_DETAIL_ABIERTO),
+  cursoId: ING_101.id,
+  cursoCodigo: ING_101.codigo,
+  cursoNombre: ING_101.nombre,
+  aulaCodigo: 'A-101',
+};
+
+export const GRUPO_ORIGEN: GrupoResponse = { ...GRUPO_ING_101, id: MATRICULA_ACTIVA.grupoId, nrc: '1001' };
+
+export const GRUPO_DESTINO: GrupoResponse = {
+  ...GRUPO_ING_101,
+  id: 69,
+  nrc: '1008',
+  cupo: 25,
+  cuposOcupados: 10,
+  cuposDisponibles: 15,
+  horarios: [{ id: 81, dia: 'Viernes', horaInicio: '17:00:00', horaFin: '20:00:00' }],
+};
+
+export const GRUPO_DESTINO_SIN_CUPO: GrupoResponse = {
+  ...GRUPO_ING_101,
+  id: 70,
+  nrc: '1002',
+  modalidad: 'Virtual',
+  aulaId: null,
+  aulaCodigo: null,
+  cupo: 30,
+  cuposOcupados: 30,
+  cuposDisponibles: 0,
+  horarios: [{ id: 82, dia: 'Sabado', horaInicio: '08:00:00', horaFin: '11:00:00' }],
+};
+
+export const GRUPOS_ING_101_PAGE: Page<GrupoResponse> = pageOf([GRUPO_ORIGEN, GRUPO_DESTINO, GRUPO_DESTINO_SIN_CUPO]);

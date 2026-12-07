@@ -18,6 +18,7 @@ import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { PeriodoSelect, PeriodoValue, TODOS_PERIODOS } from '../../../shared/ui/periodo-select/periodo-select';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { ChangeGrupoAction } from '../change-grupo-action';
 import { WithdrawAction } from '../withdraw-action';
 import {
   ESTADOS_MATRICULA,
@@ -82,6 +83,7 @@ export class MatriculaTable {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly withdrawAction = inject(WithdrawAction);
+  private readonly changeGrupoAction = inject(ChangeGrupoAction);
 
   /** El estudiante; sin él, el de la sesión. */
   readonly estudianteId = input<number | null>(null);
@@ -143,6 +145,11 @@ export class MatriculaTable {
   /** Vuelve a pedir la lista, después de retirarse o cambiar de grupo. */
   reload(): void {
     this.matriculas().reload();
+  }
+
+  /** "Cambiar de grupo" (RFF-34, `V-33`): con éxito, la lista se recarga. */
+  protected async changeGrupo(matricula: MatriculaResponse): Promise<void> {
+    if (await this.changeGrupoAction.change(matricula)) this.reload();
   }
 
   /** "Retirarme" (RFF-33): con éxito, la lista se recarga. */

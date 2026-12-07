@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. "Matricular" en `V-22` y `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-33` Cambiar de grupo | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. `V-34` Mi horario | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. `V-34` Mi horario | Completada | ✅ | ✅ | ✅ | ✅ |
 | T9. `V-35` Mis grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T10. Inscritos de `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T11. Pestañas de `V-16` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -197,6 +197,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas primero de `toHorarioBlock` (estudiante: aula y profesor; profesor: aula o "Virtual"). Pruebas de `HorarioSection` (vigente, sin vigente, periodo en la URL, vacío) y de `MyHorario` (textos por rol). FullCalendar sigue solo en su chunk diferido (`--stats-json`).
   - A mano, como estudiante y como profesor: la grilla en escritorio y la lista por día a 360 px; un bloque abre `V-30`.
 - Files: `src/app/features/matricula/horario-section/*`, `my-horario/*`, `matricula.routes.ts`, `index.ts`
+- **Resultado (2026-12-07):**
+  - `horario-section/horario-block.ts`: `toHorarioBlock(bloque, mode)`. El lugar es el aula o, sin aula, la modalidad ("Virtual"); el estudiante ve además el profesor con su nombre completo ("A-101 · Laura Jiménez Mora"): la API trae un solo campo con el nombre y no se puede acortar con seguridad a "Laura Jiménez", como el ejemplo de la spec.
+  - `HorarioSection`: `source` (`'me'`, `{ estudianteId }` o `{ profesorId }`), `mode`, `periodoId` (de la URL) y `showOferta`. Card con "Horario semanal" y `PeriodoSelect` sin "Todos"; el vigente por defecto; el periodo siempre explícito en la petición; sin vigente, "No hay un periodo vigente." / "Elija un periodo para ver el horario." sin pedir nada; el vacío "No hay clases en el periodo 2026-III."; cada bloque abre `V-30`. Cambiar el periodo navega con `periodoId` y `queryParamsHandling: 'merge'` (para las pestañas de `V-16` y `V-19`).
+  - `WeeklySchedule` (shared) proyecta `[emptyActions]` en el vacío, para "Ver la oferta académica".
+  - `MyHorario` en `/mi-horario` (`rolGuard('Estudiante', 'Profesor')`), con el texto de cada rol. El menú ya tenía el enlace.
+  - `index.ts` sin cambios: `HorarioSection` se exporta en T11, cuando la use `V-16` (plan: cada pieza entra al `index.ts` cuando otra área la usa).
+  - Pruebas: `toHorarioBlock` (3), `HorarioSection` (10) y `MyHorario` (5). 131 archivos, 1512 pruebas. Carga inicial 513,02 kB; con `--stats-json`, FullCalendar y `features/matricula` solo en chunks diferidos.
 
 ### T9. `V-35` Mis grupos
 - Acceptance:

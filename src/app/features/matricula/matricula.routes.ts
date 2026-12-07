@@ -21,6 +21,12 @@ export default [
         canActivate: [rolGuard('Estudiante')],
         loadComponent: () => import('./my-matriculas/my-matriculas').then((m) => m.MyMatriculas),
       },
+      {
+        path: 'mi-horario',
+        title: `Mi horario · ${APP_NAME}`,
+        canActivate: [rolGuard('Estudiante', 'Profesor')],
+        loadComponent: () => import('./my-horario/my-horario').then((m) => m.MyHorario),
+      },
     ],
   },
 ] satisfies Routes;

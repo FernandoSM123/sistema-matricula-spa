@@ -4,6 +4,8 @@
     @if (emptyMessage().detail; as detail) {
       <p class="hint">{{ detail }}</p>
     }
+    <!-- Una acción opcional de la vista, como "Ver la oferta académica" en `V-34`. -->
+    <ng-content select="[emptyActions]" />
   </div>
 } @else {
   @if (!narrow()) {

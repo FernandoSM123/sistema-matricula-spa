@@ -1,0 +1,25 @@
+<div class="header">
+  <h2>Horario semanal</h2>
+  <sm-periodo-select
+    class="periodo"
+    [periodos]="periodos.hasValue() ? periodos.value().items : []"
+    [vigenteId]="vigenteId() ?? null"
+    [value]="periodo() ?? null"
+    (valueChange)="applyPeriodo($event)"
+  />
+</div>
+
+@if (periodo() === null) {
+  <!-- Sin vigente ni periodo elegido: no se consulta (RFF-29). -->
+  <sm-weekly-schedule [blocks]="[]" [emptyMessage]="noPeriodoMessage" />
+} @else {
+  <sm-content-state [resource]="horario()" [isEmpty]="neverEmpty" loadingLabel="Cargando el horario">
+    <ng-template [smContent]="horario()">
+      <sm-weekly-schedule [blocks]="blocks()" [emptyMessage]="emptyMessage()" (grupoSelect)="openGrupo($event)">
+        @if (showOferta()) {
+          <a emptyActions class="oferta" mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+        }
+      </sm-weekly-schedule>
+    </ng-template>
+  </sm-content-state>
+}

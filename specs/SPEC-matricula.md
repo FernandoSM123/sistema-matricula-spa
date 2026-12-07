@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 7/14 tareas implementadas |
+| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 8/14 tareas implementadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -19,6 +19,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T5 completada: `V-32` del estudiante (`EnrollDialog`), `EnrollButton` y "Matricular" en `V-01`, revisados por el usuario.
 - 2026-12-07: T6 completada: "Matricular" en `V-22` y `V-30`, revisado por el usuario. En `V-30`, "Ya matriculado" va en el encabezado, como pide la spec.
 - 2026-12-07: T7 completada: `V-33` Cambiar de grupo, desde "Actuales" de `V-31` y desde el rechazo `RN-05` de `V-32`; revisado por el usuario (punto de verificación de T3 a T7). Tras el cambio desde `RN-05` se abre `V-31` con la matrícula nueva marcada.
+- 2026-12-07: T8 completada: `V-34` Mi horario con `HorarioSection`, revisado por el usuario. El profesor de cada bloque va con su nombre completo.
 
 ## Objetivo
 

@@ -1,0 +1,31 @@
+// Los filtros y la grilla, en una card blanca con borde, como los listados (§6.2).
+:host {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-3);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+// El título y el periodo en una fila (`.wf-horario-cabecera`); en celular, uno debajo del otro.
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-space-2) var(--sm-space-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.periodo {
+  width: min(100%, 16rem);
+}
+
+.oferta {
+  margin-top: var(--sm-space-3);
+}

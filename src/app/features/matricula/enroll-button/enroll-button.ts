@@ -23,17 +23,26 @@ import { EnrollGrupo, enrollState } from './enroll-state';
   template: `
     @switch (state()) {
       @case ('enroll') {
-        <button mat-stroked-button type="button" class="small" (click)="enroll()">Matricular</button>
+        @if (variant() === 'header') {
+          <button mat-flat-button type="button" (click)="enroll()">Matricular</button>
+        } @else {
+          <button mat-stroked-button type="button" class="small" (click)="enroll()">Matricular</button>
+        }
       }
       @case ('enrolled') {
         <sm-status-badge kind="marca" value="yaMatriculado" />
       }
       @default {
-        <span>—</span>
+        @if (variant() === 'row') {
+          <span>—</span>
+        }
       }
     }
   `,
   styles: `
+    :host {
+      display: contents;
+    }
     .small {
       white-space: nowrap;
     }
@@ -47,6 +56,11 @@ export class EnrollButton {
   readonly grupo = input.required<EnrollGrupo>();
   /** Los ids de los grupos con matrícula activa del estudiante; `null` mientras no se saben. */
   readonly activos = input.required<ReadonlySet<number> | null>();
+  /**
+   * `'row'`: en la columna "Acciones" de un listado, con "—" si no hay nada que ofrecer. `'header'`:
+   * en el encabezado de `V-30`, como acción principal y sin nada si no hay que ofrecer.
+   */
+  readonly variant = input<'row' | 'header'>('row');
 
   protected readonly state = computed(() => enrollState(this.grupo(), this.activos()));
 

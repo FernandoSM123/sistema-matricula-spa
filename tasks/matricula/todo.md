@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Área y `V-31` Mis matrículas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Retirarse | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. "Matricular" en `V-22` y `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. "Matricular" en `V-22` y `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-33` Cambiar de grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. `V-34` Mi horario | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T9. `V-35` Mis grupos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -163,6 +163,12 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `CursoGrupos` y `GrupoDetail` con el estudiante (las dos marcas) y con los demás roles (nada). Sus pruebas actuales siguen en verde.
   - A mano, como estudiante: matricular desde `V-22` y desde `V-30`.
 - Files: `src/app/features/catalogos/curso-detail/curso-grupos/*`, `src/app/features/grupos/grupo-detail/*`
+- **Resultado (2026-12-07):**
+  - `EnrollButton` suma `variant` (`'row'` por defecto; `'header'`: botón principal y nada en lugar de "—") y `toEnrollGrupo()` (de un `GrupoResponse`, que se identifica con `id`), exportado en el `index.ts`.
+  - `V-22`: `CursoDetail` pasa `isEstudiante` a `CursoGrupos`, que pide las activas del periodo elegido (de todos con "Todos los periodos") y agrega la columna "Acciones".
+  - `V-30`: `GrupoDetail` pide las activas del periodo del grupo y pone `EnrollButton` (`variant="header"`) en las acciones del encabezado: "Matricular" o la etiqueta "Ya matriculado". Se siguió la spec; el wireframe muestra "Ya matriculado" en una caja aparte con "Ver mis matrículas".
+  - Pruebas actuales: en `CursoDetail`, la limpieza de la sección "Grupos" también descarta la petición de las matrículas; en `GrupoDetail`, "Estudiante: sin acciones" pasa a su bloque nuevo y la miga del estudiante responde sus matrículas. Las demás, sin cambios.
+  - Pruebas nuevas: `CursoGrupos` (4: el estudiante con "Matricular", "—", "Ya matriculado" y todos los periodos; el administrador sin columna ni petición) y `GrupoDetail` (4: el profesor sin petición y el estudiante con las tres posibilidades). 126 archivos, 1468 pruebas. Carga inicial sin cambios (513,01 kB).
 
 ### T7. `V-33` Cambiar de grupo
 - Acceptance:

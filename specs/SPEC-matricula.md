@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 5/14 tareas implementadas |
+| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 6/14 tareas implementadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -17,6 +17,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T3 completada: el área y `V-31` Mis matrículas con `MatriculaTable`, revisada por el usuario como estudiante.
 - 2026-12-07: T4 completada: el retiro (`WithdrawAction`) y "Retirarme" en `V-31`. El usuario cambia "habría que matricularla de nuevo" por "habría que hacer la matrícula de nuevo" en la ventana del administrador en `V-16` (punto 6), también en su wireframe.
 - 2026-12-07: T5 completada: `V-32` del estudiante (`EnrollDialog`), `EnrollButton` y "Matricular" en `V-01`, revisados por el usuario.
+- 2026-12-07: T6 completada: "Matricular" en `V-22` y `V-30`, revisado por el usuario. En `V-30`, "Ya matriculado" va en el encabezado, como pide la spec.
 
 ## Objetivo
 

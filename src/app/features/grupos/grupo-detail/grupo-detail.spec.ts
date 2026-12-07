@@ -1,6 +1,6 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
@@ -18,10 +18,12 @@ import {
   GRUPO_DETAIL_PLANIFICADO,
   GRUPO_DETAIL_VIRTUAL,
 } from '../../../../testing/grupos';
+import { MATRICULA_ACTIVA, pageOf } from '../../../../testing/matriculas';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
-import type { GrupoDetailResponse, Rol } from '../../../api/models';
+import type { GrupoDetailResponse, MatriculaResponse, Rol } from '../../../api/models';
+import type { Page } from '../../../api/pagination';
 import { provideAppDateAdapter } from '../../../core/config/app-date-adapter';
 import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
@@ -92,6 +94,14 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
     harness.detectChanges();
   }
 
+  /** Responde las matrículas activas del estudiante, para "Ya matriculado". */
+  async function flushActivas(activas: Page<MatriculaResponse> = pageOf([])): Promise<TestRequest> {
+    const request = http().expectOne((r) => r.url === `${API}/me/matriculas`);
+    request.flush(activas);
+    await settle();
+    return request;
+  }
+
   async function open(grupo: GrupoDetailResponse = GRUPO_DETAIL_ABIERTO) {
     harness = await RouterTestingHarness.create(`/grupos/${grupo.id}`);
     http().expectOne(`${API}/grupos/${grupo.id}`).flush(grupo);
@@ -151,16 +161,51 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
   ])('la miga del %s: "%s"', async (rol, label, href) => {
     signIn(rol);
     await open();
+    if (rol === 'Estudiante') await flushActivas();
 
     const link = page().querySelector('sm-detail-header nav a');
     expect(link?.textContent?.trim()).toBe(label);
     expect(link?.getAttribute('href')).toBe(href);
   });
 
-  it.each<Rol>(['Profesor', 'Estudiante'])('%s: sin acciones', async (rol) => {
-    signIn(rol);
+  it('Profesor: sin acciones, y sin pedir matrículas', async () => {
+    signIn('Profesor');
     await open();
     expect(page().querySelectorAll('sm-detail-header .actions a, sm-detail-header .actions button')).toHaveLength(0);
+    http().expectNone((r) => r.url === `${API}/me/matriculas`);
+  });
+
+  describe('el estudiante: "Matricular" o "Ya matriculado" en el encabezado (RFF-30)', () => {
+    beforeEach(() => signIn('Estudiante'));
+
+    const headerActions = () =>
+      [...page().querySelectorAll('sm-detail-header .actions a, sm-detail-header .actions button')].map((b) =>
+        b.textContent?.trim(),
+      );
+
+    it('pide sus matrículas activas del periodo del grupo; sin matrícula y con cupo, solo "Matricular"', async () => {
+      await open();
+      const request = await flushActivas();
+
+      expect(request.request.params.get('estado')).toBe('Activa');
+      expect(request.request.params.get('periodoId')).toBe(String(GRUPO_DETAIL_ABIERTO.periodoId));
+      expect(headerActions()).toEqual(['Matricular']);
+    });
+
+    it('con matrícula activa en el grupo: la etiqueta "Ya matriculado", sin botón', async () => {
+      await open();
+      await flushActivas(pageOf([{ ...MATRICULA_ACTIVA, grupoId: GRUPO_DETAIL_ABIERTO.id }]));
+
+      expect(headerActions()).toEqual([]);
+      expect(texts('sm-detail-header sm-status-badge')).toEqual(['Abierto', 'Ya matriculado']);
+    });
+
+    it('sin cupo o no Abierto: nada', async () => {
+      await open(GRUPO_DETAIL_VIRTUAL);
+      await flushActivas();
+      expect(headerActions()).toEqual([]);
+      expect(text('sm-detail-header sm-enroll-button')).toBe('');
+    });
   });
 
   it('el administrador: "Editar" lleva al formulario', async () => {

@@ -62,8 +62,11 @@ describe('CursoDetail (V-22, RFF-20)', () => {
 
   afterEach(() => {
     TestBed.inject(OverlayContainer).ngOnDestroy();
-    // La sección "Grupos" tiene sus propias pruebas (curso-grupos.spec.ts).
-    http().match((r) => r.url.startsWith(`${API}/periodos`) || r.url.endsWith('/grupos'));
+    // La sección "Grupos" tiene sus propias pruebas (curso-grupos.spec.ts), también las matrículas
+    // activas del estudiante para "Ya matriculado".
+    http().match(
+      (r) => r.url.startsWith(`${API}/periodos`) || r.url.endsWith('/grupos') || r.url === `${API}/me/matriculas`,
+    );
     http().verify();
   });
 

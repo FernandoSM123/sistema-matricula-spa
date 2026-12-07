@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { MatAnchor, MatButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { GruposApi } from '../../../api/grupos-api';
+import { MeApi } from '../../../api/me-api';
 import type { GrupoDetailResponse, HorarioResponse } from '../../../api/models';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { homeLink } from '../../../core/session/home-route';
@@ -16,6 +17,7 @@ import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { toId } from '../../route-id';
 import { HorarioDialog, HorarioDialogData } from '../horario-dialog/horario-dialog';
+import { EnrollButton, toEnrollGrupo } from '../../matricula';
 import { canAdvance, canCancel, canEdit, GrupoActions, NEXT_ESTADO, NextEstado } from '../grupo-actions';
 
 /** La miga del encabezado: a dónde vuelve cada rol. */
@@ -40,6 +42,7 @@ interface Breadcrumb {
     ContentState,
     ContentTemplate,
     DetailHeader,
+    EnrollButton,
     MatAnchor,
     MatButton,
     RouterLink,
@@ -69,6 +72,22 @@ export class GrupoDetail {
 
   /** Las acciones son del administrador; el profesor y el estudiante solo consultan. */
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
+
+  /** El estudiante: "Matricular" o "Ya matriculado" en el encabezado (RFF-30, `EnrollButton`). */
+  protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
+
+  /** Sus matrículas activas del periodo del grupo, para "Ya matriculado" (supuesto 6 de SPEC-matricula). */
+  private readonly activas = inject(MeApi).matriculasResource(() =>
+    this.isEstudiante() && this.grupo.hasValue()
+      ? { estado: 'Activa', periodoId: this.grupo.value().periodoId, pageSize: 100 }
+      : undefined,
+  );
+
+  protected readonly activos = computed<ReadonlySet<number> | null>(() =>
+    this.activas.hasValue() ? new Set(this.activas.value().items.map((m) => m.grupoId)) : null,
+  );
+
+  protected readonly enrollGrupo = computed(() => (this.grupo.hasValue() ? toEnrollGrupo(this.grupo.value()) : null));
 
   protected readonly canEdit = canEdit;
   protected readonly canCancel = canCancel;

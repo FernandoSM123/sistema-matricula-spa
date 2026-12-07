@@ -30,6 +30,9 @@
           @if (isAdmin()) {
             <button detailActions mat-flat-button type="button" class="danger" (click)="remove(g)">Eliminar</button>
           }
+          @if (isEstudiante() && enrollGrupo(); as enrollGrupo) {
+            <sm-enroll-button detailActions variant="header" [grupo]="enrollGrupo" [activos]="activos()" />
+          }
         </sm-detail-header>
 
         <!-- Los avisos fijos salen del estado del grupo: siguen al recargar (supuesto 4). -->

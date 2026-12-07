@@ -1,4 +1,4 @@
-import type { EstadoGrupo } from '../../../api/models';
+import type { EstadoGrupo, GrupoResponse } from '../../../api/models';
 
 /**
  * Lo que `EnrollButton` necesita de un grupo: sirve una fila de la oferta (`V-01`, sin `estado`,
@@ -9,6 +9,11 @@ export interface EnrollGrupo {
   nrc: string;
   estado?: EstadoGrupo;
   cuposDisponibles: number;
+}
+
+/** De un grupo de la API (`V-22`, `V-30`), que se identifica con `id`, a lo que necesita el botón. */
+export function toEnrollGrupo(grupo: Pick<GrupoResponse, 'id' | 'nrc' | 'estado' | 'cuposDisponibles'>): EnrollGrupo {
+  return { grupoId: grupo.id, nrc: grupo.nrc, estado: grupo.estado, cuposDisponibles: grupo.cuposDisponibles };
 }
 
 /** "Matricular", la etiqueta "Ya matriculado" o nada. */

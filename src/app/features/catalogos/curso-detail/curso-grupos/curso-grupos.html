@@ -73,6 +73,11 @@
               <sm-status-badge kind="estadoGrupo" [value]="g.estado" />
             </ng-template>
           }
+          @if (isEstudiante()) {
+            <ng-template [smColumn]="page" name="acciones" header="Acciones" let-g>
+              <sm-enroll-button [grupo]="toEnrollGrupo(g)" [activos]="activos()" />
+            </ng-template>
+          }
         </sm-paginated-list>
       </ng-template>
     </sm-content-state>

@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Título del error y marca "Nueva" | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Área y `V-31` Mis matrículas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Retirarse | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Retirarse | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `V-32` del estudiante y "Matricular" en `V-01` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. "Matricular" en `V-22` y `V-30` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-33` Cambiar de grupo | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -129,6 +129,11 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `WithdrawAction` (textos de los tres contextos, el aviso, `409 RN-10` y `RF-52` con título, `false` al cancelar) y de `V-31` (retirarse recarga).
   - A mano: retirarse de una matrícula; el rechazo `RN-10` si los datos lo permiten.
 - Files: `src/app/features/matricula/withdraw-action.ts` (+ `.spec.ts`), `my-matriculas/*`, `matricula-table/*`
+- **Resultado (2026-12-07):**
+  - `WithdrawAction.withdraw(target, context)` con `withdrawTexts()` (función pura con los textos de los tres contextos). `WithdrawTarget` (`id`, `nrc`, `cursoCodigo`, `estudianteNombre`) lo cumple una `MatriculaResponse`; `V-30` lo armará con el inscrito. Los dos párrafos de la spec van en el único `message` de `ConfirmService`, separados por un espacio. Confirmación simple, con `running` "Retirando…" y `errorHeading: matriculaErrorHeading`.
+  - "Retirarme" (ícono `logout`) en el menú de "Actuales"; `MatriculaTable` llama a `WithdrawAction` y recarga con éxito. No cambió `my-matriculas/`.
+  - El usuario cambió "habría que matricularla de nuevo" por "habría que hacer la matrícula de nuevo", que no depende de quién sea (2026-12-07), en la spec, el código y el wireframe de `V-16`.
+  - Pruebas: `WithdrawAction` (10: los textos de los tres contextos, el aviso, cancelar, y `RN-10`, `RF-52` y `RN-11` con título) y 1 de `MatriculaTable` (retirarse avisa y recarga). 123 archivos, 1434 pruebas. Carga inicial sin cambios (513,01 kB).
 
 ### T5. `V-32` del estudiante y "Matricular" en `V-01`
 - Acceptance:

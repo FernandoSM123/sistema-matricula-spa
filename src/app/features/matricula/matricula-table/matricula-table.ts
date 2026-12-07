@@ -9,7 +9,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
 import type { MatriculasFilters } from '../../../api/matriculas-api';
 import { MeApi } from '../../../api/me-api';
-import type { EstadoMatricula, PeriodoResponse } from '../../../api/models';
+import type { EstadoMatricula, MatriculaResponse, PeriodoResponse } from '../../../api/models';
 import { PeriodosApi } from '../../../api/periodos-api';
 import { SmDatePipe } from '../../../shared/formatting/date-pipe';
 import { SmLabelPipe } from '../../../shared/formatting/label-pipe';
@@ -18,6 +18,7 @@ import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { PeriodoSelect, PeriodoValue, TODOS_PERIODOS } from '../../../shared/ui/periodo-select/periodo-select';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { WithdrawAction } from '../withdraw-action';
 import {
   ESTADOS_MATRICULA,
   isFiltered,
@@ -80,6 +81,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
 export class MatriculaTable {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly withdrawAction = inject(WithdrawAction);
 
   /** El estudiante; sin él, el de la sesión. */
   readonly estudianteId = input<number | null>(null);
@@ -141,6 +143,11 @@ export class MatriculaTable {
   /** Vuelve a pedir la lista, después de retirarse o cambiar de grupo. */
   reload(): void {
     this.matriculas().reload();
+  }
+
+  /** "Retirarme" (RFF-33): con éxito, la lista se recarga. */
+  protected async withdraw(matricula: MatriculaResponse): Promise<void> {
+    if (await this.withdrawAction.withdraw(matricula, 'estudiante')) this.reload();
   }
 
   protected applySearch(search: string): void {

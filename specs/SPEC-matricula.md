@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 3/14 tareas implementadas |
+| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 4/14 tareas implementadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -15,6 +15,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T1 implementada (clientes de la API, `cross-spawn` 7.1.2, `typescript-eslint` 8.73.0). Su comprobación contra la API en marcha queda para las revisiones de las tareas siguientes.
 - 2026-12-07: T2 completada: el título del rechazo (`heading`, `errorHeading`, `matriculaErrorHeading`) y la marca "Nueva", revisados por el usuario en `/componentes`.
 - 2026-12-07: T3 completada: el área y `V-31` Mis matrículas con `MatriculaTable`, revisada por el usuario como estudiante.
+- 2026-12-07: T4 completada: el retiro (`WithdrawAction`) y "Retirarme" en `V-31`. El usuario cambia "habría que matricularla de nuevo" por "habría que hacer la matrícula de nuevo" en la ventana del administrador en `V-16` (punto 6), también en su wireframe.
 
 ## Objetivo
 
@@ -81,7 +82,7 @@ Construir la matrícula en el SPA: que el estudiante matricule, se retire y camb
    - **Rechazos:** como en `V-32`, con los títulos de su tabla más `RN-10` ("Fuera de la fecha límite de retiro") y `RF-53` (solo el `detail`). Con `CONCURRENCIA`, "Volver a cargar los grupos" pide los destinos de nuevo.
 6. **Retirar una matrícula** (RFF-33), `WithdrawAction` con `ConfirmService` (confirmación simple, `run`):
    - **Estudiante** (`V-31`): "¿Retirarse de ING-101, grupo 1001?", "Se libera su cupo y no se puede deshacer." / "Para volver, tendría que matricularse de nuevo, si todavía hay cupo y está en fechas de matrícula." Botón "Retirarme". Con `204`, "Se retiró del grupo 1004".
-   - **Administrador** (`V-16`, `V-30`): "¿Retirar a María Fernanda de EXC-110, grupo 1004?" (en `V-30`: "¿Retirar a José Pablo Araya Brenes del grupo 1001?"), "Se libera su cupo y no se puede deshacer." / "Para volver, habría que matricularla de nuevo." (solo en `V-16`) / "Como administrador, no se le aplican la fecha límite de retiro ni el estado del grupo." Botón "Retirar". Con `204`, "Matrícula del grupo 1004 retirada" (`V-16`) o "Matrícula retirada" (`V-30`).
+   - **Administrador** (`V-16`, `V-30`): "¿Retirar a María Fernanda de EXC-110, grupo 1004?" (en `V-30`: "¿Retirar a José Pablo Araya Brenes del grupo 1001?"), "Se libera su cupo y no se puede deshacer." / "Para volver, habría que hacer la matrícula de nuevo." (solo en `V-16`) / "Como administrador, no se le aplican la fecha límite de retiro ni el estado del grupo." Botón "Retirar". Con `204`, "Matrícula del grupo 1004 retirada" (`V-16`) o "Matrícula retirada" (`V-30`).
    - **Rechazos** en la ventana, con título: `RN-10` ("Fuera de la fecha límite de retiro"), `RN-11` ("El grupo no está abierto"), `RF-52` ("La matrícula ya no está activa"). La lista se recarga después del éxito.
 7. **`V-34` Mi horario** (RFF-36), para el estudiante y el profesor:
    - "Mi horario", con "Sus clases de la semana. Cada bloque abre el grupo." (estudiante) o "Las clases que imparte en la semana. Cada bloque abre el grupo." (profesor).

@@ -1,7 +1,9 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -25,6 +27,7 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
+import { NotificationService } from '../../../shared/ui/notification-service';
 import { MatriculaTable, MatriculaTableActions } from './matricula-table';
 
 const API = 'http://api.prueba/api/v1';
@@ -35,6 +38,7 @@ let actions: MatriculaTableActions = 'historial';
 let estudianteId: number | null = null;
 let vigente: PeriodoResponse | null = PERIODO_VIGENTE;
 let nuevaId: number | null = null;
+let notified: string[] = [];
 
 /** La vista, reducida a la lista: recibe los parámetros de la URL y los pasa, como `MyMatriculas`. */
 @Component({
@@ -73,6 +77,7 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
     estudianteId = null;
     vigente = PERIODO_VIGENTE;
     nuevaId = null;
+    notified = [];
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
       providers: [
@@ -81,11 +86,16 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
         provideHttpClientTesting(),
         { provide: API_URL, useValue: API },
         { provide: CLOCK, useValue: () => NOW },
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: NotificationService, useValue: { success: (m: string) => notified.push(m) } },
       ],
     });
   });
 
-  afterEach(() => http().verify());
+  afterEach(() => {
+    TestBed.inject(OverlayContainer).ngOnDestroy();
+    http().verify();
+  });
 
   const http = () => TestBed.inject(HttpTestingController);
   const page = (): HTMLElement => harness.routeNativeElement as HTMLElement;
@@ -214,12 +224,35 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
       http().expectNone((r) => r.url === ME_URL);
     });
 
-    it('"Ver grupo" en el menú de la fila abre V-30', async () => {
+    it('el menú de la fila: "Ver grupo" (abre V-30) y "Retirarme"', async () => {
       await open('/matriculas', { matriculas: MATRICULAS_ACTUALES_PAGE });
 
       const items = openMenu();
-      expect(items.map((i) => i.textContent?.trim())).toEqual(['Ver grupo']);
+      expect(items.map((i) => i.textContent?.trim())).toEqual(['Ver grupo', 'Retirarme']);
       expect(items[0].getAttribute('href')).toBe(`/grupos/${MATRICULA_ACTIVA.grupoId}`);
+    });
+
+    it('"Retirarme" (RFF-33): confirma, retira, avisa y recarga la lista', async () => {
+      await open('/matriculas', { matriculas: MATRICULAS_ACTUALES_PAGE });
+
+      openMenu()
+        .find((i) => i.textContent?.trim() === 'Retirarme')!
+        .click();
+      await render();
+      const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+      expect(overlay.querySelector('sm-confirm-dialog h2')?.textContent).toBe('¿Retirarse de ING-101, grupo 1001?');
+      [...overlay.querySelectorAll<HTMLButtonElement>('sm-confirm-dialog button')]
+        .find((b) => b.textContent?.trim() === 'Retirarme')!
+        .click();
+      http()
+        .expectOne({ method: 'POST', url: `${API}/matriculas/${MATRICULA_ACTIVA.id}/retiro` })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await render();
+
+      expect(notified).toEqual(['Se retiró del grupo 1001']);
+      listRequest().flush(pageOf([MATRICULAS_ACTUALES_PAGE.items[1]]));
+      await render();
+      expect(page().querySelectorAll('tr.mat-mdc-row')).toHaveLength(1);
     });
   });
 

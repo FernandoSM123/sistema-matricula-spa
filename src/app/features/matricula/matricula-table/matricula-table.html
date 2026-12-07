@@ -114,12 +114,18 @@
   </div>
 </div>
 
-<!-- Un solo menú para todas las filas (§6.2). "Cambiar de grupo" y "Retirarme" llegan con T7 y T4. -->
+<!-- Un solo menú para todas las filas (§6.2). "Cambiar de grupo" llega con T7. -->
 <mat-menu #rowMenu="matMenu" xPosition="after">
   <ng-template matMenuContent let-m>
     <a mat-menu-item [routerLink]="['/grupos', m.grupoId]">
       <mat-icon svgIcon="visibility" />
       <span>Ver grupo</span>
     </a>
+    @if (actuales()) {
+      <button mat-menu-item type="button" (click)="withdraw(m)">
+        <mat-icon svgIcon="logout" />
+        <span>Retirarme</span>
+      </button>
+    }
   </ng-template>
 </mat-menu>

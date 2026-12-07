@@ -25,7 +25,7 @@ Cada tarea termina con:
 | T10. Inscritos de `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Pestañas de `V-16` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T12. `V-32` del administrador | Completada | ✅ | ✅ | ✅ | ✅ |
-| T13. Pestañas de `V-19` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T13. Pestañas de `V-19` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T14. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -292,6 +292,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `ProfesorDetail` y `ProfesorActions`, como en T11.
   - A mano, como administrador: las tres pestañas y "Ver sus grupos".
 - Files: `src/app/features/personas/profesor-detail/*`, `src/app/features/personas/profesor-actions.ts` (+ `.spec.ts`), `src/app/features/personas/profesor-list/*`, `src/app/features/matricula/index.ts`
+- **Resultado (2026-12-07):**
+  - `V-19`: `mat-tab-group` con Datos (las dos secciones de antes), Grupos y Horario; `?pestana=grupos|horario` (Datos sin parámetro), cada una con `matTabContent` ("Datos" no pide grupos, periodos ni horario). Cambiar de pestaña deja solo `pestana` en la URL (supuesto 8). Como en `V-16`.
+  - Grupos: `ProfesorGrupos` con `profesorId`, `periodoId`, `page` y `pageSize` de la URL. "Este profesor todavía no tiene grupos." es el vacío con "Todos los periodos"; con un periodo elegido sigue "No tiene grupos en el periodo X.", con su pista, como en `V-35`.
+  - Horario: `HorarioSection` con `{ profesorId }` y el modo del profesor.
+  - `ProfesorActions.deactivate`: con `409 RN-37`, "Ver sus grupos" cierra la ventana y devuelve `showGrupos`; `V-19` abre la pestaña y `V-17` navega a `/profesores/{id}?pestana=grupos`. Desde "Desactivar en su lugar" de Eliminar, un `RN-37` sigue mostrando solo el mensaje.
+  - `index.ts`: `ProfesorGrupos`.
+  - Pruebas: `ProfesorDetail` (5, como en T11; la de los datos comprueba las pestañas), `ProfesorActions` ("Ver sus grupos"; la de "Cerrar" ve los dos botones) y `ProfesorList` ("Ver sus grupos" abre `V-19`). 136 archivos, 1572 pruebas. Carga inicial 513,02 kB.
 
 ### T14. Cierre
 - Acceptance:

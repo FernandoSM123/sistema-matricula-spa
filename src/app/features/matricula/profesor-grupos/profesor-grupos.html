@@ -17,6 +17,8 @@
         @if (periodoNombre(); as nombre) {
           <p class="title">No tiene grupos en el periodo {{ nombre }}.</p>
           <p class="hint">Elija "Todos los periodos" para ver sus grupos anteriores.</p>
+        } @else if (profesorId() !== null) {
+          <p class="title">Este profesor todavía no tiene grupos.</p>
         } @else {
           <p class="title">No tiene grupos.</p>
         }

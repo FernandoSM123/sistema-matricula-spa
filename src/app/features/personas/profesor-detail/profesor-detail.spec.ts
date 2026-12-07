@@ -7,6 +7,7 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { PERIODO_VIGENTE } from '../../../../testing/matriculas';
 import { PROFESOR_ACTIVO, PROFESOR_INACTIVO } from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -72,6 +73,10 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
     );
   const pageButton = (label: string) =>
     [...page().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === label)!;
+  const tabElements = () => [...page().querySelectorAll<HTMLElement>('[role="tab"]')];
+  const tabs = () => tabElements().map((t) => normalizeWhitespace(t.textContent ?? '').trim());
+  const activeTab = () =>
+    normalizeWhitespace(page().querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? '').trim();
   const banner = () => page().querySelector<HTMLElement>('sm-banner');
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
   const dialogButton = (label: string) =>
@@ -94,8 +99,8 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
     harness.detectChanges();
   }
 
-  async function open(profesor: ProfesorResponse = PROFESOR_ACTIVO) {
-    harness = await RouterTestingHarness.create(`/profesores/${profesor.id}`);
+  async function open(profesor: ProfesorResponse = PROFESOR_ACTIVO, query = '') {
+    harness = await RouterTestingHarness.create(`/profesores/${profesor.id}${query}`);
     http().expectOne(`${API}/profesores/${profesor.id}`).flush(profesor);
     await settle();
   }
@@ -120,7 +125,7 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
     expect(text('sm-detail-header sm-status-badge')).toBe('Activo');
   });
 
-  it('"Datos personales y laborales" y "Cuenta", con las fechas formateadas; sin pestañas', async () => {
+  it('"Datos personales y laborales" y "Cuenta", con las fechas formateadas, en la pestaña "Datos"', async () => {
     await open();
 
     expect(section('Datos personales y laborales')).toEqual([
@@ -137,7 +142,8 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
       ['Cuenta creada', '15/01/2020 10:30 a. m.'],
       ['Último ingreso', '18/11/2026 5:40 p. m.'],
     ]);
-    expect(page().querySelector('[role="tablist"]')).toBeNull();
+    expect(tabs()).toEqual(['Datos', 'Grupos', 'Horario']);
+    expect(activeTab()).toBe('Datos');
   });
 
   it('sin los datos opcionales, "—" y "Nunca ha ingresado"', async () => {
@@ -259,6 +265,86 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
       await settle();
 
       expect(banner()).not.toBeNull();
+    });
+  });
+
+  describe('las pestañas (SPEC-matricula)', () => {
+    const gruposUrl = `${API}/profesores/31/grupos`;
+    const horarioUrl = `${API}/profesores/31/horario`;
+    const emptyPage = { items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 };
+
+    it('"Datos" no pide grupos, periodos ni horario', async () => {
+      await open();
+
+      http().expectNone((r) => r.url === gruposUrl || r.url === horarioUrl || r.url.includes('/periodos'));
+    });
+
+    it('?pestana=grupos: los grupos del profesor, con su página en la URL; sin periodo, su vacío', async () => {
+      await open(PROFESOR_ACTIVO, '?pestana=grupos&periodoId=todos&pageSize=50');
+
+      expect(activeTab()).toBe('Grupos');
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+      await settle();
+      const request = http().expectOne((r) => r.url === gruposUrl);
+      expect(request.request.params.get('pageSize')).toBe('50');
+      expect(request.request.params.has('periodoId')).toBe(false);
+      request.flush(emptyPage);
+      await settle();
+      expect(text('sm-profesor-grupos .empty .title')).toBe('Este profesor todavía no tiene grupos.');
+    });
+
+    it('?pestana=horario: el horario del profesor', async () => {
+      await open(PROFESOR_ACTIVO, '?pestana=horario');
+
+      expect(activeTab()).toBe('Horario');
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+      await settle();
+      http()
+        .expectOne((r) => r.url === horarioUrl)
+        .flush([]);
+      await settle();
+    });
+
+    it('cambiar de pestaña deja solo la pestaña en la URL (supuesto 8)', async () => {
+      await open(PROFESOR_ACTIVO, '?pestana=grupos&periodoId=todos&page=2');
+      http().match((r) => r.url === gruposUrl || r.url.includes('/periodos'));
+
+      tabElements()[2].click();
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/profesores/31?pestana=horario');
+      http().match((r) => r.url.includes('/periodos') || r.url === horarioUrl);
+      await settle();
+      http().match((r) => r.url === horarioUrl);
+
+      tabElements()[0].click();
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/profesores/31');
+    });
+
+    it('Desactivar con 409 RN-37: "Ver sus grupos" abre la pestaña "Grupos"', async () => {
+      await open();
+      pageButton('Desactivar').click();
+      await settle();
+      dialogButton('Desactivar profesor').click();
+      http()
+        .expectOne(`${API}/profesores/31/desactivar`)
+        .flush(
+          { status: 409, code: 'RN-37', detail: 'Tiene grupos vigentes.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+      dialogButton('Ver sus grupos').click();
+      await settle();
+
+      expect(dialog()).toBeNull();
+      expect(TestBed.inject(Router).url).toBe('/profesores/31?pestana=grupos');
+      expect(activeTab()).toBe('Grupos');
+      expect(notified).toEqual([]);
+      http().match((r) => r.url.includes('/periodos'));
+      await settle();
+      http().match((r) => r.url === gruposUrl);
     });
   });
 

@@ -7,6 +7,7 @@ export { GrupoInscritos } from './grupo-inscritos/grupo-inscritos';
 export { HorarioSection } from './horario-section/horario-section';
 export type { HorarioSource } from './horario-section/horario-section';
 export { MatriculaTable } from './matricula-table/matricula-table';
+export { ProfesorGrupos } from './profesor-grupos/profesor-grupos';
 export type { MatriculaTableActions } from './matricula-table/matricula-table';
 export { WithdrawAction } from './withdraw-action';
 export type { WithdrawContext, WithdrawTarget } from './withdraw-action';

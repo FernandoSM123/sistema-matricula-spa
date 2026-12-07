@@ -11,13 +11,13 @@ import { TemporaryPassword } from './temporary-password';
  * Cómo terminó una acción sobre un profesor: `changed` (se reenvió la temporal, se desactivó o se
  * reactivó), `removed` o `null` (se canceló o falló, y la ventana mostró el error).
  */
-export type ProfesorActionResult = 'changed' | 'removed' | null;
+export type ProfesorActionResult = 'changed' | 'removed' | 'showGrupos' | null;
 
 /**
  * Las acciones del administrador sobre un profesor (RFF-14 a RFF-17, RUI-07), con su confirmación
  * y su aviso, para el detalle (`V-19`) y las filas del listado (`V-17`). Los textos no suponen el
- * género de la persona (supuesto 3). `409 RN-37` al desactivar solo muestra el mensaje: "Ver sus
- * grupos" llega con `matricula` (supuesto 5).
+ * género de la persona (supuesto 3). Con `409 RN-37` al desactivar, "Ver sus grupos" cierra
+ * la ventana y devuelve `showGrupos`: quien llama abre la pestaña "Grupos" de `V-19` (SPEC-matricula).
  */
 @Injectable({ providedIn: 'root' })
 export class ProfesorActions {
@@ -30,7 +30,8 @@ export class ProfesorActions {
     return this.temporaryPassword.resend(profesor, 'el profesor');
   }
 
-  async deactivate(profesor: ProfesorResponse): Promise<'changed' | null> {
+  async deactivate(profesor: ProfesorResponse): Promise<'changed' | 'showGrupos' | null> {
+    let showGrupos = false;
     const done = await this.confirmService.confirm({
       title: `¿Desactivar a ${nombreCompleto(profesor)}?`,
       message:
@@ -39,8 +40,11 @@ export class ProfesorActions {
       action: 'Desactivar profesor',
       running: 'Desactivando…',
       run: () => this.callDeactivate(profesor),
+      // RN-37: tiene grupos vigentes; la pestaña "Grupos" de V-19 los muestra.
+      alternative: { code: 'RN-37', label: 'Ver sus grupos', run: async () => (showGrupos = true) },
     });
-    return done ? this.deactivated() : null;
+    if (done) return this.deactivated();
+    return showGrupos ? 'showGrupos' : null;
   }
 
   async reactivate(profesor: ProfesorResponse): Promise<'changed' | null> {

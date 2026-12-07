@@ -28,7 +28,8 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
  * SPEC-matricula). Sin `profesorId`, los de la sesión (`GET /me/grupos`); con él, los de ese profesor
  * (`GET /profesores/{id}/grupos`). El periodo empieza en el vigente o, sin vigente, en "Todos los
  * periodos"; el periodo y la página van en la URL. Los cupos, como ocupados de total ("18 de 25").
- * "Ver grupo" abre `V-30`.
+ * "Ver grupo" abre `V-30`. Con "Todos los periodos" y sin grupos, el vacío de `V-19` es "Este profesor
+ * todavía no tiene grupos."
  */
 @Component({
   selector: 'sm-profesor-grupos',

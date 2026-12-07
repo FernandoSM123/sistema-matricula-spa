@@ -133,7 +133,23 @@ describe('ProfesorActions (RFF-14 a RFF-17)', () => {
       expect(notified).toEqual(['Profesor desactivado']);
     });
 
-    it('409 RN-37: solo el mensaje (supuesto 5)', async () => {
+    it('409 RN-37, "Ver sus grupos": cierra la ventana y devuelve showGrupos', async () => {
+      const result = actions().deactivate(PROFESOR_ACTIVO);
+      await settle();
+      dialogButton('Desactivar profesor').click();
+      http()
+        .expectOne(`${API}/profesores/31/desactivar`)
+        .flush(...conflict('RN-37', 'No se puede desactivar al profesor porque tiene grupos vigentes asignados.'));
+      await settle();
+      dialogButton('Ver sus grupos').click();
+      await settle();
+
+      expect(dialog()).toBeNull();
+      await expect(result).resolves.toBe('showGrupos');
+      expect(notified).toEqual([]);
+    });
+
+    it('409 RN-37, "Cerrar": nada que hacer', async () => {
       const result = actions().deactivate(PROFESOR_ACTIVO);
       await settle();
       dialogButton('Desactivar profesor').click();
@@ -143,7 +159,7 @@ describe('ProfesorActions (RFF-14 a RFF-17)', () => {
       await settle();
 
       expect(dialogText()).toContain('No se puede desactivar al profesor porque tiene grupos vigentes asignados.');
-      expect(dialogButtons()).toEqual(['Cerrar']);
+      expect(dialogButtons()).toEqual(['Ver sus grupos', 'Cerrar']);
       dialogButton('Cerrar').click();
       await settle();
       await expect(result).resolves.toBeNull();

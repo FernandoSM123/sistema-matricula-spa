@@ -95,8 +95,12 @@ export class ProfesorList {
     this.after(await this.actions.resendTemporaryPassword(profesor));
   }
 
+  /** Con `409 RN-37`, "Ver sus grupos" abre `V-19` en la pestaña "Grupos". */
   protected async deactivate(profesor: ProfesorResponse): Promise<void> {
-    this.after(await this.actions.deactivate(profesor));
+    const result = await this.actions.deactivate(profesor);
+    if (result === 'showGrupos') {
+      await this.router.navigate(['/profesores', profesor.id], { queryParams: { pestana: 'grupos' } });
+    } else this.after(result);
   }
 
   protected async reactivate(profesor: ProfesorResponse): Promise<void> {
@@ -109,7 +113,7 @@ export class ProfesorList {
 
   /** Después de una acción: recarga la página. */
   private after(result: ProfesorActionResult): void {
-    if (result !== null) this.profesores.reload();
+    if (result === 'changed' || result === 'removed') this.profesores.reload();
   }
 
   private navigate(filters: PersonaListFilters): void {

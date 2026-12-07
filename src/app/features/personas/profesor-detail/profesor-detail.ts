@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProfesoresApi } from '../../../api/profesores-api';
 import type { ProfesorResponse } from '../../../api/models';
 import { SmDatePipe } from '../../../shared/formatting/date-pipe';
@@ -9,15 +10,22 @@ import { Banner } from '../../../shared/ui/banner/banner';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { HorarioSection, ProfesorGrupos } from '../../matricula';
 import { toId } from '../../route-id';
 import { ProfesorActionResult, ProfesorActions } from '../profesor-actions';
 import { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
 
+/** Las pestañas, con su nombre en la URL (`?pestana=grupos`, §6.2 fila 11). */
+const TABS = ['datos', 'grupos', 'horario'] as const;
+
 /**
- * `V-19` Detalle de profesor (RFF-14 a RFF-17), para el administrador: los datos y las acciones
- * según el estado. Sin pestañas: "Grupos" y "Horario" las agrega `matricula` (decisión 2 del mapa). Al llegar del registro con `correoEnviado: false`, el aviso fijo de RFF-12, que viaja en el
- * estado de la navegación y no vuelve al recargar (supuesto 4).
+ * `V-19` Detalle de profesor (RFF-14 a RFF-17), para el administrador: las acciones según el estado
+ * y tres pestañas, Datos, Grupos (`ProfesorGrupos`, RFF-37) y Horario (`HorarioSection`), con la
+ * activa en la URL (`?pestana=`, §6.2 fila 11). Cada pestaña se crea al abrirla, con sus propios
+ * parámetros, que salen al cambiar de pestaña (supuesto 8 de SPEC-matricula). Al llegar del registro
+ * con `correoEnviado: false`, el aviso fijo de RFF-12, que viaja en el estado de la navegación y no
+ * vuelve al recargar (supuesto 4).
  */
 @Component({
   selector: 'sm-profesor-detail',
@@ -27,8 +35,13 @@ import { nombreCompleto } from '../persona-name';
     ContentState,
     ContentTemplate,
     DetailHeader,
+    HorarioSection,
     MatAnchor,
     MatButton,
+    MatTab,
+    MatTabContent,
+    MatTabGroup,
+    ProfesorGrupos,
     RouterLink,
     SmDatePipe,
     SmDateTimePipe,
@@ -39,10 +52,18 @@ import { nombreCompleto } from '../persona-name';
 })
 export class ProfesorDetail {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(ProfesorActions);
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
+  // La pestaña y los parámetros de la que está abierta (supuesto 8).
+  readonly pestana = input<string>();
+  readonly periodoId = input<string>();
+  readonly page = input<string>();
+  readonly pageSize = input<string>();
+
+  protected readonly selectedIndex = computed(() => Math.max(0, TABS.indexOf(this.pestana() as never)));
 
   protected readonly nombreCompleto = nombreCompleto;
   protected readonly profesorId = computed(() => toId(this.id()));
@@ -72,9 +93,23 @@ export class ProfesorDetail {
     await this.after(await this.actions.remove(profesor));
   }
 
-  /** Después de una acción: recarga el profesor, o vuelve al listado si se eliminó. */
+  /** Cambiar de pestaña deja solo la pestaña en la URL (supuesto 8); "Datos" va sin parámetro. */
+  protected selectTab(index: number): void {
+    if (index === this.selectedIndex()) return;
+    this.openTab(TABS[index]);
+  }
+
+  private openTab(tab: (typeof TABS)[number]): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: tab === 'datos' ? {} : { pestana: tab } });
+  }
+
+  /**
+   * Después de una acción: recarga el profesor, vuelve al listado si se eliminó, o abre la pestaña
+   * "Grupos" con "Ver sus grupos" (`409 RN-37`).
+   */
   private async after(result: ProfesorActionResult): Promise<void> {
     if (result === 'changed') this.profesor.reload();
     else if (result === 'removed') await this.router.navigate(['/profesores']);
+    else if (result === 'showGrupos') this.openTab('grupos');
   }
 }

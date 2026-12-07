@@ -75,6 +75,15 @@ describe('GruposApi', () => {
     expect(resource.value()).toEqual(GRUPOS_PAGE);
   });
 
+  it('list() pide GET /grupos con los filtros y devuelve la página', async () => {
+    const result = firstValueFrom(api.list({ periodoId: 2, search: ' fot ', pageSize: 10 }));
+    const request = http.expectOne((r) => r.url === `${API}/grupos`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.toString()).toBe('periodoId=2&search=fot&pageSize=10');
+    request.flush(GRUPOS_PAGE);
+    expect(await result).toEqual(GRUPOS_PAGE);
+  });
+
   it('listResource() no pide nada mientras los filtros son undefined', () => {
     const resource = inContext(() => api.listResource(() => undefined));
     TestBed.tick();

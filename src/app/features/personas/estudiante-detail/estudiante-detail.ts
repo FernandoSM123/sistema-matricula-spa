@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -10,7 +10,7 @@ import { Banner } from '../../../shared/ui/banner/banner';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
-import { HorarioSection, MatriculaTable } from '../../matricula';
+import { EnrollAction, HorarioSection, MatriculaTable } from '../../matricula';
 import { toId } from '../../route-id';
 import { EstudianteActionResult, EstudianteActions } from '../estudiante-actions';
 import { PersonaDetailState } from '../persona-detail-state';
@@ -54,6 +54,9 @@ export class EstudianteDetail {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(EstudianteActions);
+  private readonly enrollAction = inject(EnrollAction);
+  /** La lista de la pestaña "Matrículas", para recargarla después de matricular. */
+  private readonly matriculas = viewChild(MatriculaTable);
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
@@ -93,6 +96,12 @@ export class EstudianteDetail {
 
   protected async remove(estudiante: EstudianteResponse): Promise<void> {
     await this.after(await this.actions.remove(estudiante));
+  }
+
+  /** "Matricular" (RFF-31): abre `V-32` del administrador; con éxito, la lista se recarga. */
+  protected async enroll(estudiante: EstudianteResponse): Promise<void> {
+    const matricula = await this.enrollAction.enroll({ id: estudiante.id, nombreCompleto: nombreCompleto(estudiante) });
+    if (matricula) this.matriculas()?.reload();
   }
 
   /** Cambiar de pestaña deja solo la pestaña en la URL: los filtros son de la anterior (supuesto 8). */

@@ -88,7 +88,7 @@ export class EnrollButton {
     let nueva: MatriculaResponse | null;
     if ('changeFrom' in result) {
       // `RN-05`: `V-33` sobre la matrícula del mismo curso, con este grupo como destino (decisión 3).
-      nueva = await this.changeGrupoAction.change(result.changeFrom, grupo.grupoId);
+      nueva = await this.changeGrupoAction.change(result.changeFrom, result.destinoId);
     } else {
       nueva = result.matricula;
       this.notifications.success(`Matrícula registrada en el grupo ${nueva.nrc}`);

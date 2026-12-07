@@ -23,6 +23,12 @@ sm-content-state {
   padding-top: var(--sm-space-3);
 }
 
+// "Matricular", arriba de la lista y a la derecha, como en el wireframe.
+.tab-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .box {
   padding: var(--sm-space-4);
   background: var(--sm-surface);

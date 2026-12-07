@@ -7,7 +7,7 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { PERIODO_VIGENTE } from '../../../../testing/matriculas';
+import { MATRICULA_ACTIVA, PERIODO_VIGENTE } from '../../../../testing/matriculas';
 import { ESTUDIANTE_ACTIVO, ESTUDIANTE_INACTIVO } from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -18,6 +18,7 @@ import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
 import { NotificationService } from '../../../shared/ui/notification-service';
+import { EnrollAction } from '../../matricula';
 import { EstudianteDetail } from './estudiante-detail';
 
 const API = 'http://api.prueba/api/v1';
@@ -79,6 +80,7 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     normalizeWhitespace(page().querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? '').trim();
   const banner = () => page().querySelector<HTMLElement>('sm-banner');
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
+  const enrollDialog = () => overlay.querySelector<HTMLElement>('sm-enroll-dialog');
   const dialogButton = (label: string) =>
     [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
 
@@ -290,6 +292,48 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
       http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
       await settle();
       expect(text('sm-matricula-table .empty .title')).toBe('Este estudiante todavía no tiene matrículas.');
+    });
+
+    it('"Matricular" abre V-32 del administrador con el nombre completo; al cancelar, no recarga', async () => {
+      await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas');
+      http()
+        .expectOne((r) => r.url === matriculasUrl)
+        .flush(emptyPage);
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      await settle();
+
+      pageButton('Matricular').click();
+      await settle();
+      expect(normalizeWhitespace(enrollDialog()?.querySelector('h2')?.textContent ?? '').trim()).toBe(
+        'Matricular a María Fernanda Quesada Rojas',
+      );
+      http().match((r) => r.url.includes('/periodos'));
+      [...enrollDialog()!.querySelectorAll<HTMLButtonElement>('button')]
+        .find((b) => b.textContent?.trim() === 'Cancelar')!
+        .click();
+      await settle();
+
+      expect(enrollDialog()).toBeNull();
+      http().expectNone((r) => r.url === matriculasUrl);
+    });
+
+    it('"Matricular" con éxito: la lista de matrículas se recarga', async () => {
+      const enroll = vi.spyOn(TestBed.inject(EnrollAction), 'enroll').mockResolvedValue(MATRICULA_ACTIVA);
+      await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas');
+      http()
+        .expectOne((r) => r.url === matriculasUrl)
+        .flush(emptyPage);
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
+      await settle();
+
+      pageButton('Matricular').click();
+      await settle();
+
+      expect(enroll).toHaveBeenCalledWith({ id: 21, nombreCompleto: 'María Fernanda Quesada Rojas' });
+      http()
+        .expectOne((r) => r.url === matriculasUrl)
+        .flush(emptyPage);
+      await settle();
     });
 
     it('?pestana=horario: el horario del estudiante', async () => {

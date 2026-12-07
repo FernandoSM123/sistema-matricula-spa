@@ -1,5 +1,7 @@
 // Lo que el área `matricula` comparte con otras áreas (§2.3, §2.4, decisión 1 de SPEC-matricula). Es
 // lo único que pueden importar de ella; cada pieza se agrega en la tarea en que otra área la usa.
+export { EnrollAction } from './enroll-action';
+export type { EnrollTarget } from './enroll-action';
 export { EnrollButton } from './enroll-button/enroll-button';
 export { GrupoInscritos } from './grupo-inscritos/grupo-inscritos';
 export { HorarioSection } from './horario-section/horario-section';

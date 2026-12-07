@@ -1,6 +1,32 @@
-<h2 mat-dialog-title>Matricular en un grupo</h2>
+<h2 mat-dialog-title>
+  {{ estudiante ? 'Matricular a ' + estudiante.nombreCompleto : 'Matricular en un grupo' }}
+</h2>
 <form (submit)="$event.preventDefault(); submit()" novalidate>
   <mat-dialog-content>
+    @if (admin) {
+      <sm-banner
+        class="notice"
+        tone="info"
+        message="Como administrador, no se le aplican las restricciones del estado del grupo ni de las fechas del periodo. Se aplican las demás reglas."
+      />
+      <!-- El periodo y el grupo, en una fila que se apila en celular (§5.1). -->
+      <div class="fields">
+        <sm-periodo-select
+          [periodos]="periodos.hasValue() ? periodos.value().items : []"
+          [vigenteId]="vigenteId()"
+          [value]="periodoId()"
+          (valueChange)="choosePeriodo($event)"
+        />
+        <sm-search-select
+          [formControl]="grupoControl"
+          label="Grupo"
+          field="el grupo"
+          hint="Por NRC o curso. Muestra los grupos de todos los estados."
+          [search]="searchGrupos"
+        />
+      </div>
+    }
+
     <!-- Los rechazos, arriba del resumen, con su título según el code (RUI-04). -->
     <sm-action-error
       class="error"
@@ -15,47 +41,56 @@
       }
     </sm-action-error>
 
-    <sm-content-state [resource]="grupo" loadingLabel="Cargando el grupo">
-      <p smNotFound class="title">El grupo ya no existe.</p>
-      <ng-template [smContent]="grupo" let-g>
-        <section class="summary" aria-label="Resumen del grupo">
-          <h3>{{ g.cursoCodigo }} · {{ g.cursoNombre }}</h3>
-          <dl>
-            <div>
-              <dt>NRC</dt>
-              <dd>{{ g.nrc }}</dd>
-            </div>
-            <div>
-              <dt>Profesor</dt>
-              <dd>{{ g.profesorNombre }}</dd>
-            </div>
-            <div>
-              <dt>Modalidad</dt>
-              <dd>{{ g.modalidad | smLabel: 'modalidad' }}{{ g.aulaCodigo ? ' · ' + g.aulaCodigo : '' }}</dd>
-            </div>
-            <div>
-              <dt>Horario</dt>
-              <dd>
-                @for (line of g.horarios | smSchedule; track $index) {
-                  <span class="line">{{ line.days }}, {{ line.hours }}</span>
-                } @empty {
-                  —
-                }
-              </dd>
-            </div>
-            <div>
-              <dt>Cupos disponibles</dt>
-              <dd>{{ g.cuposDisponibles }} de {{ g.cupo }}</dd>
-            </div>
-          </dl>
-        </section>
-      </ng-template>
-    </sm-content-state>
+    @if (grupoId() === null) {
+      <p class="choose">Elija un grupo para ver su resumen.</p>
+    } @else {
+      <sm-content-state [resource]="grupo" loadingLabel="Cargando el grupo">
+        <p smNotFound class="title">El grupo ya no existe.</p>
+        <ng-template [smContent]="grupo" let-g>
+          <section class="summary" aria-label="Resumen del grupo">
+            <h3>{{ g.cursoCodigo }} · {{ g.cursoNombre }}</h3>
+            <dl>
+              <div>
+                <dt>NRC</dt>
+                <dd>{{ g.nrc }}</dd>
+              </div>
+              <div>
+                <dt>Profesor</dt>
+                <dd>{{ g.profesorNombre }}</dd>
+              </div>
+              <div>
+                <dt>Modalidad</dt>
+                <dd>{{ g.modalidad | smLabel: 'modalidad' }}{{ g.aulaCodigo ? ' · ' + g.aulaCodigo : '' }}</dd>
+              </div>
+              <div>
+                <dt>Horario</dt>
+                <dd>
+                  @for (line of g.horarios | smSchedule; track $index) {
+                    <span class="line">{{ line.days }}, {{ line.hours }}</span>
+                  } @empty {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Cupos disponibles</dt>
+                <dd>{{ g.cuposDisponibles }} de {{ g.cupo }}</dd>
+              </div>
+            </dl>
+          </section>
+        </ng-template>
+      </sm-content-state>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
-    @if (!rejected() && grupo.hasValue()) {
-      <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Matriculando…">
+    @if (!rejected() && (admin || grupo.hasValue())) {
+      <sm-submit-button
+        [submitting]="submitting()"
+        [waitSeconds]="waitSeconds()"
+        [disabled]="!grupo.hasValue()"
+        working="Matriculando…"
+      >
         Matricular
       </sm-submit-button>
     }

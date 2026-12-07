@@ -24,7 +24,7 @@ Cada tarea termina con:
 | T9. `V-35` Mis grupos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T10. Inscritos de `V-30` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T11. Pestañas de `V-16` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T12. `V-32` del administrador | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T12. `V-32` del administrador | Completada | ✅ | ✅ | ✅ | ✅ |
 | T13. Pestañas de `V-19` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T14. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -267,6 +267,20 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas de `EnrollDialog` en modo administrador (las de la spec) y de `V-16` ("Matricular" abre la ventana y recarga).
   - **Punto de verificación**, como administrador: el ciclo de `V-16` (matricular, también en un grupo `Cerrado` y buscando por curso; cambiar de grupo; retirar; el horario).
 - Files: `src/app/features/matricula/enroll-dialog/*`, `src/app/features/personas/estudiante-detail/*`
+- **Resultado (2026-12-07):**
+  - `EnrollDialogData` tiene dos formas: la del estudiante (`{ grupoId, activas? }`) y la del administrador (`{ estudiante: { id, nombreCompleto } }`). En el modo administrador:
+    - el título "Matricular a María Fernanda Quesada Rojas" y el aviso informativo (`sm-banner`, tono `info`);
+    - `PeriodoSelect` sin "Todos", en el vigente (sin vigente, "Elija un periodo" y el buscador no pide nada); cambiar de periodo quita el grupo elegido;
+    - el grupo con `SearchSelect` sobre `GruposApi.list({ periodoId, search, pageSize: 10 })`, sin filtro de estado. La opción es "1007 · FOT-300 Fotografía digital avanzada", con el detalle "Abierto · Sábado 9:00 a. m. – 12:00 p. m. · 6 cupos disponibles" (`toGrupoOption`; sin cupos en un grupo Finalizado o Cancelado);
+    - sin grupo, "Elija un grupo para ver su resumen." y "Matricular" deshabilitado; al elegirlo, el mismo resumen (`GET /grupos/{id}`);
+    - "Matricular" envía `POST /matriculas` con `{ estudianteId, grupoId }`;
+    - un rechazo quita "Matricular" como antes; elegir otro grupo quita el rechazo y lo devuelve;
+    - ante `RN-05`, pide `GET /estudiantes/{id}/matriculas?estado=Activa&periodoId=…` (solo entonces) y ofrece "Cambiar de grupo" con la del mismo curso.
+  - `EnrollDialogResult` con `changeFrom` ahora lleva `destinoId` (el grupo elegido); `EnrollButton` lo usa.
+  - `EnrollAction.enroll({ id, nombreCompleto })` (nueva, en `matricula/enroll-action.ts` y en el `index.ts`): abre la ventana, avisa "Matrícula registrada en el grupo 1007" o sigue a `V-33` con el grupo elegido como destino.
+  - `V-16`: "Matricular" arriba de la lista, a la derecha, en la pestaña "Matrículas"; con éxito, la lista se recarga.
+  - Fuera de la lista de archivos: `GruposApi.list()` (el `GET /grupos` como `Observable`, para el buscador), con su prueba.
+  - Pruebas: `EnrollDialog` en modo administrador (6 y `toGrupoOption`), la de `RN-05` del estudiante con `destinoId`, `V-16` (2: la ventana con el nombre y cancelar sin recargar; con éxito, la recarga) y `GruposApi.list()`. 136 archivos, 1565 pruebas. Carga inicial 513,02 kB.
 
 ### T13. Pestañas de `V-19`
 - Acceptance:

@@ -64,6 +64,14 @@ export class GruposApi {
     });
   }
 
+  /**
+   * `GET /grupos` como una sola petición, para el selector con búsqueda de `V-32` del administrador,
+   * que busca con cada texto nuevo (NRC o curso, decisión 2 de SPEC-matricula).
+   */
+  list(filters: GruposFilters) {
+    return this.http.get<Page<GrupoResponse>>(this.url, { params: toParams(filters) });
+  }
+
   /** `GET /grupos/{id}` (RF-44): con los horarios y los cupos; `403 RN-18` o `404`. */
   getResource(id: () => number | null) {
     return httpResource<GrupoDetailResponse>(() => {

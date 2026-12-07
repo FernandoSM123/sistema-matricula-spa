@@ -8,6 +8,26 @@
   }
 }
 
+// El aviso del administrador y sus dos campos, arriba de los rechazos.
+.notice {
+  display: block;
+  margin-bottom: var(--sm-space-3);
+}
+
+// Grilla de los formularios (§5.1): 16 px entre columnas y `align-items: start`, para que el
+// mensaje de un campo no estire al otro.
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--sm-space-3);
+  align-items: start;
+}
+
+.choose {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
 // El resumen del grupo: el curso de título y sus datos en dos columnas, como en el wireframe.
 .summary {
   padding: var(--sm-space-3);
@@ -57,6 +77,10 @@ mat-dialog-actions {
 }
 
 @media (max-width: 599.98px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   dl div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

@@ -109,6 +109,9 @@
           <mat-tab label="Matrículas">
             <ng-template matTabContent>
               <div class="tab">
+                <div class="tab-actions">
+                  <button mat-flat-button type="button" (click)="enroll(e)">Matricular</button>
+                </div>
                 <sm-matricula-table
                   actions="admin"
                   [estudianteId]="e.id"

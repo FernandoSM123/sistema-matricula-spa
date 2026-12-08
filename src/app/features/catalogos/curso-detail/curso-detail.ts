@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CursosApi } from '../../../api/cursos-api';
 import type { CursoResponse } from '../../../api/models';
@@ -19,6 +20,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { CursoActionResult, CursoActions } from '../curso-actions';
+import { auditLink } from '../../audit-link';
 import { toId } from '../../route-id';
 import { CursoGrupos } from './curso-grupos/curso-grupos';
 
@@ -37,6 +39,7 @@ import { CursoGrupos } from './curso-grupos/curso-grupos';
     DetailHeader,
     MatAnchor,
     MatButton,
+    MatIcon,
     RouterLink,
     SmCurrencyPipe,
     SmLabelPipe,
@@ -64,6 +67,16 @@ export class CursoDetail {
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
   protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
   protected readonly curso = this.cursosApi.getResource(this.cursoId);
+
+  /**
+   * "Ver historial de cambios", solo para el administrador: `V-36` con
+   * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
+   */
+  protected readonly historial = computed(() => {
+    if (!this.isAdmin() || !this.curso.hasValue()) return null;
+    const e = this.curso.value();
+    return { registro: auditLink('Curso', e.id, `${e.codigo} · ${e.nombre}`) };
+  });
 
   private readonly grupos = viewChild<ElementRef<HTMLElement>>('grupos');
 

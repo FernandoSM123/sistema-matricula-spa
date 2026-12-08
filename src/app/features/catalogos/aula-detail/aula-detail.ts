@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AulasApi } from '../../../api/aulas-api';
 import type { AulaResponse } from '../../../api/models';
@@ -18,6 +19,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { AulaActionResult, AulaActions } from '../aula-actions';
+import { auditLink } from '../../audit-link';
 import { toId } from '../../route-id';
 import { AulaOcupacion } from './aula-ocupacion/aula-ocupacion';
 
@@ -37,6 +39,7 @@ import { AulaOcupacion } from './aula-ocupacion/aula-ocupacion';
     DetailHeader,
     MatAnchor,
     MatButton,
+    MatIcon,
     RouterLink,
     SmNumberPipe,
     StatusBadge,
@@ -58,6 +61,16 @@ export class AulaDetail {
   protected readonly aulaId = computed(() => toId(this.id()));
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
   protected readonly aula = this.aulasApi.getResource(this.aulaId);
+
+  /**
+   * "Ver historial de cambios", solo para el administrador: `V-36` con
+   * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
+   */
+  protected readonly historial = computed(() => {
+    if (!this.isAdmin() || !this.aula.hasValue()) return null;
+    const e = this.aula.value();
+    return { registro: auditLink('Aula', e.id, `Aula ${e.codigo}`) };
+  });
 
   private readonly route = inject(ActivatedRoute);
   private readonly ocupacion = viewChild<ElementRef<HTMLElement>>('ocupacion');

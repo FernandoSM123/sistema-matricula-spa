@@ -144,7 +144,7 @@ describe('AulaDetail (V-27, RFF-22)', () => {
   it('el administrador: con el aula activa, Editar, Desactivar y Eliminar, y la etiqueta "Activa"', async () => {
     await open();
 
-    expect(actions()).toEqual(['Editar', 'Desactivar', 'Eliminar']);
+    expect(actions()).toEqual(['Editar', 'Desactivar', 'Eliminar', 'Ver historial de cambios']);
     expect(page().querySelector('sm-detail-header a[href="/aulas/21/editar"]')).not.toBeNull();
     expect(text('sm-detail-header sm-status-badge')).toBe('Activa');
   });
@@ -152,7 +152,7 @@ describe('AulaDetail (V-27, RFF-22)', () => {
   it('el administrador: con el aula inactiva, Reactivar en lugar de Desactivar', async () => {
     await open(AULA_INACTIVA);
 
-    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar', 'Ver historial de cambios']);
     expect(text('sm-detail-header sm-status-badge')).toBe('Inactiva');
   });
 
@@ -219,7 +219,7 @@ describe('AulaDetail (V-27, RFF-22)', () => {
         .expectOne(`${API}/aulas/21`)
         .flush({ ...AULA_ACTIVA, activo: false });
       await settle();
-      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar', 'Ver historial de cambios']);
     });
 
     it('Desactivar con 409 RN-37: "Ver la ocupación" cierra la ventana y lleva a la sección (supuesto 8)', async () => {
@@ -300,6 +300,26 @@ describe('AulaDetail (V-27, RFF-22)', () => {
         .expectOne(`${API}/aulas/21`)
         .flush({ ...AULA_ACTIVA, activo: false });
       await settle();
+    });
+  });
+  describe('el historial de cambios (RFF-40)', () => {
+    const links = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('sm-detail-header .actions a')].filter((a) =>
+        a.getAttribute('href')?.startsWith('/auditoria'),
+      );
+
+    it('"Ver historial de cambios" abre V-36 con el nombre en el estado', async () => {
+      signIn('Administrador');
+      await open();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Ver historial de cambios', '/auditoria?entidad=Aula&entidadId=21'],
+      ]);
+      links()[0].click();
+      expect(navigate.mock.calls[0][1]?.state).toEqual({
+        auditRecord: { entidad: 'Aula', entidadId: 21, name: 'Aula B-201' },
+      });
     });
   });
 });

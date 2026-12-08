@@ -149,13 +149,19 @@ describe('AdministradorDetail (V-13, RFF-14 a RFF-16)', () => {
     await open(ADMINISTRADOR_INACTIVO);
 
     expect(section('Cuenta')).toContainEqual(['Último ingreso', 'Nunca ha ingresado']);
-    expect(actions()).toEqual(['Editar', 'Reactivar']);
+    expect(actions()).toEqual(['Editar', 'Reactivar', 'Ver historial de cambios', 'Ver historial de la cuenta']);
   });
 
   it('activo: Editar, Reenviar temporal y Desactivar, sin Eliminar (RN-35)', async () => {
     await open(OTRO);
 
-    expect(actions()).toEqual(['Editar', 'Reenviar temporal', 'Desactivar']);
+    expect(actions()).toEqual([
+      'Editar',
+      'Reenviar temporal',
+      'Desactivar',
+      'Ver historial de cambios',
+      'Ver historial de la cuenta',
+    ]);
     expect(page().querySelector('sm-detail-header a[href="/administradores/3/editar"]')).not.toBeNull();
   });
 
@@ -172,7 +178,7 @@ describe('AdministradorDetail (V-13, RFF-14 a RFF-16)', () => {
       .expectOne(`${API}/administradores/3`)
       .flush({ ...OTRO, activo: false });
     await settle();
-    expect(actions()).toEqual(['Editar', 'Reactivar']);
+    expect(actions()).toEqual(['Editar', 'Reactivar', 'Ver historial de cambios', 'Ver historial de la cuenta']);
   });
 
   it('Desactivar la propia cuenta: la sesión termina y abre V-02 con el aviso, sin recargar', async () => {
@@ -232,6 +238,30 @@ describe('AdministradorDetail (V-13, RFF-14 a RFF-16)', () => {
       await settle();
 
       expect(text('.state .title')).toBe('El administrador que busca no existe.');
+    });
+  });
+  describe('el historial de cambios (RFF-40)', () => {
+    const links = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('sm-detail-header .actions a')].filter((a) =>
+        a.getAttribute('href')?.startsWith('/auditoria'),
+      );
+
+    it('"Ver historial de cambios" y "Ver historial de la cuenta" abren V-36 con el nombre en el estado', async () => {
+      await open();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Ver historial de cambios', '/auditoria?entidad=Administrador&entidadId=1'],
+        ['Ver historial de la cuenta', '/auditoria?entidad=Usuario&entidadId=101'],
+      ]);
+      links()[0].click();
+      expect(navigate.mock.calls[0][1]?.state).toEqual({
+        auditRecord: { entidad: 'Administrador', entidadId: 1, name: 'Roberto Castillo Vega' },
+      });
+      links()[1].click();
+      expect(navigate.mock.calls[1][1]?.state).toEqual({
+        auditRecord: { entidad: 'Usuario', entidadId: 101, name: 'Roberto Castillo Vega' },
+      });
     });
   });
 });

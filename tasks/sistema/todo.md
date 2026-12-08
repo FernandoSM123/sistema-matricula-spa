@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Reglas de la auditoría | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. Área y `V-36` Auditoría | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Registros expandidos y avisos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Historial desde los detalles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Historial desde los detalles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-37` Errores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-38` Detalle de error | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Lighthouse | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -148,6 +148,13 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `auditLink`; en cada detalle, el enlace con su entidad, id y nombre, solo para el administrador (en `V-22`, `V-27` y `V-30`, no para el estudiante ni el profesor); "Ver historial de la cuenta" solo en los tres de personas. Las pruebas actuales de los seis detalles siguen pasando.
   - A mano, con la API (punto de verificación: la auditoría de punta a punta): desde cada detalle llega `V-36` con el aviso y el nombre; recargar quita el nombre; la cuenta de un estudiante después de desactivarlo y reactivarlo muestra los dos cambios de `activo`.
 - Files: `src/app/features/audit-link.ts` (+ `.spec.ts`), los seis detalles en `personas/`, `catalogos/` y `grupos/` (`.html`, `.ts` y `.spec.ts`)
+- **Resultado (2026-12-08):**
+  - `audit-link.ts` se adelantó a T4.
+  - En cada detalle, un `computed` `historial` arma los enlaces con `auditLink` (no crea objetos en cada ciclo de detección): en `V-22`, `V-27` y `V-30`, solo con `isAdmin()`. Son `mat-stroked-button` con el ícono `history`, que abren `/auditoria` con `queryParams` y `state`.
+  - Nombres: el nombre completo de la persona, "EXC-110 · Excel para la oficina", "Aula B-201" y "Grupo 1001".
+  - **Orden:** los enlaces van al final de las acciones del encabezado, después de "Eliminar", como en los seis wireframes. La aceptación decía "después de Editar y antes de las acciones de estado, según el wireframe", y los wireframes los ponen al final. El encabezado ya hace `flex-wrap`, así que a 360 px bajan de línea.
+  - Pruebas: las listas de acciones del administrador de los seis detalles incluyen los enlaces, y cada detalle suma una prueba con la dirección y el estado de la navegación de cada enlace. Las pruebas del estudiante y del profesor (sin acciones en el encabezado, o solo "Matricular") siguen cubriendo que no los ven. 147 archivos, 1683 pruebas. Carga inicial sin cambios (513,70 kB).
+  - Revisada por el usuario con la API en marcha (2026-12-08): la auditoría de punta a punta desde los seis detalles.
 
 ### T6. `V-37` Errores
 - Acceptance:

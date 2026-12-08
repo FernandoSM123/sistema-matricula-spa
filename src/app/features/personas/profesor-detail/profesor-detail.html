@@ -26,6 +26,30 @@
             <button detailActions mat-flat-button type="button" (click)="reactivate(e)">Reactivar</button>
           }
           <button detailActions mat-flat-button type="button" class="danger" (click)="remove(e)">Eliminar</button>
+          @if (historial(); as h) {
+            <a
+              detailActions
+              mat-stroked-button
+              routerLink="/auditoria"
+              [queryParams]="h.registro.queryParams"
+              [state]="h.registro.state"
+            >
+              <mat-icon svgIcon="history" />
+              Ver historial de cambios
+            </a>
+          }
+          @if (historial(); as h) {
+            <a
+              detailActions
+              mat-stroked-button
+              routerLink="/auditoria"
+              [queryParams]="h.cuenta.queryParams"
+              [state]="h.cuenta.state"
+            >
+              <mat-icon svgIcon="history" />
+              Ver historial de la cuenta
+            </a>
+          }
         </sm-detail-header>
 
         @if (correoNoEnviado()) {

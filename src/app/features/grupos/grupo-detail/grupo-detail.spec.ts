@@ -240,13 +240,16 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
       )!;
 
     it.each<[GrupoDetailResponse, string[]]>([
-      [GRUPO_DETAIL_NUEVO, ['Abrir grupo (deshabilitada)', 'Editar', 'Cancelar grupo', 'Eliminar']],
-      [GRUPO_DETAIL_PLANIFICADO, ['Abrir grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
-      [GRUPO_DETAIL_ABIERTO, ['Cerrar grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
-      [GRUPO_DETAIL_CERRADO, ['Iniciar clases', 'Editar', 'Cancelar grupo', 'Eliminar']],
-      [GRUPO_DETAIL_EN_CURSO, ['Finalizar grupo', 'Editar', 'Cancelar grupo', 'Eliminar']],
-      [GRUPO_DETAIL_FINALIZADO, ['Eliminar']],
-      [GRUPO_DETAIL_CANCELADO, ['Eliminar']],
+      [
+        GRUPO_DETAIL_NUEVO,
+        ['Abrir grupo (deshabilitada)', 'Editar', 'Cancelar grupo', 'Eliminar', 'Ver historial de cambios'],
+      ],
+      [GRUPO_DETAIL_PLANIFICADO, ['Abrir grupo', 'Editar', 'Cancelar grupo', 'Eliminar', 'Ver historial de cambios']],
+      [GRUPO_DETAIL_ABIERTO, ['Cerrar grupo', 'Editar', 'Cancelar grupo', 'Eliminar', 'Ver historial de cambios']],
+      [GRUPO_DETAIL_CERRADO, ['Iniciar clases', 'Editar', 'Cancelar grupo', 'Eliminar', 'Ver historial de cambios']],
+      [GRUPO_DETAIL_EN_CURSO, ['Finalizar grupo', 'Editar', 'Cancelar grupo', 'Eliminar', 'Ver historial de cambios']],
+      [GRUPO_DETAIL_FINALIZADO, ['Eliminar', 'Ver historial de cambios']],
+      [GRUPO_DETAIL_CANCELADO, ['Eliminar', 'Ver historial de cambios']],
     ])('$estado (NRC $nrc): %#', async (grupo, expected) => {
       await open(grupo);
       expect(actions()).toEqual(expected);
@@ -508,6 +511,26 @@ describe('GrupoDetail (V-30, RFF-25)', () => {
         );
       await settle();
       expect(text('h1')).toBe('Sin permiso');
+    });
+  });
+  describe('el historial de cambios (RFF-40)', () => {
+    const links = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('sm-detail-header .actions a')].filter((a) =>
+        a.getAttribute('href')?.startsWith('/auditoria'),
+      );
+
+    it('"Ver historial de cambios" abre V-36 con el nombre en el estado', async () => {
+      signIn('Administrador');
+      await open();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Ver historial de cambios', '/auditoria?entidad=Grupo&entidadId=61'],
+      ]);
+      links()[0].click();
+      expect(navigate.mock.calls[0][1]?.state).toEqual({
+        auditRecord: { entidad: 'Grupo', entidadId: 61, name: 'Grupo 1001' },
+      });
     });
   });
 });

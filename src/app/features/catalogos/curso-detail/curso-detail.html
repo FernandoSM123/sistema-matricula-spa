@@ -29,6 +29,18 @@
           @if (isAdmin()) {
             <button detailActions mat-flat-button type="button" class="danger" (click)="remove(c)">Eliminar</button>
           }
+          @if (historial(); as h) {
+            <a
+              detailActions
+              mat-stroked-button
+              routerLink="/auditoria"
+              [queryParams]="h.registro.queryParams"
+              [state]="h.registro.state"
+            >
+              <mat-icon svgIcon="history" />
+              Ver historial de cambios
+            </a>
+          }
         </sm-detail-header>
 
         <section class="box" aria-labelledby="datos-heading">

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, 
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { GruposApi } from '../../../api/grupos-api';
 import { MeApi } from '../../../api/me-api';
@@ -15,6 +16,7 @@ import { Banner } from '../../../shared/ui/banner/banner';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { auditLink } from '../../audit-link';
 import { toId } from '../../route-id';
 import { HorarioDialog, HorarioDialogData } from '../horario-dialog/horario-dialog';
 import { EnrollButton, GrupoInscritos, toEnrollGrupo } from '../../matricula';
@@ -46,6 +48,7 @@ interface Breadcrumb {
     GrupoInscritos,
     MatAnchor,
     MatButton,
+    MatIcon,
     RouterLink,
     SmLabelPipe,
     SmTimePipe,
@@ -81,6 +84,16 @@ export class GrupoDetail {
 
   /** Las acciones son del administrador; el profesor y el estudiante solo consultan. */
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
+
+  /**
+   * "Ver historial de cambios", solo para el administrador: `V-36` con
+   * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
+   */
+  protected readonly historial = computed(() => {
+    if (!this.isAdmin() || !this.grupo.hasValue()) return null;
+    const e = this.grupo.value();
+    return { registro: auditLink('Grupo', e.id, `Grupo ${e.nrc}`) };
+  });
 
   /** "Estudiantes inscritos" (RFF-38): el administrador y el profesor (solo llega a los suyos, RN-18). */
   protected readonly showInscritos = computed(() => this.session.rol() !== 'Estudiante');

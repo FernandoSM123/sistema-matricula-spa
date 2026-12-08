@@ -1,0 +1,120 @@
+// `V-38` Detalle de error: a todo el ancho, como los demás detalles. Sin padding: el margen lo da
+// `main` del layout (24 px; 16 px en celular).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+sm-content-state {
+  display: grid;
+  gap: var(--sm-space-4);
+}
+
+.box {
+  min-width: 0;
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+h2 {
+  margin: 0 0 var(--sm-space-3);
+  font-size: 1.125rem;
+}
+
+.data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sm-space-3);
+  margin: 0;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+dt {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+code,
+.technical {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.875rem;
+}
+
+// El código y su botón, en una línea que baja si no cabe.
+.trace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-2);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-space-2);
+  margin-bottom: var(--sm-space-3);
+
+  h2 {
+    margin: 0;
+  }
+}
+
+// El detalle técnico con su propio desplazamiento en las dos direcciones, para que la página no se
+// desplace a lo ancho en celular (RFF-41).
+.technical {
+  max-height: 24rem;
+  margin: 0;
+  padding: var(--sm-space-3);
+  overflow: auto;
+  white-space: pre;
+  background: var(--sm-background);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+}
+
+// El "no existe" con un id inválido, igual que el de `ContentState` (RUI-03).
+.state,
+.not-found {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+  padding: var(--sm-space-5) var(--sm-space-3);
+  text-align: center;
+}
+
+.state {
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.title,
+.hint {
+  margin: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--sm-text-secondary);
+}
+
+@media (max-width: 599.98px) {
+  .box {
+    padding: var(--sm-space-3);
+  }
+}

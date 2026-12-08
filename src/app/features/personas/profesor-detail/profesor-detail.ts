@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProfesoresApi } from '../../../api/profesores-api';
@@ -11,6 +12,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { HorarioSection, ProfesorGrupos } from '../../matricula';
+import { auditLink } from '../../audit-link';
 import { toId } from '../../route-id';
 import { ProfesorActionResult, ProfesorActions } from '../profesor-actions';
 import { PersonaDetailState } from '../persona-detail-state';
@@ -38,6 +40,7 @@ const TABS = ['datos', 'grupos', 'horario'] as const;
     HorarioSection,
     MatAnchor,
     MatButton,
+    MatIcon,
     MatTab,
     MatTabContent,
     MatTabGroup,
@@ -68,6 +71,17 @@ export class ProfesorDetail {
   protected readonly nombreCompleto = nombreCompleto;
   protected readonly profesorId = computed(() => toId(this.id()));
   protected readonly profesor = inject(ProfesoresApi).getResource(this.profesorId);
+
+  /**
+   * "Ver historial de cambios" y "Ver historial de la cuenta" (decisión 1 de SPEC-sistema): `V-36` con
+   * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
+   */
+  protected readonly historial = computed(() => {
+    if (!this.profesor.hasValue()) return null;
+    const e = this.profesor.value();
+    const name = nombreCompleto(e);
+    return { registro: auditLink('Profesor', e.id, name), cuenta: auditLink('Usuario', e.usuarioId, name) };
+  });
 
   /** El aviso de `correoEnviado: false`, solo si se llegó desde el registro con él. */
   protected readonly correoNoEnviado = signal(

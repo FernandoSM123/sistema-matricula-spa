@@ -1,0 +1,39 @@
+// La tabla de cambios, de solo lectura y alineada a la izquierda como los listados (§6.2). A 360 px
+// conserva sus columnas y parte el texto largo (correos, ids), sin desplazar la página.
+:host {
+  display: block;
+}
+
+.changes {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: var(--sm-space-2) var(--sm-space-3);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--sm-secondary-active);
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sm-text-secondary);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.unknown {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}

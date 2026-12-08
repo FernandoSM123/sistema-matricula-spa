@@ -1,0 +1,163 @@
+// `V-36` Auditoría: a todo el ancho, como los listados. Sin padding: el margen lo da `main` del
+// layout (24 px; 16 px en celular).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+header {
+  display: grid;
+  gap: var(--sm-space-1);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+// La sección del menú del administrador (`.wf-migas`).
+.breadcrumb {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--sm-text-secondary);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// Los filtros y la lista, en una card como el `form` de los formularios (docs/arquitectura.md §6.2).
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+// La lista conserva su borde dentro de la card, como la tabla de los listados.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+// Las columnas de la fila resumida: las mismas en el encabezado y en cada registro. El último
+// tramo deja lugar a la flecha del panel.
+.columns,
+.summary {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1.2fr) minmax(7rem, 0.9fr) minmax(9rem, 1fr) minmax(12rem, 1.6fr) minmax(
+      6rem,
+      0.7fr
+    );
+  gap: var(--sm-space-3);
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.columns {
+  padding: var(--sm-space-2) calc(var(--sm-space-4) + 24px + var(--sm-space-3)) var(--sm-space-2) var(--sm-space-4);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sm-text-secondary);
+  border-bottom: 1px solid var(--sm-secondary-active);
+}
+
+.list {
+  display: block;
+  // La fila resumida va en el botón del panel: su alto crece con el contenido (tokens de Material).
+  --mat-expansion-header-collapsed-state-height: auto;
+  --mat-expansion-header-expanded-state-height: auto;
+  --mat-expansion-container-shape: 0;
+
+  .mat-expansion-panel {
+    border-bottom: 1px solid var(--sm-secondary-active);
+    box-shadow: none;
+  }
+}
+
+.mat-expansion-panel-header {
+  min-height: 48px;
+  padding-block: var(--sm-space-2);
+}
+
+// El registro expandido: la tabla de cambios y, debajo, sus acciones (wireframe de `V-36`).
+.detail {
+  display: grid;
+  gap: var(--sm-space-2);
+}
+
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-space-1) var(--sm-space-2);
+}
+
+.summary > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.autor {
+  display: grid;
+}
+
+.rol {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+.operacion code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.875rem;
+}
+
+.empty,
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+}
+
+.state {
+  padding: var(--sm-space-5) var(--sm-space-3);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+// El texto para los lectores de pantalla: la operación completa (wireframe de `V-36`).
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// En celular, la fila resumida pasa a una columna, sin el encabezado (wireframe de `V-36`).
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+
+  .columns {
+    display: none;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: var(--sm-space-1);
+  }
+}

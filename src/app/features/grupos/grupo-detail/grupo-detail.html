@@ -30,6 +30,18 @@
           @if (isAdmin()) {
             <button detailActions mat-flat-button type="button" class="danger" (click)="remove(g)">Eliminar</button>
           }
+          @if (historial(); as h) {
+            <a
+              detailActions
+              mat-stroked-button
+              routerLink="/auditoria"
+              [queryParams]="h.registro.queryParams"
+              [state]="h.registro.state"
+            >
+              <mat-icon svgIcon="history" />
+              Ver historial de cambios
+            </a>
+          }
           @if (isEstudiante() && enrollGrupo(); as enrollGrupo) {
             <sm-enroll-button detailActions variant="header" [grupo]="enrollGrupo" [activas]="activas()" />
           }

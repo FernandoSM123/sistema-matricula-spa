@@ -1,0 +1,94 @@
+<div class="page">
+  @if (errorId() === null) {
+    <div class="state">
+      <p class="title">Este error ya no existe.</p>
+      <p class="hint">Los errores se depuran a los 90 días, o el enlace no es válido.</p>
+      <a mat-stroked-button routerLink="/errores">Volver a Errores</a>
+    </div>
+  } @else {
+    <sm-content-state [resource]="error" loadingLabel="Cargando el error">
+      <div smNotFound class="not-found">
+        <p class="title">Este error ya no existe.</p>
+        <p class="hint">Los errores se depuran a los 90 días, o el enlace no es válido.</p>
+        <a mat-stroked-button routerLink="/errores">Volver a Errores</a>
+      </div>
+      <ng-template [smContent]="error" let-e>
+        <sm-detail-header [heading]="e.descripcion">
+          <a detailBreadcrumb routerLink="/errores">Errores</a>
+          <a detailActions mat-stroked-button routerLink="/auditoria" [queryParams]="{ operacionId: e.traceId }">
+            <mat-icon svgIcon="history" />
+            Ver cambios de esta operación
+          </a>
+        </sm-detail-header>
+
+        <section class="box" aria-labelledby="datos-heading">
+          <h2 id="datos-heading">Datos del error</h2>
+          <dl class="data">
+            <div>
+              <dt>Fecha y hora</dt>
+              <dd>{{ e.fecha | smDateTime }}</dd>
+            </div>
+            <div>
+              <dt>Origen</dt>
+              <dd>{{ e.origen | smLabel: 'origenError' }}</dd>
+            </div>
+            <div>
+              <dt>Tipo de error</dt>
+              <dd>
+                <code>{{ e.tipoExcepcion }}</code>
+              </dd>
+            </div>
+            <div>
+              <dt>Método y ruta</dt>
+              <dd>
+                @if (e.ruta) {
+                  <code>{{ e.metodo }} {{ e.ruta }}</code>
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Usuario</dt>
+              <dd>
+                @if (e.usuarioId === null) {
+                  Sin sesión
+                } @else {
+                  Usuario #{{ e.usuarioId }} · {{ e.usuarioRol | smLabel: 'rol' }}
+                }
+              </dd>
+            </div>
+            <div class="full">
+              <dt>Código de error</dt>
+              <dd class="trace">
+                <code>{{ e.traceId }}</code>
+                <button mat-stroked-button type="button" (click)="copyTraceId(e.traceId)">
+                  <mat-icon svgIcon="copy" />
+                  Copiar código
+                </button>
+              </dd>
+            </div>
+            <div class="full">
+              <dt>Mensaje</dt>
+              <dd>
+                <code>{{ e.mensaje }}</code>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="box" aria-labelledby="detalle-heading">
+          <div class="section-header">
+            <h2 id="detalle-heading">Detalle técnico</h2>
+            <button mat-stroked-button type="button" (click)="copyDetalle(e.detalle)">
+              <mat-icon svgIcon="copy" />
+              Copiar detalle
+            </button>
+          </div>
+          <!-- Como texto (interpolación), nunca como HTML. Con tabindex, para desplazarlo con el teclado. -->
+          <pre class="technical" tabindex="0" aria-labelledby="detalle-heading">{{ e.detalle }}</pre>
+        </section>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

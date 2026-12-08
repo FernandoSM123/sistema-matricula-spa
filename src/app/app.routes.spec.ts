@@ -25,6 +25,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
         import('./features/catalogos/catalogos.routes'),
         import('./features/personas/personas.routes'),
         import('./features/grupos/grupos.routes'),
+        import('./features/sistema/sistema.routes'),
       ]),
     30_000,
   );
@@ -398,6 +399,43 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     });
   });
 
+  describe('área sistema', () => {
+    it('/auditoria con el administrador muestra V-36, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/auditoria?accion=Creacion')).toEqual({
+        url: '/auditoria?accion=Creacion',
+        heading: 'Auditoría',
+      });
+      expect(TestBed.inject(Title).getTitle()).toBe('Auditoría · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/auditoria con %s lleva a /sin-permiso (canMatch)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/auditoria')).url).toBe('/sin-permiso');
+    });
+    it('/errores con el administrador muestra V-37, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/errores?origen=Correo')).toEqual({ url: '/errores?origen=Correo', heading: 'Errores' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Errores · Sistema de Matrícula');
+    });
+    it('/errores/:id con el administrador muestra V-38, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/errores/abc')).url).toBe('/errores/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de error · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/errores con %s lleva a /sin-permiso (canMatch)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/errores')).url).toBe('/sin-permiso');
+    });
+    it('/auditoria sin sesión lleva al inicio de sesión', async () => {
+      expect((await go('/auditoria')).url).toBe('/iniciar-sesion?volver=%2Fauditoria');
+    });
+    it('el área se protege con canMatch, para no descargarla con otro rol (§2.5)', () => {
+      const url = [new UrlSegment('auditoria', {})];
+      const area = routes.find((route) => route.matcher?.(url, new UrlSegmentGroup(url, {}), route));
+      expect(area?.canMatch).toHaveLength(1);
+    });
+  });
+
   describe('área cuenta', () => {
     it('/mi-perfil con sesión muestra V-06', async () => {
       withSession(ESTUDIANTE_TOKEN);
@@ -443,6 +481,7 @@ describe('áreas sin prefijo común (§2.5)', () => {
     ['catalogos', () => import('./features/catalogos/catalogos.routes')],
     ['personas', () => import('./features/personas/personas.routes')],
     ['matricula', () => import('./features/matricula/matricula.routes')],
+    ['sistema', () => import('./features/sistema/sistema.routes')],
   ] as const)('cada ruta del área %s está en la lista de su matcher', async (area, load) => {
     const [root]: Routes = (await load()).default;
     const firstSegments = (root.children ?? []).map((route) => (route.path ?? '').split('/')[0]);

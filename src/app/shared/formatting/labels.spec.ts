@@ -11,6 +11,8 @@ describe('toLabel (RUI-19)', () => {
     ['dia', 'Miercoles', 'Miércoles'],
     ['accionAuditoria', 'Modificacion', 'Modificación'],
     ['origenError', 'Peticion', 'Solicitud'],
+    ['motivoTemporal', 'ReenvioAdministrador', 'Reenvío del administrador'],
+    ['origenRegistro', 'RegistroPublico', 'Registro público'],
   ])('%s: %s → %s', (type, value, expected) => {
     expect(toLabel(type, value)).toBe(expected);
   });

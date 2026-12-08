@@ -52,6 +52,16 @@ const LABELS = {
     Peticion: 'Solicitud',
     Correo: 'Correo',
   },
+  // Dos enums de la cuenta que solo se ven en los cambios de la auditoría (V-36, RFF-39).
+  motivoTemporal: {
+    CuentaNueva: 'Cuenta nueva',
+    Olvido: 'Olvido de contraseña',
+    ReenvioAdministrador: 'Reenvío del administrador',
+  },
+  origenRegistro: {
+    RegistroPublico: 'Registro público',
+    Administrador: 'Administrador',
+  },
 } as const satisfies Record<string, Record<string, string>>;
 
 export type LabelType = keyof typeof LABELS;

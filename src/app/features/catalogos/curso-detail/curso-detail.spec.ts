@@ -147,7 +147,7 @@ describe('CursoDetail (V-22, RFF-20)', () => {
   it('el administrador: con el curso activo, Editar, Desactivar y Eliminar, y la etiqueta "Activo"', async () => {
     await open();
 
-    expect(actions()).toEqual(['Editar', 'Desactivar', 'Eliminar']);
+    expect(actions()).toEqual(['Editar', 'Desactivar', 'Eliminar', 'Ver historial de cambios']);
     expect(page().querySelector('sm-detail-header a[href="/cursos/11/editar"]')).not.toBeNull();
     expect(text('sm-detail-header sm-status-badge')).toBe('Activo');
   });
@@ -155,7 +155,7 @@ describe('CursoDetail (V-22, RFF-20)', () => {
   it('el administrador: con el curso inactivo, Reactivar en lugar de Desactivar', async () => {
     await open(CURSO_INACTIVO);
 
-    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar', 'Ver historial de cambios']);
     expect(text('sm-detail-header sm-status-badge')).toBe('Inactivo');
   });
 
@@ -204,7 +204,7 @@ describe('CursoDetail (V-22, RFF-20)', () => {
       expect(notified).toEqual(['Curso desactivado']);
       expectCurso(CURSO_ACTIVO).flush({ ...CURSO_ACTIVO, activo: false });
       await settle();
-      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar', 'Ver historial de cambios']);
     });
 
     it('con #grupos ("Ver sus grupos" desde el listado), el foco va a la sección Grupos al cargar', async () => {
@@ -308,6 +308,26 @@ describe('CursoDetail (V-22, RFF-20)', () => {
 
       expect(dialog()).toBeNull();
       expect(notified).toEqual([]);
+    });
+  });
+  describe('el historial de cambios (RFF-40)', () => {
+    const links = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('sm-detail-header .actions a')].filter((a) =>
+        a.getAttribute('href')?.startsWith('/auditoria'),
+      );
+
+    it('"Ver historial de cambios" abre V-36 con el nombre en el estado', async () => {
+      signIn('Administrador');
+      await open();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Ver historial de cambios', '/auditoria?entidad=Curso&entidadId=11'],
+      ]);
+      links()[0].click();
+      expect(navigate.mock.calls[0][1]?.state).toEqual({
+        auditRecord: { entidad: 'Curso', entidadId: 11, name: 'EXC-110 · Excel para la oficina' },
+      });
     });
   });
 });

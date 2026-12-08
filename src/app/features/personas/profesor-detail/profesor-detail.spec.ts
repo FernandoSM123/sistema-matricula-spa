@@ -158,14 +158,27 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
   it('activo: Editar, Reenviar temporal, Desactivar y Eliminar (RFF-14)', async () => {
     await open();
 
-    expect(actions()).toEqual(['Editar', 'Reenviar temporal', 'Desactivar', 'Eliminar']);
+    expect(actions()).toEqual([
+      'Editar',
+      'Reenviar temporal',
+      'Desactivar',
+      'Eliminar',
+      'Ver historial de cambios',
+      'Ver historial de la cuenta',
+    ]);
     expect(page().querySelector('sm-detail-header a[href="/profesores/31/editar"]')).not.toBeNull();
   });
 
   it('inactivo: Editar, Reactivar y Eliminar', async () => {
     await open(PROFESOR_INACTIVO);
 
-    expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+    expect(actions()).toEqual([
+      'Editar',
+      'Reactivar',
+      'Eliminar',
+      'Ver historial de cambios',
+      'Ver historial de la cuenta',
+    ]);
     expect(text('sm-detail-header sm-status-badge')).toBe('Inactivo');
   });
 
@@ -183,7 +196,13 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
         .expectOne(`${API}/profesores/31`)
         .flush({ ...PROFESOR_ACTIVO, activo: false });
       await settle();
-      expect(actions()).toEqual(['Editar', 'Reactivar', 'Eliminar']);
+      expect(actions()).toEqual([
+        'Editar',
+        'Reactivar',
+        'Eliminar',
+        'Ver historial de cambios',
+        'Ver historial de la cuenta',
+      ]);
     });
 
     it('Reactivar: el aviso y la recarga', async () => {
@@ -366,6 +385,30 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
 
       expect(text('.state .title')).toBe('El profesor que busca no existe.');
       expect(page().querySelector('.state a')?.getAttribute('href')).toBe('/profesores');
+    });
+  });
+  describe('el historial de cambios (RFF-40)', () => {
+    const links = () =>
+      [...page().querySelectorAll<HTMLAnchorElement>('sm-detail-header .actions a')].filter((a) =>
+        a.getAttribute('href')?.startsWith('/auditoria'),
+      );
+
+    it('"Ver historial de cambios" y "Ver historial de la cuenta" abren V-36 con el nombre en el estado', async () => {
+      await open();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Ver historial de cambios', '/auditoria?entidad=Profesor&entidadId=31'],
+        ['Ver historial de la cuenta', '/auditoria?entidad=Usuario&entidadId=331'],
+      ]);
+      links()[0].click();
+      expect(navigate.mock.calls[0][1]?.state).toEqual({
+        auditRecord: { entidad: 'Profesor', entidadId: 31, name: 'Laura Jiménez Mora' },
+      });
+      links()[1].click();
+      expect(navigate.mock.calls[1][1]?.state).toEqual({
+        auditRecord: { entidad: 'Usuario', entidadId: 331, name: 'Laura Jiménez Mora' },
+      });
     });
   });
 });

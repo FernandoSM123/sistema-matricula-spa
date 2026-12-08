@@ -22,7 +22,7 @@ Cada tarea termina con:
 | T7. `V-38` Detalle de error | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Lighthouse | Completada | ✅ | ➖ | ✅ | ✅ |
 | T9. Firefox y Safari | Completada | ✅ | ➖ | ✅ | ✅ |
-| T10. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T10. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -233,3 +233,28 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Documentos: la spec, este archivo y el mapa (el módulo completado, 10/10, sin verificaciones heredadas y la decisión 2 hecha para `sistema`); `docs/arquitectura.md` y `docs/requerimientos.md` si algo cambió en la implementación.
 - Verify: la tabla de criterios de éxito, uno por uno.
 - Files: `package.json`, `specs/SPEC-sistema.md`, `specs/mapa-modulos.md`, `tasks/sistema/todo.md`, `docs/*`
+- **Resultado (2026-12-08):**
+  - Versión `1.0.0`; `docs/arquitectura.md` §11.3 lo anota.
+  - `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde: 150 archivos, 1713 pruebas.
+  - `pnpm audit`: "No known vulnerabilities found".
+  - La carga inicial queda en 513,71 kB (131,86 kB comprimida), dentro de la meta de 550 kB: 0,69 kB más que al cerrar `matricula`, por `rolGuard` y los segmentos del área en `app.routes.ts`. Revisado con `--stats-json`: `main` y los 8 chunks que importa no tienen ningún archivo de `features/sistema` ni `audit-link.ts`; los chunks del área son diferidos. Se cumple y se quita la verificación de la carga inicial de `componentes`, que era para todos los módulos.
+  - Documentos:
+    - `docs/arquitectura.md`: §6.2, la excepción de `V-36` (T4), y §11.3, la versión.
+    - `docs/requerimientos.md` no cambia.
+    - La spec: el código de error de `V-37` va después de la búsqueda (T6).
+    - El mapa: el módulo completado, sin verificaciones heredadas y con la decisión 2 hecha.
+  - **Criterios de éxito de la spec:**
+    1. ✅ `V-36`, `V-37` y `V-38` en sus rutas del área diferida, con `canMatch` del administrador; los demás roles van a `V-09` sin descargar el área (pruebas de las rutas; a mano en T3).
+    2. ✅ El comando de cierre en verde; la carga inicial en 513,71 kB, sin el área `sistema`.
+    3. ✅ Las pruebas de la estrategia: clientes (T1), reglas de la auditoría y `AuditChanges` (T2), `auditoria-params`, `date-filter` y `filter-errors` (T3), `auditFilterNotices` y `auditLink` (T4), los enlaces de los seis detalles (T5), `error-params` y `ErrorList` (T6), y `ErrorDetail` (T7).
+    4. ✅ Con la API, `V-36` filtra por cada filtro, combinados, y por autor y operación desde una fila; los registros se expanden con su tabla de cambios y "Valor protegido" (T3, T4, revisados por el usuario).
+    5. ✅ "Abrir registro" en las seis entidades con vista, y no en las otras cuatro (`auditRecordLink`, T2 y T4).
+    6. ✅ "Ver historial de cambios" en los seis detalles y "Ver historial de la cuenta" en los tres de personas, solo para el administrador, con el aviso del registro (T5).
+    7. ✅ `V-37` encuentra el error por el código completo y por sus 32 caracteres; `V-38` con sus datos, "Copiar" y "Ver cambios de esta operación"; el `404` (T6, T7, revisados por el usuario).
+    8. ✅ El `400` en su campo, en `V-36` y `V-37` (`filterErrors`, T3 y T6).
+    9. ✅ Filtros y páginas en la URL (pruebas de cada vista).
+    10. ✅ Escritorio y 360 px, los dos modos y el teclado (Enter y Espacio en los registros): revisados por tarea por el usuario.
+    11. ✅ Lighthouse: LCP 1,0 s; CLS 0,08 en `/oferta` y 0,017 en `/errores` (T8).
+    12. ✅ Firefox y Safari, en escritorio y en celular, sin fallas (T9).
+    13. ✅ `pnpm audit` sin hallazgos.
+    14. ✅ Versión `1.0.0`; el mapa con los 10 módulos completados y sin verificaciones heredadas.

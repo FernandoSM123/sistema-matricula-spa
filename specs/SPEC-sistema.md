@@ -4,7 +4,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 9/10 tareas completadas |
+| **Completada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 10/10 tareas completadas |
 
 **Historial:**
 - 2026-12-08: v1 en revisión, en la rama `sistema`. Dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19` (pregunta 1) y la versión del cierre (pregunta 2).
@@ -19,6 +19,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 - 2026-12-08: T7 completada: `V-38` Detalle de error, revisado por el usuario con la API.
 - 2026-12-08: T8 completada: Lighthouse (escritorio, `dist/` con gzip): LCP 1,0 s en `/oferta` y en `/errores`, CLS 0,08 y 0,017; carga inicial 513,71 kB.
 - 2026-12-08: T9 completada: el recorrido en Firefox y Safari, en escritorio y en celular, sin fallas.
+- 2026-12-08: T10 completada: versión `1.0.0`, los comandos de cierre y `pnpm audit` en verde, y los 14 criterios de éxito cumplidos. Módulo completado.
 
 ## Objetivo
 
@@ -69,7 +70,7 @@ Construir las vistas técnicas del administrador: la auditoría de los cambios d
    - Un `cambios` con otra forma (por ejemplo, vacío o no objeto) muestra "No se pueden mostrar los cambios de este registro.", sin romper la lista.
 5. **`V-37` Errores** (RFF-41):
    - **Encabezado:** "Errores" y "Los errores inesperados de la API y los correos que no se pudieron enviar, del más reciente al más antiguo."
-   - **Filtros:** Código de error primero (`traceId`, con la ayuda "Completo, como lo ve el usuario, o sus 32 caracteres centrales."; se aplica con Enter), Origen ("Todos", Solicitud, Correo), Desde, Hasta y la búsqueda (mensaje, tipo o ruta). El código se envía como lo escribe el usuario: la API lo normaliza.
+   - **Filtros:** Código de error primero (después de la búsqueda, que `FilterBar` pone siempre en la primera celda: T6) (`traceId`, con la ayuda "Completo, como lo ve el usuario, o sus 32 caracteres centrales."; se aplica con Enter), Origen ("Todos", Solicitud, Correo), Desde, Hasta y la búsqueda (mensaje, tipo o ruta). El código se envía como lo escribe el usuario: la API lo normaliza.
    - **Lista** (`PaginatedList`): Fecha y hora, Origen (`smLabel` `origenError`), Descripción (la columna principal), Tipo de error, Método y ruta ("GET /api/v1/aulas", o "—" en los correos), Rol (`smLabel`, o "Sin sesión" si no hay usuario) y Acciones (menú de tres puntos con "Ver detalle", §6.2). Los textos largos (tipo, ruta) se parten sin desplazar la página a lo ancho.
    - **Vacíos:** sin filtros, "No hay errores registrados." / "Los errores se conservan 90 días."; con filtros, el de RUI-13.
    - **Filtro inválido** (`400`): como en `V-36` ("El código de error no tiene un formato válido." llega en el campo del código).

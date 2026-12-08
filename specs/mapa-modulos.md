@@ -9,7 +9,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 
 | Estado | Avance |
 |---|---|
-| **Aprobado** | 9/10 módulos completados |
+| **Aprobado** | 10/10 módulos completados |
 
 **Historial:**
 - 2026-11-23: v1 en revisión.
@@ -56,6 +56,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-08: `matricula` integrado a `main` (PR #12). Empieza `sistema`, en la rama `sistema`, con su [spec](SPEC-sistema.md) en revisión y dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19`, y la versión del cierre (`1.0.0` o `0.10.0`).
 - 2026-12-08: spec de `sistema` aprobada, con las dos opciones recomendadas: "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19`, y la versión `1.0.0` al cerrar. Plan y tareas en revisión (10 tareas).
 - 2026-12-08: plan y tareas de `sistema` aprobados (10 tareas). T1 implementada: los clientes de la auditoría y los errores, dos tablas de `LABELS` y los datos de prueba (513,02 kB). La comprobación con la API en marcha queda para las revisiones de T3, T4 y T6. T2 completada: las reglas de la auditoría (entidades, etiquetas y formatos) y `AuditChanges`. T3 completada: el área `sistema` y `V-36` con sus filtros, revisada por el usuario con la API, con lo que T1 también queda completada (513,70 kB, por `rolGuard` en la carga inicial). T4 completada: los registros expandidos, sus acciones y los avisos de filtro. T5 completada: el historial desde los seis detalles. T6 completada: `V-37` Errores (513,71 kB). T7 completada: `V-38` Detalle de error. T8 completada: Lighthouse sobre `dist/` (LCP 1,0 s; CLS 0,08 en `/oferta` y 0,017 en `/errores`), y se quita su fila de las verificaciones heredadas. T9 completada: el usuario recorrió la aplicación en Firefox y Safari, en escritorio y en celular, sin fallas; se quita su fila.
+- 2026-12-08: `sistema` completado (10/10 tareas, versión 1.0.0), en la rama `sistema`; el pull request a `main` lo abre el usuario. Se cumplen los 14 criterios de éxito. `pnpm audit` sin hallazgos. La carga inicial queda en 513,71 kB (131,86 kB comprimida), dentro de la meta de 550 kB, sin código del área `sistema`; se quita la verificación de la carga inicial de `componentes`, que era para todos los módulos. El mapa queda sin verificaciones heredadas y con la decisión 2 hecha. Los 10 módulos del mapa están completados.
 
 ## Módulos
 
@@ -90,7 +91,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 | Completado |
 | `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 11/11 | Completado |
 | `matricula` | [Aprobada](SPEC-matricula.md) | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 14/14 | Completado |
-| `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 9/10 | En implementación |
+| `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 10/10 | Completado |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.
@@ -112,7 +113,6 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
 
 | Origen | Destino | Verificación |
 |---|---|---|
-| `componentes` | todos | La carga inicial quedó en 490,50 kB al cerrar `componentes`, en 492,77 kB al cerrar `acceso` (por `httpResource`), en 496,62 kB al cerrar `oferta` (por `withComponentInputBinding()`) y en 499,80 kB al cerrar `catalogos` (por los ajustes de diseño: densidad -1, menús e íconos del menú lateral), a 0,2 kB de la meta de 500 kB (§8.3). En `personas` T2 pasó a 500,33 kB (por la identidad de la sesión), y el usuario subió la meta a 550 kB (2026-12-02), en lugar de sacar el menú lateral de la carga inicial. Al cerrar `personas` quedó en 500,48 kB, al cerrar `grupos` en 507,68 kB (unos 5 kB de código de Angular que usa `@fullcalendar/angular`, los íconos y el layout fijo; FullCalendar va diferido), al cerrar `apariencia` en 512,29 kB y al cerrar `matricula` en 513,02 kB. Lo que usan las vistas diferidas de los módulos que ya están en la carga inicial (Angular, la CDK) queda ahí. Cada módulo mide el build al cerrar y, si pasa de 550 kB, se decide antes de seguir |
 
 ## Decisiones aprobadas
 
@@ -126,7 +126,7 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
      - a `V-22` y `V-30`, la acción "Matricular";
      - a `V-30`, los estudiantes inscritos (§3.7 de los requerimientos).
    - `personas` agregó a `V-06` la acción "Editar mis datos" del administrador, que lleva a `V-12` (decisión 1 de [`SPEC-acceso`](SPEC-acceso.md); hecho en T10 de `personas`).
-   - `sistema` agrega "Ver historial de cambios" a `V-13`, `V-16`, `V-19`, `V-22`, `V-27` y `V-30`.
+   - `sistema` agregó "Ver historial de cambios" a `V-13`, `V-16`, `V-19`, `V-22`, `V-27` y `V-30`, y "Ver historial de la cuenta" a `V-13`, `V-16` y `V-19` (hecho en T5 de `sistema`, al final de las acciones del encabezado, como en los wireframes).
 3. **Pruebas:** las unitarias de `docs/arquitectura.md` §9 en cada módulo. Cada módulo se verifica también a mano, con la API en marcha y la base de desarrollo sembrada por el módulo `datos-prueba` del backend, revisando sus vistas contra los wireframes. Las pruebas e2e siguen diferidas.
 4. **La API no se modifica desde el SPA.** Si un módulo encuentra algo que la API no ofrece, se detiene, lo anota como brecha en `docs/requerimientos.md` §8 y se decide aparte, como B-05 (COR-02).
 5. **Un commit después de cada tarea** (2026-11-23, pedido por el usuario), que incluye el código y la actualización del `todo.md`, la spec y el mapa. En la columna "Commit" de la tabla de estado del `todo.md` se marca ✅, sin el hash (decisión del usuario, 2026-11-23: el hash obligaba a un segundo commit solo para anotarlo). Se aparta de la fase 0, que hacía un solo commit por entregable. Cada módulo se trabaja en su propia rama (`<id>`) y se integra a `main` con un pull request, como en el backend.

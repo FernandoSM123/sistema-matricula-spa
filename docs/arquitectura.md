@@ -885,7 +885,7 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
 - **`src/environments/`:** `apiUrl` (§3.1), `instituteName` ("Instituto de Cursos Libres", RUI-23) y `version`.
 - **Versión en el pie (RUI-23):**
   - `version` se importa del `package.json` en `environments/`, así que sale del build y no de la API.
-  - Empieza en `0.1.0` y la versión menor sube al cerrar cada módulo del mapa.
+  - Empieza en `0.1.0` y la versión menor sube al cerrar cada módulo del mapa. Al cerrar `sistema`, el último, sube a `1.0.0` (decisión 2 de [`SPEC-sistema`](../specs/SPEC-sistema.md)).
 - **`pnpm-workspace.yaml`:** §10.4.
 - **Sin secretos en el frontend:** todo lo que va en `environments/` es público (llega al navegador).
 

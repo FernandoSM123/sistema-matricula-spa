@@ -55,7 +55,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-08: `matricula` completado (14/14 tareas, versión 0.9.0), en la rama `matricula`; el pull request a `main` lo abre el usuario. Se cumplen los 13 criterios de éxito, con la revisión final del usuario. `minimatch` en 11.0.10 y `pnpm audit` sin hallazgos: se cumple y se quita la verificación heredada de `catalogos`. La carga inicial queda en 513,02 kB, dentro de la meta de 550 kB. La decisión 2 queda hecha para `matricula`. Siguiente módulo: `sistema`.
 - 2026-12-08: `matricula` integrado a `main` (PR #12). Empieza `sistema`, en la rama `sistema`, con su [spec](SPEC-sistema.md) en revisión y dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19`, y la versión del cierre (`1.0.0` o `0.10.0`).
 - 2026-12-08: spec de `sistema` aprobada, con las dos opciones recomendadas: "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19`, y la versión `1.0.0` al cerrar. Plan y tareas en revisión (10 tareas).
-- 2026-12-08: plan y tareas de `sistema` aprobados (10 tareas). T1 implementada: los clientes de la auditoría y los errores, dos tablas de `LABELS` y los datos de prueba (513,02 kB). La comprobación con la API en marcha queda para las revisiones de T3, T4 y T6.
+- 2026-12-08: plan y tareas de `sistema` aprobados (10 tareas). T1 implementada: los clientes de la auditoría y los errores, dos tablas de `LABELS` y los datos de prueba (513,02 kB). La comprobación con la API en marcha queda para las revisiones de T3, T4 y T6. T2 completada: las reglas de la auditoría (entidades, etiquetas y formatos) y `AuditChanges`.
 
 ## Módulos
 
@@ -90,7 +90,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 | Completado |
 | `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 11/11 | Completado |
 | `matricula` | [Aprobada](SPEC-matricula.md) | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 14/14 | Completado |
-| `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 0/10 | En implementación |
+| `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 1/10 | En implementación |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.

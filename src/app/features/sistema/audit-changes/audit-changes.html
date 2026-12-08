@@ -1,0 +1,29 @@
+@let list = rows();
+@if (list === null) {
+  <p class="unknown">No se pueden mostrar los cambios de este registro.</p>
+} @else {
+  <table class="changes">
+    <thead>
+      <tr>
+        <th scope="col">Propiedad</th>
+        @if (isModification()) {
+          <th scope="col">Valor anterior</th>
+          <th scope="col">Valor nuevo</th>
+        } @else {
+          <th scope="col">Valor</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of list; track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          @if (isModification()) {
+            <td>{{ row.before }}</td>
+          }
+          <td>{{ row.value }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

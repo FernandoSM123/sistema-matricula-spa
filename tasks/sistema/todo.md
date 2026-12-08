@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
-| T2. Reglas de la auditoría | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T2. Reglas de la auditoría | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. Área y `V-36` Auditoría | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Registros expandidos y avisos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Historial desde los detalles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -82,6 +82,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - `AuditChanges`: las dos tablas y el mensaje.
   - Sin vista aún: se revisa en T4.
 - Files: `src/app/features/sistema/audit-entities.ts`, `audit-changes.ts`, `audit-changes/` (+ sus `.spec.ts`)
+- **Resultado (2026-12-08):**
+  - `audit-entities.ts`: `AUDIT_ENTITIES` (la ruta del detalle como `path`), `auditEntity` y `auditRecordLink`, que devuelve `['/estudiantes', 12]` o `null`.
+  - `audit-changes.ts`: `AUDIT_PROPERTIES` con las propiedades de las diez entidades, sacadas de `Domain/Entities` de la API (sin las que excluye `AuditRules`), y en el orden en que se muestran; `propertyLabel`, `formatAuditValue` y `toChangeRows`. Se agrega el formato `'number'` (capacidad, cupos, duración), con el separador de miles.
+  - Decisiones de implementación, sin cambio de alcance:
+    - Las filas van en el orden de `AUDIT_PROPERTIES` y las propiedades desconocidas al final: la API guarda `cambios` en `jsonb`, que reordena las claves.
+    - Un `cambios` vacío (`{}`) cuenta como forma desconocida y muestra el mensaje.
+    - En una modificación, un valor sin `antes` y `despues` se muestra como valor nuevo, con "—" como anterior.
+    - Un valor con otro tipo que el de su formato (por ejemplo, un costo en texto), o de una propiedad desconocida, se muestra tal como llega: los números como texto, los booleanos como "Sí" o "No" y los objetos como JSON.
+  - `AuditChanges`: una tabla HTML con `th scope="col"` y la propiedad como `th scope="row"`, `table-layout: fixed` y el texto partido (`overflow-wrap: anywhere`), para que a 360 px no desplace la página.
+  - Pruebas: `audit-entities` (14), `audit-changes` (29) y `AuditChanges` (4). 141 archivos, 1626 pruebas. Carga inicial 513,02 kB, sin cambios.
 
 ### T3. Área y `V-36` Auditoría
 - Acceptance:

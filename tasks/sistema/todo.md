@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. Historial desde los detalles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-37` Errores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-38` Detalle de error | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. Lighthouse | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T8. Lighthouse | Completada | ✅ | ➖ | ✅ | ✅ |
 | T9. Firefox y Safari | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T10. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -198,6 +198,18 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - LCP menor a 2,5 s y CLS menor a 0,1 en las dos. Si el CLS no se cumple, se busca la causa y se propone el arreglo; si toca la arquitectura, se pregunta antes.
 - Verify: los resultados (rendimiento, FCP, LCP, TBT, CLS, Speed Index) anotados aquí, y la carga inicial sin comprimir de `pnpm build`. Se quita la fila de Lighthouse del mapa si se cumple.
 - Files: este archivo; los de la corrección, si hace falta
+- **Resultado (2026-12-08):**
+  - Build de producción (`pnpm build`): carga inicial de 513,71 kB sin comprimir (131,86 kB comprimida), dentro de la meta de 550 kB.
+  - Servido con `pnpm dlx serve -s dist/sistema-matricula-spa/browser -l 5173`: gzip (comprobado con `Content-Encoding: gzip`) y la redirección de SPA (`-s`), sin agregarlo al proyecto. Hay que detener antes `pnpm start`, que ocupa el mismo puerto.
+  - Lighthouse, perfil de escritorio, ventana de incógnito, medido por el usuario con la API en marcha:
+
+    | Vista | FCP | LCP | TBT | CLS | Speed Index |
+    |---|---|---|---|---|---|
+    | `/oferta` (sin sesión) | 0,5 s | 1,0 s | 0 ms | 0,08 | 0,6 s |
+    | `/errores` (administrador) | 0,5 s | 1,0 s | 0 ms | 0,017 | 0,5 s |
+
+    El puntaje de rendimiento no se ve en las capturas; las cinco métricas están en verde.
+  - LCP menor a 2,5 s y CLS menor a 0,1 en las dos: se cumple la verificación heredada de §8.3. El CLS de 0,124 de `componentes` lo causaban los listados de ejemplo del catálogo; en una vista real con listado es de 0,017. Se quita la fila del mapa.
 
 ### T9. Firefox y Safari
 - Acceptance:

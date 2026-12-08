@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes, UrlMatcher } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
+import { rolGuard } from './core/guards/rol-guard';
 import { homeRoute } from './core/session/home-route';
 import { SessionService } from './core/session/session-service';
 
@@ -16,6 +17,7 @@ export const AREA_SEGMENTS = {
   catalogos: ['cursos', 'periodos', 'aulas'],
   personas: ['administradores', 'estudiantes', 'profesores'],
   matricula: ['mis-matriculas', 'mi-horario', 'mis-grupos'],
+  sistema: ['auditoria'],
 } as const satisfies Record<string, readonly string[]>;
 
 /**
@@ -88,6 +90,13 @@ export const routes: Routes = [
     // Área matricula: V-31, V-34 y V-35, en /mis-matriculas, /mi-horario y /mis-grupos.
     matcher: firstSegmentIn(AREA_SEGMENTS.matricula),
     loadChildren: () => import('./features/matricula/matricula.routes'),
+  },
+  {
+    // Área sistema: V-36 a V-38, en /auditoria y /errores. De un solo rol: con canMatch, su código
+    // no se descarga para los demás (§2.5, supuesto 1 de SPEC-sistema).
+    matcher: firstSegmentIn(AREA_SEGMENTS.sistema),
+    canMatch: [rolGuard('Administrador')],
+    loadChildren: () => import('./features/sistema/sistema.routes'),
   },
   {
     path: '**',

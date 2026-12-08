@@ -13,9 +13,9 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
+| T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Reglas de la auditoría | Completada | ✅ | ✅ | ➖ | ✅ |
-| T3. Área y `V-36` Auditoría | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Área y `V-36` Auditoría | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Registros expandidos y avisos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Historial desde los detalles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-37` Errores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -71,6 +71,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
     - Las claves de `errors` en el `400` son el nombre de la propiedad del validador, con mayúscula inicial: `Entidad`, `EntidadId` (también sin `entidad`), `UsuarioId`, `Hasta` (`desde > hasta`, en los dos listados), `OperacionId` y `TraceId`. `applyServerErrors` ya compara sin distinguir mayúsculas; `filterErrors` (T3) hará lo mismo.
     - `cambios` (`AuditRules`): claves en camelCase, enums como texto, `{ antes, despues }` en las modificaciones, `"***"` en `passwordHash` y `tempPasswordHash` con valor; sin `id`, `fechaCreacion`, `fechaModificacion`, `ultimoIngreso`, `securityStamp` ni `version`. Las propiedades de las diez entidades salen de `Domain/Entities` y se usan en T2.
   - **Pendiente, con la API en marcha:** la sesión de administrador desde la terminal quedó bloqueada por el control de permisos (pide leer la contraseña de user-secrets), así que faltan: los parámetros en minúscula (el enlace de modelos de ASP.NET no distingue mayúsculas, como en los módulos anteriores), un `400` real de cada filtro, registros reales de las diez entidades y un error de correo (smtp4dev detenido y "Reenviar temporal"). Se hacen en la revisión de T3, T4 y T6, con el usuario.
+  - **Comprobado con la API en marcha (2026-12-08, revisión de T3 por el usuario):** los filtros en minúscula, el `400` en su campo y los registros reales expandidos. El error de correo se revisa en T6 y T7.
 
 ### T2. Reglas de la auditoría
 - Acceptance:
@@ -103,6 +104,19 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: rutas (cada una con su título, el `canMatch`, cada ruta en `AREA_SEGMENTS.sistema`); `auditoria-params` (ida y vuelta, valores inválidos); `filterErrors` (con la clave de T1, sin distinguir mayúsculas, sin error); `AuditoriaList`: filtros en la URL y su lectura, el id y la entidad, `Desde` > `Hasta` sin pedir la lista, la fila resumida con autor y con "Sistema", los vacíos, el `400`, la página.
   - A mano, con la API: cada filtro y combinaciones; un `400` real; a 360 px la fila en una columna; recargar y volver atrás conservan los filtros. Como estudiante, `/auditoria` muestra `V-09` y el área no se descarga.
 - Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/sistema/sistema.routes.ts` (+ `.spec.ts`), `auditoria-list/` (+ `auditoria-params.ts`), `filter-errors.ts` (+ sus `.spec.ts`)
+- **Resultado (2026-12-08):**
+  - `AREA_SEGMENTS.sistema = ['auditoria']` (`errores` se agrega en T6, con su vista) y la ruta del área con `canMatch: [rolGuard('Administrador')]`. `sistema.routes.ts` con `provideMaterialDefaults()` y `/auditoria`. Las pruebas de las rutas van en `app.routes.spec.ts`, como las de las demás áreas.
+  - `auditoria-params.ts` y `date-filter.ts` (las fechas `yyyy-MM-dd` de los filtros, que usará también `V-37`): una entidad fuera de la lista fija, el id sin entidad, una acción desconocida o una fecha que no existe se descartan de la URL.
+  - `filter-errors.ts`: el primer mensaje de cada filtro, sin distinguir mayúsculas en la clave; sin el de ningún filtro, el `detail`, que se muestra en lugar de "Corrija el filtro marcado…".
+  - `AuditoriaList`: los filtros de la spec en la grilla de 3 columnas de `FilterBar` (Correo del autor, Entidad, Id del registro; Acción, Desde, Hasta; Operación), el encabezado de columnas (oculto a los lectores de pantalla y en celular) y la lista con `mat-expansion-panel`.
+  - Decisiones de implementación, sin cambio de alcance:
+    - Los filtros son `FormControl` sueltos que siguen a la URL, como los de curso y profesor de `V-28`: `MatInput` y `MatSelect` solo recalculan su estado de error si tienen un control.
+    - "Desde" posterior a "Hasta" se navega igual (queda en la URL), pero no se pide la lista: se marca "Hasta" y se muestra "Corrija el filtro marcado…".
+    - El id del registro que no es un número se marca en el cliente con el mensaje de la API ("El id del registro debe ser un número mayor que 0."), sin navegar.
+    - El panel ya muestra la tabla de cambios al expandirse (`AuditChanges`); las acciones del registro y los avisos de filtro llegan en T4.
+  - Pruebas: `auditoria-params` (6), `date-filter` (4), `filter-errors` (3), `AuditoriaList` (15) y 5 de rutas. 145 archivos, 1660 pruebas.
+  - Carga inicial 513,70 kB (+0,68 kB): `rolGuard`, que antes solo usaban las rutas de las áreas diferidas, entra en `main` con el `canMatch` del área. Ningún archivo inicial tiene código de `mat-expansion-panel` ni de `V-36`; el área va en su chunk (`auditoria-list`, 45,35 kB).
+  - Revisada por el usuario con la API en marcha (2026-12-08): la lista, los filtros, el `400`, 360 px, los dos modos y los demás roles.
 
 ### T4. Registros expandidos y avisos
 - Acceptance:

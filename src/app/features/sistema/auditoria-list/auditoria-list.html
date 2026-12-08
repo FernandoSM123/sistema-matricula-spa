@@ -1,0 +1,185 @@
+<div class="page">
+  <header>
+    <p class="breadcrumb">Sistema</p>
+    <h1>Auditoría</h1>
+    <p class="subtitle">
+      Los cambios de datos, del más reciente al más antiguo. Expanda un registro para ver qué cambió.
+    </p>
+  </header>
+
+  <!-- Los filtros y la lista, en una card como los listados (§6.2). Los filtros, en una grilla de 3
+       columnas: Correo del autor, Entidad e Id del registro; Acción, Desde y Hasta; Operación. -->
+  <div class="card">
+    <sm-filter-bar
+      searchPlaceholder="Correo del autor"
+      [search]="selection().search ?? ''"
+      [filtered]="filtered()"
+      columns="3"
+      (searchChange)="applySearch($event)"
+      (clear)="clearFilters()"
+    >
+      <mat-form-field>
+        <mat-label>Entidad</mat-label>
+        <mat-select
+          [formControl]="controls.entidad"
+          [errorStateMatcher]="matchers.entidad"
+          (selectionChange)="applyEntidad($event.value)"
+        >
+          <mat-option [value]="null">Todas</mat-option>
+          @for (entidad of entidades; track entidad.name) {
+            <mat-option [value]="entidad.name">{{ entidad.label }}</mat-option>
+          }
+        </mat-select>
+        @if (fieldError()['entidad']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Id del registro</mat-label>
+        <input
+          #entidadIdBox
+          matInput
+          inputmode="numeric"
+          autocomplete="off"
+          [formControl]="controls.entidadId"
+          [errorStateMatcher]="matchers.entidadId"
+          (keydown.enter)="applyEntidadId($event, entidadIdBox.value)"
+        />
+        @if (!selection().entidad) {
+          <mat-hint>Elija primero una entidad.</mat-hint>
+        }
+        @if (fieldError()['entidadId']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Acción</mat-label>
+        <mat-select
+          [formControl]="controls.accion"
+          [errorStateMatcher]="matchers.accion"
+          (selectionChange)="applyAccion($event.value)"
+        >
+          <mat-option [value]="null">Todas</mat-option>
+          @for (accion of acciones; track accion) {
+            <mat-option [value]="accion">{{ accion | smLabel: 'accionAuditoria' }}</mat-option>
+          }
+        </mat-select>
+        @if (fieldError()['accion']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Desde</mat-label>
+        <input
+          matInput
+          [matDatepicker]="desdePicker"
+          [formControl]="controls.desde"
+          [errorStateMatcher]="matchers.desde"
+          (dateChange)="applyDesde($event.value)"
+        />
+        <mat-datepicker-toggle matSuffix [for]="desdePicker" />
+        <mat-datepicker #desdePicker />
+        @if (fieldError()['desde']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Hasta</mat-label>
+        <input
+          matInput
+          [matDatepicker]="hastaPicker"
+          [formControl]="controls.hasta"
+          [errorStateMatcher]="matchers.hasta"
+          (dateChange)="applyHasta($event.value)"
+        />
+        <mat-datepicker-toggle matSuffix [for]="hastaPicker" />
+        <mat-datepicker #hastaPicker />
+        @if (fieldError()['hasta']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Operación</mat-label>
+        <input
+          #operacionBox
+          matInput
+          autocomplete="off"
+          spellcheck="false"
+          [formControl]="controls.operacionId"
+          [errorStateMatcher]="matchers.operacionId"
+          (keydown.enter)="applyOperacion($event, operacionBox.value)"
+        />
+        @if (fieldError()['operacionId']; as message) {
+          <mat-error>{{ message }}</mat-error>
+        }
+      </mat-form-field>
+    </sm-filter-bar>
+
+    <div class="frame">
+      @if (invalidFilters()) {
+        <div class="state" role="alert">
+          <p class="title">{{ serverErrors()?.detail ?? 'Corrija el filtro marcado para ver los resultados.' }}</p>
+        </div>
+      } @else {
+        <sm-content-state
+          [resource]="registros"
+          [filtered]="filtered()"
+          loadingLabel="Cargando la auditoría"
+          (clearFilters)="clearFilters()"
+        >
+          <div smEmpty class="empty">
+            <p class="title">Todavía no hay cambios registrados.</p>
+          </div>
+          <ng-template [smContent]="registros" let-page>
+            <div class="columns" aria-hidden="true">
+              <span>Fecha y hora</span>
+              <span>Acción</span>
+              <span>Registro</span>
+              <span>Autor</span>
+              <span>Operación</span>
+            </div>
+            <mat-accordion multi displayMode="flat" class="list">
+              @for (registro of page.items; track registro.id) {
+                <mat-expansion-panel>
+                  <mat-expansion-panel-header>
+                    <div class="summary">
+                      <span class="fecha">{{ registro.fecha | smDateTime }}</span>
+                      <span class="accion">{{ registro.accion | smLabel: 'accionAuditoria' }}</span>
+                      <span class="registro">{{ recordText(registro) }}</span>
+                      <span class="autor">
+                        @if (registro.usuarioCorreo) {
+                          <span class="correo">{{ registro.usuarioCorreo }}</span>
+                          <span class="rol">{{ registro.usuarioRol | smLabel: 'rol' }}</span>
+                        } @else {
+                          <sm-status-badge kind="marca" value="sistema" />
+                        }
+                      </span>
+                      <span class="operacion" [matTooltip]="registro.operacionId">
+                        <span class="visually-hidden">Operación {{ registro.operacionId }}</span>
+                        <code aria-hidden="true">{{ shortOperacion(registro.operacionId) }}</code>
+                      </span>
+                    </div>
+                  </mat-expansion-panel-header>
+                  <ng-template matExpansionPanelContent>
+                    <sm-audit-changes
+                      [entidad]="registro.entidad"
+                      [accion]="registro.accion"
+                      [cambios]="registro.cambios"
+                    />
+                  </ng-template>
+                </mat-expansion-panel>
+              }
+            </mat-accordion>
+            <mat-paginator
+              [length]="page.totalCount"
+              [pageIndex]="page.page - 1"
+              [pageSize]="page.pageSize"
+              [pageSizeOptions]="pageSizes"
+              (page)="changePage($event)"
+            />
+          </ng-template>
+        </sm-content-state>
+      }
+    </div>
+  </div>
+</div>

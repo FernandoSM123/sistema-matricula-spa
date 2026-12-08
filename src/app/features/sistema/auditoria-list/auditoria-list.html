@@ -54,6 +54,7 @@
           [errorStateMatcher]="matchers.entidadId"
           (keydown.enter)="applyEntidadId($event, entidadIdBox.value)"
         />
+        <sm-clear-button matSuffix [control]="controls.entidadId" label="Id del registro" (click)="clearEntidadId()" />
         @if (!selection().entidad) {
           <mat-hint>Elija primero una entidad.</mat-hint>
         }
@@ -118,6 +119,7 @@
           [errorStateMatcher]="matchers.operacionId"
           (keydown.enter)="applyOperacion($event, operacionBox.value)"
         />
+        <sm-clear-button matSuffix [control]="controls.operacionId" label="Operación" (click)="clearOperacion()" />
         @if (fieldError()['operacionId']; as message) {
           <mat-error>{{ message }}</mat-error>
         }

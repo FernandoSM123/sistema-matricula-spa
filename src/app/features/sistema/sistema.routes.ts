@@ -20,6 +20,11 @@ export default [
         title: `Auditoría · ${APP_NAME}`,
         loadComponent: () => import('./auditoria-list/auditoria-list').then((m) => m.AuditoriaList),
       },
+      {
+        path: 'errores',
+        title: `Errores · ${APP_NAME}`,
+        loadComponent: () => import('./error-list/error-list').then((m) => m.ErrorList),
+      },
     ],
   },
 ] satisfies Routes;

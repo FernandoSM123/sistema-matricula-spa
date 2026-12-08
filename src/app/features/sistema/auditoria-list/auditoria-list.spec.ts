@@ -183,6 +183,22 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
     expect(fieldError('Id del registro')).toBe('');
   });
 
+  it('la "x" del id del registro y la de la operación quitan su filtro', async () => {
+    await open('/auditoria?entidad=Estudiante&entidadId=12&operacionId=9a41');
+    const clear = (label: string) => field(label).querySelector<HTMLButtonElement>('sm-clear-button button')!;
+
+    await navigated(() => clear('Id del registro').click());
+    expect(url()).toBe('/auditoria?entidad=Estudiante&operacionId=9a41');
+    auditoriaRequest().flush(AUDITORIA_PAGE);
+    await render();
+
+    await navigated(() => clear('Operación').click());
+    expect(url()).toBe('/auditoria?entidad=Estudiante');
+    auditoriaRequest().flush(AUDITORIA_PAGE);
+    await render();
+    expect(field('Operación').querySelector('sm-clear-button button')).toBeNull();
+  });
+
   it('la acción y la operación filtran, en la página 1', async () => {
     await open('/auditoria?page=3');
 

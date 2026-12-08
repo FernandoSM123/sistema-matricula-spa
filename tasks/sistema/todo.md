@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Área y `V-36` Auditoría | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Registros expandidos y avisos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Historial desde los detalles | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `V-37` Errores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-37` Errores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-38` Detalle de error | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Lighthouse | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T9. Firefox y Safari | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -165,6 +165,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `error-params`; `ErrorList`: columnas, el menú, los filtros en la URL, `Desde` > `Hasta`, los vacíos, el `400` del código.
   - A mano, con la API: el error de T1 por su código completo y por sus 32 caracteres, por origen y por texto; un código inválido; a 360 px (tarjetas, sin desplazamiento horizontal), en los dos modos.
 - Files: `src/app/features/sistema/error-list/` (+ `error-params.ts` y sus `.spec.ts`), `sistema.routes.ts` (+ `.spec.ts`)
+- **Resultado (2026-12-08):**
+  - `error-params.ts`: un origen desconocido o una fecha que no existe se descartan de la URL. El código va como se escribió, sin los espacios de los lados.
+  - `ErrorList`: los filtros en la grilla de 3 columnas de `FilterBar` (Buscar, Código de error y Origen; Desde y Hasta). La tabla tiene las columnas de la spec: "—" sin ruta, "Sin sesión" sin usuario, y el tipo y la ruta en ancho fijo, partidos en cualquier punto. El menú lleva "Ver detalle", que apunta a `/errores/:id`: la ruta llega en T7. Tiene los dos vacíos, y el `400` y "Desde" > "Hasta" se manejan como en `V-36`, con `filterErrors`. El mensaje del código reemplaza su ayuda.
+  - `/errores` en `sistema.routes.ts`, y `'errores'` en `AREA_SEGMENTS.sistema`. Las pruebas de las rutas van en `app.routes.spec.ts`, como en T3.
+  - **El código de error queda segundo, no primero:** `FilterBar` siempre pone la búsqueda en la primera celda, como en todos los listados. El código va justo después.
+  - **La "x" en los filtros de texto** (`docs/arquitectura.md` §5.1) va en el código de `V-37` y, como faltaba en T3, también en el id del registro y la operación de `V-36`. Al borrar quita el filtro, como la "x" de la búsqueda (con un `(click)` sobre `sm-clear-button`). Los controles avisan del valor que llega de la URL, para que la "x" aparezca con él.
+  - Pruebas: `error-params` (6), `ErrorList` (10), 1 de `V-36` (las dos "x") y 3 de rutas. 149 archivos, 1703 pruebas. Carga inicial 513,71 kB (+0,01 kB, el segmento `errores`).
+  - Revisada por el usuario con la API en marcha (2026-12-08). El código de error queda segundo, después de la búsqueda, sin cambiar `FilterBar`.
 
 ### T7. `V-38` Detalle de error
 - Acceptance:

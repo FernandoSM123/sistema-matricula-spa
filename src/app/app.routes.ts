@@ -17,7 +17,7 @@ export const AREA_SEGMENTS = {
   catalogos: ['cursos', 'periodos', 'aulas'],
   personas: ['administradores', 'estudiantes', 'profesores'],
   matricula: ['mis-matriculas', 'mi-horario', 'mis-grupos'],
-  sistema: ['auditoria'],
+  sistema: ['auditoria', 'errores'],
 } as const satisfies Record<string, readonly string[]>;
 
 /**

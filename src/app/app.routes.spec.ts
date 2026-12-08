@@ -412,6 +412,15 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       withSession(ESTUDIANTE_TOKEN, rol);
       expect((await go('/auditoria')).url).toBe('/sin-permiso');
     });
+    it('/errores con el administrador muestra V-37, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect(await go('/errores?origen=Correo')).toEqual({ url: '/errores?origen=Correo', heading: 'Errores' });
+      expect(TestBed.inject(Title).getTitle()).toBe('Errores · Sistema de Matrícula');
+    });
+    it.each<Rol>(['Estudiante', 'Profesor'])('/errores con %s lleva a /sin-permiso (canMatch)', async (rol) => {
+      withSession(ESTUDIANTE_TOKEN, rol);
+      expect((await go('/errores')).url).toBe('/sin-permiso');
+    });
     it('/auditoria sin sesión lleva al inicio de sesión', async () => {
       expect((await go('/auditoria')).url).toBe('/iniciar-sesion?volver=%2Fauditoria');
     });

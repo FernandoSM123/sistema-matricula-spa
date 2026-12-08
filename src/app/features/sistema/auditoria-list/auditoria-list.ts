@@ -24,6 +24,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { PAGE_SIZES } from '../../../shared/ui/paginated-list/paginated-list';
 import { Banner } from '../../../shared/ui/banner/banner';
+import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import type { AuditoriaListState } from '../../audit-link';
 import { toId } from '../../route-id';
@@ -68,6 +69,7 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
   imports: [
     AuditChanges,
     Banner,
+    ClearButton,
     ContentState,
     ContentTemplate,
     FilterBar,
@@ -215,18 +217,19 @@ export class AuditoriaList {
 
   constructor() {
     // La URL manda: al volver atrás o limpiar los filtros, los controles toman su valor. El id del
-    // registro se habilita solo con una entidad elegida.
+    // registro se habilita solo con una entidad elegida. Los de texto avisan del cambio, para que su
+    // "x" aparezca (o se oculte) con el valor de la URL.
     effect(() => {
       const { entidad, entidadId, accion, desde, hasta, operacionId } = this.selection();
       const c = this.controls;
       c.entidad.setValue(entidad ?? null, { emitEvent: false });
-      c.entidadId.setValue(entidadId === undefined ? '' : String(entidadId), { emitEvent: false });
-      if (entidad) c.entidadId.enable({ emitEvent: false });
-      else c.entidadId.disable({ emitEvent: false });
+      c.entidadId.setValue(entidadId === undefined ? '' : String(entidadId));
+      if (entidad) c.entidadId.enable();
+      else c.entidadId.disable();
       c.accion.setValue(accion ?? null, { emitEvent: false });
       c.desde.setValue(this.dateOf(desde), { emitEvent: false });
       c.hasta.setValue(this.dateOf(hasta), { emitEvent: false });
-      c.operacionId.setValue(operacionId ?? '', { emitEvent: false });
+      c.operacionId.setValue(operacionId ?? '');
     });
   }
 
@@ -289,6 +292,12 @@ export class AuditoriaList {
       this.applyFilter({ entidadId: entidadId ?? undefined });
   }
 
+  /** La "x" del id del registro quita el filtro, como la de la búsqueda. */
+  protected clearEntidadId(): void {
+    this.entidadIdError.set(null);
+    if (this.selection().entidadId !== undefined) this.applyFilter({ entidadId: undefined });
+  }
+
   protected applyAccion(accion: AccionAuditoria | null): void {
     this.applyFilter({ accion: accion ?? undefined });
   }
@@ -306,6 +315,11 @@ export class AuditoriaList {
     event.preventDefault();
     const operacionId = text.trim() || undefined;
     if (operacionId !== this.selection().operacionId) this.applyFilter({ operacionId });
+  }
+
+  /** La "x" de la operación quita el filtro. */
+  protected clearOperacion(): void {
+    if (this.selection().operacionId !== undefined) this.applyFilter({ operacionId: undefined });
   }
 
   /** Quita los filtros y conserva el tamaño de página. */

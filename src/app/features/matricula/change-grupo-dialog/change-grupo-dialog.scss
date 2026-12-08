@@ -1,0 +1,58 @@
+// Sin error no ocupa lugar: `:empty` no cuenta los comentarios de los bloques de control.
+.error {
+  display: block;
+  margin-bottom: var(--sm-space-3);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.block {
+  margin-bottom: var(--sm-space-3);
+
+  p {
+    margin: 0;
+  }
+}
+
+h3 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1rem;
+}
+
+.empty {
+  color: var(--sm-text-secondary);
+}
+
+// Cada destino, una opción con borde, como en el wireframe.
+.destinos {
+  display: grid;
+  gap: var(--sm-space-2);
+}
+
+.destino {
+  padding: var(--sm-space-2);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+}
+
+.option {
+  display: grid;
+  gap: var(--sm-space-1);
+}
+
+.badges {
+  display: flex;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+mat-dialog-actions {
+  flex-wrap: wrap;
+  gap: var(--sm-space-2);
+}

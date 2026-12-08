@@ -1,15 +1,32 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from './api-url';
-import { CreateProfesorRequest, ProfesorCreatedResponse, ProfesorResponse, UpdateProfesorRequest } from './models';
+import {
+  BloqueHorarioResponse,
+  CreateProfesorRequest,
+  GrupoResponse,
+  ProfesorCreatedResponse,
+  ProfesorResponse,
+  UpdateProfesorRequest,
+} from './models';
 import { ListParams, Page, toParams } from './pagination';
 
 /** Filtros de `GET /profesores` (RFF-11), con los nombres de la API. */
 export type ProfesoresFilters = ListParams;
 
 /**
+ * Filtros de los grupos de un profesor (`GET /me/grupos` y `GET /profesores/{id}/grupos`, RF-27),
+ * con los nombres de la API. Sin `periodoId`, todos los periodos.
+ */
+export interface ProfesorGruposFilters {
+  page?: number;
+  pageSize?: number;
+  periodoId?: number;
+}
+
+/**
  * `/profesores` (RF-03, RF-22 a RF-26), solo del administrador. Con un id `null` (una dirección con
- * un id inválido), `getResource` no pide nada. Los grupos y el horario los agrega `matricula`.
+ * un id inválido), `getResource` no pide nada. `matricula` agrega los grupos y el horario.
  */
 @Injectable({ providedIn: 'root' })
 export class ProfesoresApi {
@@ -66,5 +83,33 @@ export class ProfesoresApi {
   /** `DELETE /profesores/{id}` (RF-26, RN-35): `204`, o `409 RN-34` si tuvo grupos. */
   delete(id: number) {
     return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
+  /**
+   * `GET /profesores/{id}/grupos` (RF-27): los grupos del profesor, con los horarios (COR-05). Sin
+   * `periodoId`, todos los periodos. Con un id `null` o los filtros `undefined`, no pide nada.
+   */
+  gruposResource(id: () => number | null, filters: () => ProfesorGruposFilters | undefined) {
+    return httpResource<Page<GrupoResponse>>(() => {
+      const value = id();
+      const params = filters();
+      return value === null || params === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/grupos`, params: toParams(params) };
+    });
+  }
+
+  /**
+   * `GET /profesores/{id}/horario` (RF-28): los bloques de sus grupos. Con un id `null` o el periodo
+   * `undefined` no pide nada; con `null`, el vigente (sin `periodoId`), y `404` si no hay vigente.
+   */
+  horarioResource(id: () => number | null, periodoId: () => number | null | undefined) {
+    return httpResource<BloqueHorarioResponse[]>(() => {
+      const value = id();
+      const periodo = periodoId();
+      return value === null || periodo === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/horario`, params: toParams({ periodoId: periodo }) };
+    });
   }
 }

@@ -65,6 +65,14 @@ describe('PeriodosApi', () => {
     expect(resource.value()).toEqual(PERIODOS_PAGE);
   });
 
+  it('listResource() no pide nada con los filtros undefined', () => {
+    const resource = runInInjectionContext(TestBed.inject(Injector), () => api.listResource(() => undefined));
+    TestBed.tick();
+
+    http.expectNone((r) => r.url === `${API}/periodos`);
+    expect(resource.status()).toBe('idle');
+  });
+
   it('list() pide GET /periodos con los filtros y devuelve la página', async () => {
     const result = firstValueFrom(api.list({ search: '2026', pageSize: 10 }));
     const request = http.expectOne((r) => r.url === `${API}/periodos`);

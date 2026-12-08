@@ -40,61 +40,99 @@
           </sm-banner>
         }
 
-        <section class="box" aria-labelledby="datos-heading">
-          <h2 id="datos-heading">Datos personales</h2>
-          <dl class="data">
-            <div>
-              <dt>Cédula</dt>
-              <dd>{{ e.cedula }}</dd>
-            </div>
-            <div>
-              <dt>Nombre</dt>
-              <dd>{{ e.nombre }}</dd>
-            </div>
-            <div>
-              <dt>Apellidos</dt>
-              <dd>{{ e.apellidos }}</dd>
-            </div>
-            <div>
-              <dt>Teléfono</dt>
-              <dd>{{ e.telefono }}</dd>
-            </div>
-            <div>
-              <dt>Fecha de nacimiento</dt>
-              <dd>{{ e.fechaNacimiento ? (e.fechaNacimiento | smDate) : '—' }}</dd>
-            </div>
-            <div class="full">
-              <dt>Dirección</dt>
-              <dd>{{ e.direccion ?? '—' }}</dd>
-            </div>
-          </dl>
-        </section>
+        <mat-tab-group
+          aria-label="Secciones del estudiante"
+          [selectedIndex]="selectedIndex()"
+          (selectedIndexChange)="selectTab($event)"
+        >
+          <mat-tab label="Datos">
+            <ng-template matTabContent>
+              <div class="tab">
+                <section class="box" aria-labelledby="datos-heading">
+                  <h2 id="datos-heading">Datos personales</h2>
+                  <dl class="data">
+                    <div>
+                      <dt>Cédula</dt>
+                      <dd>{{ e.cedula }}</dd>
+                    </div>
+                    <div>
+                      <dt>Nombre</dt>
+                      <dd>{{ e.nombre }}</dd>
+                    </div>
+                    <div>
+                      <dt>Apellidos</dt>
+                      <dd>{{ e.apellidos }}</dd>
+                    </div>
+                    <div>
+                      <dt>Teléfono</dt>
+                      <dd>{{ e.telefono }}</dd>
+                    </div>
+                    <div>
+                      <dt>Fecha de nacimiento</dt>
+                      <dd>{{ e.fechaNacimiento ? (e.fechaNacimiento | smDate) : '—' }}</dd>
+                    </div>
+                    <div class="full">
+                      <dt>Dirección</dt>
+                      <dd>{{ e.direccion ?? '—' }}</dd>
+                    </div>
+                  </dl>
+                </section>
 
-        <section class="box" aria-labelledby="cuenta-heading">
-          <h2 id="cuenta-heading">Cuenta</h2>
-          <dl class="data">
-            <div>
-              <dt>Correo</dt>
-              <dd>{{ e.correo }}</dd>
-            </div>
-            <div>
-              <dt>Estado</dt>
-              <dd><sm-status-badge kind="activo" [value]="e.activo" /></dd>
-            </div>
-            <div>
-              <dt>Fecha de registro</dt>
-              <dd>{{ e.fechaRegistro | smDate }}</dd>
-            </div>
-            <div>
-              <dt>Cuenta creada</dt>
-              <dd>{{ e.fechaCreacion | smDateTime }}</dd>
-            </div>
-            <div>
-              <dt>Último ingreso</dt>
-              <dd>{{ e.ultimoIngreso ? (e.ultimoIngreso | smDateTime) : 'Nunca ha ingresado' }}</dd>
-            </div>
-          </dl>
-        </section>
+                <section class="box" aria-labelledby="cuenta-heading">
+                  <h2 id="cuenta-heading">Cuenta</h2>
+                  <dl class="data">
+                    <div>
+                      <dt>Correo</dt>
+                      <dd>{{ e.correo }}</dd>
+                    </div>
+                    <div>
+                      <dt>Estado</dt>
+                      <dd><sm-status-badge kind="activo" [value]="e.activo" /></dd>
+                    </div>
+                    <div>
+                      <dt>Fecha de registro</dt>
+                      <dd>{{ e.fechaRegistro | smDate }}</dd>
+                    </div>
+                    <div>
+                      <dt>Cuenta creada</dt>
+                      <dd>{{ e.fechaCreacion | smDateTime }}</dd>
+                    </div>
+                    <div>
+                      <dt>Último ingreso</dt>
+                      <dd>{{ e.ultimoIngreso ? (e.ultimoIngreso | smDateTime) : 'Nunca ha ingresado' }}</dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+            </ng-template>
+          </mat-tab>
+          <mat-tab label="Matrículas">
+            <ng-template matTabContent>
+              <div class="tab">
+                <div class="tab-actions">
+                  <button mat-flat-button type="button" (click)="enroll(e)">Matricular</button>
+                </div>
+                <sm-matricula-table
+                  actions="admin"
+                  [estudianteId]="e.id"
+                  [estudianteNombre]="e.nombre"
+                  [search]="search()"
+                  [periodoId]="periodoId()"
+                  [estado]="estado()"
+                  [page]="page()"
+                  [pageSize]="pageSize()"
+                />
+              </div>
+            </ng-template>
+          </mat-tab>
+          <mat-tab label="Horario">
+            <ng-template matTabContent>
+              <div class="tab">
+                <sm-horario-section [source]="{ estudianteId: e.id }" mode="estudiante" [periodoId]="periodoId()" />
+              </div>
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
       </ng-template>
     </sm-content-state>
   }

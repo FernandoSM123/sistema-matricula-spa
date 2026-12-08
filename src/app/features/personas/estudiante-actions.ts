@@ -11,13 +11,14 @@ import { TemporaryPassword } from './temporary-password';
  * Cómo terminó una acción sobre un estudiante: `changed` (se reenvió la temporal, se desactivó o se
  * reactivó), `removed` o `null` (se canceló o falló, y la ventana mostró el error).
  */
-export type EstudianteActionResult = 'changed' | 'removed' | null;
+export type EstudianteActionResult = 'changed' | 'removed' | 'showMatriculas' | null;
 
 /**
  * Las acciones del administrador sobre un estudiante (RFF-14 a RFF-17, RUI-07), con su confirmación
  * y su aviso, para el detalle (`V-16`) y las filas del listado (`V-14`). Los textos no suponen el
- * género de la persona (supuesto 3). `409 RN-36` al desactivar solo muestra el mensaje: "Ver sus
- * matrículas" llega con `matricula` (supuesto 5).
+ * género de la persona (supuesto 3). Con `409 RN-36` al desactivar, "Ver sus matrículas" cierra la
+ * ventana y devuelve `showMatriculas`: quien llama abre la pestaña "Matrículas" de `V-16`
+ * (SPEC-matricula).
  */
 @Injectable({ providedIn: 'root' })
 export class EstudianteActions {
@@ -30,7 +31,8 @@ export class EstudianteActions {
     return this.temporaryPassword.resend(estudiante, 'el estudiante');
   }
 
-  async deactivate(estudiante: EstudianteResponse): Promise<'changed' | null> {
+  async deactivate(estudiante: EstudianteResponse): Promise<'changed' | 'showMatriculas' | null> {
+    let showMatriculas = false;
     const done = await this.confirmService.confirm({
       title: `¿Desactivar a ${nombreCompleto(estudiante)}?`,
       message:
@@ -39,8 +41,11 @@ export class EstudianteActions {
       action: 'Desactivar estudiante',
       running: 'Desactivando…',
       run: () => this.callDeactivate(estudiante),
+      // RN-36: tiene matrículas activas; la pestaña "Matrículas" de V-16 las muestra.
+      alternative: { code: 'RN-36', label: 'Ver sus matrículas', run: async () => (showMatriculas = true) },
     });
-    return done ? this.deactivated() : null;
+    if (done) return this.deactivated();
+    return showMatriculas ? 'showMatriculas' : null;
   }
 
   async reactivate(estudiante: EstudianteResponse): Promise<'changed' | null> {

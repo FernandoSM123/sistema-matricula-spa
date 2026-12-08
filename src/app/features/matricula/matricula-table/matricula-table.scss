@@ -1,0 +1,64 @@
+// Los filtros y la tabla, en una card como el `form` de los formularios: superficie, borde y
+// esquinas de 8 px (docs/arquitectura.md §6.2).
+:host {
+  display: block;
+}
+
+.card {
+  display: grid;
+  gap: var(--sm-space-3);
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.filter {
+  width: 12rem;
+}
+
+// La tabla conserva su borde dentro de la card, para separarla de los filtros.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// La etiqueta del estado y la fecha, en una línea que se parte si no cabe.
+.matricula {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-2);
+}
+
+// El botón de tres puntos de la columna "Acciones", sin agrandar la fila (§6.2).
+.row-menu {
+  display: flex;
+  margin-block: -8px;
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+
+  .filter {
+    width: auto;
+  }
+}

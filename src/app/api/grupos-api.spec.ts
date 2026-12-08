@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
+import { ApplicationRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { GRUPO_DETAIL_ABIERTO, GRUPOS_PAGE } from '../../testing/grupos';
+import { RETIRADOS_PAGE } from '../../testing/matriculas';
 import { API_URL } from './api-url';
-import { GruposApi } from './grupos-api';
+import { EstudiantesGrupoFilters, GruposApi } from './grupos-api';
 import { AddHorarioRequest, CreateGrupoRequest } from './models';
 
 const API = 'http://api.prueba/api/v1';
@@ -72,6 +73,15 @@ describe('GruposApi', () => {
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(resource.value()).toEqual(GRUPOS_PAGE);
+  });
+
+  it('list() pide GET /grupos con los filtros y devuelve la página', async () => {
+    const result = firstValueFrom(api.list({ periodoId: 2, search: ' fot ', pageSize: 10 }));
+    const request = http.expectOne((r) => r.url === `${API}/grupos`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.toString()).toBe('periodoId=2&search=fot&pageSize=10');
+    request.flush(GRUPOS_PAGE);
+    expect(await result).toEqual(GRUPOS_PAGE);
   });
 
   it('listResource() no pide nada mientras los filtros son undefined', () => {
@@ -147,5 +157,29 @@ describe('GruposApi', () => {
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await result;
+  });
+
+  it('estudiantesResource() pide GET /grupos/{id}/estudiantes con los filtros, o nada sin id ni filtros', async () => {
+    const id = signal<number | null>(null);
+    const filters = signal<EstudiantesGrupoFilters | undefined>({ estado: 'Activa' });
+    const resource = inContext(() => api.estudiantesResource(id, filters));
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/estudiantes'));
+    expect(resource.status()).toBe('idle');
+
+    id.set(61);
+    filters.set({ estado: 'Retirada', search: ' Quesada ', page: 1, pageSize: undefined });
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/grupos/61/estudiantes`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'search']);
+    expect(request.request.params.get('search')).toBe('Quesada');
+    request.flush(RETIRADOS_PAGE);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(RETIRADOS_PAGE);
+
+    filters.set(undefined);
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/estudiantes'));
   });
 });

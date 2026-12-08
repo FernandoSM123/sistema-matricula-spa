@@ -94,8 +94,12 @@ export class EstudianteList {
     this.after(await this.actions.resendTemporaryPassword(estudiante));
   }
 
+  /** Con "Ver sus matrículas" (`409 RN-36`), abre `V-16` en la pestaña "Matrículas". */
   protected async deactivate(estudiante: EstudianteResponse): Promise<void> {
-    this.after(await this.actions.deactivate(estudiante));
+    const result = await this.actions.deactivate(estudiante);
+    if (result === 'showMatriculas') {
+      await this.router.navigate(['/estudiantes', estudiante.id], { queryParams: { pestana: 'matriculas' } });
+    } else this.after(result);
   }
 
   protected async reactivate(estudiante: EstudianteResponse): Promise<void> {
@@ -108,7 +112,7 @@ export class EstudianteList {
 
   /** Después de una acción: recarga la página. */
   private after(result: EstudianteActionResult): void {
-    if (result !== null) this.estudiantes.reload();
+    if (result === 'changed' || result === 'removed') this.estudiantes.reload();
   }
 
   private navigate(filters: PersonaListFilters): void {

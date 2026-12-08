@@ -165,6 +165,33 @@ describe('ConfirmService (RUI-07)', () => {
       await expect(result).resolves.toBe(false);
     });
 
+    it('con errorHeading: el título del rechazo arriba del detail (supuesto 10 de SPEC-matricula)', async () => {
+      const action = pending();
+      const errorHeading = vi.fn((error: { code?: string }) => (error.code === 'RN-39' ? 'Estudiante inactivo' : null));
+      const { dialog, button } = await open({ ...DELETE, run: action.run, errorHeading });
+
+      expect(errorHeading).not.toHaveBeenCalled();
+      button('Eliminar curso').click();
+      action.reject(ERROR_409_RN39);
+      await settle();
+
+      const paragraphs = [...dialog.querySelectorAll('sm-action-error p')].map((p) => p.textContent?.trim());
+      expect(paragraphs).toEqual(['Estudiante inactivo', ERROR_409_RN39.detail]);
+      expect(errorHeading).toHaveBeenCalledWith(ERROR_409_RN39);
+    });
+
+    it('con errorHeading que da null: solo el detail', async () => {
+      const action = pending();
+      const { dialog, button } = await open({ ...DELETE, run: action.run, errorHeading: () => null });
+
+      button('Eliminar curso').click();
+      action.reject(ERROR_409_RN39);
+      await settle();
+
+      expect(dialog.querySelector('sm-action-error strong')).toBeNull();
+      expect(dialog.querySelector('sm-action-error')?.textContent).toContain(ERROR_409_RN39.detail);
+    });
+
     it('la alternativa solo aparece con su code', async () => {
       const action = pending();
       const { dialog, button } = await open({

@@ -17,7 +17,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
   imports: [MatButton, MatProgressSpinner],
   host: { '[class.full-width]': 'fullWidth()' },
   template: `
-    <button mat-flat-button type="submit" [disabled]="disabled()">
+    <button mat-flat-button type="submit" [disabled]="inactive()">
       @if (submitting()) {
         <mat-progress-spinner class="spinner" mode="indeterminate" diameter="18" aria-hidden="true" />
         {{ working() }}
@@ -53,5 +53,8 @@ export class SubmitButton {
   /** Ocupa todo el ancho de su contenedor (las vistas de acceso, SPEC-apariencia). */
   readonly fullWidth = input(false, { transform: booleanAttribute });
 
-  protected readonly disabled = computed(() => this.submitting() || this.waitSeconds() > 0);
+  /** Deshabilitado por la vista, como "Cambiar" sin un destino elegido (`V-33`). */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  protected readonly inactive = computed(() => this.disabled() || this.submitting() || this.waitSeconds() > 0);
 }

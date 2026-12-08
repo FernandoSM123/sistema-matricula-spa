@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { MatAnchor, MatButton } from '@angular/material/button';
-import { Router, RouterLink } from '@angular/router';
+import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
 import type { EstudianteResponse } from '../../../api/models';
 import { SmDatePipe } from '../../../shared/formatting/date-pipe';
@@ -9,16 +10,22 @@ import { Banner } from '../../../shared/ui/banner/banner';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { EnrollAction, HorarioSection, MatriculaTable } from '../../matricula';
 import { toId } from '../../route-id';
 import { EstudianteActionResult, EstudianteActions } from '../estudiante-actions';
 import { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
 
+/** Las pestañas, con su nombre en la URL (`?pestana=matriculas`, §6.2 fila 11). */
+const TABS = ['datos', 'matriculas', 'horario'] as const;
+
 /**
- * `V-16` Detalle de estudiante (RFF-14 a RFF-17), para el administrador: los datos y las acciones
- * según el estado. Sin pestañas: "Matrículas" y "Horario" las agrega `matricula` (decisión 2 del
- * mapa). Al llegar del registro con `correoEnviado: false`, el aviso fijo de RFF-12, que viaja en el
- * estado de la navegación y no vuelve al recargar (supuesto 4).
+ * `V-16` Detalle de estudiante (RFF-14 a RFF-17), para el administrador: las acciones según el estado
+ * y tres pestañas (SPEC-matricula): Datos, Matrículas (`MatriculaTable`, RFF-35) y Horario
+ * (`HorarioSection`), con la activa en la URL (`?pestana=`, §6.2 fila 11). Cada pestaña se crea al
+ * abrirla, con sus propios parámetros, que salen al cambiar de pestaña (supuesto 8 de SPEC-matricula).
+ * Al llegar del registro con `correoEnviado: false`, el aviso fijo de RFF-12, que viaja en el estado
+ * de la navegación y no vuelve al recargar (supuesto 4).
  */
 @Component({
   selector: 'sm-estudiante-detail',
@@ -28,6 +35,11 @@ import { nombreCompleto } from '../persona-name';
     ContentState,
     ContentTemplate,
     DetailHeader,
+    HorarioSection,
+    MatriculaTable,
+    MatTab,
+    MatTabContent,
+    MatTabGroup,
     MatAnchor,
     MatButton,
     RouterLink,
@@ -40,10 +52,23 @@ import { nombreCompleto } from '../persona-name';
 })
 export class EstudianteDetail {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(EstudianteActions);
+  private readonly enrollAction = inject(EnrollAction);
+  /** La lista de la pestaña "Matrículas", para recargarla después de matricular. */
+  private readonly matriculas = viewChild(MatriculaTable);
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
+  /** La pestaña y los parámetros de la activa, de la URL. */
+  readonly pestana = input<string>();
+  readonly search = input<string>();
+  readonly periodoId = input<string>();
+  readonly estado = input<string>();
+  readonly page = input<string>();
+  readonly pageSize = input<string>();
+
+  protected readonly selectedIndex = computed(() => Math.max(0, TABS.indexOf(this.pestana() as never)));
 
   protected readonly nombreCompleto = nombreCompleto;
   protected readonly estudianteId = computed(() => toId(this.id()));
@@ -73,9 +98,29 @@ export class EstudianteDetail {
     await this.after(await this.actions.remove(estudiante));
   }
 
-  /** Después de una acción: recarga el estudiante, o vuelve al listado si se eliminó. */
+  /** "Matricular" (RFF-31): abre `V-32` del administrador; con éxito, la lista se recarga. */
+  protected async enroll(estudiante: EstudianteResponse): Promise<void> {
+    const matricula = await this.enrollAction.enroll({ id: estudiante.id, nombreCompleto: nombreCompleto(estudiante) });
+    if (matricula) this.matriculas()?.reload();
+  }
+
+  /** Cambiar de pestaña deja solo la pestaña en la URL: los filtros son de la anterior (supuesto 8). */
+  protected selectTab(index: number): void {
+    if (index === this.selectedIndex()) return;
+    this.openTab(TABS[index]);
+  }
+
+  private openTab(tab: (typeof TABS)[number]): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: tab === 'datos' ? {} : { pestana: tab } });
+  }
+
+  /**
+   * Después de una acción: recarga el estudiante, vuelve al listado si se eliminó, o abre
+   * "Matrículas" con "Ver sus matrículas" (`409 RN-36`).
+   */
   private async after(result: EstudianteActionResult): Promise<void> {
     if (result === 'changed') this.estudiante.reload();
     else if (result === 'removed') await this.router.navigate(['/estudiantes']);
+    else if (result === 'showMatriculas') this.openTab('matriculas');
   }
 }

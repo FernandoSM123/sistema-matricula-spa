@@ -3,6 +3,7 @@ import { MatAnchor } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MeApi } from '../../../api/me-api';
 import type { Modalidad } from '../../../api/models';
 import { OfertaApi } from '../../../api/oferta-api';
 import { PeriodosApi } from '../../../api/periodos-api';
@@ -15,6 +16,7 @@ import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import { EnrollButton } from '../../matricula';
 import { MODALIDADES, OfertaListFilters, toOfertaFilters, toQueryParams } from './oferta-params';
 
 /**
@@ -30,6 +32,7 @@ import { MODALIDADES, OfertaListFilters, toOfertaFilters, toQueryParams } from '
     ColumnTemplate,
     ContentState,
     ContentTemplate,
+    EnrollButton,
     FilterBar,
     MatAnchor,
     MatFormField,
@@ -72,11 +75,10 @@ export class OfertaList {
   protected readonly filtered = computed(() => !!this.filters().search || !!this.filters().modalidad);
   protected readonly modalidades = MODALIDADES;
 
-  /**
-   * Sin sesión (o con la sesión terminada): las acciones del visitante (RFF-07). Las acciones del
-   * estudiante ("Matricular", "Ya matriculado") las agrega `matricula` (decisión 2 del mapa).
-   */
+  /** Sin sesión (o con la sesión terminada): las acciones del visitante (RFF-07). */
   protected readonly visitor = computed(() => !this.session.isActive());
+  /** El estudiante: "Matricular" o "Ya matriculado" en cada grupo (RFF-30, `EnrollButton` de `matricula`). */
+  protected readonly estudiante = computed(() => !this.visitor() && this.session.rol() === 'Estudiante');
   /** "Inicie sesión para matricular" vuelve a la oferta con sus filtros, sin el aviso (§2.5). */
   protected readonly loginParams = computed(() => ({
     volver: this.router.serializeUrl(
@@ -88,6 +90,22 @@ export class OfertaList {
   protected readonly oferta = inject(OfertaApi).listResource(this.filters);
   /** Sin periodo vigente responde `404`: la barra no se muestra (RFF-07, supuesto 2, decisión 1). */
   protected readonly periodo = inject(PeriodosApi).vigenteResource();
+
+  /**
+   * Las matrículas activas del estudiante en el periodo vigente, para "Ya matriculado" (supuesto 6 de
+   * SPEC-matricula): una sola petición, con hasta 100.
+   */
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
+    this.estudiante() && this.periodo.hasValue()
+      ? { estado: 'Activa', periodoId: this.periodo.value().id, pageSize: 100 }
+      : undefined,
+  );
+
+  /** Los grupos con matrícula activa; `null` mientras no se saben (o si no se pudieron pedir). */
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
+  );
 
   /** "Cerrar" quita el aviso de la dirección, sin dejarlo en el historial (supuesto 5). */
   protected closeNotice(): void {

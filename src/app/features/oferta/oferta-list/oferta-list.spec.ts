@@ -12,6 +12,7 @@ import {
   OFERTA_PAGE,
   PERIODO_VIGENTE,
 } from '../../../../testing/oferta';
+import { MATRICULA_ACTIVA, pageOf } from '../../../../testing/matriculas';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -21,7 +22,7 @@ import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
 import { CLOCK } from '../../../core/session/clock';
 import { SESSION_KEY } from '../../../core/session/session-service';
-import type { Rol } from '../../../api/models';
+import type { MatriculaResponse, Rol } from '../../../api/models';
 import { OfertaList } from './oferta-list';
 
 const API = 'http://api.prueba/api/v1';
@@ -311,8 +312,8 @@ describe('OfertaList (V-01, RFF-07)', () => {
       );
     });
 
-    it.each<Rol>(['Estudiante', 'Profesor', 'Administrador'])(
-      'con sesión (%s): sin las acciones del visitante ni la columna',
+    it.each<Rol>(['Profesor', 'Administrador'])(
+      'con sesión (%s): sin las acciones del visitante ni la columna, y sin pedir matrículas',
       async (rol) => {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, rol, nombre: null }));
         await open();
@@ -320,6 +321,7 @@ describe('OfertaList (V-01, RFF-07)', () => {
         expect(headerActions()).toEqual([]);
         expect(headers()).not.toContain('Acciones');
         expect(rowLinks()).toHaveLength(0);
+        http().expectNone((r) => r.url === `${API}/me/matriculas`);
       },
     );
 
@@ -344,6 +346,54 @@ describe('OfertaList (V-01, RFF-07)', () => {
 
       expect(url()).toBe('/oferta?search=ing');
       expect(page().querySelector('sm-banner')).toBeNull();
+    });
+  });
+
+  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-matricula)', () => {
+    beforeEach(() => sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, nombre: null })));
+
+    /** Abre la oferta como estudiante y responde sus matrículas activas del vigente. */
+    async function openAsEstudiante(activas: Page<MatriculaResponse>): Promise<TestRequest> {
+      // Sin `open()`: su `whenStable` esperaría la petición de las matrículas, que sale después del vigente.
+      harness = await RouterTestingHarness.create('/oferta');
+      ofertaRequest().flush(OFERTA_PAGE);
+      periodoRequest().flush(PERIODO_VIGENTE);
+      for (let i = 0; i < 3; i++) {
+        TestBed.tick();
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+      const request = http().expectOne((r) => r.url === `${API}/me/matriculas`);
+      request.flush(activas);
+      await render();
+      return request;
+    }
+
+    const acciones = (nrc: string) => row(nrc)['Acciones'];
+    const headers = () => [...page().querySelectorAll('th')].map((th) => th.textContent?.trim());
+    const headerActions = () => [...page().querySelectorAll('header a')].map((a) => a.textContent?.trim());
+
+    it('pide sus matrículas activas del vigente una sola vez, con hasta 100', async () => {
+      const request = await openAsEstudiante(pageOf([]));
+
+      expect(request.request.params.get('estado')).toBe('Activa');
+      expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
+      expect(request.request.params.get('pageSize')).toBe('100');
+    });
+
+    it('"Matricular" con cupo, "Ya matriculado" donde tiene matrícula activa y "—" sin cupo', async () => {
+      await openAsEstudiante(pageOf([{ ...MATRICULA_ACTIVA, grupoId: GRUPO_RANGOS_DISTINTOS.grupoId }]));
+
+      expect(headers()).toContain('Acciones');
+      expect(acciones(GRUPO_CON_CUPO.nrc)).toBe('Matricular');
+      expect(acciones(GRUPO_RANGOS_DISTINTOS.nrc)).toBe('Ya matriculado');
+      expect(acciones(GRUPO_SIN_CUPO.nrc)).toBe('—');
+      expect(headerActions()).toEqual([]);
+    });
+
+    it('sin periodo vigente no pide sus matrículas', async () => {
+      await open('/oferta', EMPTY, null);
+
+      http().expectNone((r) => r.url === `${API}/me/matriculas`);
     });
   });
 });

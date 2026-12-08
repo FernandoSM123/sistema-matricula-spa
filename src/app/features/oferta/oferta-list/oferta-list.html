@@ -93,6 +93,10 @@
                   Inicie sesión para matricular
                 </a>
               </ng-template>
+            } @else if (estudiante()) {
+              <ng-template [smColumn]="page" name="acciones" header="Acciones" let-g>
+                <sm-enroll-button [grupo]="g" [activas]="activas()" />
+              </ng-template>
             }
           </sm-paginated-list>
         </ng-template>

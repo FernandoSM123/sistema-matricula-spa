@@ -9,6 +9,7 @@
       class="error"
       [error]="failure() === null ? error() : null"
       [message]="failure()"
+      [heading]="failure() === null ? errorHeading() : null"
       [waitSeconds]="waitSeconds()"
       (retry)="confirm()"
       (retryConcurrency)="confirm()"

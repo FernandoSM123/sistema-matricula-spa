@@ -3,6 +3,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CursosApi } from '../../../../api/cursos-api';
+import { MeApi } from '../../../../api/me-api';
 import type { EstadoGrupo, GrupoResponse } from '../../../../api/models';
 import { PeriodosApi } from '../../../../api/periodos-api';
 import { SmLabelPipe } from '../../../../shared/formatting/label-pipe';
@@ -11,6 +12,7 @@ import { ContentState, ContentTemplate } from '../../../../shared/ui/content-sta
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../../shared/ui/paginated-list/paginated-list';
 import { PeriodoSelect } from '../../../../shared/ui/periodo-select/periodo-select';
 import { StatusBadge } from '../../../../shared/ui/status-badge/status-badge';
+import { EnrollButton, toEnrollGrupo } from '../../../matricula';
 import {
   ESTADOS_GRUPO,
   GruposSelection,
@@ -35,6 +37,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
     ColumnTemplate,
     ContentState,
     ContentTemplate,
+    EnrollButton,
     MatFormField,
     MatLabel,
     MatOption,
@@ -55,6 +58,8 @@ export class CursoGrupos {
 
   readonly cursoId = input.required<number>();
   readonly isAdmin = input(false);
+  /** El estudiante: "Matricular" o "Ya matriculado" en cada grupo (RFF-30, `EnrollButton` de `matricula`). */
+  readonly isEstudiante = input(false);
   // Los parámetros de la URL del detalle, que `CursoDetail` recibe y pasa tal cual.
   readonly periodoId = input<string>();
   readonly estado = input<string>();
@@ -98,6 +103,23 @@ export class CursoGrupos {
   protected readonly grupos = inject(CursosApi).gruposResource(this.cursoId, this.apiFilters);
 
   protected readonly filtered = computed(() => this.selection().estado !== undefined);
+
+  /**
+   * Las matrículas activas del estudiante en el periodo elegido (en todos, con "Todos los periodos"),
+   * para "Ya matriculado" (supuesto 6 de SPEC-matricula): una sola petición, con hasta 100.
+   */
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() => {
+    const filters = this.apiFilters();
+    if (!this.isEstudiante() || filters === undefined) return undefined;
+    return { estado: 'Activa', periodoId: filters.periodoId, pageSize: 100 };
+  });
+
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
+  );
+
+  protected readonly toEnrollGrupo = toEnrollGrupo;
 
   /** El nombre del periodo filtrado, para el vacío: "No hay grupos de este curso en 2026-III.". */
   protected readonly periodoNombre = computed(() => {

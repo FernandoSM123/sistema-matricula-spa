@@ -1,12 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, Injector, runInInjectionContext } from '@angular/core';
+import { ApplicationRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { GRUPOS_PAGE } from '../../testing/grupos';
+import { HORARIO_PROFESOR } from '../../testing/matriculas';
 import { PROFESOR_ACTIVO, PROFESORES_PAGE, profesorCreated } from '../../testing/personas';
 import { API_URL } from './api-url';
 import { CreateProfesorRequest } from './models';
-import { ProfesoresApi } from './profesores-api';
+import { ProfesoresApi, ProfesorGruposFilters } from './profesores-api';
 
 const API = 'http://api.prueba/api/v1';
 
@@ -126,5 +128,49 @@ describe('ProfesoresApi', () => {
     request.flush(null, { status: 204, statusText: 'No Content' });
 
     await result;
+  });
+
+  it('gruposResource() pide GET /profesores/{id}/grupos con el periodo y la página, o nada sin id ni filtros', async () => {
+    const id = signal<number | null>(null);
+    const filters = signal<ProfesorGruposFilters | undefined>(undefined);
+    const resource = inContext(() => api.gruposResource(id, filters));
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/grupos'));
+    expect(resource.status()).toBe('idle');
+
+    id.set(41);
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/grupos'));
+
+    filters.set({ periodoId: undefined, page: 1, pageSize: 20 });
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/profesores/41/grupos`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize']);
+    request.flush(GRUPOS_PAGE);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(GRUPOS_PAGE);
+  });
+
+  it('horarioResource() pide GET /profesores/{id}/horario con el periodo, sin él para el vigente, o nada', async () => {
+    const id = signal<number | null>(41);
+    const periodo = signal<number | null | undefined>(undefined);
+    const resource = inContext(() => api.horarioResource(id, periodo));
+    TestBed.tick();
+    http.expectNone((r) => r.url.endsWith('/horario'));
+
+    periodo.set(2);
+    TestBed.tick();
+    const request = http.expectOne((r) => r.url === `${API}/profesores/41/horario`);
+    expect(request.request.params.get('periodoId')).toBe('2');
+    request.flush(HORARIO_PROFESOR);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(resource.value()).toEqual(HORARIO_PROFESOR);
+
+    periodo.set(null);
+    TestBed.tick();
+    const vigente = http.expectOne((r) => r.url === `${API}/profesores/41/horario`);
+    expect(vigente.request.params.keys()).toEqual([]);
+    vigente.flush([]);
   });
 });

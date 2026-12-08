@@ -15,10 +15,11 @@ import {
   PERIODO_VIGENTE,
   PERIODOS_PAGE,
 } from '../../../../../testing/catalogos';
+import { MATRICULA_ACTIVA } from '../../../../../testing/matriculas';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../../testing/session';
 import { normalizeWhitespace } from '../../../../../testing/whitespace';
 import { API_URL } from '../../../../api/api-url';
-import type { GrupoResponse } from '../../../../api/models';
+import type { GrupoResponse, MatriculaResponse } from '../../../../api/models';
 import type { Page } from '../../../../api/pagination';
 import { errorInterceptor } from '../../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../../core/http/token-interceptor';
@@ -31,6 +32,7 @@ const GRUPOS_URL = `${API}/cursos/11/grupos`;
 const EMPTY: Page<GrupoResponse> = pageOf([]);
 
 let admin = true;
+let estudiante = false;
 
 /** El detalle, reducido a la sección: recibe los parámetros de la URL como `CursoDetail`. */
 @Component({
@@ -38,6 +40,7 @@ let admin = true;
   template: `<sm-curso-grupos
     [cursoId]="11"
     [isAdmin]="admin"
+    [isEstudiante]="estudiante"
     [periodoId]="periodoId()"
     [estado]="estado()"
     [page]="page()"
@@ -46,6 +49,7 @@ let admin = true;
 })
 class DetailStub {
   protected readonly admin = admin;
+  protected readonly estudiante = estudiante;
   readonly periodoId = input<string>();
   readonly estado = input<string>();
   readonly page = input<string>();
@@ -59,6 +63,7 @@ describe('CursoGrupos (V-22, sección "Grupos", RFF-20)', () => {
     sessionStorage.clear();
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, rol: 'Administrador', nombre: null }));
     admin = true;
+    estudiante = false;
     TestBed.configureTestingModule({
       imports: [MatIconTestingModule],
       providers: [
@@ -271,5 +276,54 @@ describe('CursoGrupos (V-22, sección "Grupos", RFF-20)', () => {
       await navigateBy(() => clear!.click());
       expect(url()).toBe('/cursos/11?pageSize=50');
     });
+  });
+
+  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-matricula)', () => {
+    beforeEach(() => {
+      admin = false;
+      estudiante = true;
+    });
+
+    /** Abre la sección y responde los periodos, el vigente, sus matrículas activas y los grupos. */
+    async function openAsEstudiante(address: string, activas: Page<MatriculaResponse>) {
+      harness = await RouterTestingHarness.create(address);
+      http().expectOne(`${API}/periodos?pageSize=100`).flush(PERIODOS_PAGE);
+      http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+      await render();
+      const request = http().expectOne((r) => r.url === `${API}/me/matriculas`);
+      request.flush(activas);
+      gruposRequest().flush(pageOf([GRUPO_ABIERTO, { ...GRUPO_ABIERTO, id: 32, nrc: '1005', cuposDisponibles: 0 }]));
+      await render();
+      return request;
+    }
+
+    it('pide sus matrículas activas del periodo elegido; "Matricular" con cupo y "—" sin cupo', async () => {
+      const request = await openAsEstudiante('/cursos/11', pageOf([]));
+
+      expect(request.request.params.get('estado')).toBe('Activa');
+      expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
+      expect(headers()).toContain('Acciones');
+      expect(row('1004')['Acciones']).toBe('Matricular');
+      expect(row('1005')['Acciones']).toBe('—');
+    });
+
+    it('"Ya matriculado" en el grupo con matrícula activa', async () => {
+      await openAsEstudiante('/cursos/11', pageOf([{ ...MATRICULA_ACTIVA, grupoId: GRUPO_ABIERTO.id }]));
+
+      expect(row('1004')['Acciones']).toBe('Ya matriculado');
+    });
+
+    it('con "Todos los periodos", sus matrículas activas de todos', async () => {
+      const request = await openAsEstudiante('/cursos/11?periodoId=todos', pageOf([]));
+
+      expect(request.request.params.has('periodoId')).toBe(false);
+    });
+  });
+
+  it('el administrador: sin "Acciones" y sin pedir matrículas', async () => {
+    await open();
+
+    expect(headers()).not.toContain('Acciones');
+    http().expectNone((r) => r.url === `${API}/me/matriculas`);
   });
 });

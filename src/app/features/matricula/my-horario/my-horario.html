@@ -1,0 +1,18 @@
+<div class="page">
+  <header>
+    <h1>Mi horario</h1>
+    <p class="subtitle">
+      {{
+        estudiante()
+          ? 'Sus clases de la semana. Cada bloque abre el grupo.'
+          : 'Las clases que imparte en la semana. Cada bloque abre el grupo.'
+      }}
+    </p>
+  </header>
+
+  <sm-horario-section
+    [mode]="estudiante() ? 'estudiante' : 'profesor'"
+    [periodoId]="periodoId()"
+    [showOferta]="estudiante()"
+  />
+</div>

@@ -225,6 +225,25 @@ describe('ProfesorList (V-17, RFF-11)', () => {
       await settle();
     });
 
+    it('Desactivar con 409 RN-37: "Ver sus grupos" abre V-19 en la pestaña "Grupos"', async () => {
+      await open();
+      (await rowAction(PROFESOR_ACTIVO.cedula, 'Desactivar')).click();
+      await settle();
+      dialogButton('Desactivar profesor').click();
+      http()
+        .expectOne(`${API}/profesores/31/desactivar`)
+        .flush(
+          { status: 409, code: 'RN-37', detail: 'Tiene grupos vigentes.' },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await settle();
+      dialogButton('Ver sus grupos').click();
+      await settle();
+
+      expect(TestBed.inject(Router).url).toBe('/profesores/31?pestana=grupos');
+      expect(notified).toEqual([]);
+    });
+
     it('Desactivar: con éxito, el aviso y la recarga', async () => {
       await open();
       (await rowAction(PROFESOR_ACTIVO.cedula, 'Desactivar')).click();

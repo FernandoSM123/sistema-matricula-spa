@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, viewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { MatAnchor, MatButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { GruposApi } from '../../../api/grupos-api';
+import { MeApi } from '../../../api/me-api';
 import type { GrupoDetailResponse, HorarioResponse } from '../../../api/models';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { homeLink } from '../../../core/session/home-route';
@@ -16,6 +17,7 @@ import { DetailHeader } from '../../../shared/ui/detail-header/detail-header';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { toId } from '../../route-id';
 import { HorarioDialog, HorarioDialogData } from '../horario-dialog/horario-dialog';
+import { EnrollButton, GrupoInscritos, toEnrollGrupo } from '../../matricula';
 import { canAdvance, canCancel, canEdit, GrupoActions, NEXT_ESTADO, NextEstado } from '../grupo-actions';
 
 /** La miga del encabezado: a dónde vuelve cada rol. */
@@ -40,6 +42,8 @@ interface Breadcrumb {
     ContentState,
     ContentTemplate,
     DetailHeader,
+    EnrollButton,
+    GrupoInscritos,
     MatAnchor,
     MatButton,
     RouterLink,
@@ -60,6 +64,14 @@ export class GrupoDetail {
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
+  // Los parámetros de la sección "Estudiantes inscritos", que se pasan tal cual.
+  readonly search = input<string>();
+  readonly estado = input<string>();
+  readonly page = input<string>();
+  readonly pageSize = input<string>();
+
+  /** La sección de inscritos (administrador y profesor), para recargarla después de un cambio. */
+  private readonly inscritos = viewChild(GrupoInscritos);
 
   protected readonly grupoId = computed(() => toId(this.id()));
   protected readonly grupo = inject(GruposApi).getResource(this.grupoId);
@@ -69,6 +81,26 @@ export class GrupoDetail {
 
   /** Las acciones son del administrador; el profesor y el estudiante solo consultan. */
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
+
+  /** "Estudiantes inscritos" (RFF-38): el administrador y el profesor (solo llega a los suyos, RN-18). */
+  protected readonly showInscritos = computed(() => this.session.rol() !== 'Estudiante');
+
+  /** El estudiante: "Matricular" o "Ya matriculado" en el encabezado (RFF-30, `EnrollButton`). */
+  protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
+
+  /** Sus matrículas activas del periodo del grupo, para "Ya matriculado" (supuesto 6 de SPEC-matricula). */
+  private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
+    this.isEstudiante() && this.grupo.hasValue()
+      ? { estado: 'Activa', periodoId: this.grupo.value().periodoId, pageSize: 100 }
+      : undefined,
+  );
+
+  /** Las matrículas activas; `null` mientras no se saben. */
+  protected readonly activas = computed(() =>
+    this.matriculasActivas.hasValue() ? this.matriculasActivas.value().items : null,
+  );
+
+  protected readonly enrollGrupo = computed(() => (this.grupo.hasValue() ? toEnrollGrupo(this.grupo.value()) : null));
 
   protected readonly canEdit = canEdit;
   protected readonly canCancel = canCancel;
@@ -117,10 +149,20 @@ export class GrupoDetail {
     await this.after(await this.actions.remove(grupo));
   }
 
-  /** Después de un cambio, recarga el detalle; después de eliminar, vuelve a `V-28`. */
+  /** Retirar a un inscrito cambia los cupos: se recarga el detalle. */
+  protected reloadGrupo(): void {
+    this.grupo.reload();
+  }
+
+  /**
+   * Después de un cambio, recarga el detalle y los inscritos (cancelar retira sus matrículas);
+   * después de eliminar, vuelve a `V-28`.
+   */
   private async after(result: 'changed' | 'removed' | null): Promise<void> {
-    if (result === 'changed') this.grupo.reload();
-    else if (result === 'removed') await this.router.navigate(['/grupos']);
+    if (result === 'changed') {
+      this.grupo.reload();
+      this.inscritos()?.reload();
+    } else if (result === 'removed') await this.router.navigate(['/grupos']);
   }
 
   protected breadcrumb(grupo: GrupoDetailResponse): Breadcrumb {

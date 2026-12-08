@@ -5,6 +5,8 @@ import {
   AddHorarioRequest,
   CreateGrupoRequest,
   EstadoGrupo,
+  EstadoMatricula,
+  EstudianteGrupoResponse,
   GrupoDetailResponse,
   GrupoResponse,
   Modalidad,
@@ -13,8 +15,9 @@ import {
 import { Page, toParams } from './pagination';
 
 /**
- * Filtros de `GET /grupos` (RFF-23), con los nombres de la API. `search` busca por NRC. Sin
- * `periodoId`, todos los periodos. Los grupos no se desactivan: no hay `incluirInactivos`.
+ * Filtros de `GET /grupos` (RFF-23), con los nombres de la API. `search` busca en el NRC y en el
+ * código o el nombre del curso (COR-06), sin distinguir mayúsculas. Sin `periodoId`, todos los
+ * periodos. Los grupos no se desactivan: no hay `incluirInactivos`.
  */
 export interface GruposFilters {
   page?: number;
@@ -28,11 +31,22 @@ export interface GruposFilters {
 }
 
 /**
+ * Filtros de los estudiantes de un grupo (`GET /grupos/{id}/estudiantes`, RFF-38), con los nombres
+ * de la API. `search` busca en el nombre, los apellidos y la cédula. Sin `estado`, las activas.
+ */
+export interface EstudiantesGrupoFilters {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  estado?: EstadoMatricula;
+}
+
+/**
  * `/grupos` (RF-42 a RF-48). Las consultas son con sesión, y la API decide qué grupos ve cada rol
  * (RN-18): al profesor solo los suyos, al estudiante solo los `Abierto`. Las acciones son del
  * administrador. Las consultas se llaman desde un inicializador de campo del componente; con un id
- * `null` (una dirección con un id inválido), no piden nada. Los inscritos
- * (`GET /grupos/{id}/estudiantes`) los agrega `matricula`.
+ * `null` (una dirección con un id inválido), no piden nada. `matricula` agrega los inscritos
+ * (`GET /grupos/{id}/estudiantes`).
  */
 @Injectable({ providedIn: 'root' })
 export class GruposApi {
@@ -48,6 +62,14 @@ export class GruposApi {
       const params = filters();
       return params === undefined ? undefined : { url: this.url, params: toParams(params) };
     });
+  }
+
+  /**
+   * `GET /grupos` como una sola petición, para el selector con búsqueda de `V-32` del administrador,
+   * que busca con cada texto nuevo (NRC o curso, decisión 2 de SPEC-matricula).
+   */
+  list(filters: GruposFilters) {
+    return this.http.get<Page<GrupoResponse>>(this.url, { params: toParams(filters) });
   }
 
   /** `GET /grupos/{id}` (RF-44): con los horarios y los cupos; `403 RN-18` o `404`. */
@@ -95,5 +117,20 @@ export class GruposApi {
   /** `DELETE /grupos/{id}/horarios/{horarioId}` (RF-48): `204`, `404` o `409 RF-48` fuera de `Planificado`. */
   removeHorario(id: number, horarioId: number) {
     return this.http.delete<void>(`${this.url}/${id}/horarios/${horarioId}`);
+  }
+
+  /**
+   * `GET /grupos/{id}/estudiantes` (RF-49), del administrador o del profesor del grupo (`403 RN-18`
+   * para otro profesor): por apellidos y nombre. Sin `estado`, la API usa `Activa` (supuesto 8 de
+   * `SPEC-matriculas`). Con un id `null` o los filtros `undefined`, no pide nada.
+   */
+  estudiantesResource(id: () => number | null, filters: () => EstudiantesGrupoFilters | undefined) {
+    return httpResource<Page<EstudianteGrupoResponse>>(() => {
+      const value = id();
+      const params = filters();
+      return value === null || params === undefined
+        ? undefined
+        : { url: `${this.url}/${value}/estudiantes`, params: toParams(params) };
+    });
   }
 }

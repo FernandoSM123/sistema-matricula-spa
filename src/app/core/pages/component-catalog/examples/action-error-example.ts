@@ -21,6 +21,10 @@ function sample(error: Partial<ApiError> & Pick<ApiError, 'status'>): ApiError {
     <h3>Error de una acción (detail de la API)</h3>
     <sm-action-error [error]="conflict" />
 
+    <h3>Rechazo con título (RFF-30)</h3>
+    <!-- El título lo calcula la vista con el code: en matrícula, matriculaErrorHeading(). -->
+    <sm-action-error [error]="withoutCupo" heading="Sin cupo" />
+
     <h3>409 con acción adicional (RUI-04)</h3>
     <div class="stack">
       <sm-action-error [error]="reactivate">
@@ -70,6 +74,11 @@ export class ActionErrorExample {
   private readonly notifications = inject(NotificationService);
 
   protected readonly conflict = sample({ status: 409, code: 'RN-01', detail: 'El grupo no tiene cupos disponibles.' });
+  protected readonly withoutCupo = sample({
+    status: 409,
+    code: 'RN-03',
+    detail: 'El grupo 1007 ya no tiene cupos disponibles.',
+  });
   protected readonly reactivate = sample({
     status: 409,
     code: 'RN-39',

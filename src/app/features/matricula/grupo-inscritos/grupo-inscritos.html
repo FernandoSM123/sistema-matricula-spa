@@ -1,0 +1,99 @@
+<section aria-labelledby="inscritos-heading">
+  <h2 id="inscritos-heading">Estudiantes inscritos</h2>
+
+  <!-- Los filtros y la tabla, en una card como los listados (§6.2). -->
+  <div class="card">
+    <sm-filter-bar
+      searchPlaceholder="Nombre, apellidos o cédula"
+      [search]="selection().search ?? ''"
+      [filtered]="filtered()"
+      (searchChange)="applySearch($event)"
+      (clear)="clearFilters()"
+    >
+      <mat-form-field class="filter">
+        <mat-label>Matrículas</mat-label>
+        <mat-select [value]="selection().estado" (selectionChange)="applyEstado($event.value)">
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado === 'Activa' ? 'Activas' : 'Retiradas' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </sm-filter-bar>
+
+    <div class="frame">
+      <sm-content-state
+        [resource]="inscritos"
+        [filtered]="filtered()"
+        loadingLabel="Cargando los estudiantes"
+        (clearFilters)="clearFilters()"
+      >
+        <div smEmpty class="empty">
+          @if (retiradas()) {
+            <p class="title">No hay matrículas retiradas en este grupo.</p>
+          } @else if (estadoGrupo() === 'Cancelado') {
+            <p class="title">No hay matrículas activas: se retiraron al cancelar el grupo.</p>
+            <p class="hint">Elija "Retiradas" para verlas, con el motivo "Cancelación del grupo".</p>
+          } @else {
+            <p class="title">Todavía no hay estudiantes inscritos.</p>
+          }
+        </div>
+        <ng-template [smContent]="inscritos" let-page>
+          <sm-paginated-list label="Estudiantes inscritos" [page]="page" (pageChange)="changePage($event)">
+            <ng-template [smColumn]="page" name="cedula" header="Cédula" primary let-e>
+              <span class="nowrap">{{ e.cedula }}</span>
+            </ng-template>
+            <ng-template [smColumn]="page" name="nombre" header="Nombre" let-e>{{ e.nombre }}</ng-template>
+            <ng-template [smColumn]="page" name="apellidos" header="Apellidos" let-e>{{ e.apellidos }}</ng-template>
+            <ng-template [smColumn]="page" name="correo" header="Correo" let-e>{{ e.correo }}</ng-template>
+            <ng-template [smColumn]="page" name="fecha" header="Matriculado el" let-e>
+              <span class="nowrap">{{ e.fechaMatricula | smDate }}</span>
+            </ng-template>
+            @if (retiradas()) {
+              <ng-template [smColumn]="page" name="retiro" header="Retiro" let-e>
+                @if (e.fechaRetiro) {
+                  <span class="nowrap">{{ e.fechaRetiro | smDate }}</span>
+                  @if (e.motivoRetiro) {
+                    · {{ e.motivoRetiro | smLabel: 'motivoRetiro' }}
+                  }
+                } @else {
+                  —
+                }
+              </ng-template>
+            }
+            @if (isAdmin()) {
+              <ng-template [smColumn]="page" name="acciones" header="Acciones" let-e>
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="row-menu"
+                  matTooltip="Acciones"
+                  [attr.aria-label]="'Acciones de ' + e.nombre + ' ' + e.apellidos"
+                  [matMenuTriggerFor]="rowMenu"
+                  [matMenuTriggerData]="{ $implicit: e }"
+                >
+                  <mat-icon svgIcon="more" />
+                </button>
+              </ng-template>
+            }
+          </sm-paginated-list>
+        </ng-template>
+      </sm-content-state>
+    </div>
+  </div>
+</section>
+
+<!-- Un solo menú para todas las filas (§6.2): "Retirar" solo en las activas, como "Retirarme" en `V-31`. -->
+<mat-menu #rowMenu="matMenu" xPosition="after">
+  <ng-template matMenuContent let-e>
+    <a mat-menu-item [routerLink]="['/estudiantes', e.estudianteId]">
+      <mat-icon svgIcon="visibility" />
+      <span>Ver estudiante</span>
+    </a>
+    @if (e.estado === 'Activa') {
+      <button mat-menu-item type="button" (click)="withdraw(e)">
+        <mat-icon svgIcon="logout" />
+        <span>Retirar</span>
+      </button>
+    }
+  </ng-template>
+</mat-menu>

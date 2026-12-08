@@ -62,6 +62,7 @@ export class CursoDetail {
 
   protected readonly cursoId = computed(() => toId(this.id()));
   protected readonly isAdmin = computed(() => this.session.rol() === 'Administrador');
+  protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
   protected readonly curso = this.cursosApi.getResource(this.cursoId);
 
   private readonly grupos = viewChild<ElementRef<HTMLElement>>('grupos');

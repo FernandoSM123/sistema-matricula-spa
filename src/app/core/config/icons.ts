@@ -62,6 +62,8 @@ export const ICONS = [
   // El menú de la cuenta: el avatar y la flecha que gira al abrirlo (decisión del usuario, 2026-12-07).
   'account-circle',
   'expand-more',
+  // "Cambiar de grupo" en el menú de una matrícula (SPEC-matricula, T7).
+  'swap-horiz',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

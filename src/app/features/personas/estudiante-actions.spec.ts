@@ -107,7 +107,7 @@ describe('EstudianteActions (RFF-14 a RFF-17)', () => {
       await settle();
 
       expect(dialogText()).toContain('La cuenta está desactivada y no puede recibir contraseñas temporales.');
-      expect(dialogButtons()).toEqual(['Cerrar']);
+      expect(dialogButtons()).toContain('Cerrar');
       dialogButton('Cerrar').click();
       await settle();
       await expect(result).resolves.toBeNull();
@@ -133,7 +133,7 @@ describe('EstudianteActions (RFF-14 a RFF-17)', () => {
       expect(notified).toEqual(['Estudiante desactivado']);
     });
 
-    it('409 RN-36: solo el mensaje (supuesto 5)', async () => {
+    it('409 RN-36: el mensaje y "Ver sus matrículas", que cierra la ventana con showMatriculas', async () => {
       const result = actions().deactivate(ESTUDIANTE_ACTIVO);
       await settle();
       dialogButton('Desactivar estudiante').click();
@@ -143,7 +143,23 @@ describe('EstudianteActions (RFF-14 a RFF-17)', () => {
       await settle();
 
       expect(dialogText()).toContain('No se puede desactivar al estudiante porque tiene matrículas activas.');
-      expect(dialogButtons()).toEqual(['Cerrar']);
+      dialogButton('Ver sus matrículas').click();
+      await settle();
+      await expect(result).resolves.toBe('showMatriculas');
+      expect(dialog()).toBeNull();
+    });
+
+    it('409 RN-36, "Cerrar": nada que hacer', async () => {
+      const result = actions().deactivate(ESTUDIANTE_ACTIVO);
+      await settle();
+      dialogButton('Desactivar estudiante').click();
+      http()
+        .expectOne(`${API}/estudiantes/21/desactivar`)
+        .flush(...conflict('RN-36', 'No se puede desactivar al estudiante porque tiene matrículas activas.'));
+      await settle();
+
+      expect(dialogText()).toContain('No se puede desactivar al estudiante porque tiene matrículas activas.');
+      expect(dialogButtons()).toEqual(['Ver sus matrículas', 'Cerrar']);
       dialogButton('Cerrar').click();
       await settle();
       await expect(result).resolves.toBeNull();

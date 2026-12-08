@@ -26,7 +26,7 @@ Cada tarea termina con:
 | T11. Pestañas de `V-16` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T12. `V-32` del administrador | Completada | ✅ | ✅ | ✅ | ✅ |
 | T13. Pestañas de `V-19` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T14. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T14. Cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -308,3 +308,24 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Documentos: la spec, este archivo y el mapa (el módulo completado, las verificaciones heredadas cumplidas fuera, las decisiones 2 y 7 del mapa con lo que agregó `matricula`); `docs/arquitectura.md` y `docs/requerimientos.md` si algo cambió en la implementación.
 - Verify: la tabla de criterios de éxito, uno por uno.
 - Files: `package.json`, `specs/SPEC-matricula.md`, `specs/mapa-modulos.md`, `tasks/matricula/todo.md`, `docs/*`
+- **Resultado (2026-12-08):**
+  - Versión `0.9.0`.
+  - `minimatch` en 11.0.10 (`pnpm update minimatch`; ya fuera del bloqueo de `minimumReleaseAge`): solo cambia el lockfile. `minimatch` 5.1.9 (de `openapi-typescript`) no tiene avisos. El aviso de dependencias pares de `@emnapi` ya estaba antes.
+  - `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde: 136 archivos, 1572 pruebas. En una de tres corridas, un archivo no llegó a cargarse (99 pruebas omitidas, ninguna fallida); las otras dos, completas.
+  - `pnpm audit`: "No known vulnerabilities found". Se cumple y se quita la verificación heredada de `catalogos` (`cross-spawn` y `minimatch`).
+  - La carga inicial queda en 513,02 kB (131,45 kB comprimida), dentro de la meta de 550 kB: 0,73 kB más que al cerrar `apariencia` (la marca "Nueva", el título de los rechazos y los íconos nuevos). Revisado con `--stats-json`: `main` y los 7 chunks que importa no tienen ningún archivo de `features/matricula` ni de FullCalendar; los 8 chunks con `matricula` y el de FullCalendar son diferidos.
+  - Documentos: `docs/arquitectura.md` §2.3 suma `EnrollAction` al `index.ts`, y el ejemplo de §3.7 queda como se implementó (`EnrollButton`, `GET /grupos/{id}`, `MeApi.enroll`, "Matriculando…"). `docs/requerimientos.md` no cambia. En el mapa: el módulo completado, sin la verificación de `catalogos`, con la carga inicial al día y la decisión 2 hecha. `/componentes` ya tiene los ejemplos de lo que `matricula` agregó a `shared/` (el título de `ActionError` y la marca "Nueva", T2); `disabled` de `SubmitButton` y la ranura `emptyActions` de `WeeklySchedule` son opciones menores, con sus pruebas.
+  - **Criterios de éxito de la spec:**
+    1. ✅ `V-31`, `V-34` y `V-35` en sus rutas del área diferida, con `rolGuard`; son el inicio del estudiante y del profesor, y otro rol ve `V-09` (pruebas de las rutas; a mano en T3, T8 y T9).
+    2. ✅ El comando de cierre en verde; la carga inicial en 513,02 kB, sin `matricula` ni FullCalendar.
+    3. ✅ Las pruebas de la estrategia: clientes (T1), título y marca (T2), `MatriculaTable`, `WithdrawAction`, `EnrollDialog` en los dos modos, `EnrollButton`, `ChangeGrupoDialog`, `HorarioSection`, `ProfesorGrupos`, `GrupoInscritos`, las pestañas de `V-16` y `V-19` y "Ver sus matrículas" y "Ver sus grupos".
+    4. ✅ Con la API, el estudiante matricula desde `V-01`, `V-22` y `V-30`, se retira y cambia de grupo (T4 a T7); el administrador, desde `V-16` (T11, T12). Revisión final del usuario, con la API (2026-12-08).
+    5. ✅ Los rechazos con su título y el `detail`, con "Intentar de nuevo" y "Volver a cargar los grupos" en `CONCURRENCIA` (T2, T5, T7, T12).
+    6. ✅ "Ya matriculado" en `V-01`, `V-22` y `V-30`, sin "Matricular" (T5, T6).
+    7. ✅ El horario de `V-34`, `V-16` y `V-19`: la grilla en pantallas anchas, la lista por día a 360 px, sin vigente pide un periodo, cada bloque abre `V-30` (T8, T11, T13).
+    8. ✅ Los inscritos de `V-30` por rol (T10).
+    9. ✅ Las tres pestañas de `V-16` y `V-19` en la URL; "Ver sus matrículas" y "Ver sus grupos" (T11, T13).
+    10. ✅ Pestañas, filtros, periodos y páginas en la URL (pruebas de cada vista).
+    11. ✅ Escritorio y 360 px, los dos modos y el teclado: revisados por tarea; revisión final del usuario, con la API (2026-12-08).
+    12. ✅ `pnpm audit` sin hallazgos; `cross-spawn` en 7.1.2.
+    13. ✅ Versión `0.9.0`.

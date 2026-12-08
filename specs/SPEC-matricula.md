@@ -4,7 +4,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 13/14 tareas implementadas |
+| **Completada** | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 14/14 tareas completadas |
 
 **Historial:**
 - 2026-12-07: v1 en revisión, en la rama `matricula`. Tres preguntas abiertas: qué exporta el `index.ts` del área (pregunta 1), la búsqueda de grupos por curso del administrador en `V-32`, brecha B-09 (pregunta 2), y "Cambiar de grupo" ante el `409 RN-05` (pregunta 3).
@@ -25,6 +25,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T11 completada: las pestañas de `V-16` (Datos, Matrículas y Horario) y "Ver sus matrículas" del `409 RN-36`, revisado por el usuario.
 - 2026-12-07: T12 completada: `V-32` del administrador ("Matricular" en `V-16`, con el periodo y el buscador de grupos), revisado por el usuario.
 - 2026-12-07: T13 completada: las pestañas de `V-19` (Datos, Grupos y Horario) y "Ver sus grupos" del `409 RN-37`, revisado por el usuario.
+- 2026-12-08: T14 completada: cierre del módulo, versión 0.9.0. Se cumplen los 13 criterios de éxito, con la revisión final del usuario. `minimatch` en 11.0.10: `pnpm audit` sin hallazgos. La carga inicial queda en 513,02 kB, sin el área `matricula` ni FullCalendar.
 
 ## Objetivo
 

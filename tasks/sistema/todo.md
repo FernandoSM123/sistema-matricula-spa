@@ -1,0 +1,157 @@
+# Tareas: sistema
+
+Módulo `sistema` del [mapa](../../specs/mapa-modulos.md), el último. Spec: [`specs/SPEC-sistema.md`](../../specs/SPEC-sistema.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-12-08)
+
+Cada tarea termina con:
+- `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
+- la verificación indicada, en los dos modos (decisión 8 del mapa);
+- un solo commit en la rama `sistema`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Reglas de la auditoría | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T3. Área y `V-36` Auditoría | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Registros expandidos y avisos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Historial desde los detalles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `V-37` Errores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-38` Detalle de error | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. Lighthouse | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T9. Firefox y Safari | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T10. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅ o ➖.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
+
+## Verificaciones heredadas
+
+Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
+
+| Origen | Verificación | Tarea |
+|---|---|---|
+| `nucleo` | La aplicación funciona en las dos últimas versiones de Firefox y Safari, en escritorio y en celular. `nucleo` solo probó navegadores con Chromium (decisión 2 de `SPEC-nucleo`). Desde `apariencia`, también en modo oscuro: la paleta oscura, el modo recordado al recargar sin destello y el modo del sistema sin valor guardado (Safari en celular, con su `localStorage` más restringido) | T9 |
+| `arquitectura` §8.3 | Lighthouse al cerrar: carga inicial de 550 kB o menos sin comprimir y LCP menor a 2,5 s, con el perfil de escritorio y el build de producción, sobre `dist/` servido como estático con compresión (no sobre `ng serve`). En `componentes` dio LCP 0,8 s con un CLS de 0,124, por los listados de ejemplo del catálogo: se mide también el CLS de una vista con listado | T8 |
+| `componentes` | La carga inicial quedó en 513,02 kB al cerrar `matricula`, con la meta de 550 kB (§8.3). Cada módulo mide el build al cerrar y, si pasa de 550 kB, se decide antes de seguir | Cada tarea; T10 |
+
+## Detalle
+
+### T1. Clientes de la API
+- Acceptance:
+  - `api/models.ts`: alias de `RegistroAuditoriaResponse`, `RegistroErrorResponse`, `RegistroErrorDetailResponse`, `AccionAuditoria` y `OrigenError`.
+  - `api/auditoria-api.ts` (nuevo): `AuditoriaApi.listResource(filters)`, con `AuditoriaFilters` (`page`, `pageSize`, `entidad`, `entidadId`, `usuarioId`, `accion`, `desde`, `hasta`, `operacionId`, `search`).
+  - `api/errores-api.ts` (nuevo): `ErroresApi.listResource(filters)`, con `ErroresFilters` (`page`, `pageSize`, `desde`, `hasta`, `origen`, `traceId`, `search`), y `detailResource(id)`.
+  - Los recursos con filtros `undefined` o un id `null` no piden nada; los parámetros vacíos no se envían.
+  - `shared/formatting/labels.ts`: `motivoTemporal` (`CuentaNueva` → "Cuenta nueva", `Olvido` → "Olvido de contraseña", `ReenvioAdministrador` → "Reenvío del administrador") y `origenRegistro` (`RegistroPublico` → "Registro público", `Administrador` → "Administrador").
+  - `src/testing/sistema.ts`: registros de auditoría de las tres acciones (con un autor y con el Sistema; con `"***"`, una fecha, un enum, un costo y un id), su página, errores de solicitud y de correo (uno sin usuario), su página y un detalle.
+- Verify:
+  - Pruebas con `HttpTestingController`: cada método con su URL y parámetros (sin los vacíos); sin filtros o con id `null`, nada. Las dos tablas nuevas de `LABELS`.
+  - Con la API en marcha:
+    - Los parámetros de `/auditoria` y `/errores` en minúscula filtran igual que con mayúscula inicial.
+    - La clave de `errors` en el `400` de `entidadId` sin `entidad`, `entidad=Inexistente`, `desde > hasta` y un `traceId` inválido.
+    - La forma real de `cambios` en registros de las diez entidades (se generan con las vistas si faltan), y las propiedades que traen, para la tabla de etiquetas de T2.
+    - Un error de correo (smtp4dev detenido y "Reenviar temporal"), y si se puede provocar un `500`.
+    - Si algo difiere de `SPEC-auditoria` o `SPEC-errores`, se detiene y se pregunta.
+- Files: `src/app/api/models.ts`, `auditoria-api.ts`, `errores-api.ts` (+ sus `.spec.ts`), `src/app/shared/formatting/labels.ts` (+ `labels.spec.ts`), `src/testing/sistema.ts`
+
+### T2. Reglas de la auditoría
+- Acceptance:
+  - `features/sistema/audit-entities.ts`: `AUDIT_ENTITIES` con las diez entidades de B-03 (nombre de la API, etiqueta y la ruta de su vista en las seis que la tienen), ordenadas por la etiqueta, y `auditEntity(nombre)` (una entidad desconocida devuelve su nombre como etiqueta y sin vista).
+  - `features/sistema/audit-changes.ts`: `AUDIT_PROPERTIES` con las propiedades auditadas de las diez entidades (punto 3 de `SPEC-auditoria`, con lo visto en T1), sus etiquetas y su formato; `formatAuditValue` y `toChangeRows`, como en el *Code Style* de la spec y la decisión del plan.
+  - `features/sistema/audit-changes/`: `AuditChanges`, que recibe `entidad`, `accion` y `cambios` y dibuja la tabla de dos o tres columnas (Propiedad, Valor anterior, Valor nuevo; o Propiedad y Valor), o "No se pueden mostrar los cambios de este registro.". Es una tabla HTML simple con encabezados (`th scope="col"`), no `PaginatedList`; a 360 px conserva sus columnas con el texto partido.
+- Verify:
+  - Pruebas (primero): modificación, creación y eliminación; etiquetas de cada entidad y una propiedad desconocida; cada formato (`DateOnly`, marca de tiempo, hora, moneda, enum, booleano, id, `null`, `"***"` en las tres acciones); `cambios` que no es objeto; una modificación sin `antes` y `despues`; las rutas de las seis entidades con vista y ninguna en las otras cuatro.
+  - `AuditChanges`: las dos tablas y el mensaje.
+  - Sin vista aún: se revisa en T4.
+- Files: `src/app/features/sistema/audit-entities.ts`, `audit-changes.ts`, `audit-changes/` (+ sus `.spec.ts`)
+
+### T3. Área y `V-36` Auditoría
+- Acceptance:
+  - `app.routes.ts`: `AREA_SEGMENTS.sistema` y la ruta del área con `matcher`, `canMatch: [rolGuard('Administrador')]` y `loadChildren`. `sistema.routes.ts`: `provideMaterialDefaults()` y las tres rutas con sus títulos (`V-37` y `V-38` caen en `V-10` hasta T6 y T7, o se agregan con su componente en esas tareas).
+  - `features/sistema/auditoria-list/auditoria-params.ts`: la query de la URL ↔ `AuditoriaFilters`, descartando lo inválido.
+  - `AuditoriaList` (`V-36`): encabezado, la card con `FilterBar` (en grilla) y los filtros de la spec (punto 3), con el id deshabilitado sin entidad y quitado al quitarla, y `Desde`/`Hasta` con el error del grupo; la lista en `mat-accordion`, con la fila resumida de cada registro (fecha y hora, acción, registro, autor o "Sistema", operación abreviada con tooltip), todavía sin expandir el contenido; `mat-paginator`; los vacíos con y sin filtros; el `400` en su campo con `filterErrors` y "Corrija el filtro marcado para ver los resultados."; filtros y página en la URL.
+  - `filterErrors(error, fields)` en `features/sistema/filter-errors.ts`, que usará también `V-37`.
+- Verify:
+  - Pruebas: rutas (cada una con su título, el `canMatch`, cada ruta en `AREA_SEGMENTS.sistema`); `auditoria-params` (ida y vuelta, valores inválidos); `filterErrors` (con la clave de T1, sin distinguir mayúsculas, sin error); `AuditoriaList`: filtros en la URL y su lectura, el id y la entidad, `Desde` > `Hasta` sin pedir la lista, la fila resumida con autor y con "Sistema", los vacíos, el `400`, la página.
+  - A mano, con la API: cada filtro y combinaciones; un `400` real; a 360 px la fila en una columna; recargar y volver atrás conservan los filtros. Como estudiante, `/auditoria` muestra `V-09` y el área no se descarga.
+- Files: `src/app/app.routes.ts` (+ `.spec.ts`), `src/app/features/sistema/sistema.routes.ts` (+ `.spec.ts`), `auditoria-list/` (+ `auditoria-params.ts`), `filter-errors.ts` (+ sus `.spec.ts`)
+
+### T4. Registros expandidos y avisos
+- Acceptance:
+  - El contenido de cada panel (creado al expandir): `AuditChanges` y las acciones "Abrir registro" (solo con vista), "Ver los cambios de este autor" (no con el Sistema) y "Ver toda la operación", que reemplazan los filtros por el suyo en la página 1.
+  - Los avisos de filtro (`Banner` `info` con "Quitar el filtro"): registro (con y sin nombre en el estado), cuenta (`entidad=Usuario` con nombre), operación y autor (el correo del primer registro, o "el usuario #7"), con `auditFilterNotice`.
+  - El vacío de una operación sin cambios ("Esta operación no dejó cambios." y su explicación).
+  - El nombre del estado de la navegación se lee al crear la vista y se descarta al cambiar la entidad o el id.
+  - `docs/arquitectura.md` §6.2: la excepción de `V-36`, una lista que se expande con las acciones dentro del panel (supuesto 4 de la spec).
+- Verify:
+  - Pruebas: `auditFilterNotice` (los cuatro avisos, con y sin nombre, con y sin resultados, varios a la vez); `AuditoriaList`: expandir muestra la tabla; las tres acciones y cuándo aparecen; los filtros de fila reemplazan los demás; "Quitar el filtro"; el vacío de la operación; expandir con Enter y Espacio.
+  - A mano, con la API: un registro de cada acción expandido (una contraseña con "Valor protegido", un costo, fechas, un enum); "Abrir registro" de un registro existente y de uno eliminado (el detalle dice que no existe); "Ver toda la operación" de un cambio de grupo (cuatro registros); "Ver los cambios de este autor"; los avisos; a 360 px y en los dos modos.
+- Files: `src/app/features/sistema/auditoria-list/` (+ `audit-filter-notice.ts`), `docs/arquitectura.md`
+
+### T5. Historial desde los detalles
+- Acceptance:
+  - `features/audit-link.ts` (fuera de un área, como `route-id.ts`): `auditLink(entidad, id, name)` arma `queryParams` y `state` del enlace.
+  - "Ver historial de cambios" (`mat-stroked-button` con el ícono `history`, en `detailActions`) en `V-13`, `V-16`, `V-19`, `V-22`, `V-27` y `V-30`, solo para el administrador, con el nombre: la persona con su nombre completo, "ING-101 · Inglés conversacional I", "Aula A-101" y "Grupo 1007".
+  - "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19` (decisión 1), con `entidad=Usuario`, el `usuarioId` y el nombre de la persona.
+  - En el orden de las acciones del encabezado, los enlaces del historial van después de "Editar" y antes de las acciones de estado, según el wireframe de cada detalle; a 360 px, las acciones siguen sin desplazar la página.
+- Verify:
+  - Pruebas: `auditLink`; en cada detalle, el enlace con su entidad, id y nombre, solo para el administrador (en `V-22`, `V-27` y `V-30`, no para el estudiante ni el profesor); "Ver historial de la cuenta" solo en los tres de personas. Las pruebas actuales de los seis detalles siguen pasando.
+  - A mano, con la API (punto de verificación: la auditoría de punta a punta): desde cada detalle llega `V-36` con el aviso y el nombre; recargar quita el nombre; la cuenta de un estudiante después de desactivarlo y reactivarlo muestra los dos cambios de `activo`.
+- Files: `src/app/features/audit-link.ts` (+ `.spec.ts`), los seis detalles en `personas/`, `catalogos/` y `grupos/` (`.html`, `.ts` y `.spec.ts`)
+
+### T6. `V-37` Errores
+- Acceptance:
+  - `features/sistema/error-list/error-params.ts`: la query ↔ `ErroresFilters`.
+  - `ErrorList` (`V-37`): encabezado; la card con el código de error primero (con su ayuda), origen, desde, hasta y la búsqueda; `PaginatedList` con las columnas de la spec ("—" sin ruta, "Sin sesión" sin usuario) y el menú con "Ver detalle" (`visibility`); los vacíos; el `400` en su campo con `filterErrors`; filtros y página en la URL. Los textos largos se parten.
+  - La ruta `/errores` en `sistema.routes.ts`.
+- Verify:
+  - Pruebas: `error-params`; `ErrorList`: columnas, el menú, los filtros en la URL, `Desde` > `Hasta`, los vacíos, el `400` del código.
+  - A mano, con la API: el error de T1 por su código completo y por sus 32 caracteres, por origen y por texto; un código inválido; a 360 px (tarjetas, sin desplazamiento horizontal), en los dos modos.
+- Files: `src/app/features/sistema/error-list/` (+ `error-params.ts` y sus `.spec.ts`), `sistema.routes.ts` (+ `.spec.ts`)
+
+### T7. `V-38` Detalle de error
+- Acceptance:
+  - `ErrorDetail` (`V-38`), en `/errores/:id`: `DetailHeader` con la descripción, las migas y "Ver cambios de esta operación"; los datos del error; el código con "Copiar código"; el detalle técnico en `<pre>` con su desplazamiento y "Copiar detalle"; los avisos de copiar; el `404` con "Volver a Errores".
+- Verify:
+  - Pruebas: los datos de una solicitud y de un correo (sin ruta, sin usuario); el detalle como texto (un `<script>` en el detalle se ve como texto); los dos "Copiar" con su aviso y el fallo de `copy()`; el enlace con `operacionId`; el `404`.
+  - A mano, con la API (punto de verificación): desde `V-37`, el error de correo; copiar el código y pegarlo en el filtro de `V-37`; "Ver cambios de esta operación" muestra los cambios guardados (o el vacío de la operación); un id que no existe; a 360 px el detalle largo no desplaza la página; en los dos modos.
+- Files: `src/app/features/sistema/error-detail/` (+ `.spec.ts`), `sistema.routes.ts`
+
+### T8. Lighthouse
+- Acceptance:
+  - El build de producción servido desde `dist/` con compresión en `http://localhost:5173`, con la API en marcha (el comando queda anotado aquí).
+  - Lighthouse, perfil de escritorio, ventana de incógnito: `/oferta` sin sesión, y una vista con listado y sesión (`/grupos` o `/errores`).
+  - LCP menor a 2,5 s y CLS menor a 0,1 en las dos. Si el CLS no se cumple, se busca la causa y se propone el arreglo; si toca la arquitectura, se pregunta antes.
+- Verify: los resultados (rendimiento, FCP, LCP, TBT, CLS, Speed Index) anotados aquí, y la carga inicial sin comprimir de `pnpm build`. Se quita la fila de Lighthouse del mapa si se cumple.
+- Files: este archivo; los de la corrección, si hace falta
+
+### T9. Firefox y Safari
+- Acceptance:
+  - El usuario recorre la aplicación en las dos últimas versiones de Firefox y Safari, en escritorio y en celular, con esta lista:
+    1. Visitante: `V-01` con filtros, el inicio de sesión, el olvido y el registro (las cards de acceso, con su degradado).
+    2. Estudiante: `V-31`, matricular desde `V-01`, `V-34` con la grilla (escritorio) y la lista por día (celular).
+    3. Profesor: `V-35` y los inscritos de `V-30`.
+    4. Administrador: un listado con filtros y su menú de acciones, un formulario con fechas y horas (`V-24` o `V-29`), una confirmación, `V-36` expandiendo un registro y `V-38` con el detalle técnico y "Copiar".
+    5. Modo oscuro: la paleta en las vistas anteriores; el modo recordado al recargar, sin destello; sin valor guardado, el modo del sistema (Safari en celular, con su `localStorage` restringido, incluida la navegación privada).
+    6. La sesión: recargar conserva la sesión; una pestaña duplicada empieza sin sesión; cerrar sesión.
+  - Lo que falle se corrige en esta tarea, con su prueba si aplica. Si exige un cambio de la arquitectura, se pregunta.
+- Verify: el recorrido anotado aquí por navegador y dispositivo, con sus versiones. Se quita la fila de Firefox y Safari del mapa si se cumple; si un navegador no se pudo probar, se anota sin darlo por cumplido.
+- Files: este archivo; los de las correcciones, si hacen falta
+
+### T10. Cierre
+- Acceptance:
+  - La versión sube a `1.0.0` (decisión 2), y `docs/arquitectura.md` §11.3 lo anota.
+  - `pnpm install --frozen-lockfile`, `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit`; la carga inicial anotada, sin el área `sistema`.
+  - Se cumplen los 14 criterios de éxito de la spec.
+  - Documentos: la spec, este archivo y el mapa (el módulo completado, 10/10, sin verificaciones heredadas y la decisión 2 hecha para `sistema`); `docs/arquitectura.md` y `docs/requerimientos.md` si algo cambió en la implementación.
+- Verify: la tabla de criterios de éxito, uno por uno.
+- Files: `package.json`, `specs/SPEC-sistema.md`, `specs/mapa-modulos.md`, `tasks/sistema/todo.md`, `docs/*`

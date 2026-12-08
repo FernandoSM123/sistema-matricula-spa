@@ -53,6 +53,8 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-07: el usuario resuelve las tres preguntas de `matricula` con la opción recomendada (decisiones 1 a 3 de `SPEC-matricula`) y aprueba los nombres (decisión 4). El `index.ts` del área exporta también las secciones que se repiten en `V-16`, `V-19`, `V-30`, `V-01` y `V-22`. B-09 se resuelve en la API con COR-06, cerrada el mismo día (PR #17 de la API) y verificada por el usuario con sesión. Spec en revisión, sin preguntas abiertas.
 - 2026-12-07: spec de `matricula` aprobada. Plan y tareas aprobados (14 tareas). T1 implementada: los clientes de la API, `cross-spawn` 7.1.2 y `typescript-eslint` 8.73.0 (decisión del usuario), con un solo aviso bajo en `pnpm audit` (512,90 kB). Falta su comprobación contra la API en marcha, que se hace en las revisiones de las tareas siguientes. T2 completada: el título del rechazo y la marca "Nueva". T3 completada: el área y `V-31` (513,01 kB). T4 completada: el retiro. T5 completada: `V-32` del estudiante y "Matricular" en `V-01`. T6 completada: "Matricular" en `V-22` y `V-30`. T7 completada: `V-33` Cambiar de grupo. T8 completada: `V-34` Mi horario. T9 completada: `V-35` Mis grupos. T10 completada: los inscritos de `V-30`. T11 completada: las pestañas de `V-16`. T12 completada: `V-32` del administrador. T13 completada: las pestañas de `V-19`.
 - 2026-12-08: `matricula` completado (14/14 tareas, versión 0.9.0), en la rama `matricula`; el pull request a `main` lo abre el usuario. Se cumplen los 13 criterios de éxito, con la revisión final del usuario. `minimatch` en 11.0.10 y `pnpm audit` sin hallazgos: se cumple y se quita la verificación heredada de `catalogos`. La carga inicial queda en 513,02 kB, dentro de la meta de 550 kB. La decisión 2 queda hecha para `matricula`. Siguiente módulo: `sistema`.
+- 2026-12-08: `matricula` integrado a `main` (PR #12). Empieza `sistema`, en la rama `sistema`, con su [spec](SPEC-sistema.md) en revisión y dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19`, y la versión del cierre (`1.0.0` o `0.10.0`).
+- 2026-12-08: spec de `sistema` aprobada, con las dos opciones recomendadas: "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19`, y la versión `1.0.0` al cerrar. Plan y tareas en revisión (10 tareas).
 
 ## Módulos
 
@@ -87,7 +89,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `personas` | [Aprobada](SPEC-personas.md) | [Aprobado](../tasks/personas/plan.md) | [Aprobadas](../tasks/personas/todo.md) | 11/11 | Completado |
 | `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 11/11 | Completado |
 | `matricula` | [Aprobada](SPEC-matricula.md) | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 14/14 | Completado |
-| `sistema` | — | — | — | — | Sin empezar |
+| `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 0/10 | En implementación |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.

@@ -21,7 +21,7 @@ Cada tarea termina con:
 | T6. `V-37` Errores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `V-38` Detalle de error | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Lighthouse | Completada | ✅ | ➖ | ✅ | ✅ |
-| T9. Firefox y Safari | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T9. Firefox y Safari | Completada | ✅ | ➖ | ✅ | ✅ |
 | T10. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -223,6 +223,7 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Lo que falle se corrige en esta tarea, con su prueba si aplica. Si exige un cambio de la arquitectura, se pregunta.
 - Verify: el recorrido anotado aquí por navegador y dispositivo, con sus versiones. Se quita la fila de Firefox y Safari del mapa si se cumple; si un navegador no se pudo probar, se anota sin darlo por cumplido.
 - Files: este archivo; los de las correcciones, si hacen falta
+- **Resultado (2026-12-08):** el usuario hizo el recorrido de los seis puntos en Firefox y Safari, en escritorio y en celular, y no encontró fallas. No hizo falta ninguna corrección. No se anotaron las versiones exactas: el usuario probó las vigentes de cada navegador. Se quita la fila de Firefox y Safari del mapa.
 
 ### T10. Cierre
 - Acceptance:

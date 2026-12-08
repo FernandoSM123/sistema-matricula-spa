@@ -4,7 +4,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 8/10 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 9/10 tareas completadas |
 
 **Historial:**
 - 2026-12-08: v1 en revisión, en la rama `sistema`. Dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19` (pregunta 1) y la versión del cierre (pregunta 2).
@@ -18,6 +18,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 - 2026-12-08: T6 completada: `V-37` Errores. El código de error va segundo, después de la búsqueda de `FilterBar`, como en todos los listados. La "x" de los filtros de texto se agregó también en `V-36`.
 - 2026-12-08: T7 completada: `V-38` Detalle de error, revisado por el usuario con la API.
 - 2026-12-08: T8 completada: Lighthouse (escritorio, `dist/` con gzip): LCP 1,0 s en `/oferta` y en `/errores`, CLS 0,08 y 0,017; carga inicial 513,71 kB.
+- 2026-12-08: T9 completada: el recorrido en Firefox y Safari, en escritorio y en celular, sin fallas.
 
 ## Objetivo
 

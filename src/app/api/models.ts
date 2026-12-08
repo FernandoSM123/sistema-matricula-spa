@@ -134,3 +134,22 @@ export type ChangeGrupoRequest = Esquemas['ChangeGrupoRequest'];
 
 /** Respuesta de `POST /usuarios/{id}/reenviar-temporal` (RF-12): si salió el correo. */
 export type ResendTemporaryPasswordResponse = Esquemas['ResendTemporaryPasswordResponse'];
+
+/** Acción de un registro de auditoría y origen de un error (enums, RUI-19). */
+export type AccionAuditoria = Esquemas['AccionAuditoria'];
+export type OrigenError = Esquemas['OrigenError'];
+
+/**
+ * Un registro de auditoría (`GET /auditoria`, RF-57): un cambio de datos con su autor del momento
+ * (`null` = Sistema, RN-45) y su operación. `cambios` llega como un objeto JSON sin tipo
+ * (`unknown`): con `{ antes, despues }` por propiedad en las modificaciones, y con los valores en las
+ * creaciones y eliminaciones (punto 3 de `SPEC-auditoria`). El SPA comprueba su forma al leerlo.
+ */
+export type RegistroAuditoriaResponse = Esquemas['RegistroAuditoriaResponse'];
+
+/**
+ * Un error inesperado registrado (`GET /errores`, RF-59), sin el detalle técnico, y su detalle
+ * (`GET /errores/{id}`), con `detalle`. `traceId` son los 32 caracteres del código que ve el usuario.
+ */
+export type RegistroErrorResponse = Esquemas['RegistroErrorResponse'];
+export type RegistroErrorDetailResponse = Esquemas['RegistroErrorDetailResponse'];

@@ -4,12 +4,13 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 0/10 tareas |
+| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 0/10 tareas completadas (T1 implementada) |
 
 **Historial:**
 - 2026-12-08: v1 en revisión, en la rama `sistema`. Dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19` (pregunta 1) y la versión del cierre (pregunta 2).
 - 2026-12-08: el usuario resuelve las dos preguntas con la opción recomendada: "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19` (decisión 1) y la versión `1.0.0` (decisión 2). v1 aprobada. Plan y tareas en revisión (10 tareas).
 - 2026-12-08: plan y tareas aprobados (10 tareas).
+- 2026-12-08: T1 implementada (clientes de la API, `LABELS` y datos de prueba). La clave del `400` y la forma de `cambios` se revisaron en el código de la API; la comprobación con la API en marcha queda para las revisiones de T3, T4 y T6.
 
 ## Objetivo
 

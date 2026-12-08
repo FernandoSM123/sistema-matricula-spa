@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Clientes de la API | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Clientes de la API | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Reglas de la auditoría | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
 | T3. Área y `V-36` Auditoría | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Registros expandidos y avisos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -61,7 +61,16 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
     - La forma real de `cambios` en registros de las diez entidades (se generan con las vistas si faltan), y las propiedades que traen, para la tabla de etiquetas de T2.
     - Un error de correo (smtp4dev detenido y "Reenviar temporal"), y si se puede provocar un `500`.
     - Si algo difiere de `SPEC-auditoria` o `SPEC-errores`, se detiene y se pregunta.
-- Files: `src/app/api/models.ts`, `auditoria-api.ts`, `errores-api.ts` (+ sus `.spec.ts`), `src/app/shared/formatting/labels.ts` (+ `labels.spec.ts`), `src/testing/sistema.ts`
+- Files: `src/app/api/models.ts`, `auditoria-api.ts`, `errores-api.ts` (+ sus `.spec.ts`), `src/app/shared/formatting/labels.ts` (+ `labels.spec.ts`), `src/testing/registros.ts`
+- **Resultado (2026-12-08):**
+  - Los alias, `AuditoriaApi.listResource` y `ErroresApi.listResource` y `getResource`. El detalle se llama `getResource`, no `detailResource`, como en los demás clientes. Sin filtros (`undefined`) o con un id `null`, no piden nada.
+  - `LABELS`: `motivoTemporal` y `origenRegistro`.
+  - Datos de prueba en `src/testing/registros.ts` (no `sistema.ts`, para que la regla de ESLint entre áreas no lo tome por la carpeta del área), con la forma de `cambios` de la API.
+  - Pruebas: `AuditoriaApi` (2), `ErroresApi` (3) y las dos tablas de `LABELS`. 138 archivos, 1579 pruebas. Carga inicial 513,02 kB, sin cambios.
+  - **Revisado en el código de la API** (`../sistema-matricula-api/src`):
+    - Las claves de `errors` en el `400` son el nombre de la propiedad del validador, con mayúscula inicial: `Entidad`, `EntidadId` (también sin `entidad`), `UsuarioId`, `Hasta` (`desde > hasta`, en los dos listados), `OperacionId` y `TraceId`. `applyServerErrors` ya compara sin distinguir mayúsculas; `filterErrors` (T3) hará lo mismo.
+    - `cambios` (`AuditRules`): claves en camelCase, enums como texto, `{ antes, despues }` en las modificaciones, `"***"` en `passwordHash` y `tempPasswordHash` con valor; sin `id`, `fechaCreacion`, `fechaModificacion`, `ultimoIngreso`, `securityStamp` ni `version`. Las propiedades de las diez entidades salen de `Domain/Entities` y se usan en T2.
+  - **Pendiente, con la API en marcha:** la sesión de administrador desde la terminal quedó bloqueada por el control de permisos (pide leer la contraseña de user-secrets), así que faltan: los parámetros en minúscula (el enlace de modelos de ASP.NET no distingue mayúsculas, como en los módulos anteriores), un `400` real de cada filtro, registros reales de las diez entidades y un error de correo (smtp4dev detenido y "Reenviar temporal"). Se hacen en la revisión de T3, T4 y T6, con el usuario.
 
 ### T2. Reglas de la auditoría
 - Acceptance:

@@ -4,7 +4,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 6/10 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 7/10 tareas completadas |
 
 **Historial:**
 - 2026-12-08: v1 en revisión, en la rama `sistema`. Dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19` (pregunta 1) y la versión del cierre (pregunta 2).
@@ -16,6 +16,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 - 2026-12-08: T4 completada: los registros expandidos con sus acciones, los avisos de filtro y el vacío de una operación; la excepción de `V-36` en `docs/arquitectura.md` §6.2. `audit-link.ts` se adelantó de T5.
 - 2026-12-08: T5 completada: "Ver historial de cambios" en los seis detalles y "Ver historial de la cuenta" en los de personas, al final de las acciones del encabezado como en los wireframes.
 - 2026-12-08: T6 completada: `V-37` Errores. El código de error va segundo, después de la búsqueda de `FilterBar`, como en todos los listados. La "x" de los filtros de texto se agregó también en `V-36`.
+- 2026-12-08: T7 completada: `V-38` Detalle de error, revisado por el usuario con la API.
 
 ## Objetivo
 

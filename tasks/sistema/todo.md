@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Registros expandidos y avisos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Historial desde los detalles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `V-37` Errores | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `V-38` Detalle de error | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `V-38` Detalle de error | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Lighthouse | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T9. Firefox y Safari | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 | T10. Cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -181,6 +181,15 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: los datos de una solicitud y de un correo (sin ruta, sin usuario); el detalle como texto (un `<script>` en el detalle se ve como texto); los dos "Copiar" con su aviso y el fallo de `copy()`; el enlace con `operacionId`; el `404`.
   - A mano, con la API (punto de verificación): desde `V-37`, el error de correo; copiar el código y pegarlo en el filtro de `V-37`; "Ver cambios de esta operación" muestra los cambios guardados (o el vacío de la operación); un id que no existe; a 360 px el detalle largo no desplaza la página; en los dos modos.
 - Files: `src/app/features/sistema/error-detail/` (+ `.spec.ts`), `sistema.routes.ts`
+- **Resultado (2026-12-08):**
+  - `ErrorDetail` en `/errores/:id`, con el título "Detalle de error · Sistema de Matrícula":
+    - `DetailHeader` con la descripción, las migas "Errores / Detalle" y "Ver cambios de esta operación", que lleva a `/auditoria?operacionId=<traceId>`.
+    - "Datos del error", con el código en ancho fijo y "Copiar código", y "Detalle técnico", con "Copiar detalle".
+  - El detalle va en un `<pre>` por interpolación, con `overflow: auto` en las dos direcciones (hasta 24rem de alto) y `tabindex="0"`, para desplazarlo con el teclado.
+  - Los dos "Copiar" usan `Clipboard` del CDK y `NotificationService.success()`. Si `copy()` falla, avisan "No se pudo copiar." (decisión del plan).
+  - El `404` y el id inválido muestran "Este error ya no existe." con la explicación de los 90 días y "Volver a Errores".
+  - Pruebas: `ErrorDetail` (9: solicitud, correo sin sesión, detalle como texto con `<script>`, los dos "Copiar", el fallo, el enlace, el `404` y dos ids inválidos) y 1 de rutas. 150 archivos, 1713 pruebas. Carga inicial sin cambios (513,71 kB).
+  - Revisada por el usuario con la API en marcha (2026-12-08): el error de correo de punta a punta, copiar y filtrar, la operación, el `404`, 360 px y los dos modos.
 
 ### T8. Lighthouse
 - Acceptance:

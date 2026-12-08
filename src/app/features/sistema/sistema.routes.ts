@@ -25,6 +25,11 @@ export default [
         title: `Errores · ${APP_NAME}`,
         loadComponent: () => import('./error-list/error-list').then((m) => m.ErrorList),
       },
+      {
+        path: 'errores/:id',
+        title: `Detalle de error · ${APP_NAME}`,
+        loadComponent: () => import('./error-detail/error-detail').then((m) => m.ErrorDetail),
+      },
     ],
   },
 ] satisfies Routes;

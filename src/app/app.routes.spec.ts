@@ -417,6 +417,11 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
       expect(await go('/errores?origen=Correo')).toEqual({ url: '/errores?origen=Correo', heading: 'Errores' });
       expect(TestBed.inject(Title).getTitle()).toBe('Errores · Sistema de Matrícula');
     });
+    it('/errores/:id con el administrador muestra V-38, con su título', async () => {
+      withSession(ESTUDIANTE_TOKEN, 'Administrador');
+      expect((await go('/errores/abc')).url).toBe('/errores/abc');
+      expect(TestBed.inject(Title).getTitle()).toBe('Detalle de error · Sistema de Matrícula');
+    });
     it.each<Rol>(['Estudiante', 'Profesor'])('/errores con %s lleva a /sin-permiso (canMatch)', async (rol) => {
       withSession(ESTUDIANTE_TOKEN, rol);
       expect((await go('/errores')).url).toBe('/sin-permiso');

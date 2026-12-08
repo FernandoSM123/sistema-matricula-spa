@@ -4,7 +4,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 3/10 tareas completadas |
+| **Aprobada** | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 4/10 tareas completadas |
 
 **Historial:**
 - 2026-12-08: v1 en revisión, en la rama `sistema`. Dos preguntas abiertas: el historial de la cuenta en `V-13`, `V-16` y `V-19` (pregunta 1) y la versión del cierre (pregunta 2).
@@ -13,6 +13,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 - 2026-12-08: T1 implementada (clientes de la API, `LABELS` y datos de prueba). La clave del `400` y la forma de `cambios` se revisaron en el código de la API; la comprobación con la API en marcha queda para las revisiones de T3, T4 y T6.
 - 2026-12-08: T2 completada: las entidades auditadas, las etiquetas y los formatos de cada propiedad, y `AuditChanges`. Se ven en la vista en T4.
 - 2026-12-08: T3 completada: el área `sistema` con `canMatch` y `V-36` con sus filtros en la URL y la lista que se expande, revisada por el usuario con la API (también la comprobación pendiente de T1, que queda completada).
+- 2026-12-08: T4 completada: los registros expandidos con sus acciones, los avisos de filtro y el vacío de una operación; la excepción de `V-36` en `docs/arquitectura.md` §6.2. `audit-link.ts` se adelantó de T5.
 
 ## Objetivo
 

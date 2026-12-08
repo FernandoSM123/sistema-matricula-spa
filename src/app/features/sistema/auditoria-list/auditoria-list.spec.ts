@@ -7,7 +7,14 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
-import { AUDITORIA_MODIFICACION, AUDITORIA_PAGE, AUDITORIA_SISTEMA, pageOf } from '../../../../testing/registros';
+import {
+  AUDITORIA_CURSO,
+  AUDITORIA_GRUPO,
+  AUDITORIA_MODIFICACION,
+  AUDITORIA_PAGE,
+  AUDITORIA_SISTEMA,
+  pageOf,
+} from '../../../../testing/registros';
 import { ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -260,6 +267,16 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
     expect(cells(changes, 'tbody tr:first-child > *')).toBe('Estado Activa Retirada');
   });
 
+  it('el encabezado del registro se expande con Espacio', async () => {
+    await open('/auditoria', pageOf([AUDITORIA_MODIFICACION]));
+    const header = page().querySelector<HTMLElement>('mat-expansion-panel-header')!;
+
+    header.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true }));
+    await render();
+
+    expect(header.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('el encabezado del registro se expande con el teclado (Enter)', async () => {
     await open('/auditoria', pageOf([AUDITORIA_MODIFICACION]));
     const header = page().querySelector<HTMLElement>('mat-expansion-panel-header')!;
@@ -268,6 +285,95 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
     await render();
 
     expect(header.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  async function expand(index = 0): Promise<HTMLElement> {
+    const panel = page().querySelectorAll<HTMLElement>('mat-expansion-panel')[index];
+    panel.querySelector<HTMLElement>('mat-expansion-panel-header')!.click();
+    await render();
+    return panel;
+  }
+
+  const actions = (panel: HTMLElement) =>
+    [...panel.querySelectorAll<HTMLElement>('.record-actions a, .record-actions button')].map((a) =>
+      [clean(a.textContent), a.getAttribute('href') ?? ''].filter(Boolean).join(' '),
+    );
+
+  const notices = () =>
+    [...page().querySelectorAll('sm-banner')].map((b) =>
+      clean(b.querySelector('p, .message')?.textContent ?? b.textContent),
+    );
+
+  it('el registro expandido ofrece abrir el registro, ver los cambios del autor y la operación', async () => {
+    await open('/auditoria', pageOf([AUDITORIA_GRUPO, AUDITORIA_MODIFICACION, AUDITORIA_SISTEMA]));
+
+    expect(actions(await expand(0))).toEqual([
+      'Abrir registro /grupos/5',
+      'Ver los cambios de este autor',
+      'Ver toda la operación',
+    ]);
+    // Una matrícula no tiene vista (supuesto 5); el Sistema no es un autor que se pueda filtrar.
+    expect(actions(await expand(1))).toEqual(['Ver los cambios de este autor', 'Ver toda la operación']);
+    expect(actions(await expand(2))).toEqual(['Ver toda la operación']);
+  });
+
+  it('"Ver los cambios de este autor" y "Ver toda la operación" reemplazan los filtros por el suyo', async () => {
+    await open('/auditoria?accion=Modificacion&entidad=Curso&page=2&pageSize=50', pageOf([AUDITORIA_CURSO]));
+    const panel = await expand();
+    const button = (label: string) =>
+      [...panel.querySelectorAll<HTMLButtonElement>('.record-actions button')].find(
+        (b) => clean(b.textContent) === label,
+      )!;
+
+    await navigated(() => button('Ver los cambios de este autor').click());
+    expect(url()).toBe('/auditoria?usuarioId=2&pageSize=50');
+    auditoriaRequest().flush(pageOf([AUDITORIA_CURSO]));
+    await render();
+    expect(notices()).toEqual(['Cambios hechos por roberto.castillo@correo.test.']);
+
+    const again = await expand();
+    await navigated(() =>
+      [...again.querySelectorAll<HTMLButtonElement>('.record-actions button')]
+        .find((b) => clean(b.textContent) === 'Ver toda la operación')!
+        .click(),
+    );
+    expect(url()).toBe('/auditoria?operacionId=e5b20f7c3a1d4b6e8f0a2c4d6e8f0a1b&pageSize=50');
+    auditoriaRequest().flush(pageOf([AUDITORIA_CURSO]));
+    await render();
+    expect(notices()).toEqual(['Cambios de una operación: todos los registros que guardó una misma petición.']);
+  });
+
+  it('el historial de un registro desde un detalle lleva el nombre del estado de la navegación', async () => {
+    harness = await RouterTestingHarness.create();
+    await TestBed.inject(Router).navigateByUrl('/auditoria?entidad=Estudiante&entidadId=12', {
+      state: { auditRecord: { entidad: 'Estudiante', entidadId: 12, name: 'María Fernanda Quesada Rojas' } },
+    });
+    await render();
+    auditoriaRequest().flush(EMPTY);
+    await render();
+
+    expect(notices()).toEqual(['Historial de cambios del registro Estudiante #12 (María Fernanda Quesada Rojas).']);
+  });
+
+  it('al recargar, el aviso del registro queda sin el nombre', async () => {
+    await open('/auditoria?entidad=Estudiante&entidadId=12', EMPTY);
+    expect(notices()).toEqual(['Historial de cambios del registro Estudiante #12.']);
+  });
+
+  it('"Quitar el filtro" del registro quita la entidad y el id, y conserva los demás', async () => {
+    await open('/auditoria?entidad=Estudiante&entidadId=12&accion=Creacion', EMPTY);
+    const quitar = page().querySelector<HTMLButtonElement>('sm-banner button')!;
+
+    await navigated(() => quitar.click());
+    expect(url()).toBe('/auditoria?accion=Creacion');
+    auditoriaRequest().flush(EMPTY);
+  });
+
+  it('filtrado solo por una operación sin cambios: "Esta operación no dejó cambios."', async () => {
+    await open('/auditoria?operacionId=4bf92f3577b34da6a3ce929d0e0e4736', EMPTY);
+
+    expect(clean(page().querySelector('.empty .title')?.textContent)).toBe('Esta operación no dejó cambios.');
+    expect(page().textContent).not.toContain('No hay resultados para los filtros aplicados.');
   });
 
   it('cambiar de página conserva los filtros', async () => {

@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Clientes de la API | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Reglas de la auditoría | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. Área y `V-36` Auditoría | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Registros expandidos y avisos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Registros expandidos y avisos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Historial desde los detalles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `V-37` Errores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `V-38` Detalle de error | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -129,6 +129,14 @@ Copiadas del [mapa](../../specs/mapa-modulos.md) al crear esta lista:
   - Pruebas: `auditFilterNotice` (los cuatro avisos, con y sin nombre, con y sin resultados, varios a la vez); `AuditoriaList`: expandir muestra la tabla; las tres acciones y cuándo aparecen; los filtros de fila reemplazan los demás; "Quitar el filtro"; el vacío de la operación; expandir con Enter y Espacio.
   - A mano, con la API: un registro de cada acción expandido (una contraseña con "Valor protegido", un costo, fechas, un enum); "Abrir registro" de un registro existente y de uno eliminado (el detalle dice que no existe); "Ver toda la operación" de un cambio de grupo (cuatro registros); "Ver los cambios de este autor"; los avisos; a 360 px y en los dos modos.
 - Files: `src/app/features/sistema/auditoria-list/` (+ `audit-filter-notice.ts`), `docs/arquitectura.md`
+- **Resultado (2026-12-08):**
+  - El panel expandido: `AuditChanges` y, debajo, "Abrir registro" (solo si la entidad tiene vista), "Ver los cambios de este autor" (no con el Sistema) y "Ver toda la operación". Las dos últimas reemplazan los filtros por el suyo, en la página 1 y con el mismo tamaño de página.
+  - `audit-filter-notice.ts` (`auditFilterNotices` e `isOnlyOperacion`): los avisos del registro (con el nombre si el estado de la navegación es del mismo registro, así que se descarta al cambiar la entidad o el id), de la cuenta, de la operación y del autor. Cada uno es un `Banner` `info` con "Quitar el filtro"; el del registro quita la entidad y el id.
+  - Con solo una operación filtrada, el vacío es "Esta operación no dejó cambios." con su explicación, en lugar del de los filtros.
+  - Adelantado de T5: `features/audit-link.ts` (+ `.spec.ts`), porque define el estado que lee `V-36`. En T5 solo se usa desde los detalles.
+  - `docs/arquitectura.md` §6.2: la excepción de `V-36`.
+  - Pruebas: `auditFilterNotices` (9), `auditLink` (1) y 8 más de `AuditoriaList` (acciones, filtros de fila, avisos con y sin nombre, "Quitar el filtro", el vacío de la operación, Espacio). 147 archivos, 1677 pruebas. Carga inicial sin cambios (513,70 kB).
+  - Revisada por el usuario con la API en marcha (2026-12-08).
 
 ### T5. Historial desde los detalles
 - Acceptance:

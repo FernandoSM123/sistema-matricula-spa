@@ -12,8 +12,10 @@ import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/m
 import { MatInput } from '@angular/material/input';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuditoriaApi } from '../../../api/auditoria-api';
 import type { AccionAuditoria, RegistroAuditoriaResponse } from '../../../api/models';
 import { SmDateTimePipe } from '../../../shared/formatting/date-time-pipe';
@@ -21,12 +23,15 @@ import { SmLabelPipe } from '../../../shared/formatting/label-pipe';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { PAGE_SIZES } from '../../../shared/ui/paginated-list/paginated-list';
+import { Banner } from '../../../shared/ui/banner/banner';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
+import type { AuditoriaListState } from '../../audit-link';
 import { toId } from '../../route-id';
 import { AuditChanges } from '../audit-changes/audit-changes';
-import { AUDIT_ENTITIES, auditEntity } from '../audit-entities';
+import { AUDIT_ENTITIES, auditEntity, auditRecordLink } from '../audit-entities';
 import { DATE_RANGE_MESSAGE, fromDateOnly, toDateOnly } from '../date-filter';
 import { filterErrors } from '../filter-errors';
+import { AuditNoticeKind, auditFilterNotices, isOnlyOperacion } from './audit-filter-notice';
 import {
   ACCIONES_AUDITORIA,
   AuditoriaSelection,
@@ -62,10 +67,12 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AuditChanges,
+    Banner,
     ContentState,
     ContentTemplate,
     FilterBar,
     MatAccordion,
+    MatButton,
     MatDatepicker,
     MatDatepickerInput,
     MatDatepickerToggle,
@@ -75,6 +82,7 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
     MatExpansionPanelHeader,
     MatFormField,
     MatHint,
+    MatIcon,
     MatInput,
     MatLabel,
     MatOption,
@@ -83,6 +91,7 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
     MatSuffix,
     MatTooltip,
     ReactiveFormsModule,
+    RouterLink,
     SmDateTimePipe,
     SmLabelPipe,
     StatusBadge,
@@ -133,7 +142,28 @@ export class AuditoriaList {
 
   protected readonly registros = inject(AuditoriaApi).listResource(this.apiFilters);
 
+  /**
+   * El registro y su nombre, si la vista se abrió desde un detalle (RFF-40). Se lee al crearla: el
+   * aviso lo usa solo mientras la dirección sea de ese registro (supuesto 2 de SPEC-sistema).
+   */
+  private readonly auditRecord =
+    (this.router.currentNavigation()?.extras.state as AuditoriaListState | undefined)?.auditRecord ?? null;
+
+  /** Los avisos del registro, la operación y el autor filtrados, con "Quitar el filtro". */
+  protected readonly notices = computed(() =>
+    auditFilterNotices(
+      this.selection(),
+      this.auditRecord,
+      this.registros.hasValue() ? this.registros.value().items : null,
+    ),
+  );
+
+  /** Filtrado solo por una operación: el vacío explica que una operación que falla no guarda nada. */
+  protected readonly onlyOperacion = computed(() => isOnlyOperacion(this.selection()));
+
   protected readonly filtered = computed(() => isAuditoriaFiltered(this.selection()));
+  /** El vacío de los filtros, salvo con solo una operación, que tiene el suyo. */
+  protected readonly filteredEmpty = computed(() => this.filtered() && !this.onlyOperacion());
   protected readonly rangeError = computed(() => hasDateRangeError(this.selection()));
 
   /** Lo que la API rechazó de los filtros (`400`), o `null`. */
@@ -203,6 +233,32 @@ export class AuditoriaList {
   /** "Matrícula #2047": la etiqueta de la entidad y el id. */
   protected recordText(registro: RegistroAuditoriaResponse): string {
     return `${auditEntity(registro.entidad).label} #${registro.entidadId}`;
+  }
+
+  /** "Abrir registro": el detalle del registro, o `null` si la entidad no tiene vista (supuesto 5). */
+  protected recordLink(registro: RegistroAuditoriaResponse): (string | number)[] | null {
+    return auditRecordLink(registro.entidad, registro.entidadId);
+  }
+
+  /** "Ver los cambios de este autor": solo ese filtro, en la página 1. */
+  protected filterByAutor(usuarioId: number): void {
+    this.navigate({ usuarioId, page: 1, pageSize: this.selection().pageSize });
+  }
+
+  /** "Ver toda la operación": solo ese filtro, en la página 1. */
+  protected filterByOperacion(operacionId: string): void {
+    this.navigate({ operacionId, page: 1, pageSize: this.selection().pageSize });
+  }
+
+  /** "Quitar el filtro" de un aviso: con el registro, también la entidad. */
+  protected removeNotice(kind: AuditNoticeKind): void {
+    const change: Partial<AuditoriaSelection> =
+      kind === 'registro'
+        ? { entidad: undefined, entidadId: undefined }
+        : kind === 'operacion'
+          ? { operacionId: undefined }
+          : { usuarioId: undefined };
+    this.applyFilter(change);
   }
 
   /** Los primeros caracteres de la operación, con "…" (wireframe de `V-36`). */

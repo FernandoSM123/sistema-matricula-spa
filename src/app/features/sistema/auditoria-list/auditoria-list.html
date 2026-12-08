@@ -7,6 +7,15 @@
     </p>
   </header>
 
+  <!-- Los avisos de los filtros que llegan desde otra vista o desde una fila (wireframe de V-36). -->
+  @for (notice of notices(); track notice.kind) {
+    <sm-banner tone="info" [message]="notice.text">
+      <button bannerActions mat-stroked-button type="button" (click)="removeNotice(notice.kind)">
+        Quitar el filtro
+      </button>
+    </sm-banner>
+  }
+
   <!-- Los filtros y la lista, en una card como los listados (§6.2). Los filtros, en una grilla de 3
        columnas: Correo del autor, Entidad e Id del registro; Acción, Desde y Hasta; Operación. -->
   <div class="card">
@@ -123,12 +132,17 @@
       } @else {
         <sm-content-state
           [resource]="registros"
-          [filtered]="filtered()"
+          [filtered]="filteredEmpty()"
           loadingLabel="Cargando la auditoría"
           (clearFilters)="clearFilters()"
         >
           <div smEmpty class="empty">
-            <p class="title">Todavía no hay cambios registrados.</p>
+            @if (onlyOperacion()) {
+              <p class="title">Esta operación no dejó cambios.</p>
+              <p>Una operación que falla no guarda nada, así que un error inesperado no tiene cambios asociados.</p>
+            } @else {
+              <p class="title">Todavía no hay cambios registrados.</p>
+            }
           </div>
           <ng-template [smContent]="registros" let-page>
             <div class="columns" aria-hidden="true">
@@ -161,11 +175,31 @@
                     </div>
                   </mat-expansion-panel-header>
                   <ng-template matExpansionPanelContent>
-                    <sm-audit-changes
-                      [entidad]="registro.entidad"
-                      [accion]="registro.accion"
-                      [cambios]="registro.cambios"
-                    />
+                    <div class="detail">
+                      <sm-audit-changes
+                        [entidad]="registro.entidad"
+                        [accion]="registro.accion"
+                        [cambios]="registro.cambios"
+                      />
+                      <div class="record-actions">
+                        @if (recordLink(registro); as link) {
+                          <a mat-button [routerLink]="link">
+                            <mat-icon svgIcon="visibility" />
+                            Abrir registro
+                          </a>
+                        }
+                        @if (registro.usuarioId !== null) {
+                          <button mat-button type="button" (click)="filterByAutor(registro.usuarioId)">
+                            <mat-icon svgIcon="person" />
+                            Ver los cambios de este autor
+                          </button>
+                        }
+                        <button mat-button type="button" (click)="filterByOperacion(registro.operacionId)">
+                          <mat-icon svgIcon="history" />
+                          Ver toda la operación
+                        </button>
+                      </div>
+                    </div>
                   </ng-template>
                 </mat-expansion-panel>
               }

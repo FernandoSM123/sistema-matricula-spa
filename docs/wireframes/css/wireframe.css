@@ -693,3 +693,22 @@ body.wf-con-marco > .wf-app { flex: 1 0 auto; min-height: 0; }
 .wf-registro > summary::before { content: "▸"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
 .wf-registro[open] > summary::before { content: "▾"; }
 .wf-tabla code, .wf-datos code { overflow-wrap: break-word; }
+
+/* Cambios de estado (V-39): procesos como botones segmentados y casillas en las tablas */
+.wf-segmentos { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--wf-borde); border-radius: var(--wf-radio); overflow: hidden; }
+.wf-segmentos > .wf-segmento { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; text-decoration: none; background: var(--wf-fondo); border-right: 1px solid var(--wf-borde); }
+.wf-segmentos > .wf-segmento:last-child { border-right: 0; }
+.wf-segmentos > .wf-segmento[aria-current="true"] { background: var(--wf-fondo-3); font-weight: 700; box-shadow: inset 0 -3px 0 var(--wf-tinta); }
+.wf-segmento-transicion { font-size: 0.8rem; font-weight: 400; color: var(--wf-texto-2); }
+.wf-tabla .wf-col-casilla { width: 1%; white-space: nowrap; }
+.wf-tabla .wf-col-casilla input { width: 18px; height: 18px; margin: 0; }
+.wf-pie-ejecutar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
+@media (max-width: 720px) {
+  .wf-segmentos { display: flex; flex-direction: column; }
+  .wf-segmentos > .wf-segmento { border-right: 0; border-bottom: 1px solid var(--wf-borde); }
+  .wf-segmentos > .wf-segmento:last-child { border-bottom: 0; }
+  .wf-tabla td.wf-col-casilla { order: -2; }
+  .wf-tabla td.wf-col-casilla::before { content: none; }
+  .wf-pie-ejecutar { flex-direction: column-reverse; align-items: stretch; }
+  .wf-pie-ejecutar .wf-boton { width: 100%; }
+}

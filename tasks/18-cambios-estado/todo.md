@@ -2,7 +2,7 @@
 
 Módulo `cambios-estado` del [mapa](../../specs/mapa-modulos.md), el 11. Spec: [`specs/SPEC-18-cambios-estado.md`](../../specs/SPEC-18-cambios-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 0/5 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 1/5 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Wireframe de `V-39` y requerimientos | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T1. Wireframe de `V-39` y requerimientos | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Cliente de la API y reglas de los procesos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. Ruta, accesos y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Selección y ejecución | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |

@@ -58,6 +58,7 @@
               <td class="wf-col-acciones"><span class="wf-acciones">
                 <a class="wf-boton wf-boton-pequeno" href="V-24-periodo-form.html#estado=edicion">Editar</a>
                 <a class="wf-boton wf-boton-pequeno" href="V-28-grupos.html#estado=periodo">Ver grupos</a>
+                <a class="wf-boton wf-boton-pequeno" href="V-39-cambios-estado.html">Cambiar estados</a>
                 <button type="button" class="wf-boton wf-boton-pequeno wf-peligro" data-wf-abrir="dlg-eliminar-a">Eliminar</button>
               </span></td>
             </tr>
@@ -69,6 +70,7 @@
               <td class="wf-col-acciones"><span class="wf-acciones">
                 <a class="wf-boton wf-boton-pequeno" href="V-24-periodo-form.html#estado=edicion">Editar</a>
                 <a class="wf-boton wf-boton-pequeno" href="V-28-grupos.html#estado=periodo">Ver grupos</a>
+                <a class="wf-boton wf-boton-pequeno" href="V-39-cambios-estado.html">Cambiar estados</a>
                 <button type="button" class="wf-boton wf-boton-pequeno wf-peligro" data-wf-abrir="dlg-eliminar-b">Eliminar</button>
               </span></td>
             </tr>
@@ -80,6 +82,7 @@
               <td class="wf-col-acciones"><span class="wf-acciones">
                 <a class="wf-boton wf-boton-pequeno" href="V-24-periodo-form.html#estado=edicion">Editar</a>
                 <a class="wf-boton wf-boton-pequeno" href="V-28-grupos.html#estado=periodo">Ver grupos</a>
+                <a class="wf-boton wf-boton-pequeno" href="V-39-cambios-estado.html">Cambiar estados</a>
                 <button type="button" class="wf-boton wf-boton-pequeno wf-peligro" data-wf-abrir="dlg-eliminar-c">Eliminar</button>
               </span></td>
             </tr>
@@ -121,7 +124,7 @@
       <summary>Notas de V-23</summary>
       <dl>
         <dt>Vista</dt><dd>V-23 Periodos · administrador</dd>
-        <dt>Requerimientos</dt><dd>RFF-21</dd>
+        <dt>Requerimientos</dt><dd>RFF-21 · RFF-42 ("Cambiar estados")</dd>
         <dt>Reglas</dt><dd>RUI-04 (<code>RN-34</code>), RUI-07 (eliminar: reforzada), RUI-10 a RUI-14, RUI-21</dd>
         <dt>Endpoints</dt><dd><code>GET /periodos</code> (<code>search</code>), <code>GET /periodos/vigente</code>, <code>DELETE /periodos/{id}</code></dd>
         <dt>Backend</dt><dd>RF-36, RF-37, RF-38, RN-34</dd>
@@ -131,6 +134,7 @@
             <li>"Vigente" es una etiqueta, según <code>GET /periodos/vigente</code>. En "Sin periodo vigente" ninguna fila la lleva.</li>
             <li>Registrar y editar vuelven a este listado con el mensaje de éxito, porque no hay detalle.</li>
             <li>"Ver grupos" abre V-28 filtrado por el periodo (T6).</li>
+            <li>"Cambiar estados" abre V-39 con el periodo de la fila (<code>?periodoId=&lt;id&gt;</code>), y el proceso lo sugieren sus fechas. En el wireframe, V-39 siempre muestra 2026-III. Se agregó con el módulo <code>cambios-estado</code> (RFF-42).</li>
             <li>El periodo 2027-I de ejemplo no tiene grupos, así que se puede eliminar.</li>
           </ul>
         </dd>

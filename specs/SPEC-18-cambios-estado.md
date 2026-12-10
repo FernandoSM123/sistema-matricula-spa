@@ -4,13 +4,14 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 0/5 tareas |
+| **Aprobada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 1/5 tareas |
 
 **Historial:**
 - 2026-12-10: v1 en revisión, en la rama `cambios-estado`. Parte de las decisiones del usuario del mismo día (mapa v2): una vista nueva, `V-39`, con RFF-42, a la que se llega desde una entrada del menú Académico y desde la acción "Cambiar estados" de cada fila de `V-23`. Cuatro preguntas abiertas.
 - 2026-12-10: el usuario acepta las recomendaciones de las preguntas 1, 2 y 4 (decisiones 1 a 3). Queda abierta la pregunta 3.
 - 2026-12-10: el usuario elige la opción A de la pregunta 3: el proceso que sugieren las fechas (decisión 4). v1 aprobada. Plan y tareas en revisión (5 tareas).
 - 2026-12-10: plan y tareas aprobados (5 tareas).
+- 2026-12-10: T1 completada: el wireframe de `V-39`, aprobado por el usuario, con "Cambiar estados" en `V-23` y la entrada del menú; `V-39`, RFF-42 y RF-61 en `docs/requerimientos.md`, también en §1.3 y RUI-07. En el vacío total no se muestra el aviso.
 
 ## Objetivo
 

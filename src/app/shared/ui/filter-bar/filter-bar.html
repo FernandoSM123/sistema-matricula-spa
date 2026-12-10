@@ -36,6 +36,16 @@
     </button>
   </div>
   <ng-content />
+  @if (showEstado()) {
+    <mat-form-field class="estado">
+      <mat-label>Estado</mat-label>
+      <mat-select [value]="estado() ?? 'Activos'" (selectionChange)="selectEstado($event.value)">
+        @for (option of estados; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
   @if (showInactive()) {
     <mat-checkbox [checked]="inactive()" (change)="inactiveChange.emit($event.checked)">Incluir inactivos</mat-checkbox>
   }

@@ -2,7 +2,7 @@
 
 Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 1/6 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 2/6 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Contrato y reglas de la URL | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Selector "Estado" en `FilterBar` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Selector "Estado" en `FilterBar` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Listados de personas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Cursos, aulas y filtros de `V-28` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Limpieza y documentos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -68,6 +68,12 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - `filter-bar.spec.ts`: sin `showEstado` no hay selector; con él, muestra el estado aplicado (Activos sin valor); elegir Inactivos emite `'Inactivos'` y elegir Activos emite `undefined`.
   - Manual en `/componentes`: el selector en los modos claro y oscuro, en escritorio y a 360 px, con el foco visible y el rótulo leído por el lector de pantalla.
 - Files: `src/app/shared/ui/filter-bar/filter-bar.ts`, `filter-bar.html`, `filter-bar.scss`, `filter-bar.spec.ts`, `src/app/core/pages/component-catalog/examples/list-example.ts`
+- **Resultado (2026-12-10):**
+  - `FilterBar`: `showEstado`, `estado` y `estadoChange`, con un `mat-select` "Estado" (`.estado`, 12rem como el nivel de `V-20`; `auto` en grilla y por debajo de 600 px). Las opciones salen de `ESTADOS`. Elegir Activos emite `undefined`. La casilla sigue hasta T5.
+  - Tres pruebas nuevas: el selector solo con `showEstado` y después de los filtros proyectados; el valor aplicado (Activos sin valor, Todos); las tres opciones en orden, y elegir Activos emite `undefined`. El valor del `mat-select` aparece después de `whenStable()`, cuando ya tiene sus opciones.
+  - El ejemplo de `/componentes` usa `?estado=` con `toEstado` y filtra sus 46 estudiantes (7 inactivos) por Activos, Inactivos o Todos.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1727 pruebas) y `pnpm build` (513,71 kB, sin cambios) en verde.
+  - Revisado por el usuario en `/componentes` (2026-12-10), sin cambios.
 
 ### T3. Listados de personas
 - Acceptance:

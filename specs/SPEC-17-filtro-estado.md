@@ -8,7 +8,7 @@ Las dos están en `main` de la API (PR #18 y #19).
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/17-filtro-estado/plan.md) | [Aprobadas](../tasks/17-filtro-estado/todo.md) | 1/6 tareas |
+| **Aprobada** | [Aprobado](../tasks/17-filtro-estado/plan.md) | [Aprobadas](../tasks/17-filtro-estado/todo.md) | 2/6 tareas |
 
 **Historial:**
 - 2026-12-10: v1 en revisión, en la rama `filtro-estado`. Parte de la revisión de SPEC-13, COR-07 y COR-09 de la API, pedida por el usuario, que decide (2026-12-10): esta corrección primero y RF-61 después, como módulo 11 `cambios-estado`; el estado se elige con un selector "Estado". La decisión 1 (nombres en `FilterBar`) y los supuestos esperan su aprobación.
@@ -16,7 +16,7 @@ Las dos están en `main` de la API (PR #18 y #19).
 - 2026-12-10: v1 aprobada por el usuario, con la decisión 1 (`showEstado`, `estado` y `estadoChange`) y los tres supuestos. Antes del plan, el usuario pide numerar las specs y las carpetas de tareas por orden de implementación: COR-SPA-01, en esta rama.
 - 2026-12-10: [COR-SPA-01](../correcciones/COR-SPA-01-numeracion-specs.md) cerrada: esta spec pasa a `SPEC-17-filtro-estado.md`, y su plan y sus tareas irán en `tasks/17-filtro-estado/`.
 - 2026-12-10: plan y tareas en revisión (6 tareas), con una pregunta: la versión al cerrar (recomendada `1.1.0`).
-- 2026-12-10: plan y tareas aprobados; la versión al cerrar será `1.1.0`. T1 completada: los tipos con `EstadoFilter`, `ListParams.estado` y `toEstado` (513,71 kB).
+- 2026-12-10: plan y tareas aprobados; la versión al cerrar será `1.1.0`. T1 completada: los tipos con `EstadoFilter`, `ListParams.estado` y `toEstado` (513,71 kB). T2 completada: el selector "Estado" en `FilterBar`, revisado por el usuario en `/componentes`.
 
 ## Objetivo
 

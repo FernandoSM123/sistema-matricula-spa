@@ -6,12 +6,16 @@ describe('toParams', () => {
   });
 
   it('convierte números y booleanos a texto, incluidos 0 y false', () => {
-    expect(toParams({ page: 2, pageSize: 0, incluirInactivos: true, otro: false })).toEqual({
+    expect(toParams({ page: 2, pageSize: 0, uno: true, otro: false })).toEqual({
       page: '2',
       pageSize: '0',
-      incluirInactivos: 'true',
+      uno: 'true',
       otro: 'false',
     });
+  });
+
+  it('pasa el filtro por estado tal cual (RN-41, COR-07 de la API)', () => {
+    expect(toParams({ estado: 'Inactivos', page: 1 })).toEqual({ estado: 'Inactivos', page: '1' });
   });
 
   it('recorta los espacios de los extremos de la búsqueda', () => {

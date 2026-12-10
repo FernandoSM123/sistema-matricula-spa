@@ -14,7 +14,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    IncluirInactivos?: boolean;
+                    Estado?: components["schemas"]["EstadoFilter"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -288,7 +288,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    IncluirInactivos?: boolean;
+                    Estado?: components["schemas"]["EstadoFilter"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -1197,7 +1197,7 @@ export interface paths {
             parameters: {
                 query?: {
                     Nivel?: components["schemas"]["NivelCurso"];
-                    IncluirInactivos?: boolean;
+                    Estado?: components["schemas"]["EstadoFilter"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -1959,7 +1959,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    IncluirInactivos?: boolean;
+                    Estado?: components["schemas"]["EstadoFilter"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -4099,6 +4099,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/periodos/{id}/cambios-estado/{proceso}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    proceso: components["schemas"]["ProcesoCambioEstado"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CambioEstadoPreviewResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    proceso: components["schemas"]["ProcesoCambioEstado"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExecuteCambioEstadoRequest"];
+                    "text/json": components["schemas"]["ExecuteCambioEstadoRequest"];
+                    "application/*+json": components["schemas"]["ExecuteCambioEstadoRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CambioEstadoResultResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profesores": {
         parameters: {
             query?: never;
@@ -4109,7 +4256,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    IncluirInactivos?: boolean;
+                    Estado?: components["schemas"]["EstadoFilter"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -4757,6 +4904,51 @@ export interface components {
             modalidad: components["schemas"]["Modalidad"];
             estado: components["schemas"]["EstadoGrupo"];
         };
+        CambioEstadoGrupoResponse: {
+            /** Format: int32 */
+            grupoId: number;
+            nrc: string;
+            cursoCodigo: string;
+            cursoNombre: string;
+            profesorNombre: string;
+            modalidad: components["schemas"]["Modalidad"];
+            /** Format: int32 */
+            cupo: number;
+            /** Format: int32 */
+            cuposOcupados: number;
+            motivo: null | string;
+        };
+        CambioEstadoGrupoResultResponse: {
+            /** Format: int32 */
+            grupoId: number;
+            nrc: string;
+            estadoNuevo: components["schemas"]["EstadoGrupo"];
+        };
+        CambioEstadoOmitidoResponse: {
+            /** Format: int32 */
+            grupoId: number;
+            nrc: null | string;
+            motivo: string;
+        };
+        CambioEstadoPreviewResponse: {
+            /** Format: int32 */
+            periodoId: number;
+            periodoNombre: string;
+            proceso: components["schemas"]["ProcesoCambioEstado"];
+            estadoOrigen: components["schemas"]["EstadoGrupo"];
+            estadoDestino: components["schemas"]["EstadoGrupo"];
+            /** Format: date */
+            fechaReferencia: string;
+            aviso: null | string;
+            aCambiar: components["schemas"]["CambioEstadoGrupoResponse"][];
+            aCancelar: components["schemas"]["CambioEstadoGrupoResponse"][];
+            excluidos: components["schemas"]["CambioEstadoGrupoResponse"][];
+        };
+        CambioEstadoResultResponse: {
+            cambiados: components["schemas"]["CambioEstadoGrupoResultResponse"][];
+            cancelados: components["schemas"]["CambioEstadoGrupoResultResponse"][];
+            omitidos: components["schemas"]["CambioEstadoOmitidoResponse"][];
+        };
         ChangeEstadoRequest: {
             estado: null | components["schemas"]["EstadoGrupo"];
         };
@@ -4881,6 +5073,8 @@ export interface components {
             grupoId: null | number;
         };
         /** @enum {unknown} */
+        EstadoFilter: "Activos" | "Inactivos" | "Todos";
+        /** @enum {unknown} */
         EstadoGrupo: "Planificado" | "Abierto" | "Cerrado" | "EnCurso" | "Finalizado" | "Cancelado";
         /** @enum {unknown} */
         EstadoMatricula: "Activa" | "Retirada";
@@ -4924,6 +5118,9 @@ export interface components {
             fechaCreacion: string;
             /** Format: date-time */
             ultimoIngreso: null | string;
+        };
+        ExecuteCambioEstadoRequest: {
+            grupoIds: null | number[];
         };
         ForgotPasswordRequest: {
             correo: string;
@@ -5210,6 +5407,8 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        /** @enum {unknown} */
+        ProcesoCambioEstado: "Apertura" | "Cierre" | "Inicio" | "Finalizacion";
         ProfesorCreatedResponse: {
             profesor: components["schemas"]["ProfesorResponse"];
             correoEnviado: boolean;

@@ -38,15 +38,15 @@ describe('AdministradoresApi', () => {
 
   it('listResource() pide GET /administradores con los filtros, sin los vacíos, y entrega la página', async () => {
     const resource = inContext(() =>
-      api.listResource(() => ({ search: ' castillo ', incluirInactivos: true, page: 2, pageSize: 10 })),
+      api.listResource(() => ({ search: ' castillo ', estado: 'Inactivos', page: 2, pageSize: 10 })),
     );
     TestBed.tick();
 
     const request = http.expectOne((r) => r.url === `${API}/administradores`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.keys().sort()).toEqual(['incluirInactivos', 'page', 'pageSize', 'search']);
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'pageSize', 'search']);
     expect(request.request.params.get('search')).toBe('castillo');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     request.flush(ADMINISTRADORES_PAGE);
     await TestBed.inject(ApplicationRef).whenStable();
 

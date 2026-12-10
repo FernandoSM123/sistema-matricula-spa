@@ -1,4 +1,5 @@
 import type { Params } from '@angular/router';
+import type { EstadoFilter } from '../../../api/models';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './paginated-list';
 
 // Los parámetros comunes de los listados en la URL (§3.4): de los textos de la dirección a los
@@ -28,6 +29,18 @@ export function toPageSize(value: string | undefined): number {
 /** La búsqueda recortada; en blanco, ninguna. */
 export function toSearch(value: string | undefined): string | undefined {
   return value?.trim() || undefined;
+}
+
+/** Los valores del filtro `estado` (RN-41), en el orden del selector de `FilterBar`. */
+export const ESTADOS: readonly EstadoFilter[] = ['Activos', 'Inactivos', 'Todos'];
+
+/**
+ * El estado de la URL si es válido y no es el de por defecto (Activos); si no, ninguno. Activos no va
+ * en la URL ni en la petición: sin `estado`, la API devuelve los activos (COR-07 de la API).
+ */
+export function toEstado(value: string | undefined): EstadoFilter | undefined {
+  const estado = toOption(value, ESTADOS);
+  return estado === 'Activos' ? undefined : estado;
 }
 
 /** Una casilla (`incluirInactivos`): solo `'true'` la marca. */

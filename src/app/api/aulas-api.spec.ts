@@ -32,12 +32,13 @@ describe('AulasApi', () => {
   }
 
   it('listResource() pide GET /aulas con los filtros, sin los vacíos, y entrega la página', async () => {
-    const resource = inContext(() => api.listResource(() => ({ search: ' b ', incluirInactivos: true, page: 1 })));
+    const resource = inContext(() => api.listResource(() => ({ search: ' b ', estado: 'Inactivos', page: 1 })));
     TestBed.tick();
 
     const request = http.expectOne((r) => r.url === `${API}/aulas`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.keys().sort()).toEqual(['incluirInactivos', 'page', 'search']);
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'search']);
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('search')).toBe('b');
     request.flush(AULAS_PAGE);
     await TestBed.inject(ApplicationRef).whenStable();

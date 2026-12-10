@@ -42,13 +42,14 @@ describe('ProfesoresApi', () => {
 
   it('listResource() pide GET /profesores con los filtros, sin los vacíos, y entrega la página', async () => {
     const resource = inContext(() =>
-      api.listResource(() => ({ search: ' inglés ', incluirInactivos: true, page: 2, pageSize: 10 })),
+      api.listResource(() => ({ search: ' inglés ', estado: 'Inactivos', page: 2, pageSize: 10 })),
     );
     TestBed.tick();
 
     const request = http.expectOne((r) => r.url === `${API}/profesores`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.keys().sort()).toEqual(['incluirInactivos', 'page', 'pageSize', 'search']);
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'pageSize', 'search']);
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('search')).toBe('inglés');
     request.flush(PROFESORES_PAGE);
     await TestBed.inject(ApplicationRef).whenStable();
@@ -66,10 +67,10 @@ describe('ProfesoresApi', () => {
   });
 
   it('list() pide GET /profesores con los filtros y devuelve la página', async () => {
-    const result = firstValueFrom(api.list({ search: 'vargas', incluirInactivos: true, pageSize: 10 }));
+    const result = firstValueFrom(api.list({ search: 'vargas', estado: 'Inactivos', pageSize: 10 }));
     const request = http.expectOne((r) => r.url === `${API}/profesores`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.toString()).toBe('search=vargas&incluirInactivos=true&pageSize=10');
+    expect(request.request.params.toString()).toBe('search=vargas&estado=Inactivos&pageSize=10');
     request.flush(PROFESORES_PAGE);
     expect(await result).toEqual(PROFESORES_PAGE);
   });

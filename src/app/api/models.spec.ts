@@ -1,4 +1,5 @@
 import type {
+  EstadoFilter,
   GrupoResponse,
   HorarioResponse,
   ProfileResponse,
@@ -25,6 +26,10 @@ describe('models (tipos generados)', () => {
     expectTypeOf<TokenResponse['refreshToken']>().toEqualTypeOf<string | null>();
     expectTypeOf<TokenResponse['refreshExpiraEn']>().toEqualTypeOf<string | null>();
     expectTypeOf<RefreshTokenRequest>().toEqualTypeOf<{ refreshToken: string }>();
+  });
+
+  it('el filtro por estado de los listados es una unión de textos (RN-41, COR-07)', () => {
+    expectTypeOf<EstadoFilter>().toEqualTypeOf<'Activos' | 'Inactivos' | 'Todos'>();
   });
 
   it('los listados de grupos traen los horarios, no anulables (B-08, COR-05)', () => {

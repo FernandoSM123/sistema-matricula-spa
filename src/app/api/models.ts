@@ -6,6 +6,9 @@ type Esquemas = components['schemas'];
 
 export type Rol = Esquemas['Rol'];
 
+/** El filtro por estado de los listados con activos e inactivos (RN-41, COR-07 de la API). Sin él, `Activos`. */
+export type EstadoFilter = Esquemas['EstadoFilter'];
+
 /**
  * Respuesta con token: login, cambio obligatorio, cambiar contraseña y renovación (§4.1).
  * `refreshToken` y `refreshExpiraEn` son `null` en el login con una temporal (RN-52).

@@ -5,7 +5,7 @@ import { Modalidad, OfertaAcademicaResponse } from './models';
 import { ListParams, Page, toParams } from './pagination';
 
 /** Filtros de la oferta académica (RFF-07), con los nombres de la API. Sin inactivos: solo grupos `Abierto`. */
-export interface OfertaFilters extends Omit<ListParams, 'incluirInactivos'> {
+export interface OfertaFilters extends Omit<ListParams, 'incluirInactivos' | 'estado'> {
   modalidad?: Modalidad;
 }
 

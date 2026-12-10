@@ -1,4 +1,14 @@
-import { toFlag, toFlagParam, toListQueryParams, toOption, toPage, toPageSize, toSearch } from './list-query';
+import {
+  ESTADOS,
+  toEstado,
+  toFlag,
+  toFlagParam,
+  toListQueryParams,
+  toOption,
+  toPage,
+  toPageSize,
+  toSearch,
+} from './list-query';
 
 describe('parámetros comunes de los listados (§3.4, RUI-10, RUI-11)', () => {
   it.each([
@@ -66,5 +76,23 @@ describe('parámetros comunes de los listados (§3.4, RUI-10, RUI-11)', () => {
     expect(toFlagParam(true)).toBe(true);
     expect(toFlagParam(false)).toBeNull();
     expect(toFlagParam(undefined)).toBeNull();
+  });
+});
+
+describe('filtro por estado (RN-41, COR-07 de la API)', () => {
+  it('los valores van en el orden del selector', () => {
+    expect(ESTADOS).toEqual(['Activos', 'Inactivos', 'Todos']);
+  });
+
+  it.each([
+    ['Inactivos', 'Inactivos'],
+    ['Todos', 'Todos'],
+  ])('toEstado(%s) es %s', (value, expected) => {
+    expect(toEstado(value)).toBe(expected);
+  });
+
+  // Activos es el valor por defecto: no va en la URL ni en la petición. Lo demás no es válido.
+  it.each([['Activos'], [undefined], [''], ['inactivos'], ['foo'], ['7']])('toEstado(%s) es undefined', (value) => {
+    expect(toEstado(value)).toBeUndefined();
   });
 });

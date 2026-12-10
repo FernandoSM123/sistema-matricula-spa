@@ -17,7 +17,7 @@ import { Page, toParams } from './pagination';
 /**
  * Filtros de `GET /grupos` (RFF-23), con los nombres de la API. `search` busca en el NRC y en el
  * código o el nombre del curso (COR-06), sin distinguir mayúsculas. Sin `periodoId`, todos los
- * periodos. Los grupos no se desactivan: no hay `incluirInactivos`.
+ * periodos. Los grupos no se desactivan: su `estado` es el del grupo (`EstadoGrupo`), no el `EstadoFilter` de los listados de activos e inactivos.
  */
 export interface GruposFilters {
   page?: number;

@@ -1,0 +1,116 @@
+# Tareas: filtro-estado
+
+Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 1/6 tareas
+
+Cada tarea termina con:
+- `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
+- la verificación indicada, con la API en marcha y la base sembrada de COR-07 de la API;
+- un solo commit en la rama `filtro-estado`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Contrato y reglas de la URL | Completada | ✅ | ✅ | ✅ | ✅ |
+| T2. Selector "Estado" en `FilterBar` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Listados de personas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Cursos, aulas y filtros de `V-28` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Limpieza y documentos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. Verificación manual y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida a otro módulo (anotada en sus tareas)
+
+## Verificaciones heredadas
+
+Ninguna: el mapa no tiene verificaciones heredadas.
+
+## Detalle
+
+### T1. Contrato y reglas de la URL
+- Acceptance:
+  - `schema.d.ts` regenerado con `pnpm api:types`. El diff solo trae los cinco `IncluirInactivos?: boolean` → `Estado?: EstadoFilter`, el esquema `EstadoFilter` y lo nuevo de RF-61 (la ruta `/api/v1/periodos/{id}/cambios-estado/{proceso}`, `ProcesoCambioEstado` y sus esquemas).
+  - `models.ts`: el alias `EstadoFilter`.
+  - `ListParams` agrega `estado?: EstadoFilter`. `incluirInactivos` se queda, con un comentario de que se quita en T5. `OfertaFilters` y `PeriodosFilters` omiten también `estado`.
+  - `list-query.ts`: `ESTADOS` y `toEstado`, como en el Code Style de la spec.
+  - Las pruebas de los cinco clientes (`administradores`, `estudiantes`, `profesores`, `cursos` y `aulas`) y de `pagination.spec.ts` usan `estado`, y comprueban que la petición lleva `estado=Inactivos`.
+  - El comentario de `grupos-api.ts` habla de `estado`.
+- Verify:
+  - `pnpm api:types` dos veces seguidas no deja diferencias en git.
+  - `list-query.spec.ts`: `Inactivos` y `Todos` se aceptan; `Activos`, vacío, `inactivos`, `foo` y `7` dan `undefined`.
+  - Prueba de tipos en `models.spec.ts`: `EstadoFilter` es `'Activos' | 'Inactivos' | 'Todos'`.
+  - Se anota la carga inicial, como punto de partida.
+- Files: `src/app/api/schema.d.ts`, `models.ts`, `models.spec.ts`, `pagination.ts`, `pagination.spec.ts`, `oferta-api.ts`, `periodos-api.ts`, `grupos-api.ts`, las cinco `*-api.spec.ts`, `src/app/shared/ui/paginated-list/list-query.ts` y `list-query.spec.ts`
+- **Resultado (2026-12-10):**
+  - `schema.d.ts` regenerado; `pnpm api:types` dos veces seguidas da el mismo archivo. El diff es el esperado: 204 líneas nuevas y 5 quitadas, las cinco `IncluirInactivos?: boolean`, que pasan a `Estado?: components['schemas']['EstadoFilter']`. Lo demás es RF-61 (la ruta de cambios de estado, `ProcesoCambioEstado` y sus esquemas).
+  - `EstadoFilter` en `models.ts`, con su prueba de tipos. `ListParams.estado`; `incluirInactivos` queda con un comentario hasta T5. `OfertaFilters` y `PeriodosFilters` omiten los dos.
+  - `ESTADOS` y `toEstado` en `list-query.ts`, con las pruebas escritas antes (fallaron por no existir y luego pasaron). La prueba de `toParams` con booleanos ya no usa `incluirInactivos`, y una nueva pasa `estado`.
+  - Las pruebas de los cinco clientes envían `estado: 'Inactivos'` y comprueban `estado=Inactivos` en la petición.
+  - **Carga inicial de partida:** 513,71 kB (131,85 kB comprimida), igual que al cerrar `sistema`.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1724 pruebas) y `pnpm build` en verde. Verificación manual: la regeneración contra la API en marcha.
+
+### T2. Selector "Estado" en `FilterBar`
+- Acceptance:
+  - `FilterBar` agrega `showEstado`, `estado` y `estadoChange` (decisión 1 de la spec): un `mat-select` con el rótulo "Estado" y las opciones Activos, Inactivos y Todos (`ESTADOS`), después de los filtros proyectados y antes de "Limpiar filtros". Sin `estado`, muestra Activos; elegir Activos emite `undefined`.
+  - La casilla "Incluir inactivos" (`showInactive`, `inactive`, `inactiveChange`) sigue, sin cambios, hasta T5.
+  - El ancho del selector es el del filtro de nivel de `V-20`; por debajo de 600 px, uno debajo del otro.
+  - El comentario de la clase describe el selector.
+  - El ejemplo del listado en `/componentes` (`list-example.ts`) usa el selector y `?estado=` en su URL, y filtra sus datos locales por Activos, Inactivos o Todos.
+- Verify:
+  - `filter-bar.spec.ts`: sin `showEstado` no hay selector; con él, muestra el estado aplicado (Activos sin valor); elegir Inactivos emite `'Inactivos'` y elegir Activos emite `undefined`.
+  - Manual en `/componentes`: el selector en los modos claro y oscuro, en escritorio y a 360 px, con el foco visible y el rótulo leído por el lector de pantalla.
+- Files: `src/app/shared/ui/filter-bar/filter-bar.ts`, `filter-bar.html`, `filter-bar.scss`, `filter-bar.spec.ts`, `src/app/core/pages/component-catalog/examples/list-example.ts`
+
+### T3. Listados de personas
+- Acceptance:
+  - `persona-params.ts`: `PersonaQuery.estado`, `toPersonaFilters` con `toEstado` y `toPersonaQueryParams` con `estado: filters.estado ?? null`. Sin `incluirInactivos`.
+  - `V-11`, `V-14` y `V-17`: el `input` `estado` en lugar de `incluirInactivos`; `applyEstado` (vuelve a la página 1) en lugar de `applyInactive`; `filtered` es verdadero si hay estado; "Limpiar filtros" lo quita. La plantilla usa `showEstado`, `[estado]` y `(estadoChange)`.
+- Verify:
+  - `persona-params.spec.ts`: de la URL a los filtros y de vuelta; un valor inválido y `Activos` se ignoran; `?incluirInactivos=true` no llega a los filtros.
+  - Las tres `*-list.spec.ts`: `?estado=Inactivos` llega a la petición; elegir un estado navega a la página 1; "Limpiar filtros" quita `estado` de la URL.
+  - Manual con la API: en `V-14`, Activos + Inactivos = Todos (con la semilla de COR-07: 27 + 3 = 30); lo mismo en `V-11` y `V-17`. El filtro sobrevive a recargar y a volver atrás.
+- Files: `src/app/features/personas/persona-params.ts`, `persona-params.spec.ts`, y `.ts`, `.html` y `.spec.ts` de `administrador-list`, `estudiante-list` y `profesor-list`
+
+### T4. Cursos, aulas y filtros de `V-28`
+- Acceptance:
+  - `curso-params.ts` y `aula-params.ts`: `estado` con `toEstado`, solo para el administrador (supuesto 5 de `SPEC-11-catalogos`). Sin `incluirInactivos`.
+  - `V-20` y `V-25`: como los de personas en T3; el selector, solo para el administrador.
+  - `grupo-list.ts`: los selectores de curso y profesor buscan con `estado: 'Todos'`.
+- Verify:
+  - `curso-params.spec.ts` y `aula-params.spec.ts`: de la URL a los filtros y de vuelta; el profesor y el estudiante nunca llevan `estado`.
+  - `curso-list.spec.ts` y `aula-list.spec.ts`: como en T3, y sin selector para el profesor.
+  - `grupo-list.spec.ts`: los selectores de curso y profesor piden `estado=Todos`.
+  - Manual con la API: un curso y un aula desactivados aparecen con Inactivos y con Todos, con la etiqueta "Inactivo", y se reactivan al terminar. Como profesor, `V-20` y `V-25` sin selector, y `?estado=Todos` se ignora. En `V-28`, el filtro de profesor ofrece el profesor inactivo de la semilla.
+- Files: `src/app/features/catalogos/curso-list/*` y `aula-list/*` (`.ts`, `.html`, `.spec.ts` y `*-params`), `src/app/features/grupos/grupo-list/grupo-list.ts` y `grupo-list.spec.ts`
+
+### T5. Limpieza y documentos
+- Acceptance:
+  - `ListParams` sin `incluirInactivos`; `FilterBar` sin la casilla (`showInactive`, `inactive`, `inactiveChange` y `MatCheckbox`); `list-query.ts` sin `toFlag` ni `toFlagParam`, con sus pruebas.
+  - `docs/requerimientos.md`: RFF-11, RFF-18 y RUI-12 con el selector "Estado"; RFF-23 ("No hay filtro de estado activo o inactivo"); la línea de estado.
+  - `docs/arquitectura.md`: §3.3 (`pagination.ts`), §3.4 (los nombres de la URL), §6.2 fila 2 (`FilterBar`) y §10.1 (el ejemplo pasa a `estado`).
+  - Wireframes: el selector "Estado" en lugar de la casilla en `componentes.html`, `V-11`, `V-14`, `V-17`, `V-20` y `V-25`; la casilla sale de `V-23-periodos.html`.
+- Verify:
+  - `git grep -n incluirInactivos -- src docs` sin resultados (criterio 1). `git grep -n "Incluir inactivos"` solo en historiales.
+  - `docs/wireframes/verificar-enlaces.sh` sin enlaces rotos, y los siete wireframes abiertos en el navegador.
+- Files: `src/app/api/pagination.ts`, `src/app/shared/ui/filter-bar/*`, `src/app/shared/ui/paginated-list/list-query.ts` y su spec, `docs/requerimientos.md`, `docs/arquitectura.md`, siete archivos de `docs/wireframes/`
+
+### T6. Verificación manual y cierre
+- Acceptance:
+  - La tabla de verificación manual de la spec, completa:
+    - COR-09: un `400` de un formulario se sigue mostrando en su campo o arriba del formulario.
+    - C-02: los nombres de los periodos de prueba (`2026 - III CICLO`, el más largo) se ven completos en `V-23`, `PeriodoSelect` y la barra del periodo de `V-01`.
+    - C-03: `V-37` y `V-38` con los 40 errores de prueba: paginación, filtros de origen, fechas, `traceId` y búsqueda, y el detalle con su stack trace.
+    - Los cinco listados a 360 px y en modo oscuro.
+  - `pnpm audit` sin hallazgos; la carga inicial, dentro de la meta de 550 kB.
+  - La versión sube a `1.1.0` en `package.json` (respuesta del usuario a la pregunta del plan, 2026-12-10).
+  - Los 8 criterios de éxito, con su revisión al final de esta tarea; spec, este archivo y el mapa cerrados (corrección completada, el PR lo abre el usuario).
+- Verify: los comandos de cierre de `AGENTS.md` y la revisión de los criterios de éxito.
+- Files: `package.json` (si se sube la versión), `tasks/17-filtro-estado/todo.md`, `specs/SPEC-17-filtro-estado.md`, `specs/mapa-modulos.md`

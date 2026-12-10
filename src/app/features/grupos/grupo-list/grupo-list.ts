@@ -37,7 +37,7 @@ import {
 const PERIODOS_FILTER = { pageSize: 100 } as const;
 
 /** Las coincidencias de los filtros de curso y profesor: hasta 10, incluidos los inactivos (decisión 3). */
-const SEARCH_FILTER = { pageSize: 10, incluirInactivos: true } as const;
+const SEARCH_FILTER = { pageSize: 10, estado: 'Todos' } as const;
 
 /** "ING-101 · Inglés conversacional I", como la columna Curso. */
 function cursoText(curso: CursoResponse): string {

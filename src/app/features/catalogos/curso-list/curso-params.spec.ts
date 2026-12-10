@@ -10,17 +10,14 @@ describe('parámetros de Cursos (§3.4, RFF-18)', () => {
       expect(toCursoFilters({}, true)).toEqual({ page: 1, pageSize: 20 });
     });
 
-    it('el administrador: toma la búsqueda, el nivel, los inactivos y la página', () => {
+    it('el administrador: toma la búsqueda, el nivel, el estado y la página', () => {
       expect(
-        toCursoFilters(
-          { search: ' exc ', nivel: 'Avanzado', incluirInactivos: 'true', page: '2', pageSize: '10' },
-          true,
-        ),
-      ).toEqual({ search: 'exc', nivel: 'Avanzado', incluirInactivos: true, page: 2, pageSize: 10 });
+        toCursoFilters({ search: ' exc ', nivel: 'Avanzado', estado: 'Inactivos', page: '2', pageSize: '10' }, true),
+      ).toEqual({ search: 'exc', nivel: 'Avanzado', estado: 'Inactivos', page: 2, pageSize: 10 });
     });
 
-    it('estudiante y profesor: incluirInactivos se ignora (supuesto 5)', () => {
-      expect(toCursoFilters({ incluirInactivos: 'true', nivel: 'Basico' }, false)).toEqual({
+    it('estudiante y profesor: el estado se ignora (supuesto 5)', () => {
+      expect(toCursoFilters({ estado: 'Todos', nivel: 'Basico' }, false)).toEqual({
         nivel: 'Basico',
         page: 1,
         pageSize: 20,
@@ -31,8 +28,8 @@ describe('parámetros de Cursos (§3.4, RFF-18)', () => {
       expect(toCursoFilters({ nivel }, true).nivel).toBeUndefined();
     });
 
-    it('incluirInactivos distinto de "true" se ignora', () => {
-      expect(toCursoFilters({ incluirInactivos: 'false' }, true).incluirInactivos).toBeUndefined();
+    it.each(['Activos', 'inactivos', 'Foo', ''])('un estado por defecto o desconocido (%s) se ignora', (estado) => {
+      expect(toCursoFilters({ estado }, true).estado).toBeUndefined();
     });
   });
 
@@ -41,7 +38,7 @@ describe('parámetros de Cursos (§3.4, RFF-18)', () => {
       expect(toCursoQueryParams({ page: 1, pageSize: 20 })).toEqual({
         search: null,
         nivel: null,
-        incluirInactivos: null,
+        estado: null,
         page: null,
         pageSize: null,
       });
@@ -51,7 +48,7 @@ describe('parámetros de Cursos (§3.4, RFF-18)', () => {
       const filters = {
         search: 'ing',
         nivel: 'Intermedio' as const,
-        incluirInactivos: true as const,
+        estado: 'Todos' as const,
         page: 3,
         pageSize: 50,
       };

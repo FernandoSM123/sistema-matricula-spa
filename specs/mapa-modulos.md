@@ -61,7 +61,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-10: el usuario decide que `filtro-estado` siga como spec, y agrega la carpeta [`correcciones/`](../correcciones/README.md) para los ajustes chicos de aquí en adelante (decisión 9), con documentos `COR-SPA-<nn>-<tema>.md`. La regla está también en `AGENTS.md`.
 - 2026-12-10: mapa v2 y spec de `filtro-estado` aprobados, con su decisión 1 y sus supuestos. Plan y tareas, después de numerar las specs y las carpetas de tareas (COR-SPA-01).
 - 2026-12-10: [COR-SPA-01](../correcciones/COR-SPA-01-numeracion-specs.md), en la rama `filtro-estado`: las specs y las carpetas de tareas llevan su número en el orden de implementación (decisión 10), del `SPEC-01-requerimientos` al `SPEC-17-filtro-estado`; `cambios-estado` tendrá el 18. Las referencias a las specs de la API toman su numeración nueva (`SPEC-06-grupos`). Los ids, las ramas y las rutas no cambian.
-- 2026-12-10: plan y tareas de `filtro-estado` aprobados (6 tareas), con la versión `1.1.0` al cerrar. T1 completada: los tipos con `EstadoFilter`, `ListParams.estado` y `toEstado` (513,71 kB). T2 completada: el selector "Estado" en `FilterBar`. T3 completada: los listados de personas.
+- 2026-12-10: plan y tareas de `filtro-estado` aprobados (6 tareas), con la versión `1.1.0` al cerrar. T1 completada: los tipos con `EstadoFilter`, `ListParams.estado` y `toEstado` (513,71 kB). T2 completada: el selector "Estado" en `FilterBar`. T3 completada: los listados de personas. T4 completada: cursos, aulas y los filtros de `V-28`.
 
 ## Módulos
 

@@ -2,7 +2,7 @@
 
 Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 3/6 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 4/6 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Contrato y reglas de la URL | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Selector "Estado" en `FilterBar` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Listados de personas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Cursos, aulas y filtros de `V-28` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Cursos, aulas y filtros de `V-28` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Limpieza y documentos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Verificación manual y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -102,6 +102,13 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - `grupo-list.spec.ts`: los selectores de curso y profesor piden `estado=Todos`.
   - Manual con la API: un curso y un aula desactivados aparecen con Inactivos y con Todos, con la etiqueta "Inactivo", y se reactivan al terminar. Como profesor, `V-20` y `V-25` sin selector, y `?estado=Todos` se ignora. En `V-28`, el filtro de profesor ofrece el profesor inactivo de la semilla.
 - Files: `src/app/features/catalogos/curso-list/*` y `aula-list/*` (`.ts`, `.html`, `.spec.ts` y `*-params`), `src/app/features/grupos/grupo-list/grupo-list.ts` y `grupo-list.spec.ts`
+- **Resultado (2026-12-10):**
+  - Las pruebas se escribieron antes: fallaron (`estado` no existía en `CursoQuery` ni en `AulaQuery`) y después pasaron.
+  - `curso-params.ts` y `aula-params.ts` usan `toEstado` solo para el administrador. `V-20` y `V-25` tienen el `input` `estado`, `applyEstado` y `[showEstado]="isAdmin()"`. `V-28` busca cursos y profesores con `estado: 'Todos'`.
+  - Pruebas nuevas o cambiadas: el selector solo para el administrador; `?estado=Todos` no llega a la API como estudiante o profesor; elegir Inactivos navega a `?estado=Inactivos` (página 1); "Limpiar filtros" lo quita; una dirección con `?incluirInactivos=true` no llega a la API; los estados por defecto o desconocidos se ignoran; `V-28` pide `estado=Todos`. En `V-20`, la prueba del selector apunta a `.estado`, porque el de nivel va antes.
+  - Un comentario de `periodo-params.ts` hablaba de "Incluir inactivos": ahora dice "filtro de estado".
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1735 pruebas) y `pnpm build` (513,71 kB) en verde.
+  - Verificación manual con la API, hecha por el usuario (2026-12-10): un curso y un aula inactivos con Inactivos y Todos, sin selector para el profesor y el estudiante, y el profesor inactivo en el filtro de `V-28`.
 
 ### T5. Limpieza y documentos
 - Acceptance:

@@ -5,7 +5,7 @@ import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/m
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AulasApi } from '../../../api/aulas-api';
-import type { AulaResponse } from '../../../api/models';
+import type { AulaResponse, EstadoFilter } from '../../../api/models';
 import { SessionService } from '../../../core/session/session-service';
 import { SmNumberPipe } from '../../../shared/formatting/number-pipe';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
@@ -17,7 +17,7 @@ import { AulaListFilters, toAulaFilters, toAulaQueryParams } from './aula-params
 
 /**
  * `V-25` Aulas (RFF-22), para el administrador y el profesor. El administrador ve además "Registrar
- * aula", "Incluir inactivos" y la columna Estado; el profesor, solo las activas y sin acciones. El
+ * aula", el selector "Estado" y la columna Estado; el profesor, solo las activas y sin acciones. El
  * estado del listado vive en la URL y llega como `input()` (§3.4).
  */
 @Component({
@@ -52,7 +52,7 @@ export class AulaList {
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
-  readonly incluirInactivos = input<string>();
+  readonly estado = input<string>();
   readonly page = input<string>();
   readonly pageSize = input<string>();
 
@@ -62,7 +62,7 @@ export class AulaList {
     toAulaFilters(
       {
         search: this.search(),
-        incluirInactivos: this.incluirInactivos(),
+        estado: this.estado(),
         page: this.page(),
         pageSize: this.pageSize(),
       },
@@ -72,8 +72,8 @@ export class AulaList {
 
   /** Hay algún filtro aplicado: "Limpiar filtros" y el vacío con filtros (RUI-11, RUI-13). */
   protected readonly filtered = computed(() => {
-    const { search, incluirInactivos } = this.filters();
-    return !!search || !!incluirInactivos;
+    const { search, estado } = this.filters();
+    return !!search || !!estado;
   });
 
   protected readonly aulas = inject(AulasApi).listResource(this.filters);
@@ -82,12 +82,13 @@ export class AulaList {
     this.navigate({ ...this.filters(), search, page: 1 });
   }
 
-  protected applyInactive(incluirInactivos: boolean): void {
-    this.navigate({ ...this.filters(), incluirInactivos, page: 1 });
+  /** Activos llega como `undefined`: es el valor por defecto y sale de la URL (RN-41). */
+  protected applyEstado(estado: EstadoFilter | undefined): void {
+    this.navigate({ ...this.filters(), estado, page: 1 });
   }
 
   protected clearFilters(): void {
-    this.navigate({ ...this.filters(), search: undefined, incluirInactivos: undefined, page: 1 });
+    this.navigate({ ...this.filters(), search: undefined, estado: undefined, page: 1 });
   }
 
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */

@@ -188,20 +188,20 @@ describe('AulaList (V-25, RFF-22)', () => {
     await closeMenu();
   });
 
-  it('el administrador: "Registrar aula" y "Incluir inactivos"', async () => {
+  it('el administrador: "Registrar aula" y el selector "Estado"', async () => {
     await open();
 
     expect(links('Registrar aula').map((a) => a.getAttribute('href'))).toEqual(['/aulas/nueva']);
-    expect(page().querySelector('sm-filter-bar mat-checkbox')).not.toBeNull();
+    expect(page().querySelector('sm-filter-bar .estado mat-select')).not.toBeNull();
   });
 
-  it('el profesor: sin "Registrar aula", sin inactivos ni Estado', async () => {
+  it('el profesor: sin "Registrar aula", sin el selector ni la columna Estado', async () => {
     signIn('Profesor');
-    const request = await open('/aulas?incluirInactivos=true', pageOf([AULA_ACTIVA]));
+    const request = await open('/aulas?estado=Todos', pageOf([AULA_ACTIVA]));
 
-    expect(request.request.params.has('incluirInactivos')).toBe(false);
+    expect(request.request.params.has('estado')).toBe(false);
     expect(links('Registrar aula')).toHaveLength(0);
-    expect(page().querySelector('sm-filter-bar mat-checkbox')).toBeNull();
+    expect(page().querySelector('sm-filter-bar .estado')).toBeNull();
     expect(headers()).not.toContain('Estado');
     expect(page().querySelector('.breadcrumb')).toBeNull();
     expect(await rowActions(AULA_ACTIVA.codigo)).toEqual(['Ver detalle']);
@@ -277,9 +277,9 @@ describe('AulaList (V-25, RFF-22)', () => {
   });
 
   it('los parámetros de la URL llegan a la API', async () => {
-    const request = await open('/aulas?search=lab&incluirInactivos=true&page=2&pageSize=10');
+    const request = await open('/aulas?search=lab&estado=Inactivos&page=2&pageSize=10');
     expect(request.request.params.get('search')).toBe('lab');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('pageSize')).toBe('10');
   });
@@ -312,11 +312,22 @@ describe('AulaList (V-25, RFF-22)', () => {
       expect(url()).toBe('/aulas?search=edificio%20b&pageSize=10');
     });
 
-    it('"Incluir inactivos" se aplica al marcarlo, con la página 1', async () => {
+    it('"Estado" se aplica al elegirlo, con la página 1 (RN-41)', async () => {
       await open('/aulas?page=2');
-      await navigateBy(() => page().querySelector<HTMLInputElement>('sm-filter-bar mat-checkbox input')!.click());
+      page().querySelector<HTMLElement>('sm-filter-bar .estado .mat-mdc-select-trigger')!.click();
+      harness.detectChanges();
+      const option = [...document.querySelectorAll<HTMLElement>('mat-option')].find(
+        (o) => o.textContent?.trim() === 'Inactivos',
+      )!;
+      await navigateBy(() => option.click());
 
-      expect(url()).toBe('/aulas?incluirInactivos=true');
+      expect(url()).toBe('/aulas?estado=Inactivos');
+    });
+
+    it('una dirección vieja con incluirInactivos no llega a la API (supuesto 1)', async () => {
+      const request = await open('/aulas?incluirInactivos=true');
+      expect(request.request.params.has('incluirInactivos')).toBe(false);
+      expect(request.request.params.has('estado')).toBe(false);
     });
 
     it('la página siguiente conserva los filtros', async () => {
@@ -326,8 +337,8 @@ describe('AulaList (V-25, RFF-22)', () => {
       expect(url()).toBe('/aulas?search=b&page=2');
     });
 
-    it('"Limpiar filtros" quita la búsqueda y los inactivos, y conserva el tamaño', async () => {
-      await open('/aulas?search=x&incluirInactivos=true&pageSize=50');
+    it('"Limpiar filtros" quita la búsqueda y el estado, y conserva el tamaño', async () => {
+      await open('/aulas?search=x&estado=Todos&pageSize=50');
       await navigateBy(() => button('Limpiar filtros')!.click());
 
       expect(url()).toBe('/aulas?pageSize=50');

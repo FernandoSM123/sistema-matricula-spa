@@ -18,11 +18,11 @@
     <sm-filter-bar
       searchPlaceholder="Código o ubicación"
       [search]="filters().search ?? ''"
-      [showInactive]="isAdmin()"
-      [inactive]="!!filters().incluirInactivos"
+      [showEstado]="isAdmin()"
+      [estado]="filters().estado"
       [filtered]="filtered()"
       (searchChange)="applySearch($event)"
-      (inactiveChange)="applyInactive($event)"
+      (estadoChange)="applyEstado($event)"
       (clear)="clearFilters()"
     />
 

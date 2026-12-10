@@ -14,6 +14,7 @@ Frontend web del sistema de matrícula de un instituto de cursos libres. Consume
 - **Cómo se ven las vistas:** `docs/wireframes/` (guía, no contrato).
 - **Cómo construirlo:** `docs/arquitectura.md` (stack, carpetas, integración con la API, sesión, formularios, componentes, estilo, formatos, pruebas, convenciones y orden de implementación).
 - **Mapa de módulos:** `specs/mapa-modulos.md` (módulos, orden, verificaciones heredadas y decisiones).
+- **Correcciones del SPA posteriores al cierre de los módulos:** `correcciones/COR-SPA-<nn>-<tema>.md`, con su índice, su formato y la forma de trabajarlas en `correcciones/README.md`.
 
 Si algo de una spec contradice estos documentos, o el frontend necesita algo que la API no ofrece, detente y pregunta; no elijas por tu cuenta.
 
@@ -97,3 +98,11 @@ Usar la skill **spec-driven-development**: `specs/SPEC-<id>.md` → `tasks/<id>/
 - En la fase 0, plan y tareas van en un solo `tasks/<id>/todo.md`.
 - Los módulos del mapa usan `plan.md` y `todo.md`, y siguen el orden de `specs/mapa-modulos.md`.
 - Cada módulo se trabaja en su rama (`<id>`) y se integra a `main` con un pull request. Se hace un solo commit por tarea, con el código y la actualización de `todo.md`, la spec y el mapa; en la columna "Commit" del `todo.md` se marca ✅ (sin el hash).
+
+### Correcciones y cambios después del cierre
+Según el tamaño del cambio (decisión 9 del mapa; detalle en `correcciones/README.md`):
+- **Corrección** (`correcciones/COR-SPA-<nn>-<tema>.md`): uno o dos commits, sin decisiones de diseño abiertas. Un texto, un estilo, un desfase entre los documentos y el código, o un cambio de la API que solo hay que adaptar o verificar. Sin plan ni `todo.md`: el documento lleva los puntos (`C-01`…), la decisión, la verificación y el historial; un commit por punto, en la rama `cor-spa-<nn>`, o en la del módulo en curso si surge durante uno.
+- **Spec** (`specs/SPEC-<id>.md` y `tasks/<id>/`): necesita plan, varias tareas o decisiones de diseño, como `sesiones`, `apariencia` o `filtro-estado`.
+- **Módulo nuevo del mapa:** una funcionalidad nueva, como `cambios-estado`.
+- En la duda, preguntar. Si una corrección crece mientras se trabaja, se detiene y pasa a una spec.
+- Las correcciones de la API se citan con su número ("COR-07 de la API"); las del SPA, siempre con `COR-SPA`.

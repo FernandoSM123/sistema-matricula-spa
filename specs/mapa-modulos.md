@@ -9,7 +9,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 
 | Estado | Avance |
 |---|---|
-| **Aprobado** | 10/10 módulos completados |
+| **Aprobado** | 10/11 módulos completados |
 
 **Historial:**
 - 2026-11-23: v1 en revisión.
@@ -57,6 +57,9 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-08: spec de `sistema` aprobada, con las dos opciones recomendadas: "Ver historial de la cuenta" en `V-13`, `V-16` y `V-19`, y la versión `1.0.0` al cerrar. Plan y tareas en revisión (10 tareas).
 - 2026-12-08: plan y tareas de `sistema` aprobados (10 tareas). T1 implementada: los clientes de la auditoría y los errores, dos tablas de `LABELS` y los datos de prueba (513,02 kB). La comprobación con la API en marcha queda para las revisiones de T3, T4 y T6. T2 completada: las reglas de la auditoría (entidades, etiquetas y formatos) y `AuditChanges`. T3 completada: el área `sistema` y `V-36` con sus filtros, revisada por el usuario con la API, con lo que T1 también queda completada (513,70 kB, por `rolGuard` en la carga inicial). T4 completada: los registros expandidos, sus acciones y los avisos de filtro. T5 completada: el historial desde los seis detalles. T6 completada: `V-37` Errores (513,71 kB). T7 completada: `V-38` Detalle de error. T8 completada: Lighthouse sobre `dist/` (LCP 1,0 s; CLS 0,08 en `/oferta` y 0,017 en `/errores`), y se quita su fila de las verificaciones heredadas. T9 completada: el usuario recorrió la aplicación en Firefox y Safari, en escritorio y en celular, sin fallas; se quita su fila.
 - 2026-12-08: `sistema` completado (10/10 tareas, versión 1.0.0), en la rama `sistema`; el pull request a `main` lo abre el usuario. Se cumplen los 14 criterios de éxito. `pnpm audit` sin hallazgos. La carga inicial queda en 513,71 kB (131,86 kB comprimida), dentro de la meta de 550 kB, sin código del área `sistema`; se quita la verificación de la carga inicial de `componentes`, que era para todos los módulos. El mapa queda sin verificaciones heredadas y con la decisión 2 hecha. Los 10 módulos del mapa están completados.
+- 2026-12-10: `sistema` integrado a `main` (PR #13). La API agregó RF-61, los cambios de estado de los grupos de un periodo en lote con vista previa (su `SPEC-13-cambios-estado`), y dos correcciones: COR-07 reemplaza `incluirInactivos` por `estado` (`Activos`, `Inactivos` o `Todos`) en cinco listados, sin convivencia, así que la casilla "Incluir inactivos" de `main` ya no filtra; y COR-09 responde los `400` como `application/problem+json`. El usuario decide: primero la corrección [`filtro-estado`](SPEC-filtro-estado.md) (COR-07 y COR-09), con un selector "Estado" en `FilterBar`; después, el módulo 11 `cambios-estado` (RF-61), con la vista `V-39` y RFF-42, que llega desde una entrada del menú Académico y desde la acción "Cambiar estados" de cada fila de `V-23`. Mapa v2 en revisión. Empieza `filtro-estado`, en la rama `filtro-estado`, con su spec en revisión.
+- 2026-12-10: el usuario decide que `filtro-estado` siga como spec, y agrega la carpeta [`correcciones/`](../correcciones/README.md) para los ajustes chicos de aquí en adelante (decisión 9), con documentos `COR-SPA-<nn>-<tema>.md`. La regla está también en `AGENTS.md`.
+- 2026-12-10: mapa v2 y spec de `filtro-estado` aprobados, con su decisión 1 y sus supuestos. Plan y tareas, después de numerar las specs y las carpetas de tareas (COR-SPA-01).
 
 ## Módulos
 
@@ -72,11 +75,13 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | 8 | `grupos` | Grupos, horarios y estados. `WeeklySchedule` (FullCalendar) y `PeriodoSelect` (§6.3), y con ellos la ocupación de `V-27` | `V-28` a `V-30` | RFF-23 a RFF-29 | — | `catalogos`, `personas` |
 | 9 | `matricula` | Mis matrículas, matricular, cambiar de grupo y retirar. Mi horario y mis grupos. Las secciones que agrega a vistas anteriores (decisión 2) | `V-31` a `V-35` | RFF-30 a RFF-38 | — | `oferta`, `catalogos`, `personas`, `grupos` |
 | 10 | `sistema` | Auditoría y errores. El enlace "Ver historial de cambios" de los detalles (RFF-40) | `V-36` a `V-38` | RFF-39 a RFF-41 | — | `catalogos`, `personas`, `grupos` |
+| 11 | `cambios-estado` | Cambios de estado de los grupos de un periodo en lote (RF-61): vista previa por proceso (apertura, cierre, inicio y finalización), quitar grupos y ejecutar. La entrada del menú y la acción "Cambiar estados" de `V-23` (decisión 2) | `V-39` | RFF-42 | — | `catalogos`, `grupos` |
 
-**Orden de construcción:** `fundacion` → `nucleo` → `componentes` → `acceso` → `oferta` → `catalogos` → `personas` → `grupos` → `matricula` → `sistema`
+**Orden de construcción:** `fundacion` → `nucleo` → `componentes` → `acceso` → `oferta` → `catalogos` → `personas` → `grupos` → `matricula` → `sistema` → `cambios-estado`
 
 - Es el orden de `docs/arquitectura.md` §12. Algunos pares se podrían intercambiar, porque no dependen entre sí: `oferta` con los que le siguen hasta `grupos`, y `catalogos` con `personas`. Se mantiene el orden lineal porque el proyecto lo construye una sola persona.
-- Las 38 vistas y los 41 RFF quedan en un solo módulo cada uno. Las RUI 22 (trato de usted) y la accesibilidad de §6 de los requerimientos las aplican todos los módulos.
+- El módulo 11 se agregó después de cerrar los 10 primeros (2026-12-10), por RF-61 de la API. `V-39` y RFF-42 se agregan a `docs/requerimientos.md` con su spec.
+- Las 39 vistas y los 42 RFF quedan en un solo módulo cada uno. Las RUI 22 (trato de usted) y la accesibilidad de §6 de los requerimientos las aplican todos los módulos.
 
 ## Estado de los módulos
 
@@ -92,6 +97,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `grupos` | [Aprobada](SPEC-grupos.md) | [Aprobado](../tasks/grupos/plan.md) | [Aprobadas](../tasks/grupos/todo.md) | 11/11 | Completado |
 | `matricula` | [Aprobada](SPEC-matricula.md) | [Aprobado](../tasks/matricula/plan.md) | [Aprobadas](../tasks/matricula/todo.md) | 14/14 | Completado |
 | `sistema` | [Aprobada](SPEC-sistema.md) | [Aprobado](../tasks/sistema/plan.md) | [Aprobadas](../tasks/sistema/todo.md) | 10/10 | Completado |
+| `cambios-estado` | — | — | — | 0/0 | Sin empezar |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.
@@ -127,9 +133,11 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
      - a `V-30`, los estudiantes inscritos (§3.7 de los requerimientos).
    - `personas` agregó a `V-06` la acción "Editar mis datos" del administrador, que lleva a `V-12` (decisión 1 de [`SPEC-acceso`](SPEC-acceso.md); hecho en T10 de `personas`).
    - `sistema` agregó "Ver historial de cambios" a `V-13`, `V-16`, `V-19`, `V-22`, `V-27` y `V-30`, y "Ver historial de la cuenta" a `V-13`, `V-16` y `V-19` (hecho en T5 de `sistema`, al final de las acciones del encabezado, como en los wireframes).
+   - `cambios-estado` agregará a `V-23` la acción "Cambiar estados" en el menú de cada fila, que abre `V-39` con ese periodo (2026-12-10).
 3. **Pruebas:** las unitarias de `docs/arquitectura.md` §9 en cada módulo. Cada módulo se verifica también a mano, con la API en marcha y la base de desarrollo sembrada por el módulo `datos-prueba` del backend, revisando sus vistas contra los wireframes. Las pruebas e2e siguen diferidas.
 4. **La API no se modifica desde el SPA.** Si un módulo encuentra algo que la API no ofrece, se detiene, lo anota como brecha en `docs/requerimientos.md` §8 y se decide aparte, como B-05 (COR-02).
 5. **Un commit después de cada tarea** (2026-11-23, pedido por el usuario), que incluye el código y la actualización del `todo.md`, la spec y el mapa. En la columna "Commit" de la tabla de estado del `todo.md` se marca ✅, sin el hash (decisión del usuario, 2026-11-23: el hash obligaba a un segundo commit solo para anotarlo). Se aparta de la fase 0, que hacía un solo commit por entregable. Cada módulo se trabaja en su propia rama (`<id>`) y se integra a `main` con un pull request, como en el backend.
 6. **La sesión se renueva con el refresh token** (2026-11-26, corrección [`sesiones`](SPEC-sesiones.md), por el módulo `sesiones` de la API: RF-60, RN-50 a RN-52). El token de acceso dura 15 minutos y el SPA lo renueva sin intervención del usuario; la sesión dura hasta 8 horas desde el inicio de sesión. El refresh token se guarda con la sesión en `sessionStorage` y una pestaña duplicada empieza sin sesión. RFF-03 se aplica solo cuando la sesión no se puede renovar. La regla está en §4 de `docs/arquitectura.md`.
 7. **Catálogo de componentes** (2026-11-27, decisión 1 de [`SPEC-componentes`](SPEC-componentes.md)). Las piezas de `shared/` se revisan a mano en `/componentes`, con datos de ejemplo, contra `docs/wireframes/componentes.html`. La página no pide sesión, ningún menú ni enlace lleva a ella y está en todos los ambientes. Los módulos que agregan piezas a `shared/` (por ejemplo, `grupos` con `WeeklySchedule` y `PeriodoSelect`) les agregan su ejemplo ahí.
 8. **La apariencia y el modo oscuro** (2026-12-05, corrección [`apariencia`](SPEC-apariencia.md)). La paleta es una escala de morados desde el acento `#6841A6`, con un modo claro y uno oscuro para todas las vistas y roles (RUI-24). El modo se recuerda en `localStorage`, que solo usa `ThemeService`, y sin elección sigue al sistema operativo. `V-02`, `V-03` y `V-04` van en la card de acceso, con degradado. Cada módulo que agrega vistas o piezas las revisa en los dos modos, con colores solo de la paleta (`docs/arquitectura.md` §6.6), y la marca nunca va como texto o borde (`--sm-brand-text`).
+9. **Correcciones o specs después del cierre** (2026-12-10, decisión del usuario). Un ajuste chico (uno o dos commits, sin decisiones de diseño abiertas) se registra en `correcciones/COR-SPA-<nn>-<tema>.md`, sin plan ni lista de tareas, con un commit por punto, como `correcciones/` de la API. Lo que necesita plan, varias tareas o decisiones de diseño va como spec (`SPEC-<id>.md` y `tasks/<id>/`), y una funcionalidad nueva, como módulo del mapa. Una corrección que crece pasa a una spec. El prefijo `COR-SPA` la distingue de las correcciones de la API. Detalle en [`correcciones/README.md`](../correcciones/README.md).

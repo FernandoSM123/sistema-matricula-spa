@@ -43,11 +43,6 @@ export function toEstado(value: string | undefined): EstadoFilter | undefined {
   return estado === 'Activos' ? undefined : estado;
 }
 
-/** Una casilla (`incluirInactivos`): solo `'true'` la marca. */
-export function toFlag(value: string | undefined): true | undefined {
-  return value === 'true' ? true : undefined;
-}
-
 /** El valor si está en la lista (un enum de la API); si no, ninguno. */
 export function toOption<T extends string>(value: string | undefined, options: readonly T[]): T | undefined {
   return options.find((option) => option === value);
@@ -66,9 +61,4 @@ export function toListQueryParams(filters: ListQueryFilters, own: Params = {}): 
     page: filters.page === 1 ? null : filters.page,
     pageSize: filters.pageSize === DEFAULT_PAGE_SIZE ? null : filters.pageSize,
   };
-}
-
-/** Una casilla en la dirección: `true`, o `null` para quitarla. */
-export function toFlagParam(value: boolean | undefined): true | null {
-  return value ? true : null;
 }

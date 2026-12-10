@@ -5,7 +5,7 @@ import { CreatePeriodoRequest, PeriodoResponse, UpdatePeriodoRequest } from './m
 import { ListParams, Page, toParams } from './pagination';
 
 /** Filtros de `GET /periodos` (RFF-21): `search` busca por nombre. Los periodos no se desactivan. */
-export type PeriodosFilters = Omit<ListParams, 'incluirInactivos' | 'estado'>;
+export type PeriodosFilters = Omit<ListParams, 'estado'>;
 
 /**
  * `/periodos` (RF-35 a RF-38). Las consultas son con sesión, salvo el vigente, que es anónimo; las

@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Modificado el 2026-12-10: el filtro "Estado" (Activos, Inactivos o Todos) reemplaza a "Incluir inactivos" en RFF-11, RFF-18 y RUI-12, por COR-07 de la API (corrección [`filtro-estado`](../specs/SPEC-17-filtro-estado.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -294,7 +294,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-11 Listados de personas** (`V-11`, `V-14`, `V-17`):
   - Columnas: cédula, nombre completo, correo, teléfono y estado (activo o inactivo). Profesores: además, especialidad.
   - Búsqueda por texto: nombre, apellidos, cédula o correo; en profesores, también especialidad.
-  - Filtro "Incluir inactivos", desmarcado por defecto (RN-41). Los inactivos se distinguen a simple vista.
+  - Filtro "Estado" con Activos, Inactivos y Todos, en Activos por defecto (RN-41, COR-07 de la API). Los inactivos se distinguen a simple vista.
   - Paginados (§5). Cada fila abre el detalle. El botón "Registrar" abre el formulario.
 
 - **RFF-12 Registrar una persona** (`V-12`, `V-15`, `V-18`):
@@ -352,7 +352,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-18 Listados de cursos y aulas** (`V-20`, `V-25`):
   - Cursos: código, nombre, nivel, duración en horas, costo y estado. Búsqueda por nombre o código, filtro por nivel.
   - Aulas: código, ubicación, capacidad y estado. Búsqueda por código o ubicación.
-  - Filtro "Incluir inactivos" (RN-41) y botón "Registrar" solo para el administrador. Estudiante y profesor ven solo los activos y no tienen acciones.
+  - Filtro "Estado" (Activos, Inactivos o Todos, RN-41) y botón "Registrar" solo para el administrador. Estudiante y profesor ven solo los activos y no tienen acciones.
   - Paginados (§5). Cada fila abre el detalle.
 
 - **RFF-19 Registrar o editar curso y aula** (`V-21`, `V-26`):
@@ -386,7 +386,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-23 Listado de grupos** (`V-28`):
   - Al entrar, filtra por el periodo vigente; si no hay vigente, muestra todos los periodos.
   - Columnas: NRC, curso, profesor, periodo, modalidad, aula, cupos (ocupados de total) y estado.
-  - Filtros: periodo, curso, profesor, estado, modalidad y búsqueda por NRC. Paginado (§5). No hay filtro de inactivos: los grupos tienen estado propio.
+  - Filtros: periodo, curso, profesor, estado, modalidad y búsqueda por NRC. Paginado (§5). No hay filtro de estado activo o inactivo: los grupos tienen estado propio.
   - Cada fila abre `V-30`. El botón "Registrar grupo" abre `V-29`.
 
 - **RFF-24 Registrar o editar grupo** (`V-29`):
@@ -624,7 +624,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
   - Hay una acción "Limpiar filtros" cuando hay alguno aplicado.
   - La búsqueda, los filtros y la página se reflejan en la dirección de la vista, así que se conservan al volver atrás, al recargar y al compartir el enlace.
 
-- **RUI-12 Registros inactivos:** el filtro "Incluir inactivos" (RN-41) está desmarcado por defecto. Un registro inactivo se identifica con la etiqueta "Inactivo", no solo con un color.
+- **RUI-12 Registros inactivos:** el filtro "Estado" (RN-41) ofrece Activos, Inactivos y Todos, y empieza en Activos, que no va en la dirección. Un registro inactivo se identifica con la etiqueta "Inactivo", no solo con un color.
 
 - **RUI-13 Estados de un listado o una vista:**
   - **Cargando:** un indicador en el lugar del contenido. La primera carga no muestra un listado vacío antes de recibir los datos.

@@ -8,7 +8,6 @@ import {
   output,
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatCheckbox } from '@angular/material/checkbox';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -26,8 +25,6 @@ import { ESTADOS } from '../paginated-list/list-query';
  * - El selector "Estado" (Activos, Inactivos o Todos, RN-41), si la vista lo pide con `showEstado`:
  *   después de los filtros de la vista y antes de "Limpiar filtros". Sin `estado`, muestra Activos, y
  *   elegir Activos avisa con `undefined`, porque es el valor por defecto (COR-07 de la API).
- * - "Incluir inactivos", si la vista lo pide con `showInactive`; desmarcado por defecto. Se quita en
- *   T5 de filtro-estado, cuando las vistas usan el selector.
  * - "Limpiar filtros", solo con `filtered`. También vacía el campo, aunque lo escrito no se haya aplicado.
  * - Con `columns`, la búsqueda y los filtros van en una grilla de esa cantidad de columnas, en el
  *   orden en que se proyectan, y "Limpiar filtros" en una fila propia; sin él, se acomodan en filas
@@ -40,7 +37,6 @@ import { ESTADOS } from '../paginated-list/list-query';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButton,
-    MatCheckbox,
     MatFormField,
     MatIcon,
     MatIconButton,
@@ -58,8 +54,6 @@ export class FilterBar {
   /** La búsqueda aplicada, la de la URL. */
   readonly search = input('');
   readonly searchPlaceholder = input('');
-  readonly showInactive = input(false, { transform: booleanAttribute });
-  readonly inactive = input(false);
   readonly showEstado = input(false, { transform: booleanAttribute });
   /** El estado aplicado, el de la URL; sin él, Activos. */
   readonly estado = input<EstadoFilter>();
@@ -69,7 +63,6 @@ export class FilterBar {
   readonly columns = input(0, { transform: numberAttribute });
 
   readonly searchChange = output<string>();
-  readonly inactiveChange = output<boolean>();
   /** El estado elegido; Activos, como `undefined`. */
   readonly estadoChange = output<EstadoFilter | undefined>();
   readonly clear = output<void>();

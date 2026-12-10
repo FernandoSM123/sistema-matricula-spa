@@ -2,7 +2,7 @@
 
 Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 4/6 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 5/6 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Selector "Estado" en `FilterBar` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Listados de personas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Cursos, aulas y filtros de `V-28` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Limpieza y documentos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Limpieza y documentos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. Verificación manual y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -120,6 +120,13 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - `git grep -n incluirInactivos -- src docs` sin resultados (criterio 1). `git grep -n "Incluir inactivos"` solo en historiales.
   - `docs/wireframes/verificar-enlaces.sh` sin enlaces rotos, y los siete wireframes abiertos en el navegador.
 - Files: `src/app/api/pagination.ts`, `src/app/shared/ui/filter-bar/*`, `src/app/shared/ui/paginated-list/list-query.ts` y su spec, `docs/requerimientos.md`, `docs/arquitectura.md`, siete archivos de `docs/wireframes/`
+- **Resultado (2026-12-10):**
+  - Código: `ListParams` sin `incluirInactivos`; `FilterBar` sin la casilla ni `MatCheckbox`; `list-query` sin `toFlag` ni `toFlagParam` (y sin sus pruebas); los `Omit` de oferta y periodos, solo con `estado`. Tres comentarios o textos que nombraban la casilla: el ejemplo de etiquetas de `/componentes` y la prueba de `V-23`, que ahora comprueba que no hay selector "Estado".
+  - `docs/requerimientos.md`: RFF-11, RFF-18, RFF-23 y RUI-12, y la línea de estado. `docs/arquitectura.md`: §2.2 (`pagination.ts`; la tarea decía §3.3, pero la línea está en §2.2), §3.4, §6.2 fila 2 y §10.1, y la línea de estado.
+  - Wireframes: el selector "Estado" en lugar de la casilla en `componentes.html`, `V-11`, `V-14`, `V-17`, `V-20` y `V-25`, con Activos en los estados normales y Todos en el de inactivos (que pasa a llamarse "Con el estado Todos"), el chip "Estado: Todos" y `estado` en los endpoints. `V-23` no tenía casilla, solo una nota de las decisiones, que ahora habla del filtro "Estado".
+  - Criterio 1: `git grep incluirInactivos -- src docs` solo encuentra la línea de estado de la arquitectura (historial) y las cuatro pruebas de las direcciones viejas (supuesto 1 de la spec), que lo nombran a propósito.
+  - `verificar-enlaces.sh`: sin enlaces rotos. `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1732 pruebas: salen las 3 de la casilla y de `toFlag`) y `pnpm build` (513,71 kB) en verde.
+  - Wireframes revisados por el usuario en el navegador (2026-12-10).
 
 ### T6. Verificación manual y cierre
 - Acceptance:

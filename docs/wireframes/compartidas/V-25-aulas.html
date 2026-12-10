@@ -10,7 +10,7 @@
       data-wf-nombre="Aulas"
       data-wf-raiz="../"
       data-wf-marco="rol"
-      data-wf-estados="datos:Con datos|inactivos:Con &quot;Incluir inactivos&quot; (administrador)|cargando:Cargando|vacio:Vacío sin filtros|vacio-filtros:Vacío con filtros|error:Error|eliminado:Después de eliminar (administrador)"
+      data-wf-estados="datos:Con datos|inactivos:Con el estado &quot;Todos&quot; (administrador)|cargando:Cargando|vacio:Vacío sin filtros|vacio-filtros:Vacío con filtros|error:Error|eliminado:Después de eliminar (administrador)"
       data-wf-roles="administrador:Administrador|profesor:Profesor">
 
   <main class="wf-vista">
@@ -32,11 +32,15 @@
           <button type="submit" class="wf-boton">Buscar</button>
         </div>
       </div>
-      <label class="wf-casilla" data-wf-rol="administrador"><input type="checkbox" data-wf-estado="datos cargando vacio vacio-filtros error eliminado"> <input type="checkbox" checked data-wf-estado="inactivos"> Incluir inactivos</label>
+      <div class="wf-campo" data-wf-rol="administrador">
+        <label>Estado</label>
+        <select aria-label="Estado" data-wf-estado="datos cargando vacio vacio-filtros error eliminado"><option selected>Activos</option><option>Inactivos</option><option>Todos</option></select>
+        <select aria-label="Estado" data-wf-estado="inactivos"><option>Activos</option><option>Inactivos</option><option selected>Todos</option></select>
+      </div>
     </form>
     <div class="wf-filtros-aplicados" data-wf-estado="inactivos vacio-filtros">
       <span>Filtros aplicados:</span>
-      <span class="wf-chip" data-wf-estado="inactivos">Incluir inactivos</span>
+      <span class="wf-chip" data-wf-estado="inactivos">Estado: Todos</span>
       <span class="wf-chip" data-wf-estado="vacio-filtros">Buscar: "edificio D"</span>
       <button type="button" class="wf-boton wf-enlace">Limpiar filtros</button>
     </div>
@@ -90,7 +94,7 @@
         <dt>Vista</dt><dd>V-25 Aulas · administrador y profesor. El estudiante no tiene acceso: si entra por la dirección, ve V-09.</dd>
         <dt>Requerimientos</dt><dd>RFF-18 · RFF-22 (mensaje después de eliminar)</dd>
         <dt>Reglas</dt><dd>RUI-10 a RUI-14, RUI-21</dd>
-        <dt>Endpoints</dt><dd><code>GET /aulas</code> (<code>search</code>, <code>incluirInactivos</code>)</dd>
+        <dt>Endpoints</dt><dd><code>GET /aulas</code> (<code>search</code>, <code>estado</code>)</dd>
         <dt>Backend</dt><dd>RF-40, RN-41</dd>
         <dt>Decisiones</dt><dd>
           <ul>

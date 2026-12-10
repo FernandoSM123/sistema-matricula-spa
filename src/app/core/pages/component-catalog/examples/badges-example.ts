@@ -85,7 +85,7 @@ export class BadgesExample {
       dato: 'Registro (personas, cursos)',
       kind: 'activo',
       values: [true, false],
-      refuerzo: 'Normal · apagado. Los inactivos solo aparecen con "Incluir inactivos"',
+      refuerzo: 'Normal · apagado. Los inactivos aparecen con el estado Inactivos o Todos',
     },
     {
       dato: 'Registro (aulas)',

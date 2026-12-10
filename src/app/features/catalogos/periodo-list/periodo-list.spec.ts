@@ -163,7 +163,7 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     expect(text('h1')).toBe('Periodos');
     expect(text('.breadcrumb')).toBe('Académico');
     expect(links('Registrar periodo').map((a) => a.getAttribute('href'))).toEqual(['/periodos/nuevo']);
-    expect(page().querySelector('sm-filter-bar mat-checkbox')).toBeNull();
+    expect(page().querySelector('sm-filter-bar .estado')).toBeNull();
     expect(row(PERIODO_VIGENTE.nombre)).toMatchObject({
       Nombre: `${PERIODO_VIGENTE.nombre} Vigente`,
       Matrícula: '09/11/2026 – 28/11/2026',

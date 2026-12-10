@@ -10,14 +10,11 @@ import { FilterBar } from './filter-bar';
   template: `
     <sm-filter-bar
       [search]="search()"
-      [showInactive]="showInactive()"
-      [inactive]="inactive()"
       [showEstado]="showEstado()"
       [estado]="estado()"
       [filtered]="filtered()"
       [columns]="columns()"
       (searchChange)="searches.push($event); search.set($event)"
-      (inactiveChange)="inactives.push($event)"
       (estadoChange)="estados.push($event)"
       (clear)="clears = clears + 1"
     >
@@ -27,14 +24,11 @@ import { FilterBar } from './filter-bar';
 })
 class Host {
   readonly search = signal('');
-  readonly showInactive = signal(false);
-  readonly inactive = signal(false);
   readonly showEstado = signal(false);
   readonly estado = signal<EstadoFilter | undefined>(undefined);
   readonly filtered = signal(false);
   readonly columns = signal(0);
   readonly searches: string[] = [];
-  readonly inactives: boolean[] = [];
   readonly estados: (EstadoFilter | undefined)[] = [];
   clears = 0;
 }
@@ -140,18 +134,6 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
     fixture.detectChanges();
     expect(input.value).toBe('');
     expect(host.clears).toBe(1);
-  });
-
-  it('"Incluir inactivos" solo si la vista lo pide, y avisa al marcarlo', () => {
-    const { fixture, host, element } = create();
-    expect(element.querySelector('mat-checkbox')).toBeNull();
-
-    host.showInactive.set(true);
-    fixture.detectChanges();
-    const checkbox = element.querySelector<HTMLInputElement>('mat-checkbox input')!;
-    expect(checkbox.checked).toBe(false);
-    checkbox.click();
-    expect(host.inactives).toEqual([true]);
   });
 
   it('el selector "Estado" solo si la vista lo pide, después de los filtros de la vista (RN-41)', () => {

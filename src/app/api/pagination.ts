@@ -16,8 +16,6 @@ export interface ListParams {
   search?: string;
   /** Activos, Inactivos o Todos (RN-41); sin él, la API usa Activos. Solo en los listados con activos e inactivos. */
   estado?: EstadoFilter;
-  /** La API ya no lo lee (COR-07 de la API): se quita en T5 de filtro-estado, cuando ninguna vista lo usa. */
-  incluirInactivos?: boolean;
 }
 
 export type ParamValue = string | number | boolean | null | undefined;

@@ -176,6 +176,7 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     expect((await openMenu(PERIODO_VIGENTE.nombre)).map((item) => item.textContent?.trim())).toEqual([
       'Editar',
       'Ver grupos',
+      'Cambiar estados',
       'Eliminar',
     ]);
     await closeMenu();
@@ -192,13 +193,14 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     [PERIODO_FUTURO.nombre, 3],
     [PERIODO_VIGENTE.nombre, 2],
     [PERIODO_PASADO.nombre, 1],
-  ])('el menú de %s: Editar y "Ver grupos" con su periodoId (decisión 2)', async (nombre, id) => {
+  ])('el menú de %s: Editar, "Ver grupos" y "Cambiar estados" con su periodoId', async (nombre, id) => {
     await open();
     const items = await openMenu(nombre);
     const href = (label: string) => items.find((item) => item.textContent?.trim() === label)?.getAttribute('href');
 
     expect(href('Editar')).toBe(`/periodos/${id}/editar`);
     expect(href('Ver grupos')).toBe(`/grupos?periodoId=${id}`);
+    expect(href('Cambiar estados')).toBe(`/grupos/cambios-estado?periodoId=${id}`);
     await closeMenu();
   });
 

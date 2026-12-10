@@ -102,7 +102,11 @@
         <ul [attr.aria-labelledby]="section.title ? 'section-' + $index : null">
           @for (item of section.items; track item.path) {
             <li>
-              <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <a
+                [routerLink]="item.path"
+                [class.active]="activePath() === item.path"
+                [attr.aria-current]="activePath() === item.path ? 'page' : null"
+              >
                 <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
                 <span>{{ item.label }}</span>
               </a>

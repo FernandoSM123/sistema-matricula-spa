@@ -6,6 +6,7 @@
   @if (message(); as message) {
     <p>{{ message }}</p>
   }
+  <ng-content />
 </div>
 <div class="actions">
   <ng-content select="[bannerActions]" />

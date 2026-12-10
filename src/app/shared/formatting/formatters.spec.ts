@@ -1,5 +1,14 @@
 import { normalizeWhitespace } from '../../../testing/whitespace';
-import { formatDate, formatDateTime, formatTime, formatCurrency, formatNumber, APP_TIME_ZONE } from './formatters';
+import {
+  formatDate,
+  formatDateTime,
+  formatTime,
+  formatCurrency,
+  formatNumber,
+  APP_TIME_ZONE,
+  todayIso,
+  formatLongDate,
+} from './formatters';
 
 describe('formatters', () => {
   it('APP_TIME_ZONE es la de Costa Rica', () => {
@@ -92,6 +101,35 @@ describe('formatters', () => {
     it.each([null, undefined, Number.NaN])('el número %s → texto vacío', (value) => {
       expect(formatCurrency(value)).toBe('');
       expect(formatNumber(value)).toBe('');
+    });
+  });
+
+  describe('formatLongDate', () => {
+    it('escribe el día sin cero, el mes en letras y el año', () => {
+      expect(formatLongDate('2026-11-09')).toBe('9 de noviembre de 2026');
+      expect(formatLongDate('2027-03-26')).toBe('26 de marzo de 2027');
+      expect(formatLongDate('2026-09-01')).toBe('1 de setiembre de 2026');
+    });
+
+    it('vacío da texto vacío, y lo que no es una fecha se devuelve tal cual', () => {
+      expect(formatLongDate(null)).toBe('');
+      expect(formatLongDate('')).toBe('');
+      expect(formatLongDate('2026-13-01')).toBe('2026-13-01');
+      expect(formatLongDate('mañana')).toBe('mañana');
+    });
+  });
+
+  describe('todayIso', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('da hoy en Costa Rica como yyyy-MM-dd, no en UTC ni en la zona de la máquina', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      // 2026-11-27 a las 23:30 en Costa Rica (UTC-6) ya es el 28 en UTC.
+      vi.setSystemTime(new Date('2026-11-28T05:30:00Z'));
+      expect(todayIso()).toBe('2026-11-27');
+
+      vi.setSystemTime(new Date('2026-11-28T06:00:00Z'));
+      expect(todayIso()).toBe('2026-11-28');
     });
   });
 });

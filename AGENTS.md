@@ -4,7 +4,7 @@ Frontend web del sistema de matrícula de un instituto de cursos libres. Consume
 
 ## Fuentes de verdad
 - **Contrato y reglas de negocio:** la API.
-  - `../sistema-matricula-api/docs/requerimientos.md` (RF-01..RF-59, RN-01..RN-49).
+  - `../sistema-matricula-api/docs/requerimientos.md` (RF-01..RF-61, RN-01..RN-52).
   - `../sistema-matricula-api/specs/SPEC-<nn>-<modulo>.md` (endpoints, DTOs, códigos de error).
   - El OpenAPI en `http://localhost:5022/openapi/v1.json`, con la API en marcha.
 

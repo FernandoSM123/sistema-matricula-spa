@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Modificado el 2026-12-10: el filtro "Estado" (Activos, Inactivos o Todos) reemplaza a "Incluir inactivos" en RFF-11, RFF-18 y RUI-12, por COR-07 de la API (corrección [`filtro-estado`](../specs/SPEC-17-filtro-estado.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Modificado el 2026-12-10: el filtro "Estado" (Activos, Inactivos o Todos) reemplaza a "Incluir inactivos" en RFF-11, RFF-18 y RUI-12, por COR-07 de la API (corrección [`filtro-estado`](../specs/SPEC-17-filtro-estado.md)). Modificado el 2026-12-10: se agregan `V-39` Cambios de estado y RFF-42, los cambios de estado de los grupos de un periodo en lote (RF-61 de la API), en §1.2, §1.3, §2.3, §3.6, §4.5, §4.6, RUI-07 y §7 (módulo [`cambios-estado`](../specs/SPEC-18-cambios-estado.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -20,7 +20,7 @@ Ofrecer a cada tipo de usuario del instituto una aplicación web para usar el si
 ### 1.2 Relación con la API
 - El frontend es un cliente de la API REST del backend (`../sistema-matricula-api`), versión `v1`. En desarrollo, la URL base es `http://localhost:5022/api/v1`.
 - La API es la fuente de verdad del contrato y de las reglas:
-  - Requerimientos y reglas: `docs/requerimientos.md` del backend (RF-01…RF-59, RN-01…RN-49).
+  - Requerimientos y reglas: `docs/requerimientos.md` del backend (RF-01…RF-61, RN-01…RN-52).
   - Endpoints, datos y códigos de error de cada módulo: `specs/SPEC-<nn>-<modulo>.md` del backend.
   - Contrato técnico: el documento OpenAPI en `/openapi/v1.json`.
 - La API valida todas las reglas. El frontend puede anticipar algunas para orientar al usuario (por ejemplo, ocultar una acción que el estado del grupo no permite), pero **nunca las reemplaza**: lo que decide es la respuesta de la API.
@@ -32,7 +32,7 @@ Ofrecer a cada tipo de usuario del instituto una aplicación web para usar el si
 - Las vistas públicas: oferta académica, inicio de sesión, registro público de estudiantes y olvido de contraseña.
 - Los flujos de acceso: cambio obligatorio de contraseña, cambio de contraseña propio, cierre de sesión y sesión vencida.
 - El perfil propio y la edición de los datos de contacto del estudiante.
-- La gestión del administrador: administradores, estudiantes, profesores, cursos, periodos, aulas, grupos y horarios, con sus altas, ediciones, desactivaciones, reactivaciones y eliminaciones.
+- La gestión del administrador: administradores, estudiantes, profesores, cursos, periodos, aulas, grupos y horarios, con sus altas, ediciones, desactivaciones, reactivaciones y eliminaciones, y los cambios de estado de los grupos de un periodo en lote.
 - La matrícula, el retiro y el cambio de grupo, por el estudiante y por el administrador.
 - Las consultas de la sección 6 del backend: listados, historial de matrículas, horarios semanales, grupos y estudiantes de un grupo, ocupación de aulas.
 - La consulta de la auditoría y del registro de errores (administrador).
@@ -74,7 +74,7 @@ Las vistas concretas, con sus ids, se definen en la sección 3. El menú solo mu
 | Visitante | Oferta académica · Iniciar sesión · Registrarse |
 | Estudiante | Mis matrículas (incluye el historial) · Mi horario · Oferta académica · Cursos |
 | Profesor | Mis grupos · Mi horario · Oferta académica · Cursos · Aulas |
-| Administrador | **Académico:** Grupos · Cursos · Periodos · Aulas · Oferta académica<br>**Personas:** Estudiantes · Profesores · Administradores<br>**Sistema:** Auditoría · Errores |
+| Administrador | **Académico:** Grupos · Cambios de estado · Cursos · Periodos · Aulas · Oferta académica<br>**Personas:** Estudiantes · Profesores · Administradores<br>**Sistema:** Auditoría · Errores |
 
 - **Menú de la cuenta** (cualquier rol con sesión): Mi perfil · Cambiar contraseña · Cerrar sesión. Muestra el nombre y el rol de quien inició sesión.
 - La matrícula del administrador no tiene una entrada propia: se hace desde el detalle del estudiante (matricular, retirar, cambiar de grupo), y los inscritos se consultan desde el detalle del grupo.
@@ -171,6 +171,7 @@ Los periodos no tienen una vista de detalle: el listado muestra todas sus fechas
 | `V-28` | Grupos | Administrador | Buscar y listar los grupos. Es la página de inicio del administrador | `GET /grupos`, `GET /periodos/vigente` | RF-43 | RFF-23 |
 | `V-29` | Registrar o editar grupo | Administrador | Crear un grupo o editar sus datos según su estado | `POST /grupos`, `PUT /grupos/{id}`, `GET /grupos/{id}`; para los selectores, `GET /cursos`, `GET /profesores`, `GET /periodos`, `GET /aulas` | RF-42, RF-45, RN-07, RN-08, RN-09, RN-13, RN-17 | RFF-24 |
 | `V-30` | Detalle de grupo | Todos con sesión, según RN-18 | Consultar un grupo, sus horarios y cupos; el administrador gestiona su estado y sus horarios | `GET /grupos/{id}`, `POST /grupos/{id}/estado`, `POST /grupos/{id}/horarios`, `DELETE /grupos/{id}/horarios/{horarioId}`, `DELETE /grupos/{id}` | RF-44, RF-46, RF-47, RF-48, RN-06, RN-07, RN-08, RN-12, RN-14, RN-15, RN-18, RN-34 | RFF-25 a RFF-28 |
+| `V-39` | Cambios de estado | Administrador | Cambiar el estado de los grupos de un periodo en lote: elegir el proceso, revisar la vista previa, quitar grupos y ejecutar | `GET /periodos/{id}/cambios-estado/{proceso}`, `POST /periodos/{id}/cambios-estado/{proceso}`; para el selector, `GET /periodos`, `GET /periodos/vigente` | RF-61, RF-47, RN-42 | RFF-42 |
 
 La lista de estudiantes inscritos de `V-30` se define con la matrícula (§3.7, RFF-38). La grilla del horario semanal (RFF-29) se define aquí porque la usa la ocupación del aula, y la reutilizan los horarios de §3.7.
 
@@ -372,7 +373,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 
 - **RFF-21 Periodos** (`V-23`, `V-24`):
   - El listado muestra nombre, rango de clases, rango de matrícula y fecha límite de retiro, del más reciente al más antiguo. Búsqueda por nombre. Marca como "Vigente" el que devuelve `GET /periodos/vigente`.
-  - Acciones por fila: Editar, "Ver grupos" (abre `V-28` filtrado por el periodo) y Eliminar.
+  - Acciones por fila: Editar, "Ver grupos" (abre `V-28` filtrado por el periodo), "Cambiar estados" (abre `V-39` con el periodo, RFF-42) y Eliminar.
   - Los periodos no se desactivan (RF-37). Eliminar pide confirmación y solo es posible si el periodo no tiene grupos; con `409 RN-34` muestra el mensaje de la API.
   - El formulario pide nombre y las cinco fechas, agrupadas en clases, matrícula y retiro. Valida en el cliente la coherencia de RN-16 y muestra el error en la fecha correspondiente; la API vuelve a validarla (`400`). Con `409 RN-13` (nombre repetido), muestra el mensaje.
 
@@ -428,6 +429,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Cada cambio pide confirmación y aclara que no se puede volver al estado anterior.
   - "Cancelar" pide una confirmación reforzada: indica cuántas matrículas activas se retirarán (los cupos ocupados) y que es irreversible (RN-12).
   - Con éxito, el detalle se actualiza.
+  - El cambio de los grupos de un periodo en lote, en lugar de uno por uno, es RFF-42 (`V-39`).
 
 - **RFF-27 Horarios del grupo** (RF-48):
   - El administrador agrega un bloque con día, hora de inicio y hora de fin. El formulario valida que el fin sea posterior al inicio (RN-15) antes de enviar.
@@ -447,6 +449,31 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Sin bloques, muestra un mensaje de horario vacío.
   - En pantallas angostas, se presenta como una lista agrupada por día, en lugar de la grilla.
   - La usan la ocupación del aula (`V-27`) y los horarios del estudiante y del profesor (`V-34`, `V-16`, `V-19`).
+
+- **RFF-42 Cambios de estado en lote** (`V-39`, RF-61):
+  - Solo el administrador. Se llega desde el menú (Académico, "Cambios de estado") y desde "Cambiar estados" en cada fila de `V-23`, que abre la vista con ese periodo.
+  - El administrador elige un periodo y uno de los cuatro procesos, en el orden del flujo de RF-47:
+
+    | Proceso | Transición | Fecha de referencia | Excluidos |
+    |---|---|---|---|
+    | Abrir matrícula | Planificado → Abierto | Inicio de la matrícula | Sin horarios |
+    | Cerrar matrícula | Abierto → Cerrado | Fin de la matrícula | — |
+    | Iniciar clases | Cerrado → En curso; los que no tienen matrículas activas, → Cancelado | Inicio de clases | — |
+    | Finalizar | En curso → Finalizado | Fin de clases | — |
+
+  - El periodo y el proceso van en la URL (§5.3). El periodo empieza en el vigente; sin vigente, se pide elegir uno, como la grilla (RFF-29). Si la URL no trae proceso, se sugiere el que corresponde a las fechas del periodo comparadas con hoy: desde el fin de clases, Finalizar; desde el inicio de clases, Iniciar clases; después del fin de la matrícula, Cerrar matrícula; antes, Abrir matrícula.
+  - **Vista previa** (`GET /periodos/{id}/cambios-estado/{proceso}`):
+    - Una línea con el periodo, la transición y la fecha de referencia del proceso.
+    - El aviso de la API, si lo hay (la fecha del proceso no llegó o, en Abrir matrícula, la matrícula ya terminó), con la aclaración de que puede ejecutarlo igual: **el aviso no bloquea**.
+    - Hasta tres secciones, en el orden de la API (curso y NRC): los grupos que pasarán al destino, los que se cancelarán (solo en Iniciar clases) y los que no pueden cambiar, con su motivo. Columnas: NRC (abre `V-30`), curso, profesor, modalidad y cupos (ocupados de total). Las secciones vacías no se muestran; si las tres están vacías, "No hay grupos en estado <origen> en este periodo." (RUI-13).
+    - Los grupos a cambiar y a cancelar empiezan marcados, cada uno con su casilla, y cada tabla tiene una casilla para marcar o desmarcar todos. Los que no pueden cambiar no se eligen. La selección se reinicia con cada vista previa.
+    - Si el periodo no existe (`404`), "El periodo que busca no existe", con el enlace a `V-23` (§2.5).
+  - **Ejecutar** (`POST /periodos/{id}/cambios-estado/{proceso}` con los ids elegidos):
+    - El botón dice el verbo y la cantidad elegida ("Abrir 12 grupos"; en Iniciar clases, "Iniciar 10 grupos y cancelar 3"). Se deshabilita sin grupos elegidos o con más de 500, el límite de la API, con la explicación.
+    - Pide confirmación con el periodo, la transición, cuántos cambian y cuántos se cancelan, y aclara que no se puede volver al estado anterior. Con grupos a cancelar o con aviso, la confirmación es reforzada y repite el aviso (RUI-07).
+    - La API vuelve a evaluar cada grupo: el que ya no cumple se omite con su motivo, sin error. Con éxito, un mensaje ("Se abrieron 12 grupos") y un resumen arriba de la vista previa, hasta cambiar de periodo o de proceso: cuántos cambiaron, cuántos se cancelaron y los omitidos con su NRC y su motivo, como advertencia si los hay. Después, la vista previa se vuelve a pedir.
+    - Con `409 CONCURRENCIA` (otro usuario modificó un grupo; nada cambió), muestra el mensaje de la API y ofrece "Actualizar la vista previa". Otros errores, según §5.1.
+  - Cada grupo cambiado queda en la auditoría (`V-36`), con el mismo identificador de operación (RN-42).
 
 ### 4.7 Matrícula
 
@@ -603,8 +630,8 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 
   | Tipo | Acciones |
   |---|---|
-  | **Reforzada:** la ventana destaca que no se puede deshacer, y el foco inicial queda en "Cancelar" | Eliminar cualquier registro (RFF-17, RFF-20, RFF-21, RFF-22, RFF-28) · Cancelar un grupo (RFF-26) |
-  | **Simple** | Desactivar y reactivar (RFF-16) · Reenviar una temporal (RFF-15) · Cambiar el estado de un grupo (RFF-26) · Quitar un bloque de horario (RFF-27) · Matricular (RFF-30, RFF-31) · Retirar (RFF-33) · Cambiar de grupo (RFF-34) · Cambiar el correo de una persona (RFF-13) |
+  | **Reforzada:** la ventana destaca que no se puede deshacer, y el foco inicial queda en "Cancelar" | Eliminar cualquier registro (RFF-17, RFF-20, RFF-21, RFF-22, RFF-28) · Cancelar un grupo (RFF-26) · Cambios de estado en lote con grupos a cancelar o con aviso (RFF-42) |
+  | **Simple** | Desactivar y reactivar (RFF-16) · Reenviar una temporal (RFF-15) · Cambiar el estado de un grupo (RFF-26) · Cambios de estado en lote, sin grupos a cancelar ni aviso (RFF-42) · Quitar un bloque de horario (RFF-27) · Matricular (RFF-30, RFF-31) · Retirar (RFF-33) · Cambiar de grupo (RFF-34) · Cambiar el correo de una persona (RFF-13) |
   | **Sin confirmación** | Guardar un formulario de registro o edición · Iniciar o cerrar sesión · Aplicar filtros |
 
 - **RUI-08 Envíos en curso:** mientras se procesa una acción, su botón se deshabilita y muestra que está trabajando, para evitar envíos dobles.
@@ -721,7 +748,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 
 ### 7.1 Endpoints de la API → vistas
 
-Los 76 endpoints de los 14 controllers del backend, con las vistas que los usan. Todos tienen al menos una vista, salvo `GET /matriculas/{id}`, que queda fuera del alcance con su motivo. Rutas relativas a `/api/v1`.
+Los 76 endpoints de los 14 controllers del backend, más los dos de RF-61 (77 y 78, al final para no cambiar la numeración), con las vistas que los usan. Todos tienen al menos una vista, salvo `GET /matriculas/{id}`, que queda fuera del alcance con su motivo. Rutas relativas a `/api/v1`.
 
 | # | Método y ruta | Acceso | Vista |
 |---|---|---|---|
@@ -801,6 +828,8 @@ Los 76 endpoints de los 14 controllers del backend, con las vistas que los usan.
 | 74 | `GET /auditoria` | Administrador | V-36; enlaces de RFF-40 y V-38 |
 | 75 | `GET /errores` | Administrador | V-37 |
 | 76 | `GET /errores/{id}` | Administrador | V-38 |
+| 77 | `GET /periodos/{id}/cambios-estado/{proceso}` | Administrador | V-39 |
+| 78 | `POST /periodos/{id}/cambios-estado/{proceso}` | Administrador | V-39 |
 
 ### 7.2 RF del backend → vistas
 
@@ -839,7 +868,7 @@ Todos los RF del backend que tienen interfaz están cubiertos. Los que no tienen
 | RF-44 Detalle de un grupo | `V-30` | RFF-25 |
 | RF-45 Modificar un grupo | `V-29` | RFF-24 |
 | RF-46 Eliminar un grupo | `V-30` | RFF-28 |
-| RF-47 Cambiar el estado de un grupo | `V-30` | RFF-26 |
+| RF-47 Cambiar el estado de un grupo | `V-30`; en lote, `V-39` | RFF-26, RFF-42 |
 | RF-48 Horarios de un grupo | `V-30` | RFF-27 |
 | RF-49 Estudiantes de un grupo | `V-30` (sección de inscritos) | RFF-38 |
 | RF-50 Oferta académica | `V-01` | RFF-07 |
@@ -852,6 +881,7 @@ Todos los RF del backend que tienen interfaz están cubiertos. Los que no tienen
 | RF-57 Consultar la auditoría | `V-36`, y los enlaces de los detalles | RFF-39, RFF-40 |
 | RF-58 Registrar los errores inesperados | Sin interfaz: la API lo hace automáticamente. El usuario solo ve el código del error (RUI-03) | — |
 | RF-59 Consultar los errores | `V-37`, `V-38` | RFF-41 |
+| RF-61 Cambios de estado de los grupos de un periodo en lote | `V-39`; acceso desde `V-23` | RFF-42 |
 
 ---
 

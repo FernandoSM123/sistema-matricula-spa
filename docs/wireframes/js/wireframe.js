@@ -40,6 +40,7 @@
     periodos:      { id: 'V-23', texto: 'Periodos',           ruta: 'admin/V-23-periodos.html' },
     aulas:         { id: 'V-25', texto: 'Aulas',              ruta: 'compartidas/V-25-aulas.html' },
     grupos:        { id: 'V-28', texto: 'Grupos',             ruta: 'admin/V-28-grupos.html' },
+    cambiosEstado: { id: 'V-39', texto: 'Cambios de estado',  ruta: 'admin/V-39-cambios-estado.html' },
     misMatriculas: { id: 'V-31', texto: 'Mis matrículas',     ruta: 'estudiante/V-31-mis-matriculas.html' },
     miHorario:     { id: 'V-34', texto: 'Mi horario',         ruta: 'compartidas/V-34-mi-horario.html' },
     misGrupos:     { id: 'V-35', texto: 'Mis grupos',         ruta: 'profesor/V-35-mis-grupos.html' },
@@ -52,7 +53,7 @@
     estudiante: [{ items: [V.misMatriculas, V.miHorario, V.oferta, V.cursos] }],
     profesor: [{ items: [V.misGrupos, V.miHorario, V.oferta, V.cursos, V.aulas] }],
     administrador: [
-      { grupo: 'Académico', items: [V.grupos, V.cursos, V.periodos, V.aulas, V.oferta] },
+      { grupo: 'Académico', items: [V.grupos, V.cambiosEstado, V.cursos, V.periodos, V.aulas, V.oferta] },
       { grupo: 'Personas', items: [V.estudiantes, V.profesores, V.admins] },
       { grupo: 'Sistema', items: [V.auditoria, V.errores] }
     ]

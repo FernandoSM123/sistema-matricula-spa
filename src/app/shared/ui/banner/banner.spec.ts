@@ -14,6 +14,9 @@ import { Banner, BannerTone } from './banner';
       [closable]="closable()"
       (closed)="closedCount.set(closedCount() + 1)"
     >
+      <ul class="extra">
+        <li>1010: El grupo ya no está en estado Planificado.</li>
+      </ul>
       <button bannerActions type="button">Reenviar temporal</button>
     </sm-banner>
   `,
@@ -41,6 +44,14 @@ describe('Banner (RUI-21)', () => {
     expect(banner().textContent).toContain('Puede reenviarla después.');
     expect(banner().querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('warning');
     expect(buttons()).toEqual(['Reenviar temporal']);
+  });
+
+  it('el contenido sin atributo va debajo del texto, antes de las acciones', () => {
+    const { banner } = create();
+
+    const extra = banner().querySelector('.text .extra');
+    expect(extra?.textContent).toContain('1010: El grupo ya no está en estado Planificado.');
+    expect(banner().querySelector('.text button')).toBeNull();
   });
 
   it.each<[BannerTone, string, string]>([

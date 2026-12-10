@@ -87,6 +87,25 @@ export type UpdateGrupoRequest = Esquemas['UpdateGrupoRequest'];
 /** Cuerpo de `POST /grupos/{id}/estado` (RF-47). */
 export type ChangeEstadoRequest = Esquemas['ChangeEstadoRequest'];
 
+/** Los cuatro procesos de cambio de estado en lote de un periodo (RF-61). En la ruta van en minúsculas. */
+export type ProcesoCambioEstado = Esquemas['ProcesoCambioEstado'];
+
+/**
+ * La vista previa de un proceso (`GET /periodos/{id}/cambios-estado/{proceso}`, RF-61): los grupos a
+ * cambiar, a cancelar (solo en `Inicio`) y excluidos, por curso y NRC, sin paginación. `aviso` es
+ * `null` si las fechas del periodo no lo piden; no bloquea.
+ */
+export type CambioEstadoPreviewResponse = Esquemas['CambioEstadoPreviewResponse'];
+
+/** Un grupo de la vista previa. `motivo` solo en los excluidos. */
+export type CambioEstadoGrupoResponse = Esquemas['CambioEstadoGrupoResponse'];
+
+/** El resultado de ejecutar un proceso: los cambiados, los cancelados y los omitidos con su motivo. */
+export type CambioEstadoResultResponse = Esquemas['CambioEstadoResultResponse'];
+
+/** Cuerpo de `POST /periodos/{id}/cambios-estado/{proceso}`: de 1 a 500 ids, sin repetidos. */
+export type ExecuteCambioEstadoRequest = Esquemas['ExecuteCambioEstadoRequest'];
+
 /** Cuerpo de `POST /grupos/{id}/horarios` (RF-48): el día y las horas como `'HH:mm:ss'`. */
 export type AddHorarioRequest = Esquemas['AddHorarioRequest'];
 

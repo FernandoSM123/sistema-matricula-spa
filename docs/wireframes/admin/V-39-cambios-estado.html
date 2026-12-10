@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V-39 Cambios de estado — Wireframes</title>
+  <link rel="stylesheet" href="../css/wireframe.css">
+</head>
+<body data-wf-id="V-39"
+      data-wf-nombre="Cambios de estado"
+      data-wf-raiz="../"
+      data-wf-marco="administrador"
+      data-wf-estados="datos:Con datos (Abrir matrícula, con excluidos sin horario)|inicio:Iniciar clases con cancelados|aviso:Con aviso (Cerrar matrícula, un grupo desmarcado)|vacio:Vacío|resultado:Resultado con omitidos|concurrencia:Concurrencia (409 CONCURRENCIA)|sin-vigente:Sin periodo vigente|cargando:Cargando|error:Error|no-existe:Periodo inexistente (404)">
+
+  <main class="wf-vista">
+    <header class="wf-encabezado">
+      <div>
+        <p class="wf-migas">Académico</p>
+        <h1>Cambios de estado</h1>
+        <p class="wf-encabezado-subtitulo">Cada proceso avanza un paso a los grupos del periodo. Revise la vista previa, quite los grupos que no quiera incluir y ejecútelo.</p>
+      </div>
+    </header>
+
+    <!-- Selección: periodo y proceso (en la URL: ?periodoId=…&proceso=…) ==== -->
+    <form class="wf-filtros" onsubmit="return false" aria-label="Periodo y proceso">
+      <div class="wf-campo">
+        <label for="f-periodo">Periodo</label>
+        <select id="f-periodo" data-wf-estado="datos inicio aviso vacio resultado concurrencia cargando error"><option>2027-I</option><option selected>2026-III (vigente)</option><option>2026-II</option></select>
+        <select aria-label="Periodo" data-wf-estado="sin-vigente no-existe"><option selected disabled value="">Elija un periodo</option><option>2027-I</option><option>2026-III</option><option>2026-II</option></select>
+      </div>
+      <div class="wf-campo" style="grid-column: 1 / -1">
+        <span class="wf-etiqueta-campo" id="t-proceso">Proceso</span>
+        <div class="wf-segmentos" role="group" aria-labelledby="t-proceso">
+          <a class="wf-segmento" href="#estado=datos" aria-current="false" data-wf-estado="inicio aviso vacio concurrencia sin-vigente cargando error no-existe">[lock-open] Abrir matrícula <span class="wf-segmento-transicion">Planificado → Abierto</span></a>
+          <a class="wf-segmento" href="#estado=datos" aria-current="true" data-wf-estado="datos resultado">[lock-open] Abrir matrícula <span class="wf-segmento-transicion">Planificado → Abierto</span></a>
+          <a class="wf-segmento" href="#estado=aviso" aria-current="false" data-wf-estado="datos inicio vacio resultado concurrencia sin-vigente cargando error no-existe">[lock] Cerrar matrícula <span class="wf-segmento-transicion">Abierto → Cerrado</span></a>
+          <a class="wf-segmento" href="#estado=aviso" aria-current="true" data-wf-estado="aviso">[lock] Cerrar matrícula <span class="wf-segmento-transicion">Abierto → Cerrado</span></a>
+          <a class="wf-segmento" href="#estado=inicio" aria-current="false" data-wf-estado="datos aviso vacio resultado sin-vigente cargando error no-existe">[play] Iniciar clases <span class="wf-segmento-transicion">Cerrado → En curso</span></a>
+          <a class="wf-segmento" href="#estado=inicio" aria-current="true" data-wf-estado="inicio concurrencia">[play] Iniciar clases <span class="wf-segmento-transicion">Cerrado → En curso</span></a>
+          <a class="wf-segmento" href="#estado=vacio" aria-current="false" data-wf-estado="datos inicio aviso resultado concurrencia sin-vigente cargando error no-existe">[flag] Finalizar <span class="wf-segmento-transicion">En curso → Finalizado</span></a>
+          <a class="wf-segmento" href="#estado=vacio" aria-current="true" data-wf-estado="vacio">[flag] Finalizar <span class="wf-segmento-transicion">En curso → Finalizado</span></a>
+        </div>
+      </div>
+    </form>
+
+    <!-- Estados sin vista previa ============================================ -->
+    <div class="wf-mensaje" role="note" data-wf-estado="sin-vigente">
+      <span class="wf-mensaje-icono" aria-hidden="true">[i]</span>
+      <div class="wf-mensaje-texto"><p>No hay un periodo vigente. Elija un periodo para ver sus grupos.</p></div>
+    </div>
+    <div class="wf-caja wf-cargando" role="status" aria-label="Cargando la vista previa" data-wf-estado="cargando">
+      <div class="wf-cargando-linea"></div><div class="wf-cargando-linea"></div><div class="wf-cargando-linea"></div><div class="wf-cargando-linea"></div>
+    </div>
+    <div class="wf-caja wf-estado-contenido" role="alert" data-wf-estado="error">
+      <p class="wf-estado-titulo">No se pudo conectar con el servidor. Revise su conexión e intente de nuevo.</p>
+      <button type="button" class="wf-boton">Reintentar</button>
+    </div>
+    <div class="wf-caja wf-estado-contenido" data-wf-estado="no-existe">
+      <p class="wf-estado-titulo">El periodo que busca no existe.</p>
+      <a class="wf-boton" href="V-23-periodos.html">Ir a Periodos</a>
+    </div>
+
+    <!-- Resultado de la última ejecución (queda hasta cambiar de periodo o de proceso) -->
+    <div class="wf-mensaje wf-aviso" role="status" data-wf-estado="resultado">
+      <span class="wf-mensaje-icono" aria-hidden="true">[!]</span>
+      <div class="wf-mensaje-texto">
+        <p><strong>Se abrió 1 grupo. 1 grupo no cambió:</strong></p>
+        <ul>
+          <li><strong>1010:</strong> El grupo ya no está en estado Planificado.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Línea del proceso: periodo, transición y fecha de referencia ======= -->
+    <p class="wf-fila" style="flex-wrap:wrap; align-items:center; margin:0" data-wf-estado="datos resultado">
+      <strong>2026-III</strong> · <span class="wf-etiqueta wf-e-discontinua">Planificado</span> → <span class="wf-etiqueta wf-e-llena">Abierto</span> · Inicio de la matrícula: 9 de noviembre de 2026
+    </p>
+    <p class="wf-fila" style="flex-wrap:wrap; align-items:center; margin:0" data-wf-estado="aviso">
+      <strong>2026-III</strong> · <span class="wf-etiqueta wf-e-llena">Abierto</span> → <span class="wf-etiqueta wf-e-doble">Cerrado</span> · Fin de la matrícula: 28 de noviembre de 2026
+    </p>
+    <p class="wf-fila" style="flex-wrap:wrap; align-items:center; margin:0" data-wf-estado="inicio concurrencia">
+      <strong>2026-III</strong> · <span class="wf-etiqueta wf-e-doble">Cerrado</span> → <span class="wf-etiqueta wf-e-gris">En curso</span> · Inicio de clases: 30 de noviembre de 2026
+    </p>
+    <p class="wf-fila" style="flex-wrap:wrap; align-items:center; margin:0" data-wf-estado="vacio">
+      <strong>2026-III</strong> · <span class="wf-etiqueta wf-e-gris">En curso</span> → <span class="wf-etiqueta wf-e-apagada">Finalizado</span> · Fin de clases: 26 de febrero de 2027
+    </p>
+
+    <!-- Aviso de la API (no bloquea) ======================================= -->
+    <div class="wf-mensaje wf-aviso" role="note" data-wf-estado="aviso">
+      <span class="wf-mensaje-icono" aria-hidden="true">[!]</span>
+      <div class="wf-mensaje-texto">
+        <p>La matrícula del periodo 2026-III termina el 28/11/2026: los estudiantes todavía pueden matricularse.</p>
+        <p>Puede ejecutarlo igual.</p>
+      </div>
+    </div>
+    <div class="wf-mensaje wf-aviso" role="note" data-wf-estado="inicio concurrencia">
+      <span class="wf-mensaje-icono" aria-hidden="true">[!]</span>
+      <div class="wf-mensaje-texto">
+        <p>Las clases del periodo 2026-III empiezan el 30/11/2026.</p>
+        <p>Puede ejecutarlo igual.</p>
+      </div>
+    </div>
+
+    <!-- Vacío total ======================================================== -->
+    <div class="wf-caja wf-estado-contenido" data-wf-estado="vacio">
+      <p class="wf-estado-titulo">No hay grupos en estado En curso en este periodo.</p>
+    </div>
+
+    <!-- Grupos que pasarán al destino (aCambiar) ============================ -->
+    <section class="wf-pila" aria-labelledby="t-cambiar-abierto" data-wf-estado="datos">
+      <h2 id="t-cambiar-abierto" style="margin:0">Grupos que pasarán a Abierto</h2>
+      <div class="wf-listado">
+        <table class="wf-tabla">
+          <thead>
+            <tr><th scope="col" class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir todos los grupos que pasarán a Abierto"></th><th scope="col">NRC</th><th scope="col">Curso</th><th scope="col">Profesor</th><th scope="col">Modalidad</th><th scope="col">Cupos</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1010"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=planificado&amp;rol=administrador">1010</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">EXC-110</span> · Excel para la oficina</td><td data-etiqueta="Profesor">Carlos Vargas Solís</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">0 de 18</td></tr>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1003"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=planificado&amp;rol=administrador">1003</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">ING-201</span> · Inglés conversacional II</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td><td data-etiqueta="Modalidad">Híbrida</td><td data-etiqueta="Cupos" class="wf-nowrap">0 de 20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wf-pila" aria-labelledby="t-cambiar-cerrado" data-wf-estado="aviso">
+      <h2 id="t-cambiar-cerrado" style="margin:0">Grupos que pasarán a Cerrado</h2>
+      <div class="wf-listado">
+        <table class="wf-tabla">
+          <thead>
+            <tr><th scope="col" class="wf-col-casilla"><input type="checkbox" aria-label="Incluir todos los grupos que pasarán a Cerrado"></th><th scope="col">NRC</th><th scope="col">Curso</th><th scope="col">Profesor</th><th scope="col">Modalidad</th><th scope="col">Cupos</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1004"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1004</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">EXC-110</span> · Excel para la oficina</td><td data-etiqueta="Profesor">Carlos Vargas Solís</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">12 de 18</td></tr>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1007"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1007</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">FOT-300</span> · Fotografía digital avanzada</td><td data-etiqueta="Profesor">Ana Rodríguez Castro</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">9 de 15</td></tr>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1001"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1001</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">ING-101</span> · Inglés conversacional I</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">18 de 25</td></tr>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1002"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1002</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">ING-101</span> · Inglés conversacional I</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td><td data-etiqueta="Modalidad">Virtual</td><td data-etiqueta="Cupos" class="wf-nowrap">30 de 30</td></tr>
+            <tr><td class="wf-col-casilla"><input type="checkbox" aria-label="Incluir el grupo 1008"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1008</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">ING-101</span> · Inglés conversacional I</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">10 de 25</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wf-pila" aria-labelledby="t-cambiar-en-curso" data-wf-estado="inicio concurrencia">
+      <h2 id="t-cambiar-en-curso" style="margin:0">Grupos que pasarán a En curso</h2>
+      <div class="wf-listado">
+        <table class="wf-tabla">
+          <thead>
+            <tr><th scope="col" class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir todos los grupos que pasarán a En curso"></th><th scope="col">NRC</th><th scope="col">Curso</th><th scope="col">Profesor</th><th scope="col">Modalidad</th><th scope="col">Cupos</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1005"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=cerrado&amp;rol=administrador">1005</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">PRG-210</span> · Programación en Python</td><td data-etiqueta="Profesor">Carlos Vargas Solís</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">18 de 18</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Grupos que se cancelarán (aCancelar, solo en Iniciar clases) ========= -->
+    <section class="wf-pila" aria-labelledby="t-cancelar" data-wf-estado="inicio concurrencia">
+      <div>
+        <h2 id="t-cancelar" style="margin:0">Grupos que se cancelarán</h2>
+        <p class="wf-texto-2" style="margin:4px 0 0">No tienen matrículas activas: se cancelan en lugar de iniciar (RF-61).</p>
+      </div>
+      <div class="wf-listado">
+        <table class="wf-tabla">
+          <thead>
+            <tr><th scope="col" class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir todos los grupos que se cancelarán"></th><th scope="col">NRC</th><th scope="col">Curso</th><th scope="col">Profesor</th><th scope="col">Modalidad</th><th scope="col">Cupos</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="wf-col-casilla"><input type="checkbox" checked aria-label="Incluir el grupo 1011"></td><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=cerrado&amp;rol=administrador">1011</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">FOT-300</span> · Fotografía digital avanzada</td><td data-etiqueta="Profesor">Ana Rodríguez Castro</td><td data-etiqueta="Modalidad">Presencial</td><td data-etiqueta="Cupos" class="wf-nowrap">0 de 15</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Grupos que no pueden cambiar (excluidos) ============================ -->
+    <section class="wf-pila" aria-labelledby="t-excluidos" data-wf-estado="datos resultado">
+      <h2 id="t-excluidos" style="margin:0">Grupos que no pueden cambiar</h2>
+      <div class="wf-listado">
+        <table class="wf-tabla">
+          <thead>
+            <tr><th scope="col">NRC</th><th scope="col">Curso</th><th scope="col">Profesor</th><th scope="col">Modalidad</th><th scope="col">Cupos</th><th scope="col">Motivo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="wf-celda-principal" data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=creado&amp;rol=administrador">1009</a></td><td data-etiqueta="Curso"><span class="wf-nowrap">ING-201</span> · Inglés conversacional II</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td><td data-etiqueta="Modalidad">Virtual</td><td data-etiqueta="Cupos" class="wf-nowrap">0 de 20</td><td data-etiqueta="Motivo">El grupo no tiene horarios.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ejecutar ============================================================= -->
+    <div class="wf-pie-ejecutar" data-wf-estado="datos aviso inicio concurrencia resultado">
+      <span class="wf-texto-2" data-wf-estado="datos">2 de 2 grupos elegidos</span>
+      <span class="wf-texto-2" data-wf-estado="aviso">4 de 5 grupos elegidos</span>
+      <span class="wf-texto-2" data-wf-estado="inicio concurrencia">2 de 2 grupos elegidos</span>
+      <span class="wf-texto-2" data-wf-estado="resultado" id="sin-elegidos">No hay grupos para abrir.</span>
+      <button type="button" class="wf-boton wf-principal" data-wf-abrir="dlg-abrir" data-wf-estado="datos">Abrir 2 grupos</button>
+      <button type="button" class="wf-boton wf-principal" data-wf-abrir="dlg-cerrar" data-wf-estado="aviso">Cerrar 4 grupos</button>
+      <button type="button" class="wf-boton wf-principal" data-wf-abrir="dlg-iniciar" data-wf-estado="inicio concurrencia">Iniciar 1 grupo y cancelar 1</button>
+      <button type="button" class="wf-boton wf-principal" disabled aria-describedby="sin-elegidos" data-wf-estado="resultado">Abrir 0 grupos</button>
+    </div>
+
+    <div class="wf-toast" role="status" data-wf-estado="resultado">Se abrió 1 grupo</div>
+
+    <details class="wf-notas">
+      <summary>Notas de V-39</summary>
+      <dl>
+        <dt>Vista</dt><dd>V-39 Cambios de estado · administrador. Ruta <code>/grupos/cambios-estado?periodoId=&lt;id&gt;&amp;proceso=&lt;apertura|cierre|inicio|finalizacion&gt;</code></dd>
+        <dt>Requerimientos</dt><dd>RFF-42 · RFF-26 (el cambio de un solo grupo, en V-30) · RFF-21 ("Cambiar estados" desde V-23)</dd>
+        <dt>Reglas</dt><dd>RUI-03, RUI-04 (<code>409 CONCURRENCIA</code>), RUI-07 (simple; reforzada con grupos a cancelar o con aviso), RUI-08, RUI-13, RUI-14, RUI-20</dd>
+        <dt>Endpoints</dt><dd><code>GET /periodos/{id}/cambios-estado/{proceso}</code> (vista previa), <code>POST /periodos/{id}/cambios-estado/{proceso}</code> (<code>{ grupoIds }</code>), <code>GET /periodos</code>, <code>GET /periodos/vigente</code></dd>
+        <dt>Backend</dt><dd>RF-61, RF-47, RN-42 (auditoría por grupo, con el mismo identificador de operación); <code>SPEC-13-cambios-estado</code> de la API</dd>
+        <dt>Decisiones</dt><dd>
+          <ul>
+            <li>Periodo: empieza en el de la URL o, sin él, en el vigente. Sin vigente ni periodo en la URL, pide elegir uno (como la grilla, RFF-29).</li>
+            <li>Proceso: si la URL no trae uno, lo sugieren las fechas del periodo (decisión 4 de <code>SPEC-18-cambios-estado</code>). Con la fecha de los datos de ejemplo (19/11/2026), en 2026-III se sugiere Abrir matrícula, sin aviso. Elegir otro proceso lo deja en la URL.</li>
+            <li>La línea del proceso repite el periodo, la transición con las etiquetas de estado y la fecha de referencia, con su rótulo según el proceso.</li>
+            <li>El aviso es el texto de la API, con "Puede ejecutarlo igual": no bloquea. En el vacío total no se muestra, porque no hay nada que ejecutar.</li>
+            <li>Los grupos a cambiar y a cancelar empiezan marcados; la casilla del encabezado marca o desmarca toda la tabla (en "Con aviso", 1008 está desmarcado y la del encabezado queda a medias). Los excluidos no tienen casilla y muestran el motivo de la API.</li>
+            <li>Las secciones vacías no se muestran. Si las tres están vacías: "No hay grupos en estado &lt;origen&gt; en este periodo.", sin acción.</li>
+            <li>El NRC abre V-30 en la misma pestaña. En los excluidos de Abrir matrícula, para agregar horarios.</li>
+            <li>El botón dice el verbo y la cantidad elegida ("Abrir 2 grupos", "Iniciar 1 grupo y cancelar 1"). Sin elegidos, o con más de 500 (límite de la API), se deshabilita y explica por qué.</li>
+            <li>Resultado: el aviso de éxito y un resumen arriba de la vista previa, que queda hasta cambiar de periodo o de proceso; con omitidos es una advertencia, con su NRC y su motivo. La vista previa se vuelve a pedir: en el ejemplo, 1010 ya no aparece porque otro administrador lo abrió desde V-30.</li>
+            <li>Los grupos 1009 (Planificado sin horarios), 1010 (Planificado) y 1011 (Cerrado sin matrículas) son solo de este wireframe, para mostrar los excluidos y los cancelados.</li>
+            <li>En celular (≤ 720 px), los procesos pasan a una columna, cada tabla a tarjetas con la casilla arriba, y el botón ocupa todo el ancho.</li>
+            <li>Cada ejecución queda en la auditoría (V-36): un registro por grupo, con el mismo identificador de operación. No hay un enlace directo, porque el resultado no trae ese identificador.</li>
+          </ul>
+        </dd>
+      </dl>
+    </details>
+  </main>
+
+  <!-- Confirmaciones ======================================================= -->
+  <dialog class="wf-dialogo" id="dlg-abrir" aria-labelledby="dlg-abrir-t">
+    <div class="wf-dialogo-encabezado"><h2 id="dlg-abrir-t">¿Abrir 2 grupos del periodo 2026-III?</h2></div>
+    <div class="wf-dialogo-cuerpo"><p>Pasan de Planificado a Abierto y los estudiantes podrán matricularse. No se puede volver a Planificado.</p></div>
+    <div class="wf-dialogo-pie">
+      <button type="button" class="wf-boton" data-wf-cerrar>Cancelar</button>
+      <a class="wf-boton wf-principal" href="#estado=resultado">Abrir 2 grupos</a>
+    </div>
+  </dialog>
+
+  <dialog class="wf-dialogo wf-reforzada" id="dlg-cerrar" aria-labelledby="dlg-cerrar-t">
+    <div class="wf-dialogo-encabezado"><h2 id="dlg-cerrar-t">¿Cerrar 4 grupos del periodo 2026-III?</h2></div>
+    <div class="wf-dialogo-cuerpo wf-pila">
+      <p><strong>Esta acción no se puede deshacer.</strong> Pasan de Abierto a Cerrado y no aceptarán matrículas nuevas.</p>
+      <div class="wf-mensaje wf-aviso" role="note">
+        <span class="wf-mensaje-icono" aria-hidden="true">[!]</span>
+        <div class="wf-mensaje-texto"><p>La matrícula del periodo 2026-III termina el 28/11/2026: los estudiantes todavía pueden matricularse.</p></div>
+      </div>
+    </div>
+    <div class="wf-dialogo-pie">
+      <button type="button" class="wf-boton" data-wf-cerrar autofocus>Cancelar</button>
+      <button type="button" class="wf-boton wf-principal" data-wf-enviando="Cerrando…">Cerrar 4 grupos</button>
+    </div>
+  </dialog>
+
+  <dialog class="wf-dialogo wf-reforzada" id="dlg-iniciar" aria-labelledby="dlg-iniciar-t">
+    <div class="wf-dialogo-encabezado"><h2 id="dlg-iniciar-t">¿Iniciar las clases del periodo 2026-III?</h2></div>
+    <div class="wf-dialogo-cuerpo wf-pila">
+      <p><strong>Esta acción no se puede deshacer.</strong></p>
+      <ul>
+        <li>1 grupo pasa de Cerrado a En curso.</li>
+        <li><strong>1 grupo sin matrículas activas pasa a Cancelado.</strong></li>
+      </ul>
+      <div class="wf-mensaje wf-aviso" role="note">
+        <span class="wf-mensaje-icono" aria-hidden="true">[!]</span>
+        <div class="wf-mensaje-texto"><p>Las clases del periodo 2026-III empiezan el 30/11/2026.</p></div>
+      </div>
+    </div>
+    <div class="wf-dialogo-pie">
+      <button type="button" class="wf-boton" data-wf-cerrar autofocus>Cancelar</button>
+      <a class="wf-boton wf-peligro" href="#estado=concurrencia">Iniciar 1 grupo y cancelar 1</a>
+    </div>
+  </dialog>
+
+  <!-- 409 CONCURRENCIA: el error queda dentro de la confirmación ============ -->
+  <dialog class="wf-dialogo wf-reforzada" data-wf-abierta data-wf-estado="concurrencia" aria-labelledby="dlg-concurrencia-t">
+    <div class="wf-dialogo-encabezado"><h2 id="dlg-concurrencia-t">¿Iniciar las clases del periodo 2026-III?</h2></div>
+    <div class="wf-dialogo-cuerpo wf-pila">
+      <p><strong>Esta acción no se puede deshacer.</strong></p>
+      <ul>
+        <li>1 grupo pasa de Cerrado a En curso.</li>
+        <li><strong>1 grupo sin matrículas activas pasa a Cancelado.</strong></li>
+      </ul>
+      <div class="wf-mensaje wf-error" role="alert">
+        <span class="wf-mensaje-icono" aria-hidden="true">[✕]</span>
+        <div class="wf-mensaje-texto"><p><strong>Conflicto de concurrencia</strong></p><p>Los datos cambiaron mientras se procesaba la solicitud. Intente de nuevo.</p><p>Ningún grupo cambió.</p></div>
+        <div class="wf-mensaje-acciones"><a class="wf-boton wf-boton-pequeno" href="#estado=inicio">Actualizar la vista previa</a></div>
+      </div>
+    </div>
+    <div class="wf-dialogo-pie">
+      <a class="wf-boton" href="#estado=inicio">Cancelar</a>
+    </div>
+  </dialog>
+
+  <script src="../js/wireframe.js"></script>
+</body>
+</html>

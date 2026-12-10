@@ -1,0 +1,172 @@
+// V-39 (`.wf-vista` del wireframe): a todo el ancho, como los listados. Sin padding: el margen lo da
+// `main` del layout (24 px; 16 px en celular).
+.page {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+h1 {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1.5rem;
+}
+
+// La sección del menú del administrador (`.wf-migas`), como en `V-28`.
+.breadcrumb {
+  margin: 0 0 var(--sm-space-1);
+  font-size: 1rem;
+  color: var(--sm-text-secondary);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// La selección, en una card como los filtros de los listados (docs/arquitectura.md §6.2).
+.card {
+  padding: var(--sm-space-4);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-2);
+}
+
+.selection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sm-space-3);
+}
+
+.periodo {
+  max-width: 320px;
+}
+
+.proceso {
+  display: grid;
+  gap: var(--sm-space-1);
+  justify-items: start;
+}
+
+.proceso-label {
+  font-size: 0.875rem;
+  color: var(--sm-text-secondary);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-2);
+  padding-block: var(--sm-space-1);
+  text-align: start;
+  line-height: 1.3;
+}
+
+.toggle-text {
+  display: grid;
+}
+
+.transition {
+  font-size: 0.8125rem;
+  color: var(--sm-text-secondary);
+}
+
+.preview {
+  display: grid;
+  gap: var(--sm-space-3);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-2);
+  margin: 0;
+}
+
+.transition-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+}
+
+section {
+  display: grid;
+  gap: var(--sm-space-2);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.help {
+  margin: 0;
+  color: var(--sm-text-secondary);
+}
+
+// Cada tabla con su borde, como la de los listados dentro de su card.
+.frame {
+  border: 1px solid var(--sm-secondary-active);
+  border-radius: var(--sm-space-1);
+  overflow: hidden;
+}
+
+// El resultado de la última ejecución: los omitidos, con su NRC y su motivo.
+.omitidos {
+  margin: var(--sm-space-1) 0 0;
+  padding-inline-start: var(--sm-space-4);
+}
+
+// El botón de ejecutar, a la derecha, con la cantidad elegida o la razón por la que no se puede.
+.execute {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sm-space-2) var(--sm-space-3);
+}
+
+.execute-help {
+  color: var(--sm-text-secondary);
+}
+
+// Solo para los lectores de pantalla: "Planificado a Abierto" en lugar de la flecha.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sm-space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 599.98px) {
+  .card {
+    padding: var(--sm-space-3);
+  }
+
+  .periodo {
+    max-width: none;
+  }
+
+  .proceso,
+  mat-button-toggle-group {
+    width: 100%;
+  }
+
+  .execute {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

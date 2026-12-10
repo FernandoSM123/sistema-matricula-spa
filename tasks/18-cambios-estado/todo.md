@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Wireframe de `V-39` y requerimientos | Completada | ✅ | ➖ | ✅ | ✅ |
-| T2. Cliente de la API y reglas de los procesos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Cliente de la API y reglas de los procesos | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T3. Ruta, accesos y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Selección y ejecución | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -25,6 +25,8 @@ Cada tarea termina con:
 - **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
 - **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
 - **Completada:** todas las columnas en ✅ o ➖.
+
+**T2 implementada:** falta comprobar con la API en marcha y una sesión de administrador el `GET` de los cuatro procesos; se hace en la revisión de T3, que los muestra. Los tipos regenerados con `pnpm api:types` no cambian.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 

@@ -12,6 +12,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 - 2026-12-10: el usuario elige la opción A de la pregunta 3: el proceso que sugieren las fechas (decisión 4). v1 aprobada. Plan y tareas en revisión (5 tareas).
 - 2026-12-10: plan y tareas aprobados (5 tareas).
 - 2026-12-10: T1 completada: el wireframe de `V-39`, aprobado por el usuario, con "Cambiar estados" en `V-23` y la entrada del menú; `V-39`, RFF-42 y RF-61 en `docs/requerimientos.md`, también en §1.3 y RUI-07. En el vacío total no se muestra el aviso.
+- 2026-12-10: T2 implementada: `CambiosEstadoApi`, los alias de `models.ts`, `todayIso()` en `shared/formatting` (los validadores lo importan) y `procesos.ts` (`PROCESOS`, `executeLabel`, `suggestProceso` y `toProceso`), con sus pruebas (513,84 kB). `executeLabel` con solo grupos a cancelar dice "Cancelar 2 grupos". La comprobación con la API en marcha queda para la revisión de T3.
 
 ## Objetivo
 

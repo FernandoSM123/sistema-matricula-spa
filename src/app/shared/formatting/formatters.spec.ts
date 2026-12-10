@@ -1,5 +1,13 @@
 import { normalizeWhitespace } from '../../../testing/whitespace';
-import { formatDate, formatDateTime, formatTime, formatCurrency, formatNumber, APP_TIME_ZONE } from './formatters';
+import {
+  formatDate,
+  formatDateTime,
+  formatTime,
+  formatCurrency,
+  formatNumber,
+  APP_TIME_ZONE,
+  todayIso,
+} from './formatters';
 
 describe('formatters', () => {
   it('APP_TIME_ZONE es la de Costa Rica', () => {
@@ -92,6 +100,20 @@ describe('formatters', () => {
     it.each([null, undefined, Number.NaN])('el número %s → texto vacío', (value) => {
       expect(formatCurrency(value)).toBe('');
       expect(formatNumber(value)).toBe('');
+    });
+  });
+
+  describe('todayIso', () => {
+    afterEach(() => vi.useRealTimers());
+
+    it('da hoy en Costa Rica como yyyy-MM-dd, no en UTC ni en la zona de la máquina', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      // 2026-11-27 a las 23:30 en Costa Rica (UTC-6) ya es el 28 en UTC.
+      vi.setSystemTime(new Date('2026-11-28T05:30:00Z'));
+      expect(todayIso()).toBe('2026-11-27');
+
+      vi.setSystemTime(new Date('2026-11-28T06:00:00Z'));
+      expect(todayIso()).toBe('2026-11-28');
     });
   });
 });

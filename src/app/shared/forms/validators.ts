@@ -1,5 +1,5 @@
 import { ValidatorFn } from '@angular/forms';
-import { APP_TIME_ZONE } from '../formatting/formatters';
+import { todayIso } from '../formatting/formatters';
 import { CEDULA_PATTERN, LIMITS, TELEFONO_PATTERN } from './limits';
 
 // Validadores de RUI-06 que usan varios formularios (docs/arquitectura.md §5.2). Cada uno devuelve
@@ -43,7 +43,7 @@ export function fieldsMatch(field: string, confirmation: string): ValidatorFn {
 /** La fecha no es posterior a hoy en Costa Rica (fecha de nacimiento). */
 export const notFutureDate: ValidatorFn = (control) => {
   const date = toDateOnly(control.value);
-  return date === null || date <= today() ? null : { notFutureDate: true };
+  return date === null || date <= todayIso() ? null : { notFutureDate: true };
 };
 
 /** La fecha no es anterior a `min` (`'yyyy-MM-dd'`), p. ej. `LIMITS.persona.fechaMinima`. */
@@ -90,11 +90,6 @@ export function endAfterStart(start: string, end: string): ValidatorFn {
 
 function isEmpty(value: unknown): boolean {
   return value === null || value === undefined || value === '';
-}
-
-/** Hoy en la zona del instituto, como `'yyyy-MM-dd'` (`en-CA` escribe ese formato). */
-function today(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: APP_TIME_ZONE }).format(new Date());
 }
 
 /**

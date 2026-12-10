@@ -41,6 +41,14 @@ export function formatCurrency(value: OptionalNumber): string {
   return isNumber(value) ? CURRENCY_FORMAT.format(value) : '';
 }
 
+/**
+ * Hoy en la zona del instituto, como `'yyyy-MM-dd'` (`en-CA` escribe ese formato), para compararlo
+ * como texto con las fechas `DateOnly` de la API.
+ */
+export function todayIso(): string {
+  return TODAY_FORMAT.format(new Date());
+}
+
 /** `1234` → `1 234`, con el separador de miles de es-CR (RUI-18). */
 export function formatNumber(value: OptionalNumber): string {
   return isNumber(value) ? NUMBER_FORMAT.format(value) : '';
@@ -53,6 +61,7 @@ const CURRENCY_FORMAT = new Intl.NumberFormat(APP_LOCALE, {
   maximumFractionDigits: 2,
 });
 const NUMBER_FORMAT = new Intl.NumberFormat(APP_LOCALE);
+const TODAY_FORMAT = new Intl.DateTimeFormat('en-CA', { timeZone: APP_TIME_ZONE });
 
 // Crear un Intl.DateTimeFormat es caro; se guarda uno por zona.
 const dateFormats = new Map<string, Intl.DateTimeFormat>();

@@ -18,6 +18,32 @@ export function formatDate(value: OptionalText): string {
   return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : value;
 }
 
+/**
+ * `'2026-11-09'` → `9 de noviembre de 2026`, para una fecha en una frase (la de referencia de
+ * `V-39`). Como `formatDate`, se arma desde el texto, sin `Date` ni zona.
+ */
+export function formatLongDate(value: OptionalText): string {
+  if (!value) return '';
+  const parts = DATE_ONLY.exec(value);
+  const month = parts ? MONTHS[Number(parts[2]) - 1] : undefined;
+  return parts && month ? `${Number(parts[3])} de ${month} de ${parts[1]}` : value;
+}
+
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
 /** Marca UTC → `05/03/2026 6:30 p. m.` en la zona del instituto (RUI-16). */
 export function formatDateTime(value: OptionalText, timeZone: string = APP_TIME_ZONE): string {
   if (!value) return '';

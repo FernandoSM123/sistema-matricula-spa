@@ -86,6 +86,10 @@
       <mat-icon svgIcon="groups" />
       <span>Ver grupos</span>
     </a>
+    <a mat-menu-item routerLink="/grupos/cambios-estado" [queryParams]="{ periodoId: p.id }">
+      <mat-icon svgIcon="published-with-changes" />
+      <span>Cambiar estados</span>
+    </a>
     <button mat-menu-item type="button" class="danger" (click)="remove(p)">
       <mat-icon svgIcon="delete" />
       <span>Eliminar</span>

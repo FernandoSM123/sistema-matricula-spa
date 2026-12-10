@@ -35,6 +35,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/mi-horario', label: 'Mi horario', roles: [E, P], icon: 'timetable' },
   { path: '/oferta', label: 'Oferta académica', roles: [V, E, P], icon: 'catalog' },
   { path: '/grupos', label: 'Grupos', roles: [A], section: 'Académico', icon: 'groups' },
+  {
+    path: '/grupos/cambios-estado',
+    label: 'Cambios de estado',
+    roles: [A],
+    section: 'Académico',
+    icon: 'published-with-changes',
+  },
   { path: '/cursos', label: 'Cursos', roles: [E, P, A], section: 'Académico', icon: 'school' },
   { path: '/periodos', label: 'Periodos', roles: [A], section: 'Académico', icon: 'date-range' },
   { path: '/aulas', label: 'Aulas', roles: [P, A], section: 'Académico', icon: 'room' },
@@ -64,6 +71,21 @@ export function navFor(rol: Rol | null): readonly NavSection[] {
     else sections.push({ title, items: [item] });
   }
   return sections;
+}
+
+/**
+ * La opción activa del menú para una ruta: la de la ruta más larga que la contiene. Así
+ * `/grupos/61` marca "Grupos", pero `/grupos/cambios-estado` marca solo "Cambios de estado" (con
+ * `routerLinkActive` se marcarían las dos). Sin coincidencia, `null`.
+ */
+export function activeNavPath(url: string, items: readonly Pick<NavItem, 'path'>[]): string | null {
+  const [path] = url.split(/[?#]/);
+  let active: string | null = null;
+  for (const item of items) {
+    const matches = path === item.path || path.startsWith(item.path + '/');
+    if (matches && (active === null || item.path.length > active.length)) active = item.path;
+  }
+  return active;
 }
 
 /**

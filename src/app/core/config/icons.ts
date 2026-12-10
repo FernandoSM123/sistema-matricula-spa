@@ -64,6 +64,8 @@ export const ICONS = [
   'expand-more',
   // "Cambiar de grupo" en el menú de una matrícula (SPEC-15-matricula, T7).
   'swap-horiz',
+  // Los cambios de estado en lote: el menú y la acción de V-23 (decisión 3 de SPEC-18-cambios-estado).
+  'published-with-changes',
 ] as const;
 
 export type IconName = (typeof ICONS)[number];

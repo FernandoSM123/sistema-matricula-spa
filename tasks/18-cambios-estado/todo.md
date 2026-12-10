@@ -2,7 +2,7 @@
 
 Módulo `cambios-estado` del [mapa](../../specs/mapa-modulos.md), el 11. Spec: [`specs/SPEC-18-cambios-estado.md`](../../specs/SPEC-18-cambios-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 1/5 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 3/5 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -14,8 +14,8 @@ Cada tarea termina con:
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Wireframe de `V-39` y requerimientos | Completada | ✅ | ➖ | ✅ | ✅ |
-| T2. Cliente de la API y reglas de los procesos | Implementada | ✅ | ✅ | ⬜ | ✅ |
-| T3. Ruta, accesos y vista previa | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Cliente de la API y reglas de los procesos | Completada | ✅ | ✅ | ✅ | ✅ |
+| T3. Ruta, accesos y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Selección y ejecución | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
@@ -26,7 +26,9 @@ Cada tarea termina con:
 - **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
 - **Completada:** todas las columnas en ✅ o ➖.
 
-**T2 implementada:** falta comprobar con la API en marcha y una sesión de administrador el `GET` de los cuatro procesos; se hace en la revisión de T3, que los muestra. Los tipos regenerados con `pnpm api:types` no cambian.
+**T2:** el `GET` de los cuatro procesos se comprobó con la API en marcha en la revisión de T3. Los tipos regenerados con `pnpm api:types` no cambian.
+
+**T3:** las pruebas del menú están en `core/layout/layout.spec.ts`, con las de `navFor` (no hay `nav-items.spec.ts`).
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 

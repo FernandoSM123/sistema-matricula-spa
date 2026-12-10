@@ -7,6 +7,7 @@ import {
   formatNumber,
   APP_TIME_ZONE,
   todayIso,
+  formatLongDate,
 } from './formatters';
 
 describe('formatters', () => {
@@ -100,6 +101,21 @@ describe('formatters', () => {
     it.each([null, undefined, Number.NaN])('el número %s → texto vacío', (value) => {
       expect(formatCurrency(value)).toBe('');
       expect(formatNumber(value)).toBe('');
+    });
+  });
+
+  describe('formatLongDate', () => {
+    it('escribe el día sin cero, el mes en letras y el año', () => {
+      expect(formatLongDate('2026-11-09')).toBe('9 de noviembre de 2026');
+      expect(formatLongDate('2027-03-26')).toBe('26 de marzo de 2027');
+      expect(formatLongDate('2026-09-01')).toBe('1 de setiembre de 2026');
+    });
+
+    it('vacío da texto vacío, y lo que no es una fecha se devuelve tal cual', () => {
+      expect(formatLongDate(null)).toBe('');
+      expect(formatLongDate('')).toBe('');
+      expect(formatLongDate('2026-13-01')).toBe('2026-13-01');
+      expect(formatLongDate('mañana')).toBe('mañana');
     });
   });
 

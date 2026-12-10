@@ -14,7 +14,7 @@ import { CLOCK } from '../session/clock';
 import { ThemeService } from '../theme/theme-service';
 import { SESSION_KEY } from '../session/session-service';
 import { Layout } from './layout';
-import { navFor } from './nav-items';
+import { activeNavPath, navFor } from './nav-items';
 
 const API = 'http://api.prueba/api/v1';
 
@@ -103,7 +103,23 @@ describe('Layout (§6.1, RUI-23)', () => {
     it('el administrador ve las secciones del menú (§2.3)', async () => {
       const { texts } = await create({ token: ESTUDIANTE_TOKEN, rol: 'Administrador' });
       expect(texts('mat-sidenav .section')).toEqual(['Académico', 'Personas', 'Sistema']);
-      expect(texts('mat-sidenav a')).toHaveLength(10);
+      expect(texts('mat-sidenav a')).toHaveLength(11);
+    });
+
+    it('marca solo la opción de la ruta más larga: Cambios de estado, no Grupos', async () => {
+      const { fixture, texts } = await create({ token: ESTUDIANTE_TOKEN, rol: 'Administrador' });
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl('/grupos/cambios-estado?periodoId=2');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(texts('mat-sidenav a.active')).toEqual(['Cambios de estado']);
+      expect(texts('mat-sidenav a[aria-current="page"]')).toEqual(['Cambios de estado']);
+
+      await router.navigateByUrl('/grupos/61');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(texts('mat-sidenav a.active')).toEqual(['Grupos']);
     });
 
     it('en celular, el menú se pliega y se abre con el botón', async () => {
@@ -336,6 +352,7 @@ describe('navFor (§2.3)', () => {
     expect(paths('Profesor')).toEqual(['/mis-grupos', '/mi-horario', '/oferta', '/cursos', '/aulas']);
     expect(paths('Administrador')).toEqual([
       '/grupos',
+      '/grupos/cambios-estado',
       '/cursos',
       '/periodos',
       '/aulas',
@@ -346,6 +363,22 @@ describe('navFor (§2.3)', () => {
       '/auditoria',
       '/errores',
     ]);
+  });
+});
+
+describe('activeNavPath', () => {
+  const items = [{ path: '/grupos' }, { path: '/grupos/cambios-estado' }, { path: '/cursos' }];
+
+  it('elige la ruta más larga que contiene la dirección', () => {
+    expect(activeNavPath('/grupos', items)).toBe('/grupos');
+    expect(activeNavPath('/grupos/61/editar', items)).toBe('/grupos');
+    expect(activeNavPath('/grupos/cambios-estado', items)).toBe('/grupos/cambios-estado');
+    expect(activeNavPath('/grupos/cambios-estado?periodoId=2#x', items)).toBe('/grupos/cambios-estado');
+  });
+
+  it('no confunde un prefijo de texto con una ruta, y sin coincidencia da null', () => {
+    expect(activeNavPath('/gruposx', items)).toBeNull();
+    expect(activeNavPath('/auditoria', items)).toBeNull();
   });
 });
 

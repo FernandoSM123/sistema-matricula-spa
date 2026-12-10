@@ -1,0 +1,116 @@
+<div class="page">
+  <header>
+    <p class="breadcrumb">Académico</p>
+    <h1>Cambios de estado</h1>
+    <p class="subtitle">
+      Cada proceso avanza un paso a los grupos del periodo. Revise la vista previa, quite los grupos que no quiera
+      incluir y ejecútelo.
+    </p>
+  </header>
+
+  <!-- El periodo y el proceso, en una card como los filtros de los listados (§6.2). -->
+  <div class="card selection">
+    <sm-periodo-select
+      class="periodo"
+      [periodos]="periodos.hasValue() ? periodos.value().items : []"
+      [vigenteId]="vigenteSelectId()"
+      [value]="periodoValue()"
+      (valueChange)="selectPeriodo($event)"
+    />
+    <div class="proceso">
+      <span class="proceso-label" id="proceso-label">Proceso</span>
+      <mat-button-toggle-group
+        aria-labelledby="proceso-label"
+        hideSingleSelectionIndicator
+        [vertical]="narrow()"
+        [value]="procesoValue()"
+        [disabled]="noPeriodo()"
+        (change)="selectProceso($event.value)"
+      >
+        @for (p of procesos; track p.proceso) {
+          <mat-button-toggle [value]="p.proceso">
+            <span class="toggle">
+              <mat-icon [svgIcon]="p.icon" aria-hidden="true" />
+              <span class="toggle-text">
+                <span>{{ p.label }}</span>
+                <span class="transition"
+                  >{{ p.origen | smLabel: 'estadoGrupo' }} → {{ p.destino | smLabel: 'estadoGrupo' }}</span
+                >
+              </span>
+            </span>
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+  </div>
+
+  @if (noPeriodo()) {
+    <sm-banner tone="info" message="No hay un periodo vigente. Elija un periodo para ver sus grupos." />
+  } @else {
+    <sm-content-state [resource]="preview" [isEmpty]="isEmpty" loadingLabel="Cargando la vista previa">
+      <div smEmpty class="empty">
+        @if (preview.hasValue()) {
+          <p class="title">
+            No hay grupos en estado {{ preview.value().estadoOrigen | smLabel: 'estadoGrupo' }} en este periodo.
+          </p>
+        }
+      </div>
+      <div smNotFound class="empty">
+        <p class="title">El periodo que busca no existe.</p>
+        <a mat-stroked-button routerLink="/periodos">Ir a Periodos</a>
+      </div>
+      <ng-template [smContent]="preview" let-p>
+        <div class="preview">
+          <p class="summary">
+            <strong>{{ p.periodoNombre }}</strong>
+            <span aria-hidden="true">·</span>
+            <span class="transition-line">
+              <sm-status-badge kind="estadoGrupo" [value]="p.estadoOrigen" />
+              <span aria-hidden="true">→</span><span class="visually-hidden">a</span>
+              <sm-status-badge kind="estadoGrupo" [value]="p.estadoDestino" />
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{{ procesoInfo(p.proceso).fecha }}: {{ formatLongDate(p.fechaReferencia) }}</span>
+          </p>
+
+          @if (p.aviso; as aviso) {
+            <sm-banner tone="warning" [heading]="aviso" message="Puede ejecutarlo igual." />
+          }
+
+          @if (p.aCambiar.length > 0) {
+            <section aria-labelledby="cambiar-title">
+              <h2 id="cambiar-title">Grupos que pasarán a {{ p.estadoDestino | smLabel: 'estadoGrupo' }}</h2>
+              <sm-cambio-estado-table
+                class="frame"
+                [grupos]="p.aCambiar"
+                [label]="'Grupos que pasarán a ' + (p.estadoDestino | smLabel: 'estadoGrupo')"
+              />
+            </section>
+          }
+
+          @if (p.aCancelar.length > 0) {
+            <section aria-labelledby="cancelar-title" aria-describedby="cancelar-help">
+              <h2 id="cancelar-title">Grupos que se cancelarán</h2>
+              <p class="help" id="cancelar-help">
+                No tienen matrículas activas: se cancelan en lugar de iniciar (RF-61).
+              </p>
+              <sm-cambio-estado-table class="frame" [grupos]="p.aCancelar" label="Grupos que se cancelarán" />
+            </section>
+          }
+
+          @if (p.excluidos.length > 0) {
+            <section aria-labelledby="excluidos-title">
+              <h2 id="excluidos-title">Grupos que no pueden cambiar</h2>
+              <sm-cambio-estado-table
+                class="frame"
+                [grupos]="p.excluidos"
+                label="Grupos que no pueden cambiar"
+                showMotivo
+              />
+            </section>
+          }
+        </div>
+      </ng-template>
+    </sm-content-state>
+  }
+</div>

@@ -11,7 +11,7 @@ import { filter, map } from 'rxjs';
 import { homeRoute } from '../session/home-route';
 import { SessionService } from '../session/session-service';
 import { Footer } from './footer/footer';
-import { navFor } from './nav-items';
+import { activeNavPath, navFor } from './nav-items';
 import { ThemeService } from '../theme/theme-service';
 import { ThemeToggle } from './theme-toggle/theme-toggle';
 import { themeToggleLabel } from './theme-toggle/theme-toggle-label';
@@ -71,6 +71,23 @@ export class Layout {
   protected readonly nav = computed(() => navFor(this.variant() === 'rol' ? this.session.rol() : null));
   protected readonly home = computed(() => homeRoute(this.session));
 
+  private readonly router = inject(Router);
+  /** La dirección actual, para marcar la opción activa del menú lateral. */
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** La opción activa del menú lateral: la de la ruta más larga que contiene la dirección. */
+  protected readonly activePath = computed(() =>
+    activeNavPath(
+      this.url(),
+      this.nav().flatMap((section) => section.items),
+    ),
+  );
+
   /** Hay menú lateral con el rol siempre, y con el visitante solo en pantallas angostas. */
   protected readonly hasSidenav = computed(
     () => this.variant() === 'rol' || (this.variant() === 'guest' && !this.isWide()),
@@ -90,7 +107,7 @@ export class Layout {
     // Al cambiar de vista, el contenido vuelve arriba: solo él se desplaza, así que el router no lo
     // hace por la ventana. Cambiar los filtros o la página (la query) no lo mueve, y un `#fragmento`
     // lo resuelve la vista con el foco.
-    const router = inject(Router);
+    const router = this.router;
     let path = router.url.split(/[?#]/)[0];
     router.events
       .pipe(

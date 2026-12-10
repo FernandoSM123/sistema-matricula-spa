@@ -4,7 +4,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 1/5 tareas |
+| **Aprobada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 3/5 tareas |
 
 **Historial:**
 - 2026-12-10: v1 en revisión, en la rama `cambios-estado`. Parte de las decisiones del usuario del mismo día (mapa v2): una vista nueva, `V-39`, con RFF-42, a la que se llega desde una entrada del menú Académico y desde la acción "Cambiar estados" de cada fila de `V-23`. Cuatro preguntas abiertas.
@@ -13,6 +13,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 - 2026-12-10: plan y tareas aprobados (5 tareas).
 - 2026-12-10: T1 completada: el wireframe de `V-39`, aprobado por el usuario, con "Cambiar estados" en `V-23` y la entrada del menú; `V-39`, RFF-42 y RF-61 en `docs/requerimientos.md`, también en §1.3 y RUI-07. En el vacío total no se muestra el aviso.
 - 2026-12-10: T2 implementada: `CambiosEstadoApi`, los alias de `models.ts`, `todayIso()` en `shared/formatting` (los validadores lo importan) y `procesos.ts` (`PROCESOS`, `executeLabel`, `suggestProceso` y `toProceso`), con sus pruebas (513,84 kB). `executeLabel` con solo grupos a cancelar dice "Cancelar 2 grupos". La comprobación con la API en marcha queda para la revisión de T3.
+- 2026-12-10: T3 completada, revisada por el usuario con la API, con lo que T2 también queda completada: la ruta, "Cambios de estado" en el menú con el ícono `published-with-changes`, "Cambiar estados" en `V-23`, `cambio-estado-params.ts`, `CambioEstadoTable` y `V-39` en solo lectura (514,64 kB). Además: el menú lateral marca solo la opción de la ruta más larga (`activeNavPath`), para que `/grupos/cambios-estado` no marque también "Grupos", y `formatLongDate()` en `shared/formatting` para la fecha de referencia.
 
 ## Objetivo
 

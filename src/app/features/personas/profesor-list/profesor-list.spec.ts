@@ -292,13 +292,13 @@ describe('ProfesorList (V-17, RFF-11)', () => {
     expect(page().querySelector('sm-filter-bar input[type="search"]')?.getAttribute('placeholder')).toBe(
       'Nombre, apellidos, cédula, correo o especialidad',
     );
-    expect(page().querySelector('sm-filter-bar mat-checkbox')).not.toBeNull();
+    expect(page().querySelector('sm-filter-bar mat-select')).not.toBeNull();
   });
 
   it('los parámetros de la URL llegan a la API', async () => {
-    const request = await open('/profesores?search=jim&incluirInactivos=true&page=2&pageSize=10');
+    const request = await open('/profesores?search=jim&estado=Inactivos&page=2&pageSize=10');
     expect(request.request.params.get('search')).toBe('jim');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('pageSize')).toBe('10');
   });
@@ -323,11 +323,22 @@ describe('ProfesorList (V-17, RFF-11)', () => {
       expect(url()).toBe('/profesores?search=qu%C3%ADmica&pageSize=10');
     });
 
-    it('"Incluir inactivos" se aplica al marcarlo, con la página 1', async () => {
+    it('"Estado" se aplica al elegirlo, con la página 1 (RN-41)', async () => {
       await open('/profesores?page=2');
-      await navigateBy(() => page().querySelector<HTMLInputElement>('sm-filter-bar mat-checkbox input')!.click());
+      page().querySelector<HTMLElement>('sm-filter-bar mat-select .mat-mdc-select-trigger')!.click();
+      harness.detectChanges();
+      const option = [...document.querySelectorAll<HTMLElement>('mat-option')].find(
+        (o) => o.textContent?.trim() === 'Inactivos',
+      )!;
+      await navigateBy(() => option.click());
 
-      expect(url()).toBe('/profesores?incluirInactivos=true');
+      expect(url()).toBe('/profesores?estado=Inactivos');
+    });
+
+    it('una dirección vieja con incluirInactivos no llega a la API (supuesto 1)', async () => {
+      const request = await open('/profesores?incluirInactivos=true');
+      expect(request.request.params.has('incluirInactivos')).toBe(false);
+      expect(request.request.params.has('estado')).toBe(false);
     });
 
     it('la página siguiente conserva los filtros', async () => {
@@ -337,8 +348,8 @@ describe('ProfesorList (V-17, RFF-11)', () => {
       expect(url()).toBe('/profesores?search=a&page=2');
     });
 
-    it('"Limpiar filtros" quita la búsqueda y los inactivos, y conserva el tamaño', async () => {
-      await open('/profesores?search=x&incluirInactivos=true&pageSize=50');
+    it('"Limpiar filtros" quita la búsqueda y el estado, y conserva el tamaño', async () => {
+      await open('/profesores?search=x&estado=Todos&pageSize=50');
       await navigateBy(() => button('Limpiar filtros')!.click());
 
       expect(url()).toBe('/profesores?pageSize=50');

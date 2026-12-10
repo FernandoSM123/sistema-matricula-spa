@@ -238,9 +238,9 @@ describe('AdministradorList (V-11, RFF-11)', () => {
   });
 
   it('los parámetros de la URL llegan a la API, y "Limpiar filtros" los quita', async () => {
-    const request = await open('/administradores?search=rojas&incluirInactivos=true&pageSize=50');
+    const request = await open('/administradores?search=rojas&estado=Inactivos&pageSize=50');
     expect(request.request.params.get('search')).toBe('rojas');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
 
     const navigated = firstValueFrom(TestBed.inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)));
     button('Limpiar filtros')!.click();

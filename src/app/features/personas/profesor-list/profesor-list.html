@@ -14,11 +14,11 @@
     <sm-filter-bar
       searchPlaceholder="Nombre, apellidos, cédula, correo o especialidad"
       [search]="filters().search ?? ''"
-      [showInactive]="true"
-      [inactive]="!!filters().incluirInactivos"
+      showEstado
+      [estado]="filters().estado"
       [filtered]="filtered()"
       (searchChange)="applySearch($event)"
-      (inactiveChange)="applyInactive($event)"
+      (estadoChange)="applyEstado($event)"
       (clear)="clearFilters()"
     />
 

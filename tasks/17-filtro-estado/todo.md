@@ -2,7 +2,7 @@
 
 Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 2/6 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 3/6 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Contrato y reglas de la URL | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Selector "Estado" en `FilterBar` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Listados de personas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Listados de personas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Cursos, aulas y filtros de `V-28` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Limpieza y documentos | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Verificación manual y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -84,6 +84,12 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Las tres `*-list.spec.ts`: `?estado=Inactivos` llega a la petición; elegir un estado navega a la página 1; "Limpiar filtros" quita `estado` de la URL.
   - Manual con la API: en `V-14`, Activos + Inactivos = Todos (con la semilla de COR-07: 27 + 3 = 30); lo mismo en `V-11` y `V-17`. El filtro sobrevive a recargar y a volver atrás.
 - Files: `src/app/features/personas/persona-params.ts`, `persona-params.spec.ts`, y `.ts`, `.html` y `.spec.ts` de `administrador-list`, `estudiante-list` y `profesor-list`
+- **Resultado (2026-12-10):**
+  - Las pruebas se escribieron antes: fallaron (`estado` no existía en `PersonaQuery`) y después pasaron.
+  - `persona-params.ts` usa `toEstado`; ya no importa `toFlag` ni `toFlagParam`. Los tres listados tienen el `input` `estado` y `applyEstado`, y su plantilla usa `showEstado`.
+  - Pruebas nuevas o cambiadas: Activos no queda en los filtros; un estado inválido se ignora; ida y vuelta con Todos; en `V-14` y `V-17`, elegir Inactivos navega a `?estado=Inactivos` (página 1), "Limpiar filtros" quita `estado` y una dirección con `?incluirInactivos=true` no llega a la API. `V-11` pasa `estado` a la API.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1730 pruebas) y `pnpm build` (513,71 kB) en verde.
+  - Verificación manual con la API, hecha por el usuario (2026-12-10): Activos + Inactivos = Todos en `V-11`, `V-14` y `V-17`, la etiqueta "Inactivo" y el filtro al recargar y volver atrás. No se leen los user-secrets de la API, donde está la contraseña de las cuentas de prueba.
 
 ### T4. Cursos, aulas y filtros de `V-28`
 - Acceptance:

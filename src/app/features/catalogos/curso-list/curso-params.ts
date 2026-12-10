@@ -28,7 +28,7 @@ export type CursoListFilters = CursosFilters & { page: number; pageSize: number 
 
 /**
  * De la URL a los filtros. Un nivel desconocido se ignora; "Incluir inactivos" solo vale para el
- * administrador (supuesto 5 de SPEC-catalogos): estudiante y profesor ven solo los activos.
+ * administrador (supuesto 5 de SPEC-11-catalogos): estudiante y profesor ven solo los activos.
  */
 export function toCursoFilters(query: CursoQuery, isAdmin: boolean): CursoListFilters {
   const filters: CursoListFilters = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };

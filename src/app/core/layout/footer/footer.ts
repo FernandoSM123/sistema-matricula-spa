@@ -20,7 +20,7 @@ import { CLOCK } from '../../session/clock';
 export class Footer {
   protected readonly instituteName = environment.instituteName;
   protected readonly version = environment.version;
-  /** El año en la zona del instituto, no en la del dispositivo (supuesto 6 de SPEC-nucleo). */
+  /** El año en la zona del instituto, no en la del dispositivo (supuesto 6 de SPEC-05-nucleo). */
   protected readonly year = new Intl.DateTimeFormat('es-CR', { year: 'numeric', timeZone: APP_TIME_ZONE }).format(
     inject(CLOCK)(),
   );

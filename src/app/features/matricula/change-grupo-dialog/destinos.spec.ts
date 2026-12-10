@@ -1,7 +1,7 @@
 import { GRUPO_DESTINO, GRUPO_DESTINO_SIN_CUPO, GRUPO_ORIGEN, MATRICULA_ACTIVA } from '../../../../testing/matriculas';
 import { grupoSummary, toDestinos } from './destinos';
 
-describe('toDestinos (RFF-34, supuesto 3 de SPEC-matricula)', () => {
+describe('toDestinos (RFF-34, supuesto 3 de SPEC-15-matricula)', () => {
   it('separa el grupo actual de los destinos, que conservan su orden y marcan los sin cupo', () => {
     expect(toDestinos([GRUPO_ORIGEN, GRUPO_DESTINO, GRUPO_DESTINO_SIN_CUPO], GRUPO_ORIGEN.id)).toEqual({
       actual: GRUPO_ORIGEN,

@@ -28,7 +28,7 @@ export interface GruposQuery {
 
 /**
  * Lo elegido en la sección, ya normalizado. Sin `periodo`, el vigente (supuesto 2 de
- * SPEC-catalogos); con `'todos'`, todos los periodos.
+ * SPEC-11-catalogos); con `'todos'`, todos los periodos.
  */
 export interface GruposSelection {
   periodo?: number | typeof TODOS;

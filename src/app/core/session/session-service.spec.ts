@@ -118,7 +118,7 @@ describe('SessionService (§4.1)', () => {
       expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
     });
 
-    it('lee la identidad guardada (decisión 1 de SPEC-personas)', () => {
+    it('lee la identidad guardada (decisión 1 de SPEC-12-personas)', () => {
       store(storedSession);
       const session = create();
       expect(session.usuarioId()).toBe(7);
@@ -537,7 +537,7 @@ describe('SessionService (§4.1)', () => {
     });
   });
 
-  describe('isSelf() y updateNombre() (decisión 1 de SPEC-personas)', () => {
+  describe('isSelf() y updateNombre() (decisión 1 de SPEC-12-personas)', () => {
     it('isSelf() es verdadero solo con el usuarioId de la sesión', () => {
       store(storedSession);
       const session = create();

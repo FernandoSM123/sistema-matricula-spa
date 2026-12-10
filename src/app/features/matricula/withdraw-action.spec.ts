@@ -22,7 +22,7 @@ const conflict = (code: string, detail: string) =>
 /** EXC-110, grupo 1004, de María Fernanda. */
 const TARGET: WithdrawTarget = { ...MATRICULA_ACTIVA_OTRO_CURSO, estudianteNombre: 'María Fernanda' };
 
-describe('withdrawTexts (punto 6 de SPEC-matricula)', () => {
+describe('withdrawTexts (punto 6 de SPEC-15-matricula)', () => {
   it('el estudiante: "Retirarme", con cómo volver', () => {
     expect(withdrawTexts(TARGET, 'estudiante')).toEqual({
       title: '¿Retirarse de EXC-110, grupo 1004?',

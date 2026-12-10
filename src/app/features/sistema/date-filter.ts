@@ -2,7 +2,7 @@
 // como `'yyyy-MM-dd'` (`DateOnly`), que la API interpreta en `America/Costa_Rica` (RUI-16). El
 // selector de fecha entrega un `Date` a medianoche local; se leen sus campos locales, sin zona, y
 // nunca se arma un `Date` con `new Date('yyyy-MM-dd')`, que lo toma como UTC (supuesto 9 de
-// SPEC-sistema, §7 de la arquitectura).
+// SPEC-16-sistema, §7 de la arquitectura).
 
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 

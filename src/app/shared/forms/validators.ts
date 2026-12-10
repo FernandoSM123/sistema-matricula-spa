@@ -5,7 +5,7 @@ import { CEDULA_PATTERN, LIMITS, TELEFONO_PATTERN } from './limits';
 // Validadores de RUI-06 que usan varios formularios (docs/arquitectura.md §5.2). Cada uno devuelve
 // un error con nombre, cuyo mensaje está en messages.ts, y deja lo vacío a `Validators.required`.
 // Los de un solo formulario (`periodoDates`, el del grupo) llegan con su módulo (decisión 2 de
-// SPEC-componentes).
+// SPEC-08-componentes).
 
 /** Cédula: letras, dígitos y guiones. El largo lo revisa `maxLength(LIMITS.persona.cedula)`. */
 export const cedula: ValidatorFn = (control) =>

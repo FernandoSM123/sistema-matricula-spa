@@ -1,7 +1,7 @@
 import { apiError, ERROR_NO_RESPONSE } from '../../../testing/api-errors';
 import { matriculaErrorHeading } from './matricula-error';
 
-describe('matriculaErrorHeading (RFF-30, tabla del punto 4 de SPEC-matricula)', () => {
+describe('matriculaErrorHeading (RFF-30, tabla del punto 4 de SPEC-15-matricula)', () => {
   it.each([
     ['RN-01', 'Estudiante inactivo'],
     ['RN-02', 'El grupo no está abierto'],

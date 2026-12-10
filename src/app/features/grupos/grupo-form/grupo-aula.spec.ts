@@ -1,7 +1,7 @@
 import { FormControl, Validators } from '@angular/forms';
 import { syncAula, usesAula } from './grupo-aula';
 
-describe('grupo-aula (supuesto 2 de SPEC-grupos de la API)', () => {
+describe('grupo-aula (supuesto 2 de SPEC-06-grupos de la API)', () => {
   it('presencial e híbrida usan aula; virtual, no', () => {
     expect(usesAula('Presencial')).toBe(true);
     expect(usesAula('Hibrida')).toBe(true);

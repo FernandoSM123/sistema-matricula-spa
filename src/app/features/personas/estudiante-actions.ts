@@ -18,7 +18,7 @@ export type EstudianteActionResult = 'changed' | 'removed' | 'showMatriculas' | 
  * y su aviso, para el detalle (`V-16`) y las filas del listado (`V-14`). Los textos no suponen el
  * género de la persona (supuesto 3). Con `409 RN-36` al desactivar, "Ver sus matrículas" cierra la
  * ventana y devuelve `showMatriculas`: quien llama abre la pestaña "Matrículas" de `V-16`
- * (SPEC-matricula).
+ * (SPEC-15-matricula).
  */
 @Injectable({ providedIn: 'root' })
 export class EstudianteActions {

@@ -5,7 +5,7 @@ import { pageOf } from './catalogos';
 // Los datos de las pruebas de sistema: registros de auditoría y de errores. Se llama `registros.ts`
 // (no `sistema.ts`) para que la regla de ESLint entre áreas (§2.4) no lo confunda con la carpeta del
 // área. Los `cambios` tienen la forma de `AuditRules` de la API: claves en camelCase, enums como
-// texto, fechas ISO, y `{ antes, despues }` en las modificaciones (punto 3 de `SPEC-auditoria`).
+// texto, fechas ISO, y `{ antes, despues }` en las modificaciones (punto 3 de `SPEC-08-auditoria`).
 
 export { pageOf } from './catalogos';
 

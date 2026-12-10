@@ -23,7 +23,7 @@ export interface PeriodoListState {
 
 /**
  * `V-23` Periodos (RFF-21), del administrador: los periodos de los más recientes a los más antiguos,
- * con "Vigente" en el de hoy y "Nuevo" en el recién registrado (supuesto 7 de SPEC-catalogos). Cada
+ * con "Vigente" en el de hoy y "Nuevo" en el recién registrado (supuesto 7 de SPEC-11-catalogos). Cada
  * fila lleva Editar, "Ver grupos" (`/grupos?periodoId=`, decisión 2) y Eliminar. No hay detalle: el
  * nombre no es un enlace. El estado del listado vive en la URL (§3.4).
  */

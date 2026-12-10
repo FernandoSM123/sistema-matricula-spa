@@ -290,7 +290,7 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     });
   });
 
-  describe('las pestañas (SPEC-matricula)', () => {
+  describe('las pestañas (SPEC-15-matricula)', () => {
     const matriculasUrl = `${API}/estudiantes/21/matriculas`;
     const horarioUrl = `${API}/estudiantes/21/horario`;
     const emptyPage = { items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 };

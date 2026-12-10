@@ -27,7 +27,7 @@ import { AulaOcupacion } from './aula-ocupacion/aula-ocupacion';
  * `V-27` Detalle de aula (RFF-22), para el administrador y el profesor. El administrador ve además
  * la etiqueta de estado, las acciones (Editar, Desactivar o Reactivar, y Eliminar, RUI-07) y la
  * sección "Ocupación" (`AulaOcupacion`). Con `409 RN-37`, "Ver la ocupación" lleva a esa sección
- * (supuesto 8 de SPEC-catalogos). "Ver historial de cambios", con `sistema`.
+ * (supuesto 8 de SPEC-11-catalogos). "Ver historial de cambios", con `sistema`.
  */
 @Component({
   selector: 'sm-aula-detail',

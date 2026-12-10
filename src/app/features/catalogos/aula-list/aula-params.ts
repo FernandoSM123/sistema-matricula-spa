@@ -22,7 +22,7 @@ export type AulaListFilters = AulasFilters & { page: number; pageSize: number };
 
 /**
  * De la URL a los filtros. "Incluir inactivos" solo vale para el administrador (supuesto 5 de
- * SPEC-catalogos): el profesor ve solo las activas.
+ * SPEC-11-catalogos): el profesor ve solo las activas.
  */
 export function toAulaFilters(query: AulaQuery, isAdmin: boolean): AulaListFilters {
   const filters: AulaListFilters = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };

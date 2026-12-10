@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 
 /**
- * Un ícono decorativo al inicio de un campo de las vistas de acceso (SPEC-apariencia, decisión 6):
+ * Un ícono decorativo al inicio de un campo de las vistas de acceso (SPEC-14-apariencia, decisión 6):
  * fuera del campo y pegado a su borde izquierdo, como la lupa de FilterBar al otro lado. Es del alto
  * del campo, con solo las esquinas izquierdas redondeadas, y se monta 4 px sobre las esquinas del
  * campo para que se vean como una pieza sin tocar las clases internas de Material (§10). El error del

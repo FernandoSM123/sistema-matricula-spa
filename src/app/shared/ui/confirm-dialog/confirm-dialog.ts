@@ -34,7 +34,7 @@ export interface ConfirmOptions {
   /** El texto de "Cancelar", si la ventana necesita otro ("Seguir editando", RUI-09). */
   cancel?: string;
   /**
-   * La acción, si la ejecuta la ventana (decisión 3 de SPEC-componentes): al confirmar, la ventana
+   * La acción, si la ejecuta la ventana (decisión 3 de SPEC-08-componentes): al confirmar, la ventana
    * espera a que termine. Si falla con un `ApiError`, lo muestra sin cerrarse.
    */
   run?: () => Promise<unknown>;
@@ -43,7 +43,7 @@ export interface ConfirmOptions {
   /** La acción adicional ante un rechazo con su `code` (RUI-04). */
   alternative?: ConfirmAlternative;
   /**
-   * El título del rechazo de `run`, arriba del `detail` (supuesto 10 de SPEC-matricula): la vista lo
+   * El título del rechazo de `run`, arriba del `detail` (supuesto 10 de SPEC-15-matricula): la vista lo
    * calcula con el `code`. Con `null`, el error va sin título.
    */
   errorHeading?: (error: ApiError) => string | null;
@@ -51,7 +51,7 @@ export interface ConfirmOptions {
 
 /**
  * Un fallo de la acción que no es un error de la API, con su texto para el usuario (decisión 2 de
- * SPEC-personas). Por ejemplo, `POST /usuarios/{id}/reenviar-temporal` responde `200` con
+ * SPEC-12-personas). Por ejemplo, `POST /usuarios/{id}/reenviar-temporal` responde `200` con
  * `correoEnviado: false`: `run` rechaza con `new ActionFailure('No se pudo enviar el correo…')`, y
  * la ventana lo muestra sin cerrarse, con "Intentar de nuevo".
  */

@@ -11,7 +11,7 @@ import { MatriculaTable } from '../matricula-table/matricula-table';
 /** Las pestañas, con su nombre en la URL (`?pestana=historial`, §6.2 fila 11). */
 const TABS = ['actuales', 'historial'] as const;
 
-/** El estado de la navegación al llegar de matricular: la matrícula nueva (supuesto 5 de SPEC-matricula). */
+/** El estado de la navegación al llegar de matricular: la matrícula nueva (supuesto 5 de SPEC-15-matricula). */
 export interface MyMatriculasState {
   nueva?: number;
 }

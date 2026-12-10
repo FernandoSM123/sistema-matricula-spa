@@ -15,7 +15,7 @@ export type AulaActionResult = 'changed' | 'removed' | 'showOcupacion' | null;
 /**
  * Las acciones del administrador sobre un aula (RUI-07), con su confirmación y su aviso, para el
  * detalle (`V-27`) y las filas del listado (`V-25`). `409 RN-37` al desactivar ofrece "Ver la
- * ocupación", la sección de `V-27` con los grupos vigentes del aula (supuesto 8 de SPEC-catalogos).
+ * ocupación", la sección de `V-27` con los grupos vigentes del aula (supuesto 8 de SPEC-11-catalogos).
  */
 @Injectable({ providedIn: 'root' })
 export class AulaActions {

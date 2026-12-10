@@ -48,7 +48,7 @@ class Host {
 @Component({ template: '<h1>Grupo</h1>' })
 class GrupoStub {}
 
-describe('HorarioSection (RFF-36, decisión 1 de SPEC-matricula)', () => {
+describe('HorarioSection (RFF-36, decisión 1 de SPEC-15-matricula)', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(() => {

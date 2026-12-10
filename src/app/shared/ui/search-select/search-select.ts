@@ -61,7 +61,7 @@ type Results =
  * opción elegida; muestra su `text`.
  *
  * - Sugiere mientras se escribe, con 300 ms de retardo y hasta 10 opciones. Con `searchOn: 'enter'`
- *   (los filtros de `V-28`, decisión 3 de SPEC-grupos), busca solo al presionar Enter, sin retardo,
+ *   (los filtros de `V-28`, decisión 3 de SPEC-13-grupos), busca solo al presionar Enter, sin retardo,
  *   como la búsqueda de `FilterBar` (RUI-11); escribir otra vez quita las coincidencias anteriores.
  * - Escribir después de elegir quita la elección: el valor queda `null` hasta elegir otra opción.
  * - En un formulario de edición, `initialText` es el texto del valor que trae el formulario.

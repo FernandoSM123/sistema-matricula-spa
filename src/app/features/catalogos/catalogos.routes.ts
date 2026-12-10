@@ -10,7 +10,7 @@ const APP_NAME = 'Sistema de Matrícula';
  * Área `catalogos` (§2.4): `V-20` a `V-27`, en `/cursos`, `/periodos` y `/aulas`. Se carga en
  * diferido desde `app.routes.ts` con el matcher de sus primeros segmentos, que deben coincidir con
  * las rutas de aquí. Registra las opciones de Material, como cada área (§2.5, §6.1). Cada vista
- * agrega su ruta con su tarea (SPEC-catalogos).
+ * agrega su ruta con su tarea (SPEC-11-catalogos).
  */
 export default [
   {

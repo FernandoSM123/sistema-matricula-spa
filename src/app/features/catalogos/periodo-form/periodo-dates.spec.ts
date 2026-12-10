@@ -35,7 +35,7 @@ function group(fechas: Fechas): FormGroup {
 
 const errors = (fechas: Fechas) => group(fechas).getError('periodoDates') as PeriodoDatesErrors | null;
 
-describe('periodoDates (RN-16, decisión 5 de SPEC-catalogos de la API)', () => {
+describe('periodoDates (RN-16, decisión 5 de SPEC-05-catalogos de la API)', () => {
   it('fechas coherentes: sin errores', () => {
     expect(errors(VALID)).toBeNull();
   });

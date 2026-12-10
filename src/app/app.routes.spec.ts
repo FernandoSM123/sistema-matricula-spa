@@ -85,7 +85,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     });
   });
 
-  describe('catálogo de componentes (decisión 1 de SPEC-componentes)', () => {
+  describe('catálogo de componentes (decisión 1 de SPEC-08-componentes)', () => {
     // La primera importación de sus rutas trae las opciones de Material y date-fns, y en frío
     // tarda más que el tiempo de una prueba.
     beforeAll(() => import('./core/pages/component-catalog/component-catalog.routes'), 30_000);
@@ -107,7 +107,7 @@ describe('rutas de la aplicación (§2.4, §2.5)', () => {
     });
   });
 
-  describe('vista previa del login (decisión 7 de SPEC-apariencia)', () => {
+  describe('vista previa del login (decisión 7 de SPEC-14-apariencia)', () => {
     beforeAll(() => import('./core/pages/login-preview/login-preview.routes'), 30_000);
 
     it.each<[string, () => void]>([

@@ -102,7 +102,7 @@ describe('OfertaList (V-01, RFF-07)', () => {
     });
   });
 
-  it('sin aula, "—"; con 0 cupos, "Sin cupo" (verificación de SPEC-grupos)', async () => {
+  it('sin aula, "—"; con 0 cupos, "Sin cupo" (verificación de SPEC-06-grupos)', async () => {
     await open();
 
     const fila = row(GRUPO_SIN_CUPO.nrc);
@@ -349,7 +349,7 @@ describe('OfertaList (V-01, RFF-07)', () => {
     });
   });
 
-  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-matricula)', () => {
+  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-15-matricula)', () => {
     beforeEach(() => sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, nombre: null })));
 
     /** Abre la oferta como estudiante y responde sus matrículas activas del vigente. */

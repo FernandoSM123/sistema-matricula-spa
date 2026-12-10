@@ -6,7 +6,7 @@ import { ThemeService } from '../../theme/theme-service';
 import { themeToggleLabel } from './theme-toggle-label';
 
 /**
- * El botón del modo claro u oscuro en la barra (RUI-24, SPEC-apariencia). El ícono muestra el modo
+ * El botón del modo claro u oscuro en la barra (RUI-24, SPEC-14-apariencia). El ícono muestra el modo
  * activo (sol en el claro, luna en el oscuro), y el tooltip y el nombre accesible, lo que hace al
  * presionarlo. El layout lo carga en diferido, porque `MatTooltip` arrastra el overlay del CDK
  * (§8.3). Mientras carga, el layout muestra el mismo botón sin el tooltip.

@@ -18,7 +18,7 @@ class Host {
   readonly gradient = signal(false);
 }
 
-describe('AccessCard (SPEC-apariencia, punto 12)', () => {
+describe('AccessCard (SPEC-14-apariencia, punto 12)', () => {
   function create() {
     TestBed.configureTestingModule({ imports: [MatIconTestingModule] });
     const fixture = TestBed.createComponent(Host);

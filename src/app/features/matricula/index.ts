@@ -1,4 +1,4 @@
-// Lo que el área `matricula` comparte con otras áreas (§2.3, §2.4, decisión 1 de SPEC-matricula). Es
+// Lo que el área `matricula` comparte con otras áreas (§2.3, §2.4, decisión 1 de SPEC-15-matricula). Es
 // lo único que pueden importar de ella; cada pieza se agrega en la tarea en que otra área la usa.
 export { EnrollAction } from './enroll-action';
 export type { EnrollTarget } from './enroll-action';

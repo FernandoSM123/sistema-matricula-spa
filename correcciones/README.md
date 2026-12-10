@@ -9,7 +9,7 @@ Regla aprobada por el usuario el 2026-12-10 (decisión 9 de [`specs/mapa-modulos
 | Si el cambio… | Va como… |
 |---|---|
 | se hace en uno o dos commits y no tiene decisiones de diseño abiertas: un texto, un estilo, un desfase entre los documentos y el código, o un ajuste de la API que en el SPA solo hay que adaptar o verificar | Una corrección en esta carpeta: `COR-SPA-<nn>-<tema>.md` |
-| necesita plan, varias tareas o decisiones de diseño (una pieza compartida, varias vistas, una vista nueva) | Una spec: `specs/SPEC-<id>.md`, con `tasks/<id>/plan.md` y `todo.md`, como [`sesiones`](../specs/SPEC-sesiones.md) o [`filtro-estado`](../specs/SPEC-filtro-estado.md) |
+| necesita plan, varias tareas o decisiones de diseño (una pieza compartida, varias vistas, una vista nueva) | Una spec: `specs/SPEC-<nn>-<id>.md`, con `tasks/<nn>-<id>/plan.md` y `todo.md`, como [`sesiones`](../specs/SPEC-07-sesiones.md) o [`filtro-estado`](../specs/SPEC-17-filtro-estado.md) |
 | agrega una funcionalidad nueva | Un módulo nuevo del mapa, con su spec |
 
 - **En la duda, se pregunta al usuario** antes de escribir el documento.
@@ -50,3 +50,4 @@ Regla aprobada por el usuario el 2026-12-10 (decisión 9 de [`specs/mapa-modulos
 
 | Id | Tema | Fecha | Estado | Puntos |
 |---|---|---|---|---|
+| [COR-SPA-01](COR-SPA-01-numeracion-specs.md) | Specs y carpetas de tareas numeradas por orden de implementación (dentro de `SPEC-17-filtro-estado`) | 2026-12-10 | Cerrado | 1 completado |

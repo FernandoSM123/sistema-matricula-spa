@@ -16,7 +16,7 @@ import { PaletteExample } from './examples/palette-example';
 import { SearchSelectExample } from './examples/search-select-example';
 
 /**
- * Catálogo de componentes (decisión 1 de SPEC-componentes): las piezas de `shared/` con datos de
+ * Catálogo de componentes (decisión 1 de SPEC-08-componentes): las piezas de `shared/` con datos de
  * ejemplo, para revisarlas contra `docs/wireframes/componentes.html`. No pide sesión y ningún enlace
  * de la aplicación lleva aquí: solo se abre escribiendo `/componentes`.
  *

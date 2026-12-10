@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-apariencia.md)). Spec: [SPEC-requerimientos.md](../specs/SPEC-requerimientos.md) · Tareas: [tasks/requerimientos/todo.md](../tasks/requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -21,7 +21,7 @@ Ofrecer a cada tipo de usuario del instituto una aplicación web para usar el si
 - El frontend es un cliente de la API REST del backend (`../sistema-matricula-api`), versión `v1`. En desarrollo, la URL base es `http://localhost:5022/api/v1`.
 - La API es la fuente de verdad del contrato y de las reglas:
   - Requerimientos y reglas: `docs/requerimientos.md` del backend (RF-01…RF-59, RN-01…RN-49).
-  - Endpoints, datos y códigos de error de cada módulo: `specs/SPEC-<modulo>.md` del backend.
+  - Endpoints, datos y códigos de error de cada módulo: `specs/SPEC-<nn>-<modulo>.md` del backend.
   - Contrato técnico: el documento OpenAPI en `/openapi/v1.json`.
 - La API valida todas las reglas. El frontend puede anticipar algunas para orientar al usuario (por ejemplo, ocultar una acción que el estado del grupo no permite), pero **nunca las reemplaza**: lo que decide es la respuesta de la API.
 - El frontend no modifica la API. Lo que necesite y la API no ofrezca se registra en la sección 8 (brechas).
@@ -232,12 +232,12 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Cuando la sesión ya no se puede renovar (la API responde `401`), el frontend descarta la sesión, recuerda la vista actual y abre `V-02` con el aviso "Su sesión terminó. Inicie sesión de nuevo".
   - Aplica igual si pasaron las 8 horas desde el inicio de sesión (RN-50), si se cerró en otro dispositivo, si se cambió la contraseña o si se desactivó la cuenta (RN-52). Una sesión iniciada con una contraseña temporal no se renueva (RN-52): termina a los 15 minutos.
   - Los datos que el usuario estaba escribiendo en un formulario se pierden en esos casos. No hay aviso previo al fin de la sesión (fuera del alcance, §1.3).
-  - Cada pestaña tiene su propia sesión. Una pestaña duplicada empieza sin sesión, como una nueva (decisión 3 de `SPEC-sesiones`).
+  - Cada pestaña tiene su propia sesión. Una pestaña duplicada empieza sin sesión, como una nueva (decisión 3 de `SPEC-07-sesiones`).
 
 - **RFF-04 Cierre de sesión** (RF-08):
   - Desde el menú de la cuenta o desde `V-03`. Llama a `POST /auth/logout`, descarta la sesión y abre `V-01`. Si el token de acceso venció, primero lo renueva, para que el cierre llegue a la API.
   - Si la llamada o la renovación fallan (por ejemplo, la sesión ya había terminado), igual descarta la sesión local.
-  - Informa que la sesión se cerró en todos los dispositivos, porque la API invalida todos los tokens de la cuenta (supuesto 3 de `SPEC-acceso`).
+  - Informa que la sesión se cerró en todos los dispositivos, porque la API invalida todos los tokens de la cuenta (supuesto 3 de `SPEC-02-acceso`).
 
 - **RFF-05 Olvido de contraseña** (`V-04`):
   - Pide el correo y, al enviarlo, muestra siempre el mismo mensaje que devuelve la API, exista o no el correo (RN-28).
@@ -247,7 +247,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-06 Registro público de estudiante** (`V-05`):
   - Pide cédula, nombre, apellidos, teléfono, correo, fecha de nacimiento (opcional), dirección (opcional), contraseña y confirmación. No ofrece elegir un rol (RN-19).
   - Muestra la política de contraseñas (RN-26) y valida en el cliente los formatos de los datos (§5) antes de enviar; la API vuelve a validarlos.
-  - Con un registro correcto (`201`), muestra el mensaje de la API y abre `V-02` con el correo ya escrito. No inicia sesión automáticamente (supuesto 4 de `SPEC-estudiantes`).
+  - Con un registro correcto (`201`), muestra el mensaje de la API y abre `V-02` con el correo ya escrito. No inicia sesión automáticamente (supuesto 4 de `SPEC-03-estudiantes`).
   - Si la cédula o el correo ya existen (`409 RN-21`), muestra el mensaje de la API con los enlaces a `V-02` y `V-04`, y la indicación de contactar a la administración.
   - Con `429`, indica cuánto esperar.
 
@@ -256,7 +256,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-07 Oferta académica** (`V-01`):
   - Es la página de inicio del visitante y una entrada del menú de los demás roles.
   - Muestra los grupos `Abierto` del periodo vigente. Por grupo: curso (código y nombre), NRC, profesor (solo el nombre), modalidad, aula (si tiene), horarios (día y horas) y cupos disponibles de su cupo total.
-  - Un grupo con 0 cupos disponibles se sigue mostrando, marcado como "Sin cupo" (verificación de `SPEC-grupos`).
+  - Un grupo con 0 cupos disponibles se sigue mostrando, marcado como "Sin cupo" (verificación de `SPEC-06-grupos`).
   - Filtros: texto (busca en el nombre y el código del curso, y en el NRC) y modalidad. Paginada (§5).
   - Arriba muestra el nombre del periodo vigente y su rango de matrícula, desde `GET /periodos/vigente`, para todos los roles, incluido el visitante: la API lo permite sin sesión (B-01, resuelta).
   - Si `GET /periodos/vigente` responde `404`, no hay periodo vigente: no es un error, sino el caso "no hay oferta" del punto siguiente, y no se muestra la barra del periodo.
@@ -276,7 +276,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     - Profesor: además, especialidad y fecha de contratación.
   - Acciones:
     - Todos: "Cambiar contraseña" (`V-07`).
-    - Estudiante: "Editar mis datos de contacto" (`V-08`). El resto de sus datos y su correo solo los cambia un administrador (decisiones 1 y 2 de `SPEC-estudiantes`); la vista lo indica.
+    - Estudiante: "Editar mis datos de contacto" (`V-08`). El resto de sus datos y su correo solo los cambia un administrador (decisiones 1 y 2 de `SPEC-03-estudiantes`); la vista lo indica.
     - Profesor: sin edición; sus datos los cambia un administrador (matriz §2.2).
     - Administrador: "Editar mis datos", que abre la edición de su registro de administrador (`V-12`, RFF-13) con el `personaId` que devuelve `GET /me` (B-02, resuelta).
 
@@ -309,7 +309,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 
 - **RFF-13 Editar una persona** (`V-12`, `V-15`, `V-18`):
   - El formulario de registro, con los datos actuales. Se pueden editar registros inactivos.
-  - Si cambia el correo, advierte antes de guardar que la persona iniciará sesión con el correo nuevo y que las temporales llegarán ahí (RN-31). Cambiar el correo no cierra la sesión de la persona (supuesto 7 de `SPEC-acceso`).
+  - Si cambia el correo, advierte antes de guardar que la persona iniciará sesión con el correo nuevo y que las temporales llegarán ahí (RN-31). Cambiar el correo no cierra la sesión de la persona (supuesto 7 de `SPEC-02-acceso`).
   - Con `409 RN-13`, como en RFF-12. Con un cambio correcto, vuelve al detalle con un mensaje de éxito.
   - Un administrador edita sus propios datos con este mismo formulario, desde `V-06`, con el `personaId` de su perfil (RFF-08).
 
@@ -356,7 +356,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Paginados (§5). Cada fila abre el detalle.
 
 - **RFF-19 Registrar o editar curso y aula** (`V-21`, `V-26`):
-  - Curso: código, nombre, descripción (opcional), duración en horas, costo y nivel. Aula: código, ubicación (opcional) y capacidad. El código se guarda en mayúsculas (supuesto 1 de `SPEC-catalogos`); el campo lo muestra así al escribir.
+  - Curso: código, nombre, descripción (opcional), duración en horas, costo y nivel. Aula: código, ubicación (opcional) y capacidad. El código se guarda en mayúsculas (supuesto 1 de `SPEC-11-catalogos`); el campo lo muestra así al escribir.
   - Con `409 RN-13`, muestra el mensaje de la API sin perder lo escrito.
   - Con `409 RN-39` (código de un registro inactivo), ofrece "Reactivar" con el `cursoId` o `aulaId` de la respuesta y abre su detalle, igual que en RFF-12.
   - Al reducir la capacidad de un aula por debajo del cupo de sus grupos (`409 RN-09`), muestra el mensaje de la API.
@@ -365,7 +365,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-20 Detalle de curso** (`V-22`):
   - Muestra los datos del curso. Para todos: la sección "Grupos" con los grupos del curso (`GET /cursos/{id}/grupos`), con NRC, periodo, profesor, modalidad, horarios, cupos disponibles y estado. Cada grupo abre `V-30`.
     - Administrador: filtros por periodo y estado, con todos los estados disponibles.
-    - Estudiante y profesor: solo los grupos `Abierto`, que es lo que devuelve la API (supuesto 7 de `SPEC-grupos`); filtro por periodo. El estudiante tiene "Matricular" en cada grupo con cupo (RFF-30).
+    - Estudiante y profesor: solo los grupos `Abierto`, que es lo que devuelve la API (supuesto 7 de `SPEC-06-grupos`); filtro por periodo. El estudiante tiene "Matricular" en cada grupo con cupo (RFF-30).
   - Acciones del administrador: Editar, Desactivar o Reactivar, y Eliminar. Siguen RFF-16 y RFF-17:
     - Desactivar con grupos vigentes (`409 RN-37`): mensaje de la API; la sección "Grupos" muestra cuáles son.
     - Eliminar con grupos (`409 RN-34`): mensaje de la API y "Desactivar" en su lugar.
@@ -391,9 +391,9 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 
 - **RFF-24 Registrar o editar grupo** (`V-29`):
   - Campos: NRC, curso, profesor, periodo, modalidad, aula y cupo. Curso, profesor, periodo y aula se eligen con selectores con búsqueda que solo ofrecen los registros activos (RN-17).
-  - El aula solo se pide en modalidad presencial o híbrida; en virtual se oculta y se envía vacía (supuesto 2 de `SPEC-grupos`).
+  - El aula solo se pide en modalidad presencial o híbrida; en virtual se oculta y se envía vacía (supuesto 2 de `SPEC-06-grupos`).
   - Junto al cupo se muestra la capacidad del aula elegida (RN-09).
-  - Al editar, solo se habilitan los campos que el estado permite (supuesto 4 de `SPEC-grupos`):
+  - Al editar, solo se habilitan los campos que el estado permite (supuesto 4 de `SPEC-06-grupos`):
 
     | Estado | Campos editables |
     |---|---|
@@ -402,7 +402,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     | Finalizado, Cancelado | Ninguno: la acción "Editar" no se ofrece |
 
     El cupo no puede bajar de los cupos ocupados; el campo lo indica.
-  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa arriba del formulario, con el `detail` de la API ("No existe el profesor 12."), también sin perder lo escrito: la API no dice en qué campo está (decisión 2 de `SPEC-grupos`).
+  - Con `409` (RN-07, RN-08, RN-09, RN-13, RN-17 o RF-45), muestra el mensaje de la API sin perder lo escrito. Un curso, profesor, periodo o aula que ya no existe (`404`) se informa arriba del formulario, con el `detail` de la API ("No existe el profesor 12."), también sin perder lo escrito: la API no dice en qué campo está (decisión 2 de `SPEC-13-grupos`).
   - Al crearlo, abre `V-30` con el aviso de que el grupo nace "Planificado" y necesita al menos un horario para abrirse.
 
 - **RFF-25 Detalle de grupo** (`V-30`, RF-44):
@@ -410,11 +410,11 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Según el rol (RN-18):
     - Administrador: todos los grupos, con las acciones de RFF-26 a RFF-28 y "Editar" (RFF-24).
     - Profesor: solo sus grupos, sin acciones. Ve los estudiantes inscritos (RFF-38).
-    - Estudiante: los grupos `Abierto` y aquellos en los que tiene o tuvo una matrícula (`SPEC-matriculas`). Ve "Matricular" si el grupo está abierto y tiene cupo (RFF-30).
+    - Estudiante: los grupos `Abierto` y aquellos en los que tiene o tuvo una matrícula (`SPEC-07-matriculas`). Ve "Matricular" si el grupo está abierto y tiene cupo (RFF-30).
     - Si la API responde `403 RN-18`, muestra el aviso de "sin permiso" de `V-09`.
 
 - **RFF-26 Cambiar el estado de un grupo** (RF-47):
-  - Solo se ofrecen las transiciones permitidas desde el estado actual (supuesto 5 de `SPEC-grupos`):
+  - Solo se ofrecen las transiciones permitidas desde el estado actual (supuesto 5 de `SPEC-06-grupos`):
 
     | Estado actual | Acciones |
     |---|---|
@@ -450,7 +450,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 
 ### 4.7 Matrícula
 
-Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que falló (por ejemplo, el NRC y el bloque con que choca en RN-06). El frontend los muestra tal cual, según §5. Las reglas que la API aplica en cada operación están en `SPEC-matriculas` del backend.
+Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que falló (por ejemplo, el NRC y el bloque con que choca en RN-06). El frontend los muestra tal cual, según §5. Las reglas que la API aplica en cada operación están en `SPEC-07-matriculas` del backend.
 
 - **RFF-30 Matricular (estudiante)** (`V-32`, RF-51):
   - Se inicia con "Matricular" en un grupo de la oferta (`V-01`), de los grupos de un curso (`V-22`) o del detalle de un grupo abierto (`V-30`). La acción solo se ofrece en grupos `Abierto` con cupos disponibles.
@@ -463,12 +463,12 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
 - **RFF-31 Matricular (administrador)** (`V-32`, RF-51):
   - Se inicia con "Matricular" en la sección de matrículas del detalle del estudiante (`V-16`).
   - `V-32` pide elegir el grupo con un buscador por NRC o curso, filtrado por el periodo vigente y cambiable a otro periodo (`GET /grupos`). Al elegirlo, muestra el mismo resumen que RFF-30.
-  - Indica que, como administrador, no se le aplican las restricciones del estado del grupo ni de las fechas del periodo, y sí las demás (supuesto 1 de `SPEC-matriculas`). Por eso no oculta los grupos que no están abiertos.
+  - Indica que, como administrador, no se le aplican las restricciones del estado del grupo ni de las fechas del periodo, y sí las demás (supuesto 1 de `SPEC-07-matriculas`). Por eso no oculta los grupos que no están abiertos.
   - Con éxito, vuelve a `V-16` con las matrículas actualizadas. Los rechazos se muestran como en RFF-30.
 
 - **RFF-32 Mis matrículas** (`V-31`, RF-20, RF-54):
   - Arriba, el periodo vigente con su rango de matrícula y su fecha límite de retiro (`GET /periodos/vigente`).
-  - Dos pestañas sobre el mismo endpoint (supuesto 7 de `SPEC-matriculas`):
+  - Dos pestañas sobre el mismo endpoint (supuesto 7 de `SPEC-07-matriculas`):
     - **Actuales:** matrículas `Activa` del periodo vigente (RF-20).
     - **Historial:** todas, activas y retiradas, de todos los periodos (RF-54). Filtros por periodo y estado, y búsqueda por curso o NRC.
   - Por matrícula: curso (código y nombre), NRC, periodo, profesor, modalidad, estado del grupo, fecha de matrícula, estado y, si está retirada, fecha y motivo de retiro (retiro voluntario, cambio de grupo o cancelación del grupo).
@@ -478,7 +478,7 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
 - **RFF-33 Retirar una matrícula** (RF-52):
   - Desde `V-31` (estudiante), `V-16` o la lista de inscritos de `V-30` (administrador).
   - Pide confirmación: indica el curso y el NRC, que se libera el cupo, que no se puede deshacer y que, para volver, habría que matricular de nuevo si todavía hay cupo y está en fechas.
-  - Con éxito (`204`), actualiza la lista. Si la API lo rechaza (`409 RF-52`, RN-10 fuera de la fecha límite, RN-11 grupo no abierto), muestra su mensaje. El administrador no tiene las restricciones de fecha ni de estado (supuesto 1 de `SPEC-matriculas`).
+  - Con éxito (`204`), actualiza la lista. Si la API lo rechaza (`409 RF-52`, RN-10 fuera de la fecha límite, RN-11 grupo no abierto), muestra su mensaje. El administrador no tiene las restricciones de fecha ni de estado (supuesto 1 de `SPEC-07-matriculas`).
 
 - **RFF-34 Cambiar de grupo** (`V-33`, RF-53):
   - Desde una matrícula `Activa` en `V-31` (estudiante) o `V-16` (administrador).
@@ -503,7 +503,7 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
   - `V-19` agrega la sección "Horario", con la grilla (RFF-29) y `GET /profesores/{id}/horario`. Es el destino del enlace de RFF-16 cuando no se puede desactivar al profesor por tener grupos vigentes (RN-37).
 
 - **RFF-38 Estudiantes inscritos en un grupo** (sección de `V-30`, RF-49):
-  - Visible para el administrador y para el profesor del grupo. Lista paginada con cédula, nombre, apellidos, correo y fecha de matrícula; con el filtro de estado "Retiradas", además fecha y motivo de retiro (supuesto 8 de `SPEC-matriculas`).
+  - Visible para el administrador y para el profesor del grupo. Lista paginada con cédula, nombre, apellidos, correo y fecha de matrícula; con el filtro de estado "Retiradas", además fecha y motivo de retiro (supuesto 8 de `SPEC-07-matriculas`).
   - Filtro por estado, que empieza en "Activas", y búsqueda por nombre, apellidos o cédula.
   - El administrador puede abrir el detalle del estudiante (`V-16`) y retirar una matrícula activa (RFF-33). El profesor solo consulta.
 
@@ -525,7 +525,7 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
 
 - **RFF-41 Errores** (`V-37`, `V-38`, RF-59):
   - Lista paginada, del error más reciente al más antiguo: fecha y hora, origen (solicitud o correo), descripción, tipo de error, método y ruta, y rol del usuario.
-  - Filtros combinables: rango de fechas, origen, código de error y búsqueda por texto (mensaje, tipo o ruta). El código de error acepta el `traceId` completo que ve el usuario o sus 32 caracteres (`SPEC-errores`), para encontrar el error que reporta una persona.
+  - Filtros combinables: rango de fechas, origen, código de error y búsqueda por texto (mensaje, tipo o ruta). El código de error acepta el `traceId` completo que ve el usuario o sus 32 caracteres (`SPEC-09-errores`), para encontrar el error que reporta una persona.
   - Cada fila abre `V-38`, que muestra todos los datos y el detalle técnico en texto de ancho fijo, con un botón para copiarlo, y el enlace "Ver cambios de esta operación", que abre `V-36` filtrado por la operación.
   - Si el error ya no existe porque se depuró (90 días por defecto, RN-49), `V-38` lo indica.
   - Los errores no se pueden marcar como revisados ni eliminar (fuera del alcance del backend, §1.3).
@@ -594,7 +594,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
   | Curso | Código hasta 20 caracteres; nombre hasta 150; descripción opcional hasta 1000; duración mayor que 0; costo mayor o igual a 0; nivel obligatorio |
   | Aula | Código hasta 20 caracteres; ubicación opcional hasta 150; capacidad mayor que 0 |
   | Periodo | Nombre hasta 50 caracteres; las cinco fechas obligatorias y coherentes (RN-16) |
-  | Grupo | NRC hasta 10 caracteres; cupo mayor que 0; aula según la modalidad (supuesto 2 de `SPEC-grupos`) |
+  | Grupo | NRC hasta 10 caracteres; cupo mayor que 0; aula según la modalidad (supuesto 2 de `SPEC-06-grupos`) |
   | Bloque de horario | Día obligatorio; fin posterior al inicio (RN-15) |
 
   Los campos obligatorios se marcan como tales. Los errores aparecen al salir del campo o al intentar enviar, no mientras se escribe.
@@ -619,7 +619,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
   - La búsqueda por texto no se ejecuta mientras se escribe. Se aplica al presionar Enter en el campo o el botón "Buscar", que está junto a él. Lo mismo vale para los demás filtros que se escriben, como el id del registro en la auditoría o el código de error.
   - Los filtros que se eligen (listas, casillas y fechas) se aplican al cambiarlos, junto con el texto de búsqueda ya aplicado.
   - Los selectores con búsqueda de los formularios (glosario) no siguen esta regla: sugieren opciones mientras se escribe.
-  - Los filtros que eligen un registro de una lista larga, como el curso y el profesor de `V-28`, son selectores con búsqueda que siguen esta regla: buscan al presionar Enter, sin botón "Buscar", y el filtro se aplica al elegir una de las coincidencias. La "x" lo quita (decisión 3 de [`SPEC-grupos`](../specs/SPEC-grupos.md)).
+  - Los filtros que eligen un registro de una lista larga, como el curso y el profesor de `V-28`, son selectores con búsqueda que siguen esta regla: buscan al presionar Enter, sin botón "Buscar", y el filtro se aplica al elegir una de las coincidencias. La "x" lo quita (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)).
   - Cambiar la búsqueda o un filtro vuelve a la página 1.
   - Hay una acción "Limpiar filtros" cuando hay alguno aplicado.
   - La búsqueda, los filtros y la página se reflejan en la dirección de la vista, así que se conservan al volver atrás, al recargar y al compartir el enlace.
@@ -871,7 +871,7 @@ Las cuatro primeras brechas se decidieron en el backend, en [`correcciones/COR-0
 | B-06 | El OpenAPI declara los números como `integer \| string` (168 casos, incluidos ids de las respuestas como `usuarioId` y `personaId`, y `page`, `totalCount` o `status`), con un `pattern` de entero. La API los envía como números; el tipo es más ancho porque las opciones JSON que lee el generador del OpenAPI (`ConfigureHttpJsonOptions`, con los valores por defecto de la web) aceptan leer números escritos como texto (`NumberHandling = AllowReadingFromString`). | `pnpm api:tipos` genera `number \| string`, y cada uso de un id o un número tendría que estrecharlo o convertirlo. Encontrada en `nucleo` T1 (2026-11-24). | En el backend, `ConfigureHttpJsonOptions` con `NumberHandling = JsonNumberHandling.Strict`, para que el OpenAPI declare `integer`. El plan B era un tipo utilitario en `modelos.ts` que convierte `number \| string` en `number`. | **Resuelta** en el backend ([COR-03](../../sistema-matricula-api/correcciones/COR-03-contrato-openapi.md), 2026-11-24): `NumberHandling = Strict` en las opciones de MVC y en las HTTP. El OpenAPI declara `integer` y los tipos generados son `number`. El tipo utilitario no hizo falta. |
 | B-07 | El OpenAPI declara los 9 enums (`Rol`, `Modalidad`, `EstadoGrupo`, `EstadoMatricula`, `MotivoRetiro`, `NivelCurso`, `DiaSemana`, `AccionAuditoria`, `OrigenError`) como `integer`, sin sus valores. La API los envía como texto (`"modalidad": "Presencial"`), porque `JsonStringEnumConverter` está registrado solo en las opciones de MVC (`AddControllers().AddJsonOptions`, `Program.cs`), y el generador del OpenAPI lee las de `ConfigureHttpJsonOptions`. | Los tipos generados son incorrectos (`Rol: number`), no solo más anchos, y no traen los valores de cada enum. `docs/arquitectura.md` §3.2 cuenta con uniones de textos (`'Abierto' \| 'Cerrado' \| …`). Encontrada en `nucleo` T1 (2026-11-24). | En el backend, registrar `JsonStringEnumConverter` también en `ConfigureHttpJsonOptions`, para que el OpenAPI declare cada enum como `string` con sus valores. La alternativa en el frontend (escribir las uniones a mano en `modelos.ts`) duplicaba los valores y se descartó. | **Resuelta** en el backend ([COR-03](../../sistema-matricula-api/correcciones/COR-03-contrato-openapi.md), 2026-11-24): `JsonStringEnumConverter` también en las opciones HTTP, y un transformador que quita el `null` de los enums anulables (`Rol`, `MotivoRetiro`). Los tipos generados son uniones de textos. |
 | B-08 | `GrupoResponse`, la respuesta de `GET /cursos/{id}/grupos`, `GET /grupos`, `GET /me/grupos` y `GET /profesores/{id}/grupos`, no trae los horarios del grupo; solo `GrupoDetailResponse` (`GET /grupos/{id}`) los tiene. | RFF-20 (`V-22`) y RFF-37 (`V-35`, `V-19`) piden la columna de horarios en sus listados de grupos. Sin ella, el frontend tendría que pedir el detalle de cada grupo de la página. Encontrada en la spec de `catalogos` (2026-11-30). | Agregar `horarios` (`HorarioResponse[]`) a `GrupoResponse` en el backend. Si no, `V-22` se muestra sin horarios. | **Resuelta** en el backend ([COR-05](../../sistema-matricula-api/correcciones/COR-05-horarios-listados-grupos.md), 2026-11-30): `GrupoResponse` trae `horarios` en los cuatro listados, ordenados de lunes a domingo y por hora de inicio, y `[]` si el grupo no tiene bloques. Los filtros, el orden de los grupos y la visibilidad por rol no cambian. |
-| B-09 | `GET /grupos` solo busca por NRC (`search`, `SPEC-grupos`). | RFF-31 pide que el administrador elija el grupo en `V-32` con "un buscador por NRC o curso". Con la API actual, solo encuentra el grupo si conoce su NRC. Encontrada en la spec de `matricula` (2026-12-07). | Que `search` de `GET /grupos` busque también por el código y el nombre del curso, como `GET /oferta-academica`. Alternativas: un selector de curso aparte en `V-32` (filtro `cursoId`), o buscar solo por NRC y ajustar RFF-31. | **Resuelta** en el backend ([COR-06](../../sistema-matricula-api/correcciones/COR-06-busqueda-grupos-curso.md), 2026-12-07; decisión 2 de [`SPEC-matricula`](../specs/SPEC-matricula.md)): `search` de los cuatro listados de grupos busca en el NRC y en el código o el nombre del curso, sin distinguir mayúsculas pero sí tildes. El contrato no cambia. |
+| B-09 | `GET /grupos` solo busca por NRC (`search`, `SPEC-06-grupos`). | RFF-31 pide que el administrador elija el grupo en `V-32` con "un buscador por NRC o curso". Con la API actual, solo encuentra el grupo si conoce su NRC. Encontrada en la spec de `matricula` (2026-12-07). | Que `search` de `GET /grupos` busque también por el código y el nombre del curso, como `GET /oferta-academica`. Alternativas: un selector de curso aparte en `V-32` (filtro `cursoId`), o buscar solo por NRC y ajustar RFF-31. | **Resuelta** en el backend ([COR-06](../../sistema-matricula-api/correcciones/COR-06-busqueda-grupos-curso.md), 2026-12-07; decisión 2 de [`SPEC-15-matricula`](../specs/SPEC-15-matricula.md)): `search` de los cuatro listados de grupos busca en el NRC y en el código o el nombre del curso, sin distinguir mayúsculas pero sí tildes. El contrato no cambia. |
 
 ---
 

@@ -7,7 +7,7 @@ export interface AuditEntity {
   /** El nombre de la clase en la API (`Matricula`): el valor del filtro `entidad`. */
   readonly name: string;
   readonly label: string;
-  /** El detalle del registro, o nada si la entidad no tiene vista (supuesto 5 de `SPEC-sistema`). */
+  /** El detalle del registro, o nada si la entidad no tiene vista (supuesto 5 de `SPEC-16-sistema`). */
   readonly path?: string;
 }
 

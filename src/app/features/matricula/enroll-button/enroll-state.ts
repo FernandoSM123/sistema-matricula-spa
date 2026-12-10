@@ -20,7 +20,7 @@ export function toEnrollGrupo(grupo: Pick<GrupoResponse, 'id' | 'nrc' | 'estado'
 export type EnrollState = 'enroll' | 'enrolled' | 'none';
 
 /**
- * Qué ofrece el grupo al estudiante (RFF-30, supuesto 6 de SPEC-matricula): "Ya matriculado" si tiene
+ * Qué ofrece el grupo al estudiante (RFF-30, supuesto 6 de SPEC-15-matricula): "Ya matriculado" si tiene
  * una matrícula activa en él; "Matricular" si está `Abierto` y con cupo; si no, nada. `activos` son
  * los ids de los grupos con matrícula activa del estudiante, o `null` mientras no se saben.
  */

@@ -50,7 +50,7 @@ export class SubmitButton {
   readonly working = input('Enviando…');
   /** Segundos que faltan de la espera de un `429` (de `retryCountdown`, T6). */
   readonly waitSeconds = input(0);
-  /** Ocupa todo el ancho de su contenedor (las vistas de acceso, SPEC-apariencia). */
+  /** Ocupa todo el ancho de su contenedor (las vistas de acceso, SPEC-14-apariencia). */
   readonly fullWidth = input(false, { transform: booleanAttribute });
 
   /** Deshabilitado por la vista, como "Cambiar" sin un destino elegido (`V-33`). */

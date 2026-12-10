@@ -16,7 +16,7 @@ export const PERIODO_DATE_MESSAGES = {
 } as const;
 
 /**
- * Las cuatro condiciones de RN-16 (decisión 5 de `SPEC-catalogos` de la API, `PeriodoRules`), sobre
+ * Las cuatro condiciones de RN-16 (decisión 5 de `SPEC-05-catalogos` de la API, `PeriodoRules`), sobre
  * el grupo con las cinco fechas del periodo:
  *
  * 1. El fin de la matrícula, posterior a su inicio (marca el fin de la matrícula).

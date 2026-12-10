@@ -1,6 +1,6 @@
 import { editableFields, LOCKED_WHEN_STARTED } from './grupo-editable';
 
-describe('editableFields (supuesto 4 de SPEC-grupos de la API)', () => {
+describe('editableFields (supuesto 4 de SPEC-06-grupos de la API)', () => {
   it('Planificado: todos los campos', () => {
     expect(editableFields('Planificado')).toEqual({ editable: true, locked: [] });
   });

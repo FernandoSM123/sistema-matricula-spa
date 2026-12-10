@@ -36,11 +36,11 @@ const MARCAS: Record<Marca, Badge> = {
   yaMatriculado: { text: 'Ya matriculado', tone: 'success', shape: 'plain' },
   sinCupo: { text: 'Sin cupo', tone: 'warning', shape: 'double' },
   sistema: { text: 'Sistema', tone: 'neutral', shape: 'plain' },
-  /** El periodo recién registrado en `V-23` (supuesto 7 de SPEC-catalogos). */
+  /** El periodo recién registrado en `V-23` (supuesto 7 de SPEC-11-catalogos). */
   nuevo: { text: 'Nuevo', tone: 'neutral', shape: 'plain' },
-  /** La matrícula recién registrada en `V-31` (supuesto 5 de SPEC-matricula). */
+  /** La matrícula recién registrada en `V-31` (supuesto 5 de SPEC-15-matricula). */
   nueva: { text: 'Nueva', tone: 'neutral', shape: 'plain' },
-  /** El administrador de la sesión, en `V-11` y `V-13` (decisión 1 de SPEC-personas). */
+  /** El administrador de la sesión, en `V-11` y `V-13` (decisión 1 de SPEC-12-personas). */
   usted: { text: 'Usted', tone: 'neutral', shape: 'plain' },
 };
 

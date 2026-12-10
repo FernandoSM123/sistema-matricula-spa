@@ -6,7 +6,7 @@ import { NotificationService } from '../../shared/ui/notification-service';
 import { matriculaErrorHeading } from './matricula-error';
 
 /**
- * Desde dónde se retira, que decide los textos (punto 6 de SPEC-matricula):
+ * Desde dónde se retira, que decide los textos (punto 6 de SPEC-15-matricula):
  *
  * - `'estudiante'`: el estudiante se retira de una matrícula suya ("Actuales" de `V-31`).
  * - `'estudiante-admin'`: el administrador retira una matrícula del estudiante (`V-16`).

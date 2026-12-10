@@ -12,9 +12,9 @@ export { ActionFailure } from './confirm-dialog/confirm-dialog';
  *
  * Con `run`, la ventana ejecuta la acción y resuelve `true` cuando termina; si falla, muestra el
  * error sin cerrarse, con la acción alternativa de RUI-04 si la hay (decisión 3 de
- * SPEC-componentes). Después de la alternativa resuelve `false`: la alternativa avisa por su cuenta.
+ * SPEC-08-componentes). Después de la alternativa resuelve `false`: la alternativa avisa por su cuenta.
  * Si `run` rechaza con un `ActionFailure` (un fallo que no es de la API), la ventana muestra su
- * texto y el botón de confirmar pasa a "Intentar de nuevo" (decisión 2 de SPEC-personas).
+ * texto y el botón de confirmar pasa a "Intentar de nuevo" (decisión 2 de SPEC-12-personas).
  *
  * `MatDialog` lleva el foco a la ventana y lo devuelve al cerrarla (§6.5). En la irreversible, el
  * foco inicial va a "Cancelar" (RUI-07).

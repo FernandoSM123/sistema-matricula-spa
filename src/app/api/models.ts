@@ -143,7 +143,7 @@ export type OrigenError = Esquemas['OrigenError'];
  * Un registro de auditoría (`GET /auditoria`, RF-57): un cambio de datos con su autor del momento
  * (`null` = Sistema, RN-45) y su operación. `cambios` llega como un objeto JSON sin tipo
  * (`unknown`): con `{ antes, despues }` por propiedad en las modificaciones, y con los valores en las
- * creaciones y eliminaciones (punto 3 de `SPEC-auditoria`). El SPA comprueba su forma al leerlo.
+ * creaciones y eliminaciones (punto 3 de `SPEC-08-auditoria`). El SPA comprueba su forma al leerlo.
  */
 export type RegistroAuditoriaResponse = Esquemas['RegistroAuditoriaResponse'];
 

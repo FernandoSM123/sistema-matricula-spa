@@ -17,7 +17,7 @@ export type ProfesorActionResult = 'changed' | 'removed' | 'showGrupos' | null;
  * Las acciones del administrador sobre un profesor (RFF-14 a RFF-17, RUI-07), con su confirmación
  * y su aviso, para el detalle (`V-19`) y las filas del listado (`V-17`). Los textos no suponen el
  * género de la persona (supuesto 3). Con `409 RN-37` al desactivar, "Ver sus grupos" cierra
- * la ventana y devuelve `showGrupos`: quien llama abre la pestaña "Grupos" de `V-19` (SPEC-matricula).
+ * la ventana y devuelve `showGrupos`: quien llama abre la pestaña "Grupos" de `V-19` (SPEC-15-matricula).
  */
 @Injectable({ providedIn: 'root' })
 export class ProfesorActions {

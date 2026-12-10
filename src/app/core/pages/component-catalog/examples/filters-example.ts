@@ -45,7 +45,7 @@ function plain(text: string): string {
 /**
  * Sección 2 del catálogo: `FilterBar` con los filtros de la vista proyectados, como en los grupos
  * (V-28): el periodo (`PeriodoSelect` con "Todos los periodos"), el profesor (`SearchSelect` que
- * busca al presionar Enter, decisión 3 de SPEC-grupos) y el estado. Muestra lo que avisaría a la
+ * busca al presionar Enter, decisión 3 de SPEC-13-grupos) y el estado. Muestra lo que avisaría a la
  * vista; el listado completo, con la URL, está en la sección 1.
  */
 @Component({

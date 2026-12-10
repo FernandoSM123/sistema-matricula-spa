@@ -33,7 +33,7 @@ export const ICONS = [
   'reactivate',
   'groups',
   'mail',
-  // Los cambios de estado de un grupo (decisión 1 de SPEC-grupos).
+  // Los cambios de estado de un grupo (decisión 1 de SPEC-13-grupos).
   'lock-open',
   'lock',
   'play',
@@ -53,16 +53,16 @@ export const ICONS = [
   'bug',
   'login',
   'person-add',
-  // El modo claro u oscuro (core/layout/theme-toggle, SPEC-apariencia).
+  // El modo claro u oscuro (core/layout/theme-toggle, SPEC-14-apariencia).
   'light-mode',
   'dark-mode',
-  // El círculo de la card de acceso en V-03 y V-04 (SPEC-apariencia, punto 13).
+  // El círculo de la card de acceso en V-03 y V-04 (SPEC-14-apariencia, punto 13).
   'key',
   'lock-reset',
   // El menú de la cuenta: el avatar y la flecha que gira al abrirlo (decisión del usuario, 2026-12-07).
   'account-circle',
   'expand-more',
-  // "Cambiar de grupo" en el menú de una matrícula (SPEC-matricula, T7).
+  // "Cambiar de grupo" en el menú de una matrícula (SPEC-15-matricula, T7).
   'swap-horiz',
 ] as const;
 

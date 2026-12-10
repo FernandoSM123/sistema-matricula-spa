@@ -3,7 +3,7 @@ import { provideMaterialDefaults } from '../../config/material-defaults';
 import { unsavedChangesGuard } from '../../guards/unsaved-changes-guard';
 
 /**
- * Rutas del catálogo de componentes (decisión 1 de SPEC-componentes). Se cargan en diferido desde
+ * Rutas del catálogo de componentes (decisión 1 de SPEC-08-componentes). Se cargan en diferido desde
  * `app.routes.ts`, y registran las opciones de Material como lo hace cada área (§2.5, §6.1): así ni
  * el catálogo ni esas opciones entran en la carga inicial.
  */

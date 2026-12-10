@@ -67,7 +67,7 @@ describe('ActionError (§3.5, RUI-03, RUI-04)', () => {
     return { fixture, host: fixture.componentInstance, element, text, buttons, button };
   }
 
-  it('con message (un fallo del SPA, decisión 2 de SPEC-personas): su texto como alerta, con las acciones de la vista', () => {
+  it('con message (un fallo del SPA, decisión 2 de SPEC-12-personas): su texto como alerta, con las acciones de la vista', () => {
     const { fixture, host, element, text, buttons } = create(null);
     host.message.set('No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.');
     fixture.detectChanges();
@@ -100,7 +100,7 @@ describe('ActionError (§3.5, RUI-03, RUI-04)', () => {
     expect(buttons()).toEqual(['Reactivar estudiante']);
   });
 
-  it('con heading (supuesto 10 de SPEC-matricula): el título en negrita arriba del detail, en la misma alerta', () => {
+  it('con heading (supuesto 10 de SPEC-15-matricula): el título en negrita arriba del detail, en la misma alerta', () => {
     const { fixture, host, element } = create(ERROR_409_RN39);
     host.heading.set('Sin cupo');
     fixture.detectChanges();

@@ -26,7 +26,7 @@ export type RefreshResult = 'renewed' | 'ended' | ApiError;
 
 /**
  * Lo que se guarda de la sesión: la respuesta con token y, de `GET /me`, el nombre y la identidad
- * (`usuarioId` y `personaId`, decisión 1 de SPEC-personas).
+ * (`usuarioId` y `personaId`, decisión 1 de SPEC-12-personas).
  */
 interface Session extends TokenResponse {
   nombre: string | null;
@@ -46,7 +46,7 @@ export class SessionService {
   private readonly clock = inject(CLOCK);
 
   /**
-   * Decisión 3 de SPEC-sesiones: la pestaña está abierta. Se guarda junto a la sesión, pasa a
+   * Decisión 3 de SPEC-07-sesiones: la pestaña está abierta. Se guarda junto a la sesión, pasa a
    * `false` en `pagehide` y vuelve a `true` en `pageshow` desde el historial. Si al arrancar ya
    * estaba en `true`, el almacenamiento es la copia de una pestaña abierta (duplicada).
    */
@@ -61,7 +61,7 @@ export class SessionService {
   readonly rol = computed(() => this.session()?.rol ?? null);
   readonly nombre = computed(() => this.session()?.nombre ?? null);
   /**
-   * La cuenta de la sesión (`GET /me`, decisión 1 de SPEC-personas): `null` hasta que responde,
+   * La cuenta de la sesión (`GET /me`, decisión 1 de SPEC-12-personas): `null` hasta que responde,
    * con un cambio pendiente o en una sesión guardada antes de que se guardara.
    */
   readonly usuarioId = computed(() => this.session()?.usuarioId ?? null);
@@ -120,7 +120,7 @@ export class SessionService {
    * Guarda la sesión de una respuesta con token (login, cambio obligatorio o cambiar contraseña)
    * y, sin un cambio pendiente, pide el nombre y la identidad a `GET /me`, que con el cambio
    * pendiente responde `403 RN-24`. Si `GET /me` falla, la sesión sigue sin ellos (supuesto 2 de
-   * SPEC-nucleo).
+   * SPEC-05-nucleo).
    */
   async start(response: TokenResponse): Promise<void> {
     const session: Session = {
@@ -160,7 +160,7 @@ export class SessionService {
 
   /**
    * La cuenta `usuarioId` es la de la sesión: "Usted", la desactivación de la propia cuenta y
-   * "Editar mis datos" (decisión 1 de SPEC-personas). Falso si no se conoce la identidad.
+   * "Editar mis datos" (decisión 1 de SPEC-12-personas). Falso si no se conoce la identidad.
    */
   isSelf(usuarioId: number): boolean {
     const own = this.usuarioId();
@@ -183,10 +183,10 @@ export class SessionService {
   /**
    * RFF-04: envía `POST /auth/logout` (renovando antes si el token venció), descarta la sesión
    * aunque la llamada falle y abre la oferta con el aviso de sesión cerrada (supuesto 3 de
-   * SPEC-nucleo).
+   * SPEC-05-nucleo).
    */
   async logout(): Promise<void> {
-    // Decisión 4 de SPEC-sesiones: con el token vencido, renueva primero, así el cierre llega a la
+    // Decisión 4 de SPEC-07-sesiones: con el token vencido, renueva primero, así el cierre llega a la
     // API y termina también las sesiones de los demás dispositivos. Si no se puede renovar, el
     // logout fallaría igual: solo se descarta la sesión local.
     const renewed = !this.accessExpired() || !this.canRefresh() || (await this.refresh()) === 'renewed';
@@ -240,7 +240,7 @@ export class SessionService {
 
   /**
    * Lee la sesión guardada; descarta la terminada, la que no tiene la forma esperada y la copiada de
-   * una pestaña abierta, sin aviso: esa pestaña empieza como una nueva (decisión 3 de SPEC-sesiones).
+   * una pestaña abierta, sin aviso: esa pestaña empieza como una nueva (decisión 3 de SPEC-07-sesiones).
    * La conservada queda marcada en el acto como de una pestaña abierta.
    */
   private read(): Session | null {
@@ -313,7 +313,7 @@ function toSession(text: string | null): Session | null {
     debeCambiarContrasena,
     ...refresh,
     nombre: nombre ?? null,
-    // Una sesión guardada antes de la decisión 1 de SPEC-personas no los trae: sigue válida, sin identidad.
+    // Una sesión guardada antes de la decisión 1 de SPEC-12-personas no los trae: sigue válida, sin identidad.
     usuarioId: usuarioId ?? null,
     personaId: personaId ?? null,
   };

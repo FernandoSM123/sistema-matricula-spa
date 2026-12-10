@@ -1,6 +1,6 @@
 import { toId } from './route-id';
 
-describe('toId (supuesto 4 de SPEC-catalogos)', () => {
+describe('toId (supuesto 4 de SPEC-11-catalogos)', () => {
   it.each([
     ['11', 11],
     ['1', 1],

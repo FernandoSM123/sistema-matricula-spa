@@ -31,11 +31,11 @@ type Kind = 'detail' | 'wait' | 'unexpected' | 'no-response';
  * - `400` con errores por campo: nada, porque los muestran los campos y `FormErrors` (RUI-02).
  *
  * Con `heading`, un título en negrita arriba del `detail`, dentro de la misma alerta: el nombre corto
- * del rechazo que la vista calcula con el `code` (supuesto 10 de SPEC-matricula). Solo en las filas
+ * del rechazo que la vista calcula con el `code` (supuesto 10 de SPEC-15-matricula). Solo en las filas
  * del `detail`; las del `429`, el `500` y sin respuesta tienen su texto fijo.
  *
  * Con `message` (un fallo del propio SPA con su texto, como `ActionFailure`, decisión 2 de
- * SPEC-personas), muestra ese texto como un `detail`, con las acciones de `errorActions`.
+ * SPEC-12-personas), muestra ese texto como un `detail`, con las acciones de `errorActions`.
  */
 @Component({
   selector: 'sm-action-error',
@@ -48,9 +48,9 @@ export class ActionError {
   private readonly clipboard = inject(Clipboard);
 
   readonly error = input<ApiError | null>(null);
-  /** Un error del SPA con su texto para el usuario, en lugar de `error` (decisión 2 de SPEC-personas). */
+  /** Un error del SPA con su texto para el usuario, en lugar de `error` (decisión 2 de SPEC-12-personas). */
   readonly message = input<string | null>(null);
-  /** El título del rechazo, arriba del `detail`: "Sin cupo" (supuesto 10 de SPEC-matricula). */
+  /** El título del rechazo, arriba del `detail`: "Sin cupo" (supuesto 10 de SPEC-15-matricula). */
   readonly heading = input<string | null>(null);
   /** Segundos que faltan del `429`, de `retryCountdown()`. */
   readonly waitSeconds = input(0);

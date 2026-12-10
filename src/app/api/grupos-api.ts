@@ -66,7 +66,7 @@ export class GruposApi {
 
   /**
    * `GET /grupos` como una sola petición, para el selector con búsqueda de `V-32` del administrador,
-   * que busca con cada texto nuevo (NRC o curso, decisión 2 de SPEC-matricula).
+   * que busca con cada texto nuevo (NRC o curso, decisión 2 de SPEC-15-matricula).
    */
   list(filters: GruposFilters) {
     return this.http.get<Page<GrupoResponse>>(this.url, { params: toParams(filters) });
@@ -122,7 +122,7 @@ export class GruposApi {
   /**
    * `GET /grupos/{id}/estudiantes` (RF-49), del administrador o del profesor del grupo (`403 RN-18`
    * para otro profesor): por apellidos y nombre. Sin `estado`, la API usa `Activa` (supuesto 8 de
-   * `SPEC-matriculas`). Con un id `null` o los filtros `undefined`, no pide nada.
+   * `SPEC-07-matriculas`). Con un id `null` o los filtros `undefined`, no pide nada.
    */
   estudiantesResource(id: () => number | null, filters: () => EstudiantesGrupoFilters | undefined) {
     return httpResource<Page<EstudianteGrupoResponse>>(() => {

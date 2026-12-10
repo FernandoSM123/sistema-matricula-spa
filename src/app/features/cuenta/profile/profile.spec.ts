@@ -112,7 +112,7 @@ describe('Profile (V-06, RFF-08)', () => {
     expect(page().textContent).not.toContain('administración del instituto');
   });
 
-  it('administrador sin personaId: sin "Editar mis datos" (SPEC-personas, alcance 6)', async () => {
+  it('administrador sin personaId: sin "Editar mis datos" (SPEC-12-personas, alcance 6)', async () => {
     await open({ ...ADMINISTRADOR_PROFILE, personaId: null });
 
     expect(actions()).toEqual(['Cambiar contraseña']);

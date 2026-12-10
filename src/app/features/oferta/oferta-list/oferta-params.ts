@@ -24,7 +24,7 @@ export interface OfertaQuery {
 export type OfertaListFilters = OfertaFilters & { page: number; pageSize: number };
 
 /**
- * De la URL a los filtros (supuesto 3 de SPEC-oferta): lo que no es válido no llega a la API, para
+ * De la URL a los filtros (supuesto 3 de SPEC-10-oferta): lo que no es válido no llega a la API, para
  * no mostrar un `400` por una dirección mal escrita. `page` que no es un entero positivo pasa a 1;
  * `pageSize` fuera de 10, 20 y 50, a 20 (RUI-10); una modalidad desconocida y una búsqueda en
  * blanco se ignoran.

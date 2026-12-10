@@ -95,7 +95,7 @@ describe('ConfirmService (RUI-07)', () => {
     expect(button('Seguir editando')).toBeDefined();
   });
 
-  describe('con run, la ventana ejecuta la acción (decisión 3 de SPEC-componentes)', () => {
+  describe('con run, la ventana ejecuta la acción (decisión 3 de SPEC-08-componentes)', () => {
     /** Una acción que el test resuelve o rechaza cuando quiere. */
     function pending() {
       let resolve!: () => void;
@@ -165,7 +165,7 @@ describe('ConfirmService (RUI-07)', () => {
       await expect(result).resolves.toBe(false);
     });
 
-    it('con errorHeading: el título del rechazo arriba del detail (supuesto 10 de SPEC-matricula)', async () => {
+    it('con errorHeading: el título del rechazo arriba del detail (supuesto 10 de SPEC-15-matricula)', async () => {
       const action = pending();
       const errorHeading = vi.fn((error: { code?: string }) => (error.code === 'RN-39' ? 'Estudiante inactivo' : null));
       const { dialog, button } = await open({ ...DELETE, run: action.run, errorHeading });
@@ -237,7 +237,7 @@ describe('ConfirmService (RUI-07)', () => {
       expect(dialog.textContent).not.toContain('x is undefined');
     });
 
-    describe('ActionFailure (decisión 2 de SPEC-personas)', () => {
+    describe('ActionFailure (decisión 2 de SPEC-12-personas)', () => {
       const RESEND: ConfirmOptions = {
         title: '¿Reenviar la contraseña temporal?',
         message: 'Se enviará una contraseña temporal nueva.',

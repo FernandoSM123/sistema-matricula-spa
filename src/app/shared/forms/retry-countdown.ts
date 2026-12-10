@@ -4,7 +4,7 @@ import { map, of, startWith, switchMap, takeWhile, timer } from 'rxjs';
 import type { ApiError } from '../../api/api-error';
 
 /**
- * La espera de un `429` (RUI-03, supuesto 3 de SPEC-componentes): los segundos que faltan del
+ * La espera de un `429` (RUI-03, supuesto 3 de SPEC-08-componentes): los segundos que faltan del
  * `retryAfter` del error, que bajan de a uno hasta 0. Sin `429` o sin `retryAfter`, 0. Un error
  * nuevo reinicia la cuenta.
  *

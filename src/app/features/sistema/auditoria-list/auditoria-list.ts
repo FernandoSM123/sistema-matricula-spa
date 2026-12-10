@@ -60,7 +60,7 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
 /**
  * `V-36` Auditoría (RFF-39): los cambios de datos, del más reciente al más antiguo, con filtros
  * combinables en la URL (§3.4). Es una lista de registros que se expanden, no una tabla (supuesto 4
- * de SPEC-sistema): cada registro lleva su tabla de cambios. Un filtro inválido (`400`, o "Desde"
+ * de SPEC-16-sistema): cada registro lleva su tabla de cambios. Un filtro inválido (`400`, o "Desde"
  * posterior a "Hasta") muestra su mensaje en el campo, en lugar de la lista.
  */
 @Component({
@@ -146,7 +146,7 @@ export class AuditoriaList {
 
   /**
    * El registro y su nombre, si la vista se abrió desde un detalle (RFF-40). Se lee al crearla: el
-   * aviso lo usa solo mientras la dirección sea de ese registro (supuesto 2 de SPEC-sistema).
+   * aviso lo usa solo mientras la dirección sea de ese registro (supuesto 2 de SPEC-16-sistema).
    */
   private readonly auditRecord =
     (this.router.currentNavigation()?.extras.state as AuditoriaListState | undefined)?.auditRecord ?? null;

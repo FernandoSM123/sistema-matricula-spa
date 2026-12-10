@@ -2,7 +2,7 @@ import { EnrollGrupo, enrollState } from './enroll-state';
 
 const ABIERTO: EnrollGrupo = { grupoId: 67, nrc: '1007', estado: 'Abierto', cuposDisponibles: 6 };
 
-describe('enrollState (RFF-30, supuesto 6 de SPEC-matricula)', () => {
+describe('enrollState (RFF-30, supuesto 6 de SPEC-15-matricula)', () => {
   it('Abierto, con cupo y sin matrícula activa suya: "Matricular"', () => {
     expect(enrollState(ABIERTO, new Set([61, 64]))).toBe('enroll');
   });

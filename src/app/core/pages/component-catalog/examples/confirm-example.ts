@@ -52,7 +52,7 @@ export class ConfirmExample {
       irreversible: true,
     },
     {
-      // Decisión 3 de SPEC-componentes: la ventana ejecuta la acción y muestra el rechazo.
+      // Decisión 3 de SPEC-08-componentes: la ventana ejecuta la acción y muestra el rechazo.
       label: 'Reforzada con rechazo (409 RN-34)',
       title: '¿Eliminar el curso ING-101?',
       message: 'Se eliminará el curso Inglés conversacional I.',
@@ -86,7 +86,7 @@ export class ConfirmExample {
       run: () => delay(1500).then(() => this.notifications.success('Estudiante desactivado')),
     },
     {
-      // Decisión 2 de SPEC-personas: un fallo que no es de la API (correoEnviado: false), con
+      // Decisión 2 de SPEC-12-personas: un fallo que no es de la API (correoEnviado: false), con
       // "Intentar de nuevo". Falla la primera vez y funciona la segunda.
       label: 'Reenviar temporal que falla (ActionFailure)',
       title: '¿Reenviar la contraseña temporal?',

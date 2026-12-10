@@ -2,7 +2,7 @@ import type { ApiError } from '../../api/api-error';
 
 /**
  * El título de cada rechazo de matrícula, retiro o cambio de grupo (RFF-30, RUI-04, tabla del
- * punto 4 de SPEC-matricula). Va arriba del `detail` de la API, que sigue siendo el texto del error.
+ * punto 4 de SPEC-15-matricula). Va arriba del `detail` de la API, que sigue siendo el texto del error.
  */
 const HEADINGS: Record<string, string> = {
   'RN-01': 'Estudiante inactivo',

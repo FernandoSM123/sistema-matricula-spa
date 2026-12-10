@@ -3,7 +3,7 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from './paginated-list';
 
 // Los parámetros comunes de los listados en la URL (§3.4): de los textos de la dirección a los
 // filtros, y de vuelta. Lo que no es válido no llega a la API, para no mostrar un `400` por una
-// dirección mal escrita (supuesto 3 de SPEC-oferta). Cada listado arma sus filtros con estas
+// dirección mal escrita (supuesto 3 de SPEC-10-oferta). Cada listado arma sus filtros con estas
 // funciones en su `*-params.ts`, junto a los propios.
 
 /** Los filtros comunes, ya normalizados. */

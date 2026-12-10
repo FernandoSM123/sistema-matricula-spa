@@ -46,6 +46,31 @@ th {
   color: var(--sm-accent-hover);
 }
 
+// La columna de las casillas, sin agrandar la fila (como el botón de acciones de los listados).
+.check {
+  width: 1%;
+  padding-inline-end: 0;
+
+  mat-checkbox {
+    display: flex;
+    margin-block: -8px;
+  }
+}
+
+.card-all {
+  padding: var(--sm-space-2) var(--sm-space-3) 0;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-space-1);
+}
+
+.card-check {
+  margin-inline-start: -8px;
+}
+
 .nowrap {
   white-space: nowrap;
 }

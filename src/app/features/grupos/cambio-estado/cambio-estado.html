@@ -47,6 +47,28 @@
   @if (noPeriodo()) {
     <sm-banner tone="info" message="No hay un periodo vigente. Elija un periodo para ver sus grupos." />
   } @else {
+    <!-- El resultado de la última ejecución, fuera de la vista previa: queda aunque ya no haya grupos. -->
+    @if (result(); as last) {
+      @let r = last.result;
+      <sm-banner
+        #resultBanner
+        class="result"
+        tabindex="-1"
+        [tone]="r.omitidos.length > 0 ? 'warning' : 'success'"
+        [heading]="resultMessage(procesoInfo(last.proceso), r) + '.'"
+        [message]="r.omitidos.length > 0 ? omittedMessage(r.omitidos.length) : undefined"
+      >
+        @if (r.omitidos.length > 0) {
+          <ul class="omitidos">
+            @for (o of r.omitidos; track o.grupoId) {
+              <li>
+                <strong>{{ o.nrc ?? 'Grupo ' + o.grupoId }}:</strong> {{ o.motivo }}
+              </li>
+            }
+          </ul>
+        }
+      </sm-banner>
+    }
     <sm-content-state [resource]="preview" [isEmpty]="isEmpty" loadingLabel="Cargando la vista previa">
       <div smEmpty class="empty">
         @if (preview.hasValue()) {
@@ -83,6 +105,7 @@
               <sm-cambio-estado-table
                 class="frame"
                 [grupos]="p.aCambiar"
+                [selection]="gruposSelection() ?? undefined"
                 [label]="'Grupos que pasarán a ' + (p.estadoDestino | smLabel: 'estadoGrupo')"
               />
             </section>
@@ -94,7 +117,12 @@
               <p class="help" id="cancelar-help">
                 No tienen matrículas activas: se cancelan en lugar de iniciar (RF-61).
               </p>
-              <sm-cambio-estado-table class="frame" [grupos]="p.aCancelar" label="Grupos que se cancelarán" />
+              <sm-cambio-estado-table
+                class="frame"
+                [grupos]="p.aCancelar"
+                label="Grupos que se cancelarán"
+                [selection]="gruposSelection() ?? undefined"
+              />
             </section>
           }
 
@@ -108,6 +136,34 @@
                 showMotivo
               />
             </section>
+          }
+
+          @if (gruposSelection(); as selection) {
+            @let elegibles = p.aCambiar.length + p.aCancelar.length;
+            @let elegidos = selection.ids().length;
+            @let count = counts(p, selection);
+            <div class="execute">
+              <span class="execute-help" id="execute-help" aria-live="polite">
+                @if (elegibles === 0) {
+                  No hay grupos para {{ procesoInfo(p.proceso).verb.toLowerCase() }}.
+                } @else if (elegidos === 0) {
+                  Elija al menos un grupo.
+                } @else if (elegidos > maxGrupos) {
+                  Puede ejecutar hasta {{ maxGrupos }} grupos a la vez. Quite {{ elegidos - maxGrupos }}.
+                } @else {
+                  {{ elegidos }} de {{ elegibles }} {{ elegibles === 1 ? 'grupo elegido' : 'grupos elegidos' }}
+                }
+              </span>
+              <button
+                mat-flat-button
+                type="button"
+                aria-describedby="execute-help"
+                [disabled]="elegidos === 0 || elegidos > maxGrupos"
+                (click)="execute(p, selection)"
+              >
+                {{ executeLabel(procesoInfo(p.proceso), count.cambiar, count.cancelar) }}
+              </button>
+            </div>
           }
         </div>
       </ng-template>

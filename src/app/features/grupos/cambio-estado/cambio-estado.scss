@@ -111,6 +111,25 @@ h2 {
   overflow: hidden;
 }
 
+// El resultado de la última ejecución: los omitidos, con su NRC y su motivo.
+.omitidos {
+  margin: var(--sm-space-1) 0 0;
+  padding-inline-start: var(--sm-space-4);
+}
+
+// El botón de ejecutar, a la derecha, con la cantidad elegida o la razón por la que no se puede.
+.execute {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sm-space-2) var(--sm-space-3);
+}
+
+.execute-help {
+  color: var(--sm-text-secondary);
+}
+
 // Solo para los lectores de pantalla: "Planificado a Abierto" en lugar de la flecha.
 .visually-hidden {
   position: absolute;
@@ -144,5 +163,10 @@ h2 {
   .proceso,
   mat-button-toggle-group {
     width: 100%;
+  }
+
+  .execute {
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 }

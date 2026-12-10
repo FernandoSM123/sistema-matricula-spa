@@ -2,7 +2,7 @@
 
 Módulo `cambios-estado` del [mapa](../../specs/mapa-modulos.md), el 11. Spec: [`specs/SPEC-18-cambios-estado.md`](../../specs/SPEC-18-cambios-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 3/5 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 4/5 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Wireframe de `V-39` y requerimientos | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. Cliente de la API y reglas de los procesos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Ruta, accesos y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Selección y ejecución | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Selección y ejecución | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -29,6 +29,12 @@ Cada tarea termina con:
 **T2:** el `GET` de los cuatro procesos se comprobó con la API en marcha en la revisión de T3. Los tipos regenerados con `pnpm api:types` no cambian.
 
 **T3:** las pruebas del menú están en `core/layout/layout.spec.ts`, con las de `navFor` (no hay `nav-items.spec.ts`).
+
+**T4:**
+- El `409 CONCURRENCIA` usa `alternative` ("Actualizar la vista previa") y `errorHeading` ("Ningún grupo cambió") de `ConfirmOptions`, sin cambiar `ConfirmDialog`.
+- `Banner` admite contenido sin atributo, debajo del texto: la lista de omitidos del resumen.
+- Después de ejecutar, el foco va al resumen, porque el botón se deshabilita si ya no quedan grupos.
+- Los textos de la confirmación y del resultado están en `procesos.ts` (`confirmText`, `resultMessage`, `omittedMessage`), con sus pruebas.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 

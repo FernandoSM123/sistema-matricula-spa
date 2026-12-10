@@ -16,7 +16,8 @@ const ICONS: Record<BannerTone, string> = {
  * pudo enviar la contraseña temporal (`correoEnviado: false`). El tipo se distingue por el ícono y
  * el borde, no solo por el color (§6.6).
  *
- * El texto llega por `heading` (la línea destacada) y `message`; las acciones de la vista, como
+ * El texto llega por `heading` (la línea destacada) y `message`; lo que no cabe en una línea, como
+ * una lista (los omitidos de `V-39`), como contenido sin atributo; las acciones de la vista, como
  * contenido con el atributo `bannerActions`.
  */
 @Component({

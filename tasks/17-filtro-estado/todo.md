@@ -2,7 +2,7 @@
 
 Corrección `filtro-estado`, previa al módulo `cambios-estado` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-17-filtro-estado.md`](../../specs/SPEC-17-filtro-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 5/6 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 6/6 tareas. Corrección completada
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Listados de personas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Cursos, aulas y filtros de `V-28` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Limpieza y documentos | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. Verificación manual y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. Verificación manual y cierre | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -140,3 +140,22 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Los 8 criterios de éxito, con su revisión al final de esta tarea; spec, este archivo y el mapa cerrados (corrección completada, el PR lo abre el usuario).
 - Verify: los comandos de cierre de `AGENTS.md` y la revisión de los criterios de éxito.
 - Files: `package.json` (si se sube la versión), `tasks/17-filtro-estado/todo.md`, `specs/SPEC-17-filtro-estado.md`, `specs/mapa-modulos.md`
+- **Resultado (2026-12-10):**
+  - **`pnpm audit`:** encontró 3 avisos moderados nuevos en `css-what` 8.0.0 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 y GHSA-9j36-46c5-8qff), una dependencia del build (`@angular/build` → `beasties` → `css-select`), no del código que llega al navegador. Por decisión del usuario, `pnpm update css-what` la pasa a 8.1.0, dentro del rango `^8.0.0` que ya piden, publicada el 2026-12-02 (cumple `minimumReleaseAge`). Solo cambia `pnpm-lock.yaml`. Después, `pnpm audit` sin hallazgos. Los avisos de dependencias pares que muestra pnpm ya estaban (`openapi-typescript` pide TypeScript 5, y otros).
+  - **Versión:** `1.1.0` en `package.json`.
+  - **COR-09:** `POST /api/v1/estudiantes/registro` con `{}` responde `400` con `Content-Type: application/problem+json` y el mismo cuerpo de antes (`errors` por campo). Sin cambios en el SPA: `HttpClient` interpreta como JSON el cuerpo de un error sin mirar el `Content-Type`, `toApiError` lo lee igual y ningún interceptor revisa el encabezado.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (150 archivos, 1732 pruebas) y `pnpm build` en verde. **Carga inicial:** 513,71 kB (131,85 kB comprimida), igual que al empezar, dentro de la meta de 550 kB.
+  - **Verificación manual del usuario** (2026-12-10): los nombres de los periodos de prueba (`2026 - III CICLO`, el más largo) completos en `V-23`, el selector de periodo de `V-28` y la barra de `V-01` (C-02); `V-37` con los 40 errores de prueba, sus filtros y `V-38` con el stack trace (C-03); los listados a 360 px y en modo oscuro.
+
+#### Revisión de los criterios de éxito
+
+| # | Criterio | Resultado |
+|---|---|---|
+| 1 | Ningún `incluirInactivos` en `src/` ni en los documentos vivos, salvo el historial | ✅ Solo en la línea de estado de la arquitectura (historial) y en las cuatro pruebas de las direcciones viejas (supuesto 1), que lo nombran a propósito (T5) |
+| 2 | En los cinco listados, solo activos, solo inactivos o todos, y Activos + Inactivos = Todos | ✅ Verificado por el usuario con la API (T3 y T4) |
+| 3 | El estado en la URL sobrevive a recargar y volver atrás; Activos no aparece | ✅ Pruebas de los `*-params` y de los listados, y verificación del usuario (T3, T4) |
+| 4 | Estudiante y profesor sin el selector en `V-20` y `V-25` | ✅ Pruebas y verificación del usuario (T4) |
+| 5 | Los filtros de curso y profesor de `V-28` ofrecen los inactivos | ✅ Piden `estado=Todos`; el usuario vio el profesor inactivo (T4) |
+| 6 | Un `400` de validación se sigue mostrando en su campo (COR-09) | ✅ El `400` llega como `application/problem+json` con el mismo cuerpo, y el SPA lo lee sin mirar el encabezado (T6) |
+| 7 | `V-37` y `V-38` con los errores de prueba, y los periodos de prueba completos | ✅ Verificado por el usuario (T6) |
+| 8 | Comandos de cierre y `pnpm audit` sin errores; carga inicial dentro de 550 kB | ✅ `pnpm audit` sin hallazgos después de `css-what` 8.1.0; 513,71 kB (T6) |

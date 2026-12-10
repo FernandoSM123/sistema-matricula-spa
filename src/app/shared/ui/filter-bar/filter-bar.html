@@ -36,8 +36,15 @@
     </button>
   </div>
   <ng-content />
-  @if (showInactive()) {
-    <mat-checkbox [checked]="inactive()" (change)="inactiveChange.emit($event.checked)">Incluir inactivos</mat-checkbox>
+  @if (showEstado()) {
+    <mat-form-field class="estado">
+      <mat-label>Estado</mat-label>
+      <mat-select [value]="estado() ?? 'Activos'" (selectionChange)="selectEstado($event.value)">
+        @for (option of estados; track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
   }
   @if (filtered()) {
     <!-- Secundario, de contorno (§6.6), como "Limpiar filtros" del estado vacío (decisión del usuario, 2026-12-07). -->

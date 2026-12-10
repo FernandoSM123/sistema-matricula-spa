@@ -1,7 +1,7 @@
 import { FormControl } from '@angular/forms';
 import { uppercase } from './uppercase';
 
-describe('uppercase (supuesto 1 de SPEC-catalogos)', () => {
+describe('uppercase (supuesto 1 de SPEC-11-catalogos)', () => {
   function inputWith(value: string, cursor: number): HTMLInputElement {
     const input = document.createElement('input');
     document.body.append(input);

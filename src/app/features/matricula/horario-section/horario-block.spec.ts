@@ -1,7 +1,7 @@
 import { HORARIO_ESTUDIANTE, HORARIO_PROFESOR } from '../../../../testing/matriculas';
 import { toHorarioBlock } from './horario-block';
 
-describe('toHorarioBlock (RFF-36, supuesto 4 de SPEC-matricula)', () => {
+describe('toHorarioBlock (RFF-36, supuesto 4 de SPEC-15-matricula)', () => {
   const presencial = HORARIO_ESTUDIANTE[0];
   const virtual = HORARIO_PROFESOR[1];
 

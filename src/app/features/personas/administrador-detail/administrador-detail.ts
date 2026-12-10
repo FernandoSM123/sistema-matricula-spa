@@ -58,7 +58,7 @@ export class AdministradorDetail {
   protected readonly administrador = inject(AdministradoresApi).getResource(this.administradorId);
 
   /**
-   * "Ver historial de cambios" y "Ver historial de la cuenta" (decisión 1 de SPEC-sistema): `V-36` con
+   * "Ver historial de cambios" y "Ver historial de la cuenta" (decisión 1 de SPEC-16-sistema): `V-36` con
    * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
    */
   protected readonly historial = computed(() => {

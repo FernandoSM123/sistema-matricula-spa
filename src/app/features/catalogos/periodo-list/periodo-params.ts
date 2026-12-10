@@ -12,7 +12,7 @@ export interface PeriodoQuery {
 /** Los filtros de la vista, ya normalizados: siempre con página y tamaño. */
 export type PeriodoListFilters = PeriodosFilters & { page: number; pageSize: number };
 
-/** De la URL a los filtros. Los periodos no tienen "Incluir inactivos": se eliminan, no se desactivan. */
+/** De la URL a los filtros. Los periodos no tienen filtro de estado: se eliminan, no se desactivan. */
 export function toPeriodoFilters(query: PeriodoQuery): PeriodoListFilters {
   const filters: PeriodoListFilters = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };
   const search = toSearch(query.search);

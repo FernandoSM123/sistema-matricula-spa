@@ -38,16 +38,16 @@ describe('CursosApi', () => {
   }
 
   it('listResource() pide GET /cursos con los filtros, sin los vacíos, y entrega la página', async () => {
-    const filters: CursosFilters = { search: ' exc ', nivel: 'Basico', incluirInactivos: true, page: 2, pageSize: 10 };
+    const filters: CursosFilters = { search: ' exc ', nivel: 'Basico', estado: 'Inactivos', page: 2, pageSize: 10 };
     const resource = inContext(() => api.listResource(() => filters));
     TestBed.tick();
 
     const request = http.expectOne((r) => r.url === `${API}/cursos`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.keys().sort()).toEqual(['incluirInactivos', 'nivel', 'page', 'pageSize', 'search']);
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'nivel', 'page', 'pageSize', 'search']);
     expect(request.request.params.get('search')).toBe('exc');
     expect(request.request.params.get('nivel')).toBe('Basico');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     request.flush(CURSOS_PAGE);
     await TestBed.inject(ApplicationRef).whenStable();
 
@@ -64,10 +64,10 @@ describe('CursosApi', () => {
   });
 
   it('list() pide GET /cursos con los filtros y devuelve la página', async () => {
-    const result = firstValueFrom(api.list({ search: ' ing ', incluirInactivos: true, pageSize: 10 }));
+    const result = firstValueFrom(api.list({ search: ' ing ', estado: 'Inactivos', pageSize: 10 }));
     const request = http.expectOne((r) => r.url === `${API}/cursos`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.toString()).toBe('search=ing&incluirInactivos=true&pageSize=10');
+    expect(request.request.params.toString()).toBe('search=ing&estado=Inactivos&pageSize=10');
     request.flush(CURSOS_PAGE);
     expect(await result).toEqual(CURSOS_PAGE);
   });

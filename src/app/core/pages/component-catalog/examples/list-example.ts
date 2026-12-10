@@ -5,6 +5,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import type { EstadoFilter } from '../../../../api/models';
 import type { Page } from '../../../../api/pagination';
 import { ConfirmService } from '../../../../shared/ui/confirm-service';
 import { ContentState, ContentTemplate } from '../../../../shared/ui/content-state/content-state';
@@ -16,6 +17,7 @@ import {
   PageChange,
   PaginatedList,
 } from '../../../../shared/ui/paginated-list/paginated-list';
+import { toEstado } from '../../../../shared/ui/paginated-list/list-query';
 import { NotificationService } from '../../../../shared/ui/notification-service';
 import { StatusBadge } from '../../../../shared/ui/status-badge/status-badge';
 
@@ -51,7 +53,8 @@ interface Filters {
   search: string;
   page: number;
   pageSize: number;
-  incluirInactivos: boolean;
+  /** Sin él, Activos (RN-41). */
+  estado?: EstadoFilter;
 }
 
 function toFilters(params: Record<string, string | undefined>): Filters {
@@ -61,8 +64,14 @@ function toFilters(params: Record<string, string | undefined>): Filters {
     search: params['search']?.trim() ?? '',
     page: Number.isInteger(page) && page >= 1 ? page : 1,
     pageSize: (PAGE_SIZES as readonly number[]).includes(pageSize) ? pageSize : DEFAULT_PAGE_SIZE,
-    incluirInactivos: params['incluirInactivos'] === 'true',
+    estado: toEstado(params['estado']),
   };
+}
+
+/** El filtro `estado` de la API: sin él, los activos; Inactivos, solo los inactivos; Todos, todos. */
+function matchesEstado(estado: EstadoFilter | undefined, activo: boolean): boolean {
+  if (estado === 'Todos') return true;
+  return estado === 'Inactivos' ? !activo : activo;
 }
 
 /** La búsqueda en memoria que haría la API, con 600 ms de espera. */
@@ -71,7 +80,7 @@ async function search(filters: Filters): Promise<Page<Estudiante>> {
   const text = filters.search.toLocaleLowerCase('es-CR');
   const found = ESTUDIANTES.filter(
     (e) =>
-      (filters.incluirInactivos || e.activo) &&
+      matchesEstado(filters.estado, e.activo) &&
       (text === '' || `${e.cedula} ${e.nombre} ${e.correo}`.toLocaleLowerCase('es-CR').includes(text)),
   );
   const start = (filters.page - 1) * filters.pageSize;
@@ -85,7 +94,7 @@ async function search(filters: Filters): Promise<Page<Estudiante>> {
 
 /**
  * Secciones 1 y 9 del catálogo: un listado de estudiantes en memoria, armado como lo hará una vista.
- * El estado está en la URL (`?search=&page=&pageSize=&incluirInactivos=`): recargar o volver atrás
+ * El estado está en la URL (`?search=&page=&pageSize=&estado=`): recargar o volver atrás
  * lo conserva. Cambiar un filtro vuelve a la página 1 (§3.4).
  *
  * La última columna es "Acciones": un botón con tres puntos abre el menú con las acciones de la fila,
@@ -116,13 +125,13 @@ async function search(filters: Filters): Promise<Page<Estudiante>> {
     <div class="card">
       <sm-filter-bar
         searchPlaceholder="Nombre, cédula o correo"
-        showInactive
+        showEstado
         [search]="filters().search"
-        [inactive]="filters().incluirInactivos"
+        [estado]="filters().estado"
         [filtered]="filtered()"
         (searchChange)="navigate({ search: $event })"
-        (inactiveChange)="navigate({ incluirInactivos: $event })"
-        (clear)="navigate({ search: '', incluirInactivos: false })"
+        (estadoChange)="navigate({ estado: $event })"
+        (clear)="navigate({ search: '', estado: undefined })"
       />
 
       <div class="frame">
@@ -130,7 +139,7 @@ async function search(filters: Filters): Promise<Page<Estudiante>> {
           [resource]="estudiantes"
           [filtered]="filtered()"
           loadingLabel="Cargando estudiantes"
-          (clearFilters)="navigate({ search: '', incluirInactivos: false })"
+          (clearFilters)="navigate({ search: '', estado: undefined })"
         >
           <p smEmpty class="title">No hay estudiantes registrados.</p>
           <ng-template [smContent]="estudiantes" let-page>
@@ -234,7 +243,7 @@ export class ListExample {
 
   private readonly queryParams = toSignal(this.route.queryParams, { initialValue: {} });
   protected readonly filters = computed(() => toFilters(this.queryParams()));
-  protected readonly filtered = computed(() => this.filters().search !== '' || this.filters().incluirInactivos);
+  protected readonly filtered = computed(() => this.filters().search !== '' || !!this.filters().estado);
 
   protected readonly estudiantes = resource({ params: () => this.filters(), loader: ({ params }) => search(params) });
 
@@ -269,7 +278,7 @@ export class ListExample {
         search: filters.search || null,
         page: filters.page === 1 ? null : filters.page,
         pageSize: filters.pageSize === DEFAULT_PAGE_SIZE ? null : filters.pageSize,
-        incluirInactivos: filters.incluirInactivos || null,
+        estado: filters.estado ?? null,
       },
       queryParamsHandling: 'merge', // Conserva ?pestana= de la sección 11.
     });

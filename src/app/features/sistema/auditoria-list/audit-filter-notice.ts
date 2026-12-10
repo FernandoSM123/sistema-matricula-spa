@@ -18,7 +18,7 @@ export interface AuditNotice {
  *
  * - El nombre del registro sale del estado de la navegación, solo si es del mismo registro.
  * - El correo del autor, del primer registro de la página que es suyo (el más reciente): es el del
- *   momento del cambio (RN-45). Sin resultados, el id (supuesto 3 de SPEC-sistema).
+ *   momento del cambio (RN-45). Sin resultados, el id (supuesto 3 de SPEC-16-sistema).
  */
 export function auditFilterNotices(
   selection: AuditoriaSelection,

@@ -184,7 +184,7 @@ describe('SearchSelect (RUI-11, excepción)', () => {
   });
 });
 
-/** Un filtro de un listado (decisión 3 de SPEC-grupos): un `FormControl` suelto, sin formulario. */
+/** Un filtro de un listado (decisión 3 de SPEC-13-grupos): un `FormControl` suelto, sin formulario. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, SearchSelect],
@@ -199,7 +199,7 @@ class FilterHost {
   };
 }
 
-describe('SearchSelect con searchOn: "enter" (decisión 3 de SPEC-grupos)', () => {
+describe('SearchSelect con searchOn: "enter" (decisión 3 de SPEC-13-grupos)', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

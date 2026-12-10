@@ -17,6 +17,10 @@
     min-width: 0;
   }
 
+  .estado {
+    width: auto;
+  }
+
   .clear {
     grid-column: 1 / -1;
     justify-self: start;
@@ -32,6 +36,11 @@
 .search mat-form-field {
   flex: 1;
   min-width: 0;
+}
+
+// El selector "Estado", del ancho de los filtros de lista de las vistas (el nivel de `V-20`).
+.estado {
+  width: 12rem;
 }
 
 // La lupa va fuera del campo y pegada a su borde derecho (decisión del usuario, 2026-12-01). Es el
@@ -75,6 +84,10 @@
 
   .bar.grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estado {
+    width: auto;
   }
 
   .search {

@@ -192,22 +192,22 @@ describe('CursoList (V-20, RFF-18)', () => {
     await closeMenu();
   });
 
-  it('el administrador: "Registrar curso" y "Incluir inactivos"', async () => {
+  it('el administrador: "Registrar curso" y el selector "Estado"', async () => {
     await open();
 
     expect(links('Registrar curso').map((a) => a.getAttribute('href'))).toEqual(['/cursos/nuevo']);
-    expect(page().querySelector('sm-filter-bar mat-checkbox')).not.toBeNull();
+    expect(page().querySelector('sm-filter-bar .estado mat-select')).not.toBeNull();
   });
 
   it.each<Rol>(['Estudiante', 'Profesor'])(
-    '%s: sin "Registrar curso", sin inactivos ni Estado, con el subtítulo',
+    '%s: sin "Registrar curso", sin el selector ni la columna Estado, con el subtítulo',
     async (rol) => {
       signIn(rol);
-      const request = await open('/cursos?incluirInactivos=true', pageOf([CURSO_ACTIVO]));
+      const request = await open('/cursos?estado=Todos', pageOf([CURSO_ACTIVO]));
 
-      expect(request.request.params.has('incluirInactivos')).toBe(false);
+      expect(request.request.params.has('estado')).toBe(false);
       expect(links('Registrar curso')).toHaveLength(0);
-      expect(page().querySelector('sm-filter-bar mat-checkbox')).toBeNull();
+      expect(page().querySelector('sm-filter-bar .estado')).toBeNull();
       expect(headers()).not.toContain('Estado');
       expect(page().querySelector('.breadcrumb')).toBeNull();
       expect(text('.subtitle')).toBe('Cursos que ofrece el instituto. Abra uno para ver sus grupos abiertos.');
@@ -286,10 +286,10 @@ describe('CursoList (V-20, RFF-18)', () => {
   });
 
   it('los parámetros de la URL llegan a la API, y los inválidos se normalizan', async () => {
-    const request = await open('/cursos?search=exc&nivel=Avanzado&incluirInactivos=true&page=2&pageSize=10');
+    const request = await open('/cursos?search=exc&nivel=Avanzado&estado=Inactivos&page=2&pageSize=10');
     expect(request.request.params.get('search')).toBe('exc');
     expect(request.request.params.get('nivel')).toBe('Avanzado');
-    expect(request.request.params.get('incluirInactivos')).toBe('true');
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('pageSize')).toBe('10');
   });
@@ -345,11 +345,22 @@ describe('CursoList (V-20, RFF-18)', () => {
       expect(url()).toBe('/cursos');
     });
 
-    it('"Incluir inactivos" se aplica al marcarlo, con la página 1', async () => {
+    it('"Estado" se aplica al elegirlo, con la página 1 (RN-41)', async () => {
       await open('/cursos?page=2');
-      await navigateBy(() => page().querySelector<HTMLInputElement>('sm-filter-bar mat-checkbox input')!.click());
+      page().querySelector<HTMLElement>('sm-filter-bar .estado .mat-mdc-select-trigger')!.click();
+      harness.detectChanges();
+      const option = [...document.querySelectorAll<HTMLElement>('mat-option')].find(
+        (o) => o.textContent?.trim() === 'Inactivos',
+      )!;
+      await navigateBy(() => option.click());
 
-      expect(url()).toBe('/cursos?incluirInactivos=true');
+      expect(url()).toBe('/cursos?estado=Inactivos');
+    });
+
+    it('una dirección vieja con incluirInactivos no llega a la API (supuesto 1)', async () => {
+      const request = await open('/cursos?incluirInactivos=true');
+      expect(request.request.params.has('incluirInactivos')).toBe(false);
+      expect(request.request.params.has('estado')).toBe(false);
     });
 
     it('la página siguiente conserva los filtros', async () => {
@@ -359,8 +370,8 @@ describe('CursoList (V-20, RFF-18)', () => {
       expect(url()).toBe('/cursos?nivel=Basico&page=2');
     });
 
-    it('"Limpiar filtros" quita la búsqueda, el nivel y los inactivos, y conserva el tamaño', async () => {
-      await open('/cursos?search=x&nivel=Basico&incluirInactivos=true&pageSize=50');
+    it('"Limpiar filtros" quita la búsqueda, el nivel y el estado, y conserva el tamaño', async () => {
+      await open('/cursos?search=x&nivel=Basico&estado=Todos&pageSize=50');
       await navigateBy(() => button('Limpiar filtros')!.click());
 
       expect(url()).toBe('/cursos?pageSize=50');

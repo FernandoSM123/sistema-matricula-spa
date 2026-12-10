@@ -64,13 +64,14 @@ describe('EstudiantesApi', () => {
 
   it('listResource() pide GET /estudiantes con los filtros, sin los vacíos, y entrega la página', async () => {
     const resource = inContext(() =>
-      api.listResource(() => ({ search: ' quesada ', incluirInactivos: true, page: 2, pageSize: 10 })),
+      api.listResource(() => ({ search: ' quesada ', estado: 'Inactivos', page: 2, pageSize: 10 })),
     );
     TestBed.tick();
 
     const request = http.expectOne((r) => r.url === `${API}/estudiantes`);
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.keys().sort()).toEqual(['incluirInactivos', 'page', 'pageSize', 'search']);
+    expect(request.request.params.keys().sort()).toEqual(['estado', 'page', 'pageSize', 'search']);
+    expect(request.request.params.get('estado')).toBe('Inactivos');
     expect(request.request.params.get('search')).toBe('quesada');
     request.flush(ESTUDIANTES_PAGE);
     await TestBed.inject(ApplicationRef).whenStable();
@@ -79,7 +80,7 @@ describe('EstudiantesApi', () => {
   });
 
   it('listResource() sin filtros no envía parámetros', () => {
-    inContext(() => api.listResource(() => ({ search: ' ', incluirInactivos: undefined })));
+    inContext(() => api.listResource(() => ({ search: ' ', estado: undefined })));
     TestBed.tick();
 
     const request = http.expectOne(`${API}/estudiantes`);

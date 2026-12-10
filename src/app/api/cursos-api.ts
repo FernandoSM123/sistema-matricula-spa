@@ -27,7 +27,7 @@ export interface CursoGruposFilters {
 /**
  * `/cursos` (RF-29 a RF-34). Las consultas son con sesión; las acciones, del administrador. Las
  * consultas se llaman desde un inicializador de campo del componente. Con un id `null` (una
- * dirección con un id inválido), los recursos no piden nada (supuesto 4 de SPEC-catalogos).
+ * dirección con un id inválido), los recursos no piden nada (supuesto 4 de SPEC-11-catalogos).
  */
 @Injectable({ providedIn: 'root' })
 export class CursosApi {
@@ -57,7 +57,7 @@ export class CursosApi {
 
   /**
    * `GET /cursos/{id}/grupos` (RF-34, consulta 4). El estudiante y el profesor solo reciben los
-   * `Abierto` (supuesto 7 de SPEC-grupos de la API); cada grupo trae sus horarios (COR-05).
+   * `Abierto` (supuesto 7 de SPEC-06-grupos de la API); cada grupo trae sus horarios (COR-05).
    */
   gruposResource(id: () => number | null, filters: () => CursoGruposFilters | undefined) {
     return httpResource<Page<GrupoResponse>>(() => {

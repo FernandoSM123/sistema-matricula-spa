@@ -335,7 +335,7 @@ describe('GrupoList (V-28, RFF-23)', () => {
 
       await searchFor('Curso', 'exc');
       const search = http().expectOne((r) => r.url === `${API}/cursos`);
-      expect(search.request.params.toString()).toBe('pageSize=10&incluirInactivos=true&search=exc');
+      expect(search.request.params.toString()).toBe('pageSize=10&estado=Todos&search=exc');
       search.flush(CURSOS_PAGE);
       await render();
       const options = [...document.querySelectorAll<HTMLElement>('mat-option')];
@@ -415,7 +415,7 @@ describe('GrupoList (V-28, RFF-23)', () => {
     await open();
     await searchFor('Profesor', 'laura');
     const search = http().expectOne((r) => r.url === `${API}/profesores`);
-    expect(search.request.params.get('incluirInactivos')).toBe('true');
+    expect(search.request.params.get('estado')).toBe('Todos');
     search.flush(PROFESORES_PAGE);
     await render();
     const options = [...document.querySelectorAll<HTMLElement>('mat-option')].map((o) =>

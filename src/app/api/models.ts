@@ -6,6 +6,9 @@ type Esquemas = components['schemas'];
 
 export type Rol = Esquemas['Rol'];
 
+/** El filtro por estado de los listados con activos e inactivos (RN-41, COR-07 de la API). Sin él, `Activos`. */
+export type EstadoFilter = Esquemas['EstadoFilter'];
+
 /**
  * Respuesta con token: login, cambio obligatorio, cambiar contraseña y renovación (§4.1).
  * `refreshToken` y `refreshExpiraEn` son `null` en el login con una temporal (RN-52).
@@ -143,7 +146,7 @@ export type OrigenError = Esquemas['OrigenError'];
  * Un registro de auditoría (`GET /auditoria`, RF-57): un cambio de datos con su autor del momento
  * (`null` = Sistema, RN-45) y su operación. `cambios` llega como un objeto JSON sin tipo
  * (`unknown`): con `{ antes, despues }` por propiedad en las modificaciones, y con los valores en las
- * creaciones y eliminaciones (punto 3 de `SPEC-auditoria`). El SPA comprueba su forma al leerlo.
+ * creaciones y eliminaciones (punto 3 de `SPEC-08-auditoria`). El SPA comprueba su forma al leerlo.
  */
 export type RegistroAuditoriaResponse = Esquemas['RegistroAuditoriaResponse'];
 

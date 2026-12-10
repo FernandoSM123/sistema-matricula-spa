@@ -106,7 +106,7 @@ export class CursoGrupos {
 
   /**
    * Las matrículas activas del estudiante en el periodo elegido (en todos, con "Todos los periodos"),
-   * para "Ya matriculado" (supuesto 6 de SPEC-matricula): una sola petición, con hasta 100.
+   * para "Ya matriculado" (supuesto 6 de SPEC-15-matricula): una sola petición, con hasta 100.
    */
   private readonly matriculasActivas = inject(MeApi).matriculasResource(() => {
     const filters = this.apiFilters();

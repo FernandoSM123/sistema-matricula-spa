@@ -7,7 +7,7 @@ import { ChangeGrupoRequest, EnrollRequest, EstadoMatricula, MatriculaResponse }
  * Filtros de las matrículas de un estudiante (`GET /me/matriculas` y `GET /estudiantes/{id}/matriculas`,
  * RF-20, RF-54), con los nombres de la API. `search` busca en el curso (código o nombre) y en el
  * NRC. Sin `estado`, activas y retiradas (el historial); con `Activa`, las actuales (supuesto 7 de
- * `SPEC-matriculas`).
+ * `SPEC-07-matriculas`).
  */
 export interface MatriculasFilters {
   page?: number;
@@ -30,7 +30,7 @@ export class MatriculasApi {
   /**
    * `POST /matriculas` (RF-51), del administrador: `201` con la matrícula; `404` del estudiante o
    * del grupo; `409` `RN-01`, `RN-03`, `RN-05`, `RN-06`, `RN-11` o `CONCURRENCIA`. No se le aplican
-   * el estado del grupo ni las fechas (supuesto 1 de `SPEC-matriculas`).
+   * el estado del grupo ni las fechas (supuesto 1 de `SPEC-07-matriculas`).
    */
   enroll(estudianteId: number, grupoId: number) {
     const body: EnrollRequest = { estudianteId, grupoId };

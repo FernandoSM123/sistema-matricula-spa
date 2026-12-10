@@ -1,6 +1,6 @@
 // Tema de Angular Material (docs/arquitectura.md §6.6). Con `theme-type: color-scheme`, los tokens
 // que la paleta propia no cubre se generan con `light-dark()`, y siguen al `color-scheme` de `html`
-// (SPEC-apariencia). El modo oscuro llega con la clase `sm-dark` (T2).
+// (SPEC-14-apariencia). El modo oscuro llega con la clase `sm-dark` (T2).
 @use '@angular/material' as mat;
 @use 'theme-colors' as colors;
 

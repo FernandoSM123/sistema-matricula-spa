@@ -5,7 +5,7 @@ Frontend web del sistema de matrícula de un instituto de cursos libres. Consume
 ## Fuentes de verdad
 - **Contrato y reglas de negocio:** la API.
   - `../sistema-matricula-api/docs/requerimientos.md` (RF-01..RF-59, RN-01..RN-49).
-  - `../sistema-matricula-api/specs/SPEC-<modulo>.md` (endpoints, DTOs, códigos de error).
+  - `../sistema-matricula-api/specs/SPEC-<nn>-<modulo>.md` (endpoints, DTOs, códigos de error).
   - El OpenAPI en `http://localhost:5022/openapi/v1.json`, con la API en marcha.
 
   El frontend **no redefine** esas reglas: las cita por código. Los ajustes a la API posteriores al cierre de sus módulos están en `../sistema-matricula-api/correcciones/` (COR-01 resolvió las brechas B-01, B-02 y B-04; COR-02, la B-05).
@@ -14,6 +14,7 @@ Frontend web del sistema de matrícula de un instituto de cursos libres. Consume
 - **Cómo se ven las vistas:** `docs/wireframes/` (guía, no contrato).
 - **Cómo construirlo:** `docs/arquitectura.md` (stack, carpetas, integración con la API, sesión, formularios, componentes, estilo, formatos, pruebas, convenciones y orden de implementación).
 - **Mapa de módulos:** `specs/mapa-modulos.md` (módulos, orden, verificaciones heredadas y decisiones).
+- **Correcciones del SPA posteriores al cierre de los módulos:** `correcciones/COR-SPA-<nn>-<tema>.md`, con su índice, su formato y la forma de trabajarlas en `correcciones/README.md`.
 
 Si algo de una spec contradice estos documentos, o el frontend necesita algo que la API no ofrece, detente y pregunta; no elijas por tu cuenta.
 
@@ -93,7 +94,16 @@ src/styles/   Paleta (--sm-*), tema de Material y estilos globales
 - Estilar FullCalendar con selectores de sus clases internas, que llevan hash (`docs/arquitectura.md` §6.3).
 
 ## Flujo de trabajo
-Usar la skill **spec-driven-development**: `specs/SPEC-<id>.md` → `tasks/<id>/` → implementación tarea por tarea, con aprobación del usuario en cada fase.
-- En la fase 0, plan y tareas van en un solo `tasks/<id>/todo.md`.
+Usar la skill **spec-driven-development**: `specs/SPEC-<nn>-<id>.md` → `tasks/<nn>-<id>/` → implementación tarea por tarea, con aprobación del usuario en cada fase.
+- **Numeración** (decisión 10 del mapa): `<nn>` es el número de dos cifras en el orden de implementación de todo lo que tiene spec (fase 0, módulos y specs de corrección), del `01-requerimientos` en adelante. El siguiente número se asigna al crear la spec y no se reutiliza. El id (`<id>`), la rama y las rutas no llevan número. Las specs de la API se citan con su propio número (`SPEC-06-grupos` de la API).
+- En la fase 0, plan y tareas van en un solo `tasks/<nn>-<id>/todo.md`.
 - Los módulos del mapa usan `plan.md` y `todo.md`, y siguen el orden de `specs/mapa-modulos.md`.
 - Cada módulo se trabaja en su rama (`<id>`) y se integra a `main` con un pull request. Se hace un solo commit por tarea, con el código y la actualización de `todo.md`, la spec y el mapa; en la columna "Commit" del `todo.md` se marca ✅ (sin el hash).
+
+### Correcciones y cambios después del cierre
+Según el tamaño del cambio (decisión 9 del mapa; detalle en `correcciones/README.md`):
+- **Corrección** (`correcciones/COR-SPA-<nn>-<tema>.md`): uno o dos commits, sin decisiones de diseño abiertas. Un texto, un estilo, un desfase entre los documentos y el código, o un cambio de la API que solo hay que adaptar o verificar. Sin plan ni `todo.md`: el documento lleva los puntos (`C-01`…), la decisión, la verificación y el historial; un commit por punto, en la rama `cor-spa-<nn>`, o en la del módulo en curso si surge durante uno.
+- **Spec** (`specs/SPEC-<nn>-<id>.md` y `tasks/<nn>-<id>/`): necesita plan, varias tareas o decisiones de diseño, como `sesiones`, `apariencia` o `filtro-estado`.
+- **Módulo nuevo del mapa:** una funcionalidad nueva, como `cambios-estado`.
+- En la duda, preguntar. Si una corrección crece mientras se trabaja, se detiene y pasa a una spec.
+- Las correcciones de la API se citan con su número ("COR-07 de la API"); las del SPA, siempre con `COR-SPA`.

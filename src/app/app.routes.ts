@@ -31,7 +31,7 @@ export function firstSegmentIn(segments: readonly string[]): UrlMatcher {
 
 /**
  * Rutas de la aplicación (§2.4, §2.5). Cada área agrega aquí la suya, con `loadChildren`, cuando se
- * construye (supuesto 4 de SPEC-nucleo). Hasta entonces, sus rutas caen en `**` y muestran V-10.
+ * construye (supuesto 4 de SPEC-05-nucleo). Hasta entonces, sus rutas caen en `**` y muestran V-10.
  */
 export const routes: Routes = [
   // Inicio: la página de inicio del rol, el cambio obligatorio o la oferta (§2.2 de los requerimientos).
@@ -43,7 +43,7 @@ export const routes: Routes = [
     loadComponent: () => import('./core/pages/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
-    // Catálogo de componentes, para las pruebas visuales (decisión 1 de SPEC-componentes). Sin
+    // Catálogo de componentes, para las pruebas visuales (decisión 1 de SPEC-08-componentes). Sin
     // sesión y sin enlaces desde la aplicación: solo se abre escribiendo la dirección.
     path: 'componentes',
     title: `Catálogo de componentes · ${APP_NAME}`,
@@ -93,7 +93,7 @@ export const routes: Routes = [
   },
   {
     // Área sistema: V-36 a V-38, en /auditoria y /errores. De un solo rol: con canMatch, su código
-    // no se descarga para los demás (§2.5, supuesto 1 de SPEC-sistema).
+    // no se descarga para los demás (§2.5, supuesto 1 de SPEC-16-sistema).
     matcher: firstSegmentIn(AREA_SEGMENTS.sistema),
     canMatch: [rolGuard('Administrador')],
     loadChildren: () => import('./features/sistema/sistema.routes'),

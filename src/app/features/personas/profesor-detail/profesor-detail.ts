@@ -25,7 +25,7 @@ const TABS = ['datos', 'grupos', 'horario'] as const;
  * `V-19` Detalle de profesor (RFF-14 a RFF-17), para el administrador: las acciones según el estado
  * y tres pestañas, Datos, Grupos (`ProfesorGrupos`, RFF-37) y Horario (`HorarioSection`), con la
  * activa en la URL (`?pestana=`, §6.2 fila 11). Cada pestaña se crea al abrirla, con sus propios
- * parámetros, que salen al cambiar de pestaña (supuesto 8 de SPEC-matricula). Al llegar del registro
+ * parámetros, que salen al cambiar de pestaña (supuesto 8 de SPEC-15-matricula). Al llegar del registro
  * con `correoEnviado: false`, el aviso fijo de RFF-12, que viaja en el estado de la navegación y no
  * vuelve al recargar (supuesto 4).
  */
@@ -73,7 +73,7 @@ export class ProfesorDetail {
   protected readonly profesor = inject(ProfesoresApi).getResource(this.profesorId);
 
   /**
-   * "Ver historial de cambios" y "Ver historial de la cuenta" (decisión 1 de SPEC-sistema): `V-36` con
+   * "Ver historial de cambios" y "Ver historial de la cuenta" (decisión 1 de SPEC-16-sistema): `V-36` con
    * el registro filtrado y su nombre en el estado de la navegación (RFF-40).
    */
   protected readonly historial = computed(() => {

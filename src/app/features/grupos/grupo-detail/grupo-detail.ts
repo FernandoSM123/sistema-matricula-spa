@@ -101,7 +101,7 @@ export class GrupoDetail {
   /** El estudiante: "Matricular" o "Ya matriculado" en el encabezado (RFF-30, `EnrollButton`). */
   protected readonly isEstudiante = computed(() => this.session.rol() === 'Estudiante');
 
-  /** Sus matrículas activas del periodo del grupo, para "Ya matriculado" (supuesto 6 de SPEC-matricula). */
+  /** Sus matrículas activas del periodo del grupo, para "Ya matriculado" (supuesto 6 de SPEC-15-matricula). */
   private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
     this.isEstudiante() && this.grupo.hasValue()
       ? { estado: 'Activa', periodoId: this.grupo.value().periodoId, pageSize: 100 }

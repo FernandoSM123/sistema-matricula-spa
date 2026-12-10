@@ -5,7 +5,7 @@ import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/m
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProfesoresApi } from '../../../api/profesores-api';
-import type { ProfesorResponse } from '../../../api/models';
+import type { EstadoFilter, ProfesorResponse } from '../../../api/models';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
@@ -15,7 +15,7 @@ import { nombreCompleto } from '../persona-name';
 import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../persona-params';
 
 /**
- * `V-17` Profesores (RFF-11), solo para el administrador: búsqueda, "Incluir inactivos", la tabla
+ * `V-17` Profesores (RFF-11), solo para el administrador: búsqueda, el selector "Estado", la tabla
  * y el menú de acciones de cada fila (§6.2). Como `V-14`, con la
  * especialidad, que también entra en la búsqueda. El estado del listado vive en la URL y llega como
  * `input()` (§3.4). El orden de las filas lo da la API.
@@ -50,7 +50,7 @@ export class ProfesorList {
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
-  readonly incluirInactivos = input<string>();
+  readonly estado = input<string>();
   readonly page = input<string>();
   readonly pageSize = input<string>();
 
@@ -59,7 +59,7 @@ export class ProfesorList {
   protected readonly filters = computed(() =>
     toPersonaFilters({
       search: this.search(),
-      incluirInactivos: this.incluirInactivos(),
+      estado: this.estado(),
       page: this.page(),
       pageSize: this.pageSize(),
     }),
@@ -67,8 +67,8 @@ export class ProfesorList {
 
   /** Hay algún filtro aplicado: "Limpiar filtros" y el vacío con filtros (RUI-11, RUI-13). */
   protected readonly filtered = computed(() => {
-    const { search, incluirInactivos } = this.filters();
-    return !!search || !!incluirInactivos;
+    const { search, estado } = this.filters();
+    return !!search || !!estado;
   });
 
   protected readonly profesores = inject(ProfesoresApi).listResource(this.filters);
@@ -77,12 +77,13 @@ export class ProfesorList {
     this.navigate({ ...this.filters(), search, page: 1 });
   }
 
-  protected applyInactive(incluirInactivos: boolean): void {
-    this.navigate({ ...this.filters(), incluirInactivos, page: 1 });
+  /** Activos llega como `undefined`: es el valor por defecto y sale de la URL (RN-41). */
+  protected applyEstado(estado: EstadoFilter | undefined): void {
+    this.navigate({ ...this.filters(), estado, page: 1 });
   }
 
   protected clearFilters(): void {
-    this.navigate({ ...this.filters(), search: undefined, incluirInactivos: undefined, page: 1 });
+    this.navigate({ ...this.filters(), search: undefined, estado: undefined, page: 1 });
   }
 
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */

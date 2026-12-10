@@ -27,7 +27,7 @@ import { grupoSummary, toDestinos } from './destinos';
 /** Lo que recibe la ventana: la matrícula activa de origen y, desde el `RN-05` de `V-32`, el destino. */
 export interface ChangeGrupoDialogData {
   matricula: MatriculaResponse;
-  /** El grupo destino ya elegido (decisión 3 de SPEC-matricula). */
+  /** El grupo destino ya elegido (decisión 3 de SPEC-15-matricula). */
   destinoId?: number;
 }
 

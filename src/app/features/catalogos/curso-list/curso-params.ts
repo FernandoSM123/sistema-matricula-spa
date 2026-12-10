@@ -2,8 +2,7 @@ import type { Params } from '@angular/router';
 import type { CursosFilters } from '../../../api/cursos-api';
 import type { NivelCurso } from '../../../api/models';
 import {
-  toFlag,
-  toFlagParam,
+  toEstado,
   toListQueryParams,
   toOption,
   toPage,
@@ -18,7 +17,7 @@ export const NIVELES: readonly NivelCurso[] = ['Basico', 'Intermedio', 'Avanzado
 export interface CursoQuery {
   search?: string;
   nivel?: string;
-  incluirInactivos?: string;
+  estado?: string;
   page?: string;
   pageSize?: string;
 }
@@ -27,8 +26,8 @@ export interface CursoQuery {
 export type CursoListFilters = CursosFilters & { page: number; pageSize: number };
 
 /**
- * De la URL a los filtros. Un nivel desconocido se ignora; "Incluir inactivos" solo vale para el
- * administrador (supuesto 5 de SPEC-catalogos): estudiante y profesor ven solo los activos.
+ * De la URL a los filtros. Un nivel desconocido se ignora; el estado solo vale para el
+ * administrador (supuesto 5 de SPEC-11-catalogos): estudiante y profesor ven solo los activos.
  */
 export function toCursoFilters(query: CursoQuery, isAdmin: boolean): CursoListFilters {
   const filters: CursoListFilters = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };
@@ -36,7 +35,8 @@ export function toCursoFilters(query: CursoQuery, isAdmin: boolean): CursoListFi
   if (search) filters.search = search;
   const nivel = toOption(query.nivel, NIVELES);
   if (nivel) filters.nivel = nivel;
-  if (isAdmin && toFlag(query.incluirInactivos)) filters.incluirInactivos = true;
+  const estado = isAdmin ? toEstado(query.estado) : undefined;
+  if (estado) filters.estado = estado;
   return filters;
 }
 
@@ -44,6 +44,6 @@ export function toCursoFilters(query: CursoQuery, isAdmin: boolean): CursoListFi
 export function toCursoQueryParams(filters: CursoListFilters): Params {
   return toListQueryParams(filters, {
     nivel: filters.nivel ?? null,
-    incluirInactivos: toFlagParam(filters.incluirInactivos),
+    estado: filters.estado ?? null,
   });
 }

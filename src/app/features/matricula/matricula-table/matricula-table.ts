@@ -44,7 +44,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
 
 /**
  * La lista de matrículas de un estudiante (RFF-32, RFF-35): las actuales o el historial de `V-31`, y
- * la pestaña "Matrículas" de `V-16` (decisión 1 de SPEC-matricula). Sin `estudianteId`, las del
+ * la pestaña "Matrículas" de `V-16` (decisión 1 de SPEC-15-matricula). Sin `estudianteId`, las del
  * estudiante de la sesión (`GET /me/matriculas`); con él, las de ese estudiante
  * (`GET /estudiantes/{id}/matriculas`). Los filtros y la página llegan de la URL de la vista que la
  * contiene, y la lista navega conservando los demás parámetros (como `pestana`): no sabe en qué ruta
@@ -96,7 +96,7 @@ export class MatriculaTable {
    * del historial lo marca "(vigente)". `null` si no hay; `undefined` mientras se averigua.
    */
   readonly vigente = input<PeriodoResponse | null | undefined>(undefined);
-  /** La matrícula recién registrada, con la marca "Nueva" (supuesto 5 de SPEC-matricula). */
+  /** La matrícula recién registrada, con la marca "Nueva" (supuesto 5 de SPEC-15-matricula). */
   readonly nuevaId = input<number | null>(null);
   // Los parámetros de la URL de la vista, que la vista recibe y pasa tal cual.
   readonly search = input<string>();

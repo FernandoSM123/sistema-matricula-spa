@@ -35,7 +35,7 @@ import { matriculaErrorHeading } from '../matricula-error';
 /**
  * Lo que recibe la ventana. El estudiante: el grupo en que se matricula y sus matrículas activas, las
  * de "Ya matriculado" (ante el `409 RN-05`, la del mismo curso y periodo se ofrece para "Cambiar de
- * grupo", decisión 3 de SPEC-matricula). El administrador (`V-16`): el estudiante; el periodo y el
+ * grupo", decisión 3 de SPEC-15-matricula). El administrador (`V-16`): el estudiante; el periodo y el
  * grupo se eligen en la ventana.
  */
 export type EnrollDialogData =

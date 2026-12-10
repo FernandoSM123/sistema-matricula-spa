@@ -8,7 +8,7 @@ import { Page, toParams } from './pagination';
  * Filtros de `GET /errores` (RF-59, consulta 12), con los nombres de la API, todos combinables.
  * `desde` y `hasta` son fechas locales del instituto (`yyyy-MM-dd`), ambas incluidas. `traceId`
  * acepta el código completo que ve el usuario o sus 32 caracteres: la API lo normaliza. `search`
- * busca en el mensaje, el tipo de error y la ruta (`SPEC-errores`).
+ * busca en el mensaje, el tipo de error y la ruta (`SPEC-09-errores`).
  */
 export interface ErroresFilters {
   page?: number;

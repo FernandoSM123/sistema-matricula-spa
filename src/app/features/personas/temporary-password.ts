@@ -4,7 +4,7 @@ import { UsuariosApi } from '../../api/usuarios-api';
 import { ActionFailure, ConfirmService } from '../../shared/ui/confirm-service';
 import { NotificationService } from '../../shared/ui/notification-service';
 
-/** El texto de la ventana cuando la API no pudo enviar el correo (decisión 2 de SPEC-personas). */
+/** El texto de la ventana cuando la API no pudo enviar el correo (decisión 2 de SPEC-12-personas). */
 export const RESEND_FAILED = 'No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.';
 
 /**

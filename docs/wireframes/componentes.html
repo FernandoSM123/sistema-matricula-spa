@@ -108,7 +108,7 @@
       <ul>
         <li>El texto se busca con Enter o con el botón "Buscar", no mientras se escribe.</li>
         <li>Las listas, casillas y fechas se aplican al cambiarlas. Cambiar un filtro vuelve a la página 1.</li>
-        <li>"Incluir inactivos" está desmarcado por defecto. "Limpiar filtros" aparece cuando hay alguno aplicado.</li>
+        <li>El filtro "Estado" de los registros (Activos, Inactivos o Todos) empieza en Activos. "Limpiar filtros" aparece cuando hay alguno aplicado.</li>
       </ul>
 
       <h3 class="wf-variante">Filtros de un listado</h3>
@@ -141,7 +141,7 @@
         <button type="button" class="wf-boton wf-enlace">Limpiar filtros</button>
       </div>
 
-      <h3 class="wf-variante">Con "Incluir inactivos" y fechas (personas, catálogos, auditoría)</h3>
+      <h3 class="wf-variante">Con el filtro "Estado" de los registros y fechas (personas, catálogos, auditoría)</h3>
       <form class="wf-filtros" role="search" onsubmit="return false">
         <div class="wf-campo wf-busqueda">
           <label for="f-buscar2">Buscar</label>
@@ -157,7 +157,10 @@
             <button type="button" class="wf-boton" aria-label="Abrir calendario">▦</button>
           </div>
         </div>
-        <label class="wf-casilla"><input type="checkbox"> Incluir inactivos</label>
+        <div class="wf-campo">
+          <label for="f-estado2">Estado</label>
+          <select id="f-estado2"><option selected>Activos</option><option>Inactivos</option><option>Todos</option></select>
+        </div>
       </form>
     </section>
 
@@ -490,7 +493,7 @@
               <td>Relleno · apagado</td></tr>
             <tr><td>Registro (personas, cursos, aulas)</td>
               <td><span class="wf-fila"><span class="wf-etiqueta">Activo</span><span class="wf-etiqueta wf-e-apagada">Inactivo</span></span></td>
-              <td>Normal · apagado. Los inactivos solo aparecen con "Incluir inactivos"</td></tr>
+              <td>Normal · apagado. Los inactivos aparecen con el estado Inactivos o Todos</td></tr>
             <tr><td>Otras marcas</td>
               <td><span class="wf-fila"><span class="wf-etiqueta">Vigente</span><span class="wf-etiqueta">Ya matriculado</span><span class="wf-etiqueta wf-e-doble">Sin cupo</span><span class="wf-etiqueta">Sistema</span></span></td>
               <td>Periodo vigente, oferta (RFF-30), cupos llenos, autor de auditoría <code>null</code> (RFF-39)</td></tr>

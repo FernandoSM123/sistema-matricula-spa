@@ -70,7 +70,7 @@ describe('SubmitButton (RUI-08)', () => {
     expect(button().textContent?.trim()).toBe('Registrar estudiante');
   });
 
-  it('con fullWidth, ocupa todo el ancho (SPEC-apariencia)', () => {
+  it('con fullWidth, ocupa todo el ancho (SPEC-14-apariencia)', () => {
     @Component({
       changeDetection: ChangeDetectionStrategy.OnPush,
       imports: [SubmitButton],

@@ -11,7 +11,7 @@ interface Tone {
   readonly use: string;
 }
 
-/** Las variables de la paleta (§6.6, SPEC-apariencia), agrupadas como en `_palette.scss`. */
+/** Las variables de la paleta (§6.6, SPEC-14-apariencia), agrupadas como en `_palette.scss`. */
 const GROUPS: readonly { title: string; swatches: readonly Swatch[] }[] = [
   {
     title: '60 %, neutro',
@@ -67,7 +67,7 @@ const TONES: readonly Tone[] = [
 ];
 
 /**
- * Sección "Paleta" del catálogo (SPEC-apariencia, punto 10): cada variable y cada tono de estado en
+ * Sección "Paleta" del catálogo (SPEC-14-apariencia, punto 10): cada variable y cada tono de estado en
  * el modo activo, para revisar los dos modos con el botón de la barra.
  */
 @Component({

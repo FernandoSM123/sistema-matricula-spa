@@ -1,4 +1,5 @@
 // Listados paginados de la API (docs/arquitectura.md §3.3 y §3.4, RUI-10).
+import type { EstadoFilter } from './models';
 
 /** Una página de resultados, como la devuelven todos los listados (`PagedResultOf...`). */
 export interface Page<T> {
@@ -13,7 +14,8 @@ export interface ListParams {
   page?: number;
   pageSize?: number;
   search?: string;
-  incluirInactivos?: boolean;
+  /** Activos, Inactivos o Todos (RN-41); sin él, la API usa Activos. Solo en los listados con activos e inactivos. */
+  estado?: EstadoFilter;
 }
 
 export type ParamValue = string | number | boolean | null | undefined;

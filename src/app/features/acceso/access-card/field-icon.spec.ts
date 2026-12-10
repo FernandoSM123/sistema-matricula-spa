@@ -10,7 +10,7 @@ import { FieldIcon } from './field-icon';
 })
 class Host {}
 
-describe('FieldIcon (decisión 6 de SPEC-apariencia)', () => {
+describe('FieldIcon (decisión 6 de SPEC-14-apariencia)', () => {
   it('el ícono va antes del campo, oculto a los lectores de pantalla', () => {
     TestBed.configureTestingModule({ imports: [MatIconTestingModule] });
     const fixture = TestBed.createComponent(Host);

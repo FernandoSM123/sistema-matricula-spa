@@ -1,6 +1,6 @@
 import { ESTADOS_GRUPO, toGruposApiFilters, toGruposQueryParams, toGruposSelection } from './curso-grupos-params';
 
-describe('curso-grupos-params (supuesto 2 de SPEC-catalogos)', () => {
+describe('curso-grupos-params (supuesto 2 de SPEC-11-catalogos)', () => {
   it('los seis estados de RUI-19, en el orden del ciclo del grupo', () => {
     expect(ESTADOS_GRUPO).toEqual(['Planificado', 'Abierto', 'Cerrado', 'EnCurso', 'Finalizado', 'Cancelado']);
   });

@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { THEME_KEY, ThemeService } from './theme-service';
 
-describe('ThemeService (RUI-24, SPEC-apariencia)', () => {
+describe('ThemeService (RUI-24, SPEC-14-apariencia)', () => {
   let systemDark: boolean;
 
   beforeEach(() => {

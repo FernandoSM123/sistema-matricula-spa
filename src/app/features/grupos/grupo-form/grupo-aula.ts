@@ -1,7 +1,7 @@
 import type { FormControl } from '@angular/forms';
 import type { Modalidad } from '../../../api/models';
 
-// El aula según la modalidad (supuesto 2 de SPEC-grupos de la API, RFF-24): presencial e híbrida
+// El aula según la modalidad (supuesto 2 de SPEC-06-grupos de la API, RFF-24): presencial e híbrida
 // la exigen; virtual no la lleva, y se envía `null`. En lugar de un validador cruzado, el control
 // del aula se deshabilita en virtual: así queda fuera de la validación, y con `Validators.required`
 // `SearchSelect` muestra el asterisco y "Indique el aula." cuando se usa.

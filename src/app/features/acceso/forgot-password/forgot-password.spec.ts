@@ -52,7 +52,7 @@ describe('ForgotPassword (V-04, RFF-05)', () => {
     return request;
   }
 
-  it('va en la card de acceso con degradado, con el ícono y la vuelta en el pie (SPEC-apariencia, punto 13)', () => {
+  it('va en la card de acceso con degradado, con el ícono y la vuelta en el pie (SPEC-14-apariencia, punto 13)', () => {
     const card = page().querySelector('sm-access-card')!;
     expect(card.classList).toContain('gradient');
     expect(card.querySelector('h1')?.textContent?.trim()).toBe('¿Olvidó su contraseña?');

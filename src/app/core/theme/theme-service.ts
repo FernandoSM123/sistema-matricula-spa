@@ -2,14 +2,14 @@ import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 
-/** Única clave de `localStorage` de la aplicación (SPEC-apariencia, decisión 2). */
+/** Única clave de `localStorage` de la aplicación (SPEC-14-apariencia, decisión 2). */
 export const THEME_KEY = 'matricula.theme';
 
 /** La clase de `<html>` que activa la paleta oscura (`src/styles/_palette.scss`). */
 const DARK_CLASS = 'sm-dark';
 
 /**
- * El modo claro u oscuro (RUI-24, SPEC-apariencia): el único que usa `localStorage`. Arranca con el
+ * El modo claro u oscuro (RUI-24, SPEC-14-apariencia): el único que usa `localStorage`. Arranca con el
  * modo guardado o, si no hay, con el del sistema operativo, que no se guarda (decisión 14). Solo se
  * guarda la elección del usuario con `toggle()`. Si el navegador bloquea `localStorage`, el modo
  * funciona igual sin recordarse.

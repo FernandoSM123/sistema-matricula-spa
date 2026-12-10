@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
+import type { EstadoFilter } from '../../../api/models';
 import { FilterBar } from './filter-bar';
 
 @Component({
@@ -9,12 +10,12 @@ import { FilterBar } from './filter-bar';
   template: `
     <sm-filter-bar
       [search]="search()"
-      [showInactive]="showInactive()"
-      [inactive]="inactive()"
+      [showEstado]="showEstado()"
+      [estado]="estado()"
       [filtered]="filtered()"
       [columns]="columns()"
       (searchChange)="searches.push($event); search.set($event)"
-      (inactiveChange)="inactives.push($event)"
+      (estadoChange)="estados.push($event)"
       (clear)="clears = clears + 1"
     >
       <span class="projected">Estado</span>
@@ -23,12 +24,12 @@ import { FilterBar } from './filter-bar';
 })
 class Host {
   readonly search = signal('');
-  readonly showInactive = signal(false);
-  readonly inactive = signal(false);
+  readonly showEstado = signal(false);
+  readonly estado = signal<EstadoFilter | undefined>(undefined);
   readonly filtered = signal(false);
   readonly columns = signal(0);
   readonly searches: string[] = [];
-  readonly inactives: boolean[] = [];
+  readonly estados: (EstadoFilter | undefined)[] = [];
   clears = 0;
 }
 
@@ -135,16 +136,50 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
     expect(host.clears).toBe(1);
   });
 
-  it('"Incluir inactivos" solo si la vista lo pide, y avisa al marcarlo', () => {
+  it('el selector "Estado" solo si la vista lo pide, después de los filtros de la vista (RN-41)', () => {
     const { fixture, host, element } = create();
-    expect(element.querySelector('mat-checkbox')).toBeNull();
+    expect(element.querySelector('mat-select')).toBeNull();
 
-    host.showInactive.set(true);
+    host.showEstado.set(true);
     fixture.detectChanges();
-    const checkbox = element.querySelector<HTMLInputElement>('mat-checkbox input')!;
-    expect(checkbox.checked).toBe(false);
-    checkbox.click();
-    expect(host.inactives).toEqual([true]);
+    const field = element.querySelector('mat-form-field.estado')!;
+    expect(field.querySelector('mat-label')?.textContent?.trim()).toBe('Estado');
+    expect(element.querySelector('.projected')!.compareDocumentPosition(field)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('muestra el estado aplicado; sin él, Activos', async () => {
+    const { fixture, host, element } = create();
+    host.showEstado.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const value = () => element.querySelector('mat-select .mat-mdc-select-value')?.textContent?.trim();
+    expect(value()).toBe('Activos');
+
+    host.estado.set('Todos');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(value()).toBe('Todos');
+  });
+
+  it('ofrece Activos, Inactivos y Todos; elegir Activos avisa sin valor (por defecto)', () => {
+    const { fixture, host, element } = create();
+    host.showEstado.set(true);
+    host.estado.set('Inactivos');
+    fixture.detectChanges();
+    const choose = (label: string) => {
+      element.querySelector<HTMLElement>('mat-select .mat-mdc-select-trigger')!.click();
+      fixture.detectChanges();
+      const options = [...document.querySelectorAll<HTMLElement>('mat-option')];
+      expect(options.map((o) => o.textContent?.trim())).toEqual(['Activos', 'Inactivos', 'Todos']);
+      options.find((o) => o.textContent?.trim() === label)!.click();
+      fixture.detectChanges();
+    };
+
+    choose('Todos');
+    choose('Activos');
+    expect(host.estados).toEqual(['Todos', undefined]);
   });
 
   it('"Limpiar filtros" solo con filtros aplicados', () => {

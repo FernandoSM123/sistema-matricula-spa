@@ -19,7 +19,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
 
 /**
  * El horario semanal (RFF-36), en `V-34` y en las pestañas "Horario" de `V-16` y `V-19` (decisión 1
- * de SPEC-matricula): `PeriodoSelect` sin "Todos" y `WeeklySchedule`. El periodo es el de la URL
+ * de SPEC-15-matricula): `PeriodoSelect` sin "Todos" y `WeeklySchedule`. El periodo es el de la URL
  * (`periodoId`, que la vista pasa tal cual) o, sin él, el vigente; mientras se sabe si hay vigente,
  * no se pide nada, y sin vigente se muestra "Elija un periodo" (RFF-29). Cada bloque abre `V-30`.
  * Con `showOferta`, el vacío ofrece "Ver la oferta académica" (el estudiante en `V-34`).

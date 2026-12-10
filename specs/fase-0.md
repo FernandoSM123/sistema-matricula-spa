@@ -47,8 +47,8 @@ Con esos tres se arma `specs/mapa-modulos.md` con los módulos construibles del 
 
 Cada entregable pasa por el mismo flujo aprobado que los módulos, con aprobación en cada fase:
 
-1. `specs/SPEC-<id>.md`: objetivo, alcance, estructura del documento, criterios de éxito y preguntas abiertas.
-2. `tasks/<id>/todo.md`: plan corto y lista de tareas (supuesto 2).
+1. `specs/SPEC-<nn>-<id>.md` (`<nn>`, su número en el orden de implementación; decisión 10 del mapa): objetivo, alcance, estructura del documento, criterios de éxito y preguntas abiertas.
+2. `tasks/<nn>-<id>/todo.md`: plan corto y lista de tareas (supuesto 2).
 3. Redacción o construcción del entregable, tarea por tarea.
 4. Revisión final y aprobación del entregable.
 
@@ -56,9 +56,9 @@ Cada entregable pasa por el mismo flujo aprobado que los módulos, con aprobaci�
 
 | Entregable | Spec | Tareas | Avance | Estado |
 |---|---|---|---|---|
-| `requerimientos` | [Aprobada](SPEC-requerimientos.md) | [Aprobadas](../tasks/requerimientos/todo.md) | 7/7 | Completado |
-| `wireframes` | [Aprobada](SPEC-wireframes.md) | [Aprobadas](../tasks/wireframes/todo.md) | 8/8 | Completado |
-| `arquitectura` | [Aprobada](SPEC-arquitectura.md) | [Aprobadas](../tasks/arquitectura/todo.md) | 6/6 | Completado |
+| `requerimientos` | [Aprobada](SPEC-01-requerimientos.md) | [Aprobadas](../tasks/01-requerimientos/todo.md) | 7/7 | Completado |
+| `wireframes` | [Aprobada](SPEC-02-wireframes.md) | [Aprobadas](../tasks/02-wireframes/todo.md) | 8/8 | Completado |
+| `arquitectura` | [Aprobada](SPEC-03-arquitectura.md) | [Aprobadas](../tasks/03-arquitectura/todo.md) | 6/6 | Completado |
 
 **Estados de un documento** (spec o lista de tareas): Borrador · En revisión · Aprobado/a · Obsoleto/a.
 **Estados de un entregable:** Sin empezar · Planificación · En elaboración · Completado.
@@ -74,14 +74,14 @@ docs/
     componentes.html        Catálogo de componentes
     css/wireframe.css       Estilos compartidos en escala de grises
     js/wireframe.js         Interacciones mínimas
-    <area>/V-xx-<vista>.html  Una página por vista; áreas: publico, cuenta, admin, estudiante, profesor, compartidas (SPEC-wireframes, supuesto 1)
+    <area>/V-xx-<vista>.html  Una página por vista; áreas: publico, cuenta, admin, estudiante, profesor, compartidas (SPEC-02-wireframes, supuesto 1)
   arquitectura.md           Entregable `arquitectura`
 specs/
   fase-0.md                 Este documento
-  SPEC-<id>.md              Spec de cada entregable y, después, de cada módulo
+  SPEC-<nn>-<id>.md         Spec de cada entregable y, después, de cada módulo
   mapa-modulos.md           Se crea al cerrar la fase 0
 tasks/
-  <id>/todo.md              Plan y tareas de cada entregable
+  <nn>-<id>/todo.md         Plan y tareas de cada entregable
 ```
 
 ## Decisiones aprobadas
@@ -104,4 +104,4 @@ Se aplican salvo que se corrijan en la revisión:
 
 ## Preguntas abiertas
 
-Ninguna. Las preguntas de alcance (dispositivos, accesibilidad, navegadores, etc.) se resuelven en `SPEC-requerimientos.md`.
+Ninguna. Las preguntas de alcance (dispositivos, accesibilidad, navegadores, etc.) se resuelven en `SPEC-01-requerimientos.md`.

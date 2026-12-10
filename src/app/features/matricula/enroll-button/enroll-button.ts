@@ -13,7 +13,7 @@ import { EnrollGrupo, enrollState } from './enroll-state';
 
 /**
  * "Matricular" de un grupo para el estudiante (RFF-30), en `V-01`, `V-22` y `V-30` (decisión 1 de
- * SPEC-matricula): el botón, la etiqueta "Ya matriculado" o "—", según `enrollState`. El botón abre
+ * SPEC-15-matricula): el botón, la etiqueta "Ya matriculado" o "—", según `enrollState`. El botón abre
  * `EnrollDialog`; con éxito, avisa "Matrícula registrada en el grupo 1007" (RUI-21) y abre `V-31` con
  * la matrícula nueva en el estado de la navegación, para su marca "Nueva" (supuesto 5).
  */

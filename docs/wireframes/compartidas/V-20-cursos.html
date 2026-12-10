@@ -10,7 +10,7 @@
       data-wf-nombre="Cursos"
       data-wf-raiz="../"
       data-wf-marco="rol"
-      data-wf-estados="datos:Con datos|inactivos:Con &quot;Incluir inactivos&quot; (administrador)|cargando:Cargando|vacio:Vacío sin filtros|vacio-filtros:Vacío con filtros|error:Error|eliminado:Después de eliminar (administrador)"
+      data-wf-estados="datos:Con datos|inactivos:Con el estado &quot;Todos&quot; (administrador)|cargando:Cargando|vacio:Vacío sin filtros|vacio-filtros:Vacío con filtros|error:Error|eliminado:Después de eliminar (administrador)"
       data-wf-roles="administrador:Administrador|estudiante:Estudiante|profesor:Profesor">
 
   <main class="wf-vista">
@@ -37,11 +37,15 @@
         <label for="f-nivel">Nivel</label>
         <select id="f-nivel"><option selected>Todos</option><option>Básico</option><option>Intermedio</option><option>Avanzado</option></select>
       </div>
-      <label class="wf-casilla" data-wf-rol="administrador"><input type="checkbox" data-wf-estado="datos cargando vacio vacio-filtros error eliminado"> <input type="checkbox" checked data-wf-estado="inactivos"> Incluir inactivos</label>
+      <div class="wf-campo" data-wf-rol="administrador">
+        <label>Estado</label>
+        <select aria-label="Estado" data-wf-estado="datos cargando vacio vacio-filtros error eliminado"><option selected>Activos</option><option>Inactivos</option><option>Todos</option></select>
+        <select aria-label="Estado" data-wf-estado="inactivos"><option>Activos</option><option>Inactivos</option><option selected>Todos</option></select>
+      </div>
     </form>
     <div class="wf-filtros-aplicados" data-wf-estado="inactivos vacio-filtros">
       <span>Filtros aplicados:</span>
-      <span class="wf-chip" data-wf-estado="inactivos">Incluir inactivos</span>
+      <span class="wf-chip" data-wf-estado="inactivos">Estado: Todos</span>
       <span class="wf-chip" data-wf-estado="vacio-filtros">Buscar: "francés"</span>
       <button type="button" class="wf-boton wf-enlace">Limpiar filtros</button>
     </div>
@@ -98,12 +102,12 @@
         <dt>Vista</dt><dd>V-20 Cursos · todos con sesión</dd>
         <dt>Requerimientos</dt><dd>RFF-18 · RFF-20 (mensaje después de eliminar)</dd>
         <dt>Reglas</dt><dd>RUI-10 a RUI-14, RUI-21</dd>
-        <dt>Endpoints</dt><dd><code>GET /cursos</code> (<code>search</code>, <code>nivel</code>, <code>incluirInactivos</code>)</dd>
+        <dt>Endpoints</dt><dd><code>GET /cursos</code> (<code>search</code>, <code>nivel</code>, <code>estado</code>)</dd>
         <dt>Backend</dt><dd>RF-30, RN-41</dd>
         <dt>Decisiones</dt><dd>
           <ul>
-            <li>Con "Ver como": el administrador ve "Registrar curso", "Incluir inactivos" y la columna Estado. Estudiante y profesor ven solo los activos, sin acciones; la columna Estado sobra porque todos son activos.</li>
-            <li>Los estados "Incluir inactivos" y "Después de eliminar" solo aplican al administrador.</li>
+            <li>Con "Ver como": el administrador ve "Registrar curso", el filtro "Estado" y la columna Estado. Estudiante y profesor ven solo los activos, sin acciones; la columna Estado sobra porque todos son activos.</li>
+            <li>Los estados "Con el estado Todos" y "Después de eliminar" solo aplican al administrador.</li>
             <li>El curso inactivo de ejemplo es FRA-100, Francés básico.</li>
           </ul>
         </dd>

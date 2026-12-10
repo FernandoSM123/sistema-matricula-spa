@@ -8,7 +8,7 @@ const APP_NAME = 'Sistema de Matrícula';
  * Área `matricula` (§2.4): `V-31`, `V-34` y `V-35`, en `/mis-matriculas`, `/mi-horario` y
  * `/mis-grupos`. Se carga en diferido desde `app.routes.ts`, con un matcher, porque sus rutas no
  * comparten prefijo. `V-32` y `V-33` son ventanas, sin ruta. Registra las opciones de Material,
- * como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-matricula).
+ * como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-15-matricula).
  */
 export default [
   {

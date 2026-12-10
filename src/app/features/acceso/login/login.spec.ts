@@ -184,7 +184,7 @@ describe('Login (V-02, RFF-01)', () => {
     expect(page().textContent).toContain('Al ingresar, volverá a la página donde estaba.');
   });
 
-  it('va en la card de acceso con degradado, íconos decorativos y los enlaces en el pie (SPEC-apariencia, punto 12)', async () => {
+  it('va en la card de acceso con degradado, íconos decorativos y los enlaces en el pie (SPEC-14-apariencia, punto 12)', async () => {
     await open();
 
     const card = page().querySelector('sm-access-card')!;

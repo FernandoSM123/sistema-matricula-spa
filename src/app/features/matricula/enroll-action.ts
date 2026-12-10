@@ -15,7 +15,7 @@ export interface EnrollTarget {
 /**
  * "Matricular" del administrador en `V-16` (RFF-31): abre `V-32` en su modo y, con éxito, avisa
  * "Matrícula registrada en el grupo 1007". Ante el `409 RN-05`, "Cambiar de grupo" sigue en `V-33`
- * con el grupo elegido como destino (decisión 3 de SPEC-matricula). Devuelve la matrícula nueva, o
+ * con el grupo elegido como destino (decisión 3 de SPEC-15-matricula). Devuelve la matrícula nueva, o
  * `null` si se canceló, para que la vista recargue su lista.
  */
 @Injectable({ providedIn: 'root' })

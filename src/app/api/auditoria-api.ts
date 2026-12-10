@@ -8,7 +8,7 @@ import { Page, toParams } from './pagination';
  * Filtros de `GET /auditoria` (RF-57, consulta 11), con los nombres de la API, todos combinables.
  * `entidad` es el nombre de la clase (`Matricula`), sin distinguir mayúsculas; `entidadId` la exige.
  * `desde` y `hasta` son fechas locales del instituto (`yyyy-MM-dd`), ambas incluidas. `search` busca
- * en el correo del autor (supuestos 7 a 10 de `SPEC-auditoria`).
+ * en el correo del autor (supuestos 7 a 10 de `SPEC-08-auditoria`).
  */
 export interface AuditoriaFilters {
   page?: number;

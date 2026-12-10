@@ -11,7 +11,7 @@ import { auditEntity } from './audit-entities';
 
 // Los cambios de un registro de auditoría (RFF-39, RN-44), como texto listo para la tabla:
 // etiquetas legibles por entidad y los formatos de §5 de los requerimientos. `cambios` llega sin
-// tipo (`JsonElement`), así que se comprueba su forma antes de leerlo (punto 3 de `SPEC-auditoria`).
+// tipo (`JsonElement`), así que se comprueba su forma antes de leerlo (punto 3 de `SPEC-08-auditoria`).
 
 /** Cómo se muestra el valor de una propiedad. `{ label }` es un enum, con su tabla de `LABELS`. */
 type AuditFormat =
@@ -45,7 +45,7 @@ const PERSONA: PropertyTable = {
  * Las propiedades auditadas de cada entidad, en el orden en que se muestran (las propiedades
  * escalares de `Domain/Entities` de la API, sin las que excluye `AuditRules`: `id`, `fechaCreacion`,
  * `fechaModificacion`, `ultimoIngreso`, `securityStamp` y `version`). Por entidad, porque una misma
- * clave puede llevar otra etiqueta (`activo`: "Activo" o "Activa"; supuesto 7 de `SPEC-sistema`).
+ * clave puede llevar otra etiqueta (`activo`: "Activo" o "Activa"; supuesto 7 de `SPEC-16-sistema`).
  */
 export const AUDIT_PROPERTIES: Readonly<Record<string, PropertyTable>> = {
   Usuario: {

@@ -93,7 +93,7 @@ export class OfertaList {
 
   /**
    * Las matrículas activas del estudiante en el periodo vigente, para "Ya matriculado" (supuesto 6 de
-   * SPEC-matricula): una sola petición, con hasta 100.
+   * SPEC-15-matricula): una sola petición, con hasta 100.
    */
   private readonly matriculasActivas = inject(MeApi).matriculasResource(() =>
     this.estudiante() && this.periodo.hasValue()

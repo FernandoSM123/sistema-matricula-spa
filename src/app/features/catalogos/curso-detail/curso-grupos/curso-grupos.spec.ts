@@ -278,7 +278,7 @@ describe('CursoGrupos (V-22, sección "Grupos", RFF-20)', () => {
     });
   });
 
-  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-matricula)', () => {
+  describe('el estudiante: "Matricular" y "Ya matriculado" (RFF-30, supuesto 6 de SPEC-15-matricula)', () => {
     beforeEach(() => {
       admin = false;
       estudiante = true;

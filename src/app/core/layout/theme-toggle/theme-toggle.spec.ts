@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { THEME_KEY, ThemeService } from '../../theme/theme-service';
 import { ThemeToggle } from './theme-toggle';
 
-describe('ThemeToggle (RUI-24, SPEC-apariencia)', () => {
+describe('ThemeToggle (RUI-24, SPEC-14-apariencia)', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({ imports: [ThemeToggle, MatIconTestingModule] });

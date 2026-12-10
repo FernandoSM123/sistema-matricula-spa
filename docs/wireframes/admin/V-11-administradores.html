@@ -10,7 +10,7 @@
       data-wf-nombre="Administradores"
       data-wf-raiz="../"
       data-wf-marco="administrador"
-      data-wf-estados="datos:Con datos|inactivos:Con &quot;Incluir inactivos&quot;|reactivado:Después de reactivar desde el registro (RN-39)|cargando:Cargando|vacio-filtros:Vacío con filtros|error:Error">
+      data-wf-estados="datos:Con datos|inactivos:Con el estado &quot;Todos&quot;|reactivado:Después de reactivar desde el registro (RN-39)|cargando:Cargando|vacio-filtros:Vacío con filtros|error:Error">
 
   <main class="wf-vista">
     <header class="wf-encabezado">
@@ -32,12 +32,16 @@
           <button type="submit" class="wf-boton">Buscar</button>
         </div>
       </div>
-      <label class="wf-casilla"><input type="checkbox" data-wf-estado="datos cargando vacio-filtros error"> <input type="checkbox" checked data-wf-estado="inactivos reactivado"> Incluir inactivos</label>
+      <div class="wf-campo">
+        <label>Estado</label>
+        <select aria-label="Estado" data-wf-estado="datos cargando vacio-filtros error"><option selected>Activos</option><option>Inactivos</option><option>Todos</option></select>
+        <select aria-label="Estado" data-wf-estado="inactivos reactivado"><option>Activos</option><option>Inactivos</option><option selected>Todos</option></select>
+      </div>
     </form>
     <div class="wf-filtros-aplicados" data-wf-estado="inactivos vacio-filtros reactivado">
       <span>Filtros aplicados:</span>
       <span class="wf-chip" data-wf-estado="reactivado">Buscar: "1-0999-0876"</span>
-      <span class="wf-chip" data-wf-estado="inactivos reactivado">Incluir inactivos</span>
+      <span class="wf-chip" data-wf-estado="inactivos reactivado">Estado: Todos</span>
       <span class="wf-chip" data-wf-estado="vacio-filtros">Buscar: "garcía"</span>
       <button type="button" class="wf-boton wf-enlace">Limpiar filtros</button>
     </div>
@@ -88,7 +92,7 @@
         <dt>Vista</dt><dd>V-11 Administradores · administrador</dd>
         <dt>Requerimientos</dt><dd>RFF-11 · RFF-12 (destino después de reactivar por RN-39)</dd>
         <dt>Reglas</dt><dd>RUI-10 a RUI-14, RUI-21</dd>
-        <dt>Endpoints</dt><dd><code>GET /administradores</code> (<code>search</code>, <code>incluirInactivos</code>)</dd>
+        <dt>Endpoints</dt><dd><code>GET /administradores</code> (<code>search</code>, <code>estado</code>)</dd>
         <dt>Backend</dt><dd>RF-55, RN-41</dd>
         <dt>Decisiones</dt><dd>
           <ul>

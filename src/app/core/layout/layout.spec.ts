@@ -186,7 +186,7 @@ describe('Layout (§6.1, RUI-23)', () => {
     expect(root.querySelector('mat-sidenav')?.classList).toContain('hidden');
     expect(root.querySelector('sm-user-menu')).toBeNull();
     expect(root.querySelector('a.app-name')).toBeNull();
-    // Y el botón del modo, que está en los tres layouts (SPEC-apariencia).
+    // Y el botón del modo, que está en los tres layouts (SPEC-14-apariencia).
     expect(
       Array.from(
         root.querySelectorAll('.toolbar button'),
@@ -257,7 +257,7 @@ describe('Layout (§6.1, RUI-23)', () => {
     });
   });
 
-  describe('el botón del modo (RUI-24, SPEC-apariencia)', () => {
+  describe('el botón del modo (RUI-24, SPEC-14-apariencia)', () => {
     afterEach(() => {
       document.documentElement.classList.remove('sm-dark');
       localStorage.clear();

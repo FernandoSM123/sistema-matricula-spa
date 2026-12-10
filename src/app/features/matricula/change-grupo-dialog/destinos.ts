@@ -19,7 +19,7 @@ export interface Destinos {
 
 /**
  * De los grupos del curso en el periodo (`GET /cursos/{cursoId}/grupos?periodoId=`) a lo que muestra
- * `V-33` (RFF-34): el grupo actual sale de la lista (supuesto 3 de SPEC-matricula) y no se ofrece
+ * `V-33` (RFF-34): el grupo actual sale de la lista (supuesto 3 de SPEC-15-matricula) y no se ofrece
  * como destino; un destino sin cupo se marca y no se puede elegir.
  */
 export function toDestinos(grupos: readonly GrupoResponse[], origenGrupoId: number): Destinos {

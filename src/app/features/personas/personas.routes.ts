@@ -10,7 +10,7 @@ const APP_NAME = 'Sistema de Matrícula';
  * solo para el administrador. Se carga en diferido desde `app.routes.ts` con el matcher de sus
  * primeros segmentos, que deben coincidir con las rutas de aquí. Cada ruta lleva
  * `rolGuard('Administrador')`. Registra las opciones de Material,
- * como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-personas).
+ * como cada área (§2.5, §6.1). Cada vista agrega su ruta con su tarea (SPEC-12-personas).
  */
 export default [
   {

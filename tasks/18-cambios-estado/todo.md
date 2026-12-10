@@ -2,7 +2,7 @@
 
 Módulo `cambios-estado` del [mapa](../../specs/mapa-modulos.md), el 11. Spec: [`specs/SPEC-18-cambios-estado.md`](../../specs/SPEC-18-cambios-estado.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-10). Completadas: 4/5 tareas
+**Estado de la lista:** Aprobada (2026-12-10). Completadas: 5/5 tareas. Módulo completado
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Cliente de la API y reglas de los procesos | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Ruta, accesos y vista previa | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Selección y ejecución | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T5. Documentos y cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -127,3 +127,26 @@ Cada tarea termina con:
   - Revisión de los 9 criterios de éxito.
 - Verify: `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit` sin errores; la carga inicial dentro de 550 kB; las pruebas manuales de la spec que no se hicieron en T3 y T4.
 - Files: `docs/arquitectura.md`, `AGENTS.md`, `package.json`, `specs/SPEC-18-cambios-estado.md`, `specs/mapa-modulos.md`, `tasks/18-cambios-estado/todo.md`
+- **Resultado (2026-12-10):**
+  - `docs/arquitectura.md`: `cambios-estado-api.ts` en §2.2, `V-39` y `/grupos/cambios-estado` en la fila de `grupos` de §2.4, y la línea de estado.
+  - `AGENTS.md`: "RF-01..RF-61, RN-01..RN-52", como §1.2 de los requerimientos (RN-50 a RN-52 son de `sesiones`).
+  - **Versión:** `1.2.0` en `package.json`.
+  - **Mapa:** la decisión 2 hecha para `V-23` (en T3).
+  - **`pnpm audit`:** sin hallazgos.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (155 archivos, 1795 pruebas) y `pnpm build` en verde. **Carga inicial:** 514,64 kB (132,16 kB comprimida), dentro de la meta de 550 kB; `V-39` va en su chunk diferido (26,28 kB).
+  - **Verificación manual del usuario** (2026-12-10): recargar y volver atrás conservan el periodo y el proceso; `?periodoId=99999` muestra "El periodo que busca no existe"; el profesor y el estudiante no ven la entrada del menú y reciben `V-09` en `/grupos/cambios-estado`.
+  - **Prueba lenta:** con toda la suite en paralelo, el `beforeAll` de `app.routes.spec.ts` (importa las rutas de todas las áreas, con 30 s de límite) pasó del límite en algunas corridas de T4; solo, pasa. No se cambió: si se repite, se decide con el usuario si sube el límite.
+
+#### Revisión de los criterios de éxito
+
+| # | Criterio | Resultado |
+|---|---|---|
+| 1 | Se llega a `V-39` desde el menú y desde `V-23`, con el periodo y el proceso en la URL | ✅ Pruebas de `layout.spec.ts`, `periodo-list.spec.ts` y `cambio-estado.spec.ts`; verificado por el usuario (T3) |
+| 2 | La vista previa con las tres secciones, el aviso y sin secciones vacías | ✅ Pruebas de `cambio-estado.spec.ts`; verificado por el usuario (T3) |
+| 3 | Solo los elegidos, después de la confirmación; los cancelados solo en Iniciar clases, con la confirmación reforzada | ✅ Pruebas de `cambio-estado.spec.ts` (el cuerpo con los ids elegidos y las dos confirmaciones); verificado por el usuario con la API (T4) |
+| 4 | El resultado con cambiados, cancelados y omitidos, y la vista previa actualizada | ✅ Pruebas de `cambio-estado.spec.ts`; el omitido, verificado por el usuario desde otra pestaña (T4) |
+| 5 | El `409 CONCURRENCIA` ofrece actualizar la vista previa, sin cambios | ✅ Prueba de `cambio-estado.spec.ts` (no se puede provocar a mano sin dos ejecuciones simultáneas) |
+| 6 | Profesor y estudiante no ven la entrada ni usan la vista | ✅ `navFor` en `layout.spec.ts` y `rolGuard('Administrador')` en la ruta; verificado por el usuario (T5) |
+| 7 | `V-39` a 360 px y en los dos modos | ✅ Verificado por el usuario (T4) |
+| 8 | `V-39`, RFF-42 y RF-61 en los requerimientos, con su wireframe | ✅ T1 |
+| 9 | Los comandos de cierre y `pnpm audit` sin errores; la carga inicial dentro de 550 kB, sin código de `V-39` | ✅ T5: 514,64 kB, igual que en T3 (lo que entra es la entrada del menú y el ícono) |

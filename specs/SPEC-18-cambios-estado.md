@@ -4,7 +4,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 4/5 tareas |
+| **Completada** | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 5/5 tareas completadas |
 
 **Historial:**
 - 2026-12-10: v1 en revisión, en la rama `cambios-estado`. Parte de las decisiones del usuario del mismo día (mapa v2): una vista nueva, `V-39`, con RFF-42, a la que se llega desde una entrada del menú Académico y desde la acción "Cambiar estados" de cada fila de `V-23`. Cuatro preguntas abiertas.
@@ -15,6 +15,7 @@ Módulo `cambios-estado` del [mapa de módulos](mapa-modulos.md), el 11. Lleva a
 - 2026-12-10: T2 implementada: `CambiosEstadoApi`, los alias de `models.ts`, `todayIso()` en `shared/formatting` (los validadores lo importan) y `procesos.ts` (`PROCESOS`, `executeLabel`, `suggestProceso` y `toProceso`), con sus pruebas (513,84 kB). `executeLabel` con solo grupos a cancelar dice "Cancelar 2 grupos". La comprobación con la API en marcha queda para la revisión de T3.
 - 2026-12-10: T3 completada, revisada por el usuario con la API, con lo que T2 también queda completada: la ruta, "Cambios de estado" en el menú con el ícono `published-with-changes`, "Cambiar estados" en `V-23`, `cambio-estado-params.ts`, `CambioEstadoTable` y `V-39` en solo lectura (514,64 kB). Además: el menú lateral marca solo la opción de la ruta más larga (`activeNavPath`), para que `/grupos/cambios-estado` no marque también "Grupos", y `formatLongDate()` en `shared/formatting` para la fecha de referencia.
 - 2026-12-10: T4 completada, revisada por el usuario con la API: las casillas de la vista previa, el botón de ejecutar, la confirmación (reforzada con grupos a cancelar o con aviso), el resumen con los omitidos y "Actualizar la vista previa" ante `409 CONCURRENCIA`; `Banner` admite contenido debajo del texto (514,64 kB).
+- 2026-12-10: T5 completada: `cambios-estado-api.ts` y la ruta de `V-39` en `docs/arquitectura.md` (§2.2 y §2.4), "RF-01..RF-61, RN-01..RN-52" en `AGENTS.md`, la versión `1.2.0`, `pnpm audit` sin hallazgos y la verificación manual del usuario (recarga y atrás, el `404` del periodo y los roles sin permiso). Se cumplen los 9 criterios de éxito (revisión al final de T5 en el `todo.md`). Carga inicial: 514,64 kB. Módulo completado, en la rama `cambios-estado`; el pull request a `main` lo abre el usuario.
 
 ## Objetivo
 

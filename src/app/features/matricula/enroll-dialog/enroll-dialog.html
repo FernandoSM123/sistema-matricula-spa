@@ -1,6 +1,6 @@
-<h2 mat-dialog-title>
+<sm-dialog-title [disabled]="submitting()">
   {{ estudiante ? 'Matricular a ' + estudiante.nombreCompleto : 'Matricular en un grupo' }}
-</h2>
+</sm-dialog-title>
 <form (submit)="$event.preventDefault(); submit()" novalidate>
   <mat-dialog-content>
     @if (admin) {
@@ -83,7 +83,9 @@
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
+    <button mat-stroked-button type="button" class="cancel" [mat-dialog-close]="undefined" [disabled]="submitting()">
+      Cancelar
+    </button>
     @if (!rejected() && (admin || grupo.hasValue())) {
       <sm-submit-button
         [submitting]="submitting()"

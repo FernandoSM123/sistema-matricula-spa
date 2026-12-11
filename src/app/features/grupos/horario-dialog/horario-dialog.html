@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Agregar horario al grupo {{ grupo.nrc }}</h2>
+<sm-dialog-title [disabled]="submitting()">Agregar horario al grupo {{ grupo.nrc }}</sm-dialog-title>
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <mat-dialog-content>
     <sm-action-error class="error" [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
@@ -47,7 +47,9 @@
     </p>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
+    <button mat-stroked-button type="button" class="cancel" [mat-dialog-close]="undefined" [disabled]="submitting()">
+      Cancelar
+    </button>
     <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Agregando…">
       Agregar horario
     </sm-submit-button>

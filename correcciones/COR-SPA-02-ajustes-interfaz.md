@@ -18,7 +18,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Completado |
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
-| C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Pendiente |
+| C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Completado |
 | C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Implementado |
 | C-09 | Favicon | El birrete, blanco sobre morado | Pendiente |
 
@@ -125,13 +125,19 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Verificación en el código.** Cuatro ventanas: `ConfirmDialog` (`shared/ui`), `HorarioDialog`, `EnrollDialog` y `ChangeGrupoDialog`. Todas ponen `disableClose` solo mientras trabajan.
 
-**Decisión** (usuario, 2026-12-11): todas llevan una X arriba a la derecha, y solo la X y "Cancelar" (o "Cerrar") las cierran: ni el clic fuera ni Escape. La X se alcanza con el teclado y, como "Cancelar", queda deshabilitada mientras la ventana trabaja.
+**Decisión** (usuario, 2026-12-11): todas llevan una X arriba a la derecha, y solo la X y "Cancelar" (o "Cerrar") las cierran: ni el clic fuera ni Escape. La X se alcanza con el teclado y, como "Cancelar", queda deshabilitada mientras la ventana trabaja. Se descartó `MAT_DIALOG_DEFAULT_OPTIONS` para toda la aplicación: las pruebas de cada ventana no lo cargan, y la regla queda mejor junto a la X.
 
-**Cambio.** `disableClose: true` por defecto para toda la aplicación (`MAT_DIALOG_DEFAULT_OPTIONS`), sin quitarlo al terminar. Una pieza nueva de `shared/ui`, `DialogTitle` (`sm-dialog-title`), con el título y la X ("Cerrar", `mat-dialog-close`), en las cuatro ventanas, con su ejemplo en el catálogo de componentes.
+**Cambio.**
+- Una pieza nueva de `shared/ui`, `DialogTitle` (`sm-dialog-title`): el `h2` con `mat-dialog-title` y la X ("Cerrar", con `mat-dialog-close` sin resultado), deshabilitada con `disabled`. Pone `disableClose` en la ventana al crearse, así que la regla va con la pieza: toda ventana que la use se cierra solo con la X o "Cancelar".
+- Las cuatro ventanas usan `DialogTitle` y ya no ponen ni quitan `disableClose` al trabajar.
+- El foco inicial, como antes y no en la X: "Cancelar" en `ConfirmService` (ahora también en la simple, donde antes era el primer botón, "Cancelar"), en `V-33` y en `V-32` del estudiante; el día en "Agregar horario"; el grupo en `V-32` del administrador.
+- El ejemplo de `ConfirmService` del catálogo de componentes ya muestra la X.
 
-**Documentos afectados:** `docs/arquitectura.md` §6 (las piezas de `shared/ui` y la ventana de confirmación) y `docs/requerimientos.md` (RUI-07).
+**Pruebas:** las de `ConfirmService`: ni Escape ni un clic fuera la cierran, la X la cierra con `false`, la X deshabilitada mientras trabaja y el foco en "Cancelar" de la simple. Los ayudantes de las pruebas que listan los botones de una ventana dejan fuera la X.
 
-**Estado:** Pendiente.
+**Documentos afectados:** `docs/arquitectura.md` §6.2 (fila 6) y `docs/requerimientos.md` (RUI-07).
+
+**Estado:** Completado.
 
 ## C-08: ícono de "Ver historial de cambios" centrado en `V-30`
 

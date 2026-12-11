@@ -1,4 +1,6 @@
-<h2 mat-dialog-title>Cambiar de grupo en {{ matricula.cursoCodigo }} · {{ matricula.cursoNombre }}</h2>
+<sm-dialog-title [disabled]="submitting()"
+  >Cambiar de grupo en {{ matricula.cursoCodigo }} · {{ matricula.cursoNombre }}</sm-dialog-title
+>
 <form (submit)="$event.preventDefault(); submit()" novalidate>
   <mat-dialog-content>
     <!-- Los rechazos, arriba, con su título según el code (RUI-04). Con CONCURRENCIA va como mensaje,
@@ -68,7 +70,9 @@
     </sm-content-state>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-stroked-button type="button" [mat-dialog-close]="undefined" [disabled]="submitting()">Cancelar</button>
+    <button mat-stroked-button type="button" class="cancel" [mat-dialog-close]="undefined" [disabled]="submitting()">
+      Cancelar
+    </button>
     @if (!rejected() && grupos.hasValue()) {
       <sm-submit-button
         [submitting]="submitting()"

@@ -103,9 +103,11 @@ describe('GrupoActions (RFF-26 a RFF-28)', () => {
   const dialogTitle = () => dialog()?.querySelector('h2')?.textContent?.trim();
   const dialogText = () => normalizeWhitespace(dialog()?.textContent ?? '');
   const dialogButtons = () =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].map((b) => b.textContent?.trim());
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].map((b) => b.textContent?.trim());
   const dialogButton = (label: string) =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].find(
+      (b) => b.textContent?.trim() === label,
+    )!;
 
   async function settle() {
     for (let i = 0; i < 3; i++) {

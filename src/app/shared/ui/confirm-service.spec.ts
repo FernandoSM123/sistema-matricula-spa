@@ -53,7 +53,7 @@ describe('ConfirmService (RUI-07)', () => {
 
     expect(dialog.querySelector('h2')?.textContent).toBe(SIMPLE.title);
     expect(dialog.textContent).toContain(SIMPLE.message);
-    expect([...dialog.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+    expect([...dialog.querySelectorAll('button:not(.close)')].map((b) => b.textContent?.trim())).toEqual([
       'Cancelar',
       'Desactivar estudiante',
     ]);
@@ -74,12 +74,25 @@ describe('ConfirmService (RUI-07)', () => {
     await expect(result).resolves.toBe(false);
   });
 
-  it('Escape resuelve false', async () => {
-    const { result } = await open(SIMPLE);
+  it('solo la X y "Cancelar" la cierran: ni Escape ni un clic fuera (COR-SPA-02 C-07)', async () => {
+    const { dialog, result } = await open(SIMPLE);
     // El overlay escucha el teclado en el documento, y la CDK compara `keyCode`.
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    overlay.querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+    await settle();
+    expect(overlay.querySelector('sm-confirm-dialog')).not.toBeNull();
+
+    const close = dialog.querySelector<HTMLButtonElement>('sm-dialog-title button')!;
+    expect(close.getAttribute('aria-label')).toBe('Cerrar');
+    close.click();
     await settle();
     await expect(result).resolves.toBe(false);
+  });
+
+  it('la simple también deja el foco en "Cancelar", no en la X (COR-SPA-02 C-07)', async () => {
+    const { button } = await open(SIMPLE);
+
+    expect(document.activeElement).toBe(button('Cancelar'));
   });
 
   it('la reforzada destaca que no se puede deshacer y deja el foco en "Cancelar"', async () => {
@@ -114,7 +127,7 @@ describe('ConfirmService (RUI-07)', () => {
         disabled: b.disabled,
       }));
 
-    it('mientras trabaja: el texto de trabajo, los botones deshabilitados, y no se cierra con Escape', async () => {
+    it('mientras trabaja: el texto de trabajo, los botones y la X deshabilitados, y no se cierra con Escape', async () => {
       const action = pending();
       const { dialog, button } = await open({ ...DELETE, run: action.run });
 
@@ -125,6 +138,7 @@ describe('ConfirmService (RUI-07)', () => {
         { text: 'Cancelar', disabled: true },
         { text: 'Eliminando…', disabled: true },
       ]);
+      expect(dialog.querySelector<HTMLButtonElement>('sm-dialog-title button')?.disabled).toBe(true);
 
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
       await settle();

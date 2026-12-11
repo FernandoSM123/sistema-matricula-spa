@@ -143,7 +143,8 @@ export class GrupoDetail {
       data: { grupo },
       // El inyector de la vista: la ventana usa el adaptador de fechas del área (§2.5).
       injector: this.injector,
-      autoFocus: 'first-tabbable',
+      // El día, el primer campo: no la X de arriba (COR-SPA-02 C-07).
+      autoFocus: 'mat-select',
       restoreFocus: true,
       maxWidth: '32rem',
       width: 'calc(100vw - 32px)',

@@ -48,9 +48,11 @@ describe('ProfesorActions (RFF-14 a RFF-17)', () => {
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
   const dialogText = () => normalizeWhitespace(dialog()?.textContent ?? '');
   const dialogButtons = () =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].map((b) => b.textContent?.trim());
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].map((b) => b.textContent?.trim());
   const dialogButton = (label: string) =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].find(
+      (b) => b.textContent?.trim() === label,
+    )!;
 
   async function settle() {
     for (let i = 0; i < 3; i++) {

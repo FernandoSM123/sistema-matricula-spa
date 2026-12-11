@@ -626,7 +626,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 
   Los campos obligatorios se marcan como tales. Los errores aparecen al salir del campo o al intentar enviar, no mientras se escribe.
 
-- **RUI-07 Confirmaciones:** las acciones que cambian datos de forma importante piden confirmación en una ventana que nombra la acción y el registro, y explica sus consecuencias. El botón de confirmar repite el verbo de la acción ("Desactivar estudiante", no "Aceptar").
+- **RUI-07 Confirmaciones:** las acciones que cambian datos de forma importante piden confirmación en una ventana que nombra la acción y el registro, y explica sus consecuencias. El botón de confirmar repite el verbo de la acción ("Desactivar estudiante", no "Aceptar"). Toda ventana emergente se cierra solo con la X de arriba o con "Cancelar" (COR-SPA-02 C-07).
 
   | Tipo | Acciones |
   |---|---|

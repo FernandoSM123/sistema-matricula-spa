@@ -19,7 +19,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Completado |
-| C-08 | Íconos de los botones, más altos que su texto (`V-30`, `V-36`) | Centrados verticalmente, en toda la aplicación | Implementado |
+| C-08 | Íconos de los botones, más altos que su texto (`V-30`, `V-36`) | Centrados verticalmente, en toda la aplicación | Completado |
 | C-09 | Favicon | El birrete, blanco sobre morado | Completado |
 
 ---
@@ -149,7 +149,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Cambio.** `mat-icon > svg { display: block; }` en `src/styles.scss`, para toda la aplicación. Se deshace el primer intento (`white-space: nowrap` en `.actions` de `DetailHeader`), que no era la causa.
 
-**Estado:** Implementado; falta confirmarlo en el navegador (`V-30`, `V-36` y una revisión general de los íconos: menús, barra, botones de ícono).
+**Estado:** Completado; verificado por el usuario en el navegador (2026-12-11).
 
 ## C-09: favicon del birrete
 
@@ -179,7 +179,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-05 | `V-36`, un registro expandido: las tres acciones con borde | Pendiente |
 | C-06 | `V-29` al registrar y al editar: el periodo vigente con "(vigente)" en el campo y en las opciones | Pendiente |
 | C-07 | Las cuatro ventanas: la X arriba; ni Escape ni un clic fuera las cierran; la X y "Cancelar" deshabilitadas mientras trabajan; el foco inicial en el primer campo o en "Cancelar" | Pendiente |
-| C-08 | Los íconos centrados con su texto en `V-30` ("Ver historial de cambios") y en `V-36` (las acciones de un registro); sin cambios raros en los demás íconos (menú lateral, menús de las filas, barra, campos) | Pendiente |
+| C-08 | Los íconos centrados con su texto en `V-30` ("Ver historial de cambios") y en `V-36` (las acciones de un registro); sin cambios raros en los demás íconos (menú lateral, menús de las filas, barra, campos) | Correcto (usuario, 2026-12-11) |
 | C-09 | La pestaña del navegador muestra el birrete, en Chrome, Edge, Brave, Firefox y Safari | Pendiente |
 
 ## Historial
@@ -187,3 +187,4 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 - 2026-12-11: pedido por el usuario. Las cuatro dudas de diseño, resueltas por el usuario; los nueve puntos, Pendientes. Se trabaja en la rama `cor-spa-02`.
 - 2026-12-11: los nueve puntos implementados, un commit por punto, con los comandos de cierre en verde. Ocho completados; C-08, implementado, falta confirmar la causa en `V-30`. Falta la verificación manual del usuario.
 - 2026-12-11: el usuario muestra los íconos de las acciones de `V-36` más altos que su texto. Es la causa real de C-08, en toda la aplicación: el `svg` de `mat-icon` queda en línea. Se corrige en `src/styles.scss` y se deshace el primer intento en `DetailHeader`.
+- 2026-12-11: el usuario confirma C-08 en el navegador: los íconos quedan centrados. Los nueve puntos, completados.

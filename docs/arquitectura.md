@@ -1,6 +1,6 @@
 # Arquitectura y buenas prácticas — SPA Sistema de Matrícula
 
-> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
+> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-11 en la spec `e2e` T8: las pruebas e2e con Playwright dejan de estar diferidas (§1, §2.2, §9, §10.4 y §11.2). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
 
 Este documento fija con qué y cómo se construye el frontend del sistema de matrícula: una SPA en Angular que consume la API de `../sistema-matricula-api`. **Qué** hace el frontend está en [`requerimientos.md`](requerimientos.md), y **cómo se ve cada vista**, en [`wireframes/`](wireframes/index.html). Aquí se citan sus códigos (`V-xx`, `RFF-xx`, `RUI-xx`) sin repetirlos.
 
@@ -24,7 +24,7 @@ Busca lo mismo que la [arquitectura del backend](../../sistema-matricula-api/doc
 
 ## 1. Stack
 
-Versiones verificadas el 2026-11-20 (`npm view` y una prueba desechable, T1 de la lista de tareas). Se instalan **exactas**, sin `^` ni `~` (§10). Todas las dependencias tienen licencia MIT, salvo TypeScript (Apache-2.0).
+Versiones verificadas el 2026-11-20 (`npm view` y una prueba desechable, T1 de la lista de tareas). Se instalan **exactas**, sin `^` ni `~` (§10). Todas las dependencias tienen licencia MIT, salvo TypeScript y Playwright (Apache-2.0).
 
 **Versiones instaladas en `fundacion` (2026-11-23):** Angular 22.3.0, Vitest 5.1.1 y angular-eslint 22.8.0 tenían menos de una semana y `minimumReleaseAge` (§10.4) las rechaza. Por decisión del usuario se instalaron las anteriores, con más de una semana: Angular 22.2.6 (CLI y `@angular/build` 22.2.7), Material, CDK y el adaptador de date-fns 22.2.7, Vitest 5.1.0 y angular-eslint 22.7.0 (con ESLint 10.15.0, `@eslint/js` 10.0.1 y typescript-eslint 8.72.1). Se sube a 22.3 con `ng update` en un módulo posterior, cuando cumpla la semana.
 
@@ -43,7 +43,8 @@ Versiones verificadas el 2026-11-20 (`npm view` y una prueba desechable, T1 de l
 | Fechas para mostrar | **`Intl`** del navegador (`DateTimeFormat`, `NumberFormat`) con `es-CR` y `timeZone: 'America/Costa_Rica'` | Da la hora (RUI-16, RUI-17) y la moneda (RUI-18) en el formato pedido sin otra dependencia (§7) |
 | Horario semanal | **FullCalendar 7.1** (`fullcalendar` y `@fullcalendar/angular` 7.1.5, con `temporal-polyfill` 1.0.8), solo para la grilla | Propuesto por el usuario. La vista `timeGridWeek` cubre la grilla de RFF-29 con bloques que se repiten cada semana. En pantallas angostas, el componente dibuja su propia lista por día, porque la lista de FullCalendar no cabe en 360 px (T1, §6) |
 | Tipos de la API | **openapi-typescript 7.13**, solo en desarrollo | Genera los tipos de los DTO desde `/openapi/v1.json` (§3). Avisa que espera TypeScript 5, pero genera bien con TypeScript 6 (T1) |
-| Pruebas | **Vitest 5.1** con **jsdom**, el corredor de `ng test` | El que trae el CLI. Solo pruebas unitarias; las e2e quedan diferidas (§9) |
+| Pruebas | **Vitest 5.1** con **jsdom**, el corredor de `ng test` | El que trae el CLI. Las pruebas unitarias (§9) |
+| Pruebas e2e | **`@playwright/test` 1.65.2** (Apache-2.0), con Chromium; Firefox y WebKit a pedido. **`@types/node` 24.19.4** (MIT) para el código de las pruebas | Agregadas en la spec `e2e` (`SPEC-19-e2e`, 2026-12-11, decisión del usuario): el SPA en un navegador real contra la API de desarrollo, con un modo UI para elegir una prueba y verla correr. La 1.66 tenía menos de una semana (§10.4). Solo en desarrollo: no llega al build (§9) |
 | Calidad | **angular-eslint 22.7** (con ESLint y typescript-eslint) y **Prettier 3.10** | Lo estándar en Angular. Prettier ya viene con el CLI. ESLint también hace cumplir las dependencias entre carpetas (§2.3) |
 | Idioma | `LOCALE_ID` `es-CR` con `registerLocaleData` | Un solo idioma (§1.3 de los requerimientos) |
 | Navegadores | Los objetivos de compilación por defecto del CLI, sin un `.browserslistrc` propio | Los navegadores que soporta Angular incluyen las dos últimas versiones de Chrome, Edge, Firefox y Safari, en escritorio y en celular, que es lo que pide §6 de los requerimientos. `temporal-polyfill` cubre la API `Temporal` que FullCalendar necesita en los navegadores que aún no la traen. El primer módulo lo confirma en los cuatro navegadores |
@@ -124,6 +125,22 @@ src/
 - `<area>.routes.ts`: sus rutas, con las guardas de rol de cada vista.
 - Una carpeta por vista, con el componente de la vista (que carga sus datos) y, si hace falta, sus componentes internos.
 - `index.ts`, solo si otra área la usa (§2.3): exporta lo que se comparte y nada más.
+
+**`e2e/`** (en la raíz, fuera de `src/`; spec `e2e`): las pruebas e2e de Playwright (§9). No importa nada de `src/`: los tipos de la API que usa se copian en `support/api.ts`, solo con los campos que necesita. Lo revisan ESLint y Prettier, y TypeScript con `tsconfig.e2e.json`.
+```
+playwright.config.ts            Navegadores, la URL del SPA, workers: 1, trace y video si falla, y pnpm start si el SPA no corre
+e2e/
+  .env.example                  E2E_PASSWORD, la contraseña de las cuentas de la siembra. e2e/.env no se versiona
+  global-setup.ts               Comprueba E2E_PASSWORD y la API, e inicia sesión una vez por rol (playwright/.auth/, no se versiona)
+  support/
+    api.ts                      apiFetch() y los tipos mínimos de la API
+    session.ts                  Las sesiones por rol, escritas en sessionStorage antes de cargar la página
+    fixtures.ts                 test con asAdministrador, asProfesor, asEstudiante y adminToken
+    api-data.ts                 Los datos de cada prueba por la API: cursos, grupos, y la cuenta de estudiante y el profesor de las pruebas
+    form-checks.ts              field(), chooseOption() y expectStableRowHeights() (§5.1)
+    unique.ts                   Códigos únicos para los datos de las pruebas
+  <flujo>.spec.ts               Una por flujo: acceso, permisos, oferta, catalogos, personas, grupos, matricula, cambios-estado, sistema y humo
+```
 
 ### 2.3 Dependencias entre carpetas
 
@@ -728,14 +745,14 @@ Lighthouse se revisa a mano al cerrar los módulos que cambian la carga inicial:
 
 ## 9. Pruebas
 
-Como en el backend, primero lo que es puro y transversal. Las pruebas de las vistas completas contra la API quedan diferidas (§1 del backend).
+Como en el backend, primero lo que es puro y transversal, con pruebas unitarias. Los flujos completos contra la API los cubren las pruebas e2e (al final de esta sección).
 
 | Qué | Cómo |
 |---|---|
 | Herramienta | **Vitest 5.1 con jsdom**, el corredor de `ng test` (§1). `TestBed` para lo que necesita inyección, y `provideHttpClientTesting()` con `HttpTestingController` para lo que usa `HttpClient` |
 | Dónde | Junto al código: `formatters.spec.ts` al lado de `formatters.ts`. Los datos de prueba compartidos (un curso, un grupo, un `ProblemDetails` de ejemplo), en `src/testing/` |
 | Meta de cobertura | Sin un porcentaje. Cada pieza de la tabla siguiente tiene sus pruebas, y una corrección de un error en ellas agrega la prueba que lo habría detectado |
-| Diferido | **Pruebas e2e** (por ejemplo, con Playwright), cuando haya flujos completos (decisión del usuario). Mientras tanto, cada módulo verifica sus vistas a mano, contra sus wireframes y con la API en marcha y sus datos de prueba (`SPEC-10-datos-prueba` del backend) |
+| Pruebas e2e | **Playwright**, en `e2e/` (más abajo). La revisión a mano contra los wireframes sigue: las e2e comprueban el comportamiento, no el aspecto |
 
 **Lo que se prueba:**
 
@@ -755,6 +772,19 @@ Como en el backend, primero lo que es puro y transversal. Las pruebas de las vis
 
 - Las pruebas no llaman a la API real ni dependen de la zona horaria de la máquina: los formateadores reciben la zona por parámetro en las pruebas que la necesitan.
 - Una prueba que falla no se borra ni se salta sin la aprobación del usuario.
+
+**Pruebas e2e** (`SPEC-19-e2e`, 2026-12-11): el SPA en Chromium, contra la API de desarrollo en marcha y sembrada (`SPEC-10-datos-prueba` del backend).
+
+| Qué | Cómo |
+|---|---|
+| Qué cubren | Por flujo, un archivo: el acceso (`V-02`, `V-03`, `V-05` y el cierre de sesión), el menú y las rutas de cada rol, la oferta (filtros y páginas en la URL), el ciclo de un curso, un estudiante y un grupo como administrador, la matrícula y el retiro, la vista previa de los cambios de estado (sin ejecutar) y la auditoría y los errores. En cada formulario que prueban, el alto de las filas con un error (`expectStableRowHeights`, §5.1) |
+| Cómo se corren | `pnpm e2e` (todas), `pnpm e2e:ui` (elegir una y verla correr paso a paso), `pnpm e2e catalogos` (un archivo), `pnpm e2e -g "texto"` (una prueba), `--headed`, `--debug`, `--project=firefox` o `webkit`, y `pnpm e2e:report` (el reporte de la última corrida, con el trace, la captura y el video de lo que falló). El filtro se busca en la ruta completa: `matricula` y `sistema` solas coinciden con todas, por la carpeta `sistema-matricula-spa`; se usa `matricula.spec` |
+| Sesiones | Una por rol, iniciada por la API en la preparación global y escrita en `sessionStorage` antes de cargar la página. Solo las pruebas de `V-02` inician sesión por la pantalla |
+| Datos | Cada prueba crea lo suyo por la API, con códigos únicos, así que la suite se repite sin volver a sembrar. Una cuenta de estudiante y un profesor propios de las pruebas se registran la primera vez y se reutilizan; los grupos de las pruebas se cancelan al terminar. Lo que gasta la siembra (el cambio obligatorio de `estudiante2`) lleva `@semilla` y no corre por defecto |
+| Selectores | Por rol y nombre accesible (`getByRole`, `getByText`), como los usa una persona o un lector de pantalla. Sin `data-testid`: si una prueba no encuentra un control, se le agrega un nombre accesible a la aplicación. Sin `waitForTimeout`: se espera una condición |
+| Reintento | Un reintento por prueba (decisión 7 de `SPEC-19-e2e`): la API de desarrollo a veces tarda 8 s o más. Una prueba que pasa al segundo intento queda como "flaky" en la salida y en el reporte, y se revisa si se repite. Las comprobaciones esperan hasta 10 s |
+| Límites de la API | El inicio de sesión acepta 10 por minuto, y una corrida usa unos 10; el registro público, 10 cada 15 minutos, y una corrida usa 2. Ante el `429`, las pruebas esperan lo que pide `Retry-After`. Dos corridas seguidas tardan más por esa espera |
+| Seguridad | La contraseña de las cuentas de la siembra viene de `E2E_PASSWORD` (o de `e2e/.env`, que no se versiona). `test-results/`, `playwright-report/` y `playwright/.auth/` tienen tokens y lo escrito en los formularios, y no se versionan |
 
 ---
 
@@ -847,6 +877,7 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
   - Las de la lista funcionan sin sus scripts (T1).
 - **Excepciones a `minimumReleaseAge`** (en `minimumReleaseAgeExclude`): solo para un parche de seguridad urgente, y con la razón anotada.
 - **Instalación reproducible:** el lockfile (`pnpm-lock.yaml`) se versiona. Al clonar se instala con `--frozen-lockfile`, que en CI es el valor por defecto.
+- **Solo en desarrollo:** `@playwright/test` y `@types/node` (§1) no tienen scripts de instalación; los navegadores se descargan aparte, con `pnpm exec playwright install`, fuera de `node_modules`.
 - **Revisión:** `pnpm audit` antes de cerrar cada módulo. Un hallazgo alto o crítico se resuelve o se anota con su justificación.
 - **Las actualizaciones de Angular** (cada seis meses sale una versión mayor) se hacen con `ng update` en un módulo propio, después de confirmar la compatibilidad de FullCalendar y de los demás paquetes (supuesto 1 de la spec).
 
@@ -867,13 +898,17 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
 | `pnpm start` | `ng serve --port 5173` | Desarrollo en `http://localhost:5173`, el origen que permite el CORS de la API |
 | `pnpm build` | `ng build` | Build de producción en `dist/`, con los presupuestos de §8.3 |
 | `pnpm test` | `ng test` | Pruebas en modo observador. En CI o antes de cerrar un módulo: `pnpm test --watch=false` |
-| `pnpm lint` | `ng lint` | ESLint (§10.2) |
+| `pnpm lint` | `ng lint && tsc -p tsconfig.e2e.json` | ESLint (§10.2), también sobre `e2e/`, y los tipos de las pruebas e2e |
 | `pnpm format` | `prettier --write .` | Formatear |
 | `pnpm format:check` | `prettier --check .` | Revisar el formato sin cambiar archivos |
 | `pnpm api:types` | `openapi-typescript http://localhost:5022/openapi/v1.json -o src/app/api/schema.d.ts` | Regenerar los tipos de la API (§3.2) |
+| `pnpm e2e` | `playwright test` | Las pruebas e2e (§9), con la API en marcha y sembrada. Arranca `pnpm start` si el SPA no está corriendo |
+| `pnpm e2e:ui` | `playwright test --ui` | El modo UI: elegir una prueba, verla correr y recorrer sus pasos |
+| `pnpm e2e:report` | `playwright show-report` | El reporte de la última corrida |
+| `pnpm exec playwright install chromium` | — | Descargar el navegador de las pruebas, una vez (`firefox` y `webkit` si se van a usar) |
 | `pnpm audit` | — | Revisar las dependencias (§10.4) |
 
-**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`.
+**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, y `pnpm e2e` con la API en marcha.
 
 ### 11.3 Configuración
 

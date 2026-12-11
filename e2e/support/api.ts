@@ -26,7 +26,7 @@ export interface ProfileResponse {
   datosPersonales: { nombre: string; apellidos: string } | null;
 }
 
-/** La contraseña de las cuentas de prueba (`DatosPrueba:Contrasena`), que la preparación global comprueba. */
+/** La contraseña de las cuentas de prueba (`TestData:Password`), que la preparación global comprueba. */
 export function seedPassword(): string {
   const password = process.env['E2E_PASSWORD'];
   if (!password) throw new Error('Falta E2E_PASSWORD (vea e2e/.env.example).');

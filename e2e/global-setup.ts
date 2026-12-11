@@ -9,7 +9,7 @@ import { createSession, SEED_ACCOUNTS, saveSessions, type StoredSession } from '
 export default async function globalSetup(): Promise<void> {
   if (!process.env['E2E_PASSWORD']) {
     throw new Error(
-      'Falta E2E_PASSWORD: la contraseña de las cuentas de prueba (DatosPrueba:Contrasena de la API). ' +
+      'Falta E2E_PASSWORD: la contraseña de las cuentas de prueba (TestData:Password de la API). ' +
         'Defínala como variable de entorno o en e2e/.env (vea e2e/.env.example).',
     );
   }
@@ -21,7 +21,7 @@ export default async function globalSetup(): Promise<void> {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(
       `La API no responde en ${API_ORIGIN} (${reason}). Arránquela con la base sembrada ` +
-        '(DatosPrueba:Habilitado) antes de correr las pruebas e2e.',
+        '(TestData:Enabled) antes de correr las pruebas e2e.',
       { cause: error },
     );
   }

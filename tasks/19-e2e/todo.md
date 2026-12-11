@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 7/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 8/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. `personas` y `grupos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `matricula` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `cambios-estado` y `sistema` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. Documentos y cierre | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -241,3 +241,16 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - El usuario corre `pnpm e2e:ui`, elige `matricula`, la ve correr y recorre sus pasos.
   - Revisión de los 8 criterios de éxito de la spec, uno por uno.
 - Files: `docs/arquitectura.md`, `AGENTS.md`, `README.md`, `specs/mapa-modulos.md`, `specs/SPEC-19-e2e.md`
+- **Resultado (2026-12-11):**
+  - **Documentos:** `docs/arquitectura.md` §1 (Playwright 1.65.2 y `@types/node` 24.19.4, Apache-2.0 y MIT), §2.2 (`e2e/`), §9 (qué cubren, cómo se corren, sesiones, datos, selectores, reintento, límites de la API y seguridad), §10.4 y §11.2 (los scripts, `pnpm lint` con `tsc -p tsconfig.e2e.json` y `pnpm e2e` antes de cerrar un módulo); `AGENTS.md` (los comandos y "Antes de cerrar un módulo"); `README.md` (la sección "Pruebas e2e"); la decisión 3 del mapa.
+  - **Las claves de la siembra se llaman ahora `TestData:Password` y `TestData:Enabled`** (corrección `nombres` de la API). `e2e/.env.example`, `global-setup.ts`, `support/api.ts` y la spec citaban las viejas (`DatosPrueba:…`); se corrigieron.
+  - **Error de T1 en `playwright.config.ts`:** con `--project=firefox`, ninguna prueba corría ("Project firefox not found in the worker process"). La lista de navegadores dependía de la línea de comandos, que los procesos de las pruebas no reciben; en T1 solo se comprobó con `--list`. Ahora la marca pasa por la variable `E2E_ALL_PROJECTS`, que sí heredan.
+  - **La API de desarrollo, lenta a ratos:** los traces de varias fallas intermitentes muestran un registro de 9,4 s, un listado de 8,4 s y peticiones sin respuesta a los 10 s; en reposo responde en 17 a 201 ms, y un registro aislado tardó 335 ms. No es la aplicación. Las comprobaciones esperan ahora hasta 10 s, y por decisión del usuario hay un reintento por prueba (decisión 7 de la spec): una prueba que pasa al segundo intento sale como "flaky".
+  - **Verificación:**
+    - `pnpm e2e` dos veces seguidas en Chromium, con el reintento: 33 en verde las dos, en 2,4 y 3,6 min, ninguna "flaky".
+    - `pnpm e2e --repeat-each=3 --grep-invert "Registro de estudiante"`: 90 en verde en 7,5 min. Sin las 3 de `V-05`, porque 6 registros más pasaban el límite de 10 cada 15 minutos; ya se repitieron en T3 y en cada corrida completa. El tiempo queda lejos de los 15 minutos del plan B de la decisión 3.
+    - **WebKit:** 33 en verde (3,6 min). **Firefox:** 32 de 33 en dos corridas, antes del reintento, con una falla distinta cada vez (`matricula` y `grupos`), ambas por la lentitud de la API. Ninguna diferencia propia de Firefox.
+    - **Falla provocada** (sin commit): con otro texto en el aviso de eliminar un curso, quedan la captura, el video, el contexto del error y un trace con 63 capturas, las peticiones a la API (incluido `DELETE /cursos/151`) y la consola.
+    - `git grep` no encuentra la contraseña (comprobado sin imprimirla), `waitForTimeout` ni `data-testid`; `e2e/.env` está ignorado.
+    - `pnpm test --watch=false` (1803), `pnpm build` (514,67 kB, la misma carga inicial de T1) y `pnpm audit` (sin vulnerabilidades). Las unitarias dieron 5 fallas una vez, corriendo al mismo tiempo que la suite e2e en Firefox; solas, en verde.
+    - **Revisión del usuario:** corrió `pnpm e2e:ui`, eligió `matricula`, la vio correr y recorrió sus pasos, y abrió `pnpm e2e:report` ("todo bien").

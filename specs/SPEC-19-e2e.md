@@ -4,7 +4,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 7/8 tareas |
+| **Completada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 8/8 tareas completadas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
@@ -16,6 +16,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 - 2026-12-11: T5 completada: `personas` y `grupos` (29 pruebas en verde dos veces seguidas). El registro de un estudiante por el administrador tarda unos 12 s, por el envío del correo en la API.
 - 2026-12-11: T6 completada: `matricula` (30 pruebas en verde dos veces seguidas). Los comandos anotan que el filtro `matricula` coincide con todas las pruebas: se usa `matricula.spec`.
 - 2026-12-11: T7 completada: `cambios-estado` (solo la vista previa) y `sistema` (33 pruebas en verde dos veces seguidas). Se corrigieron dos fallas intermitentes de las pruebas: abrir un menú antes de que llegara una búsqueda, y buscar el aviso de éxito después de que se fuera.
+- 2026-12-11: T8 completada y spec completada. Los documentos describen las pruebas e2e (criterio 8). Se corrigieron la configuración de `--project` (de T1) y las claves de la siembra (`TestData:…`). Por la lentitud intermitente de la API de desarrollo, el usuario decide un reintento por prueba (decisión 7). Chromium: 33 en verde dos veces seguidas y 90 con `--repeat-each=3`; WebKit en verde; Firefox, sin diferencias propias. El usuario revisó el modo UI y el reporte. Los 8 criterios de éxito se cumplen; la aplicación no cambió (514,67 kB, ningún nombre accesible agregado).
 
 ## Objetivo
 
@@ -49,7 +50,7 @@ Una suite de pruebas que recorre el SPA en un navegador real, contra la API en m
 
    Con esto también funcionan, sin scripts propios: `pnpm e2e catalogos` (un archivo), `pnpm e2e -g "registra un curso"` (una prueba), `pnpm e2e --headed` (con ventana) y `pnpm e2e --debug` (pausa en cada paso). `pnpm exec playwright codegen localhost:5173` graba lo que hace el usuario y lo escribe como código.
 
-4. **La contraseña de las cuentas de prueba** (`DatosPrueba:Contrasena` de la API, en sus user-secrets) llega por la variable de entorno `E2E_PASSWORD`, o por un archivo `e2e/.env` que el repositorio ignora y que la configuración lee con `process.loadEnvFile` de Node, sin dependencias. Un `e2e/.env.example` muestra la clave sin el valor. Sin la contraseña, la preparación global falla con un mensaje claro.
+4. **La contraseña de las cuentas de prueba** (`TestData:Password` de la API, en sus user-secrets) llega por la variable de entorno `E2E_PASSWORD`, o por un archivo `e2e/.env` que el repositorio ignora y que la configuración lee con `process.loadEnvFile` de Node, sin dependencias. Un `e2e/.env.example` muestra la clave sin el valor. Sin la contraseña, la preparación global falla con un mensaje claro.
 
 5. **Apoyo de las pruebas** (`e2e/support/`):
    - **Sesión por rol** (pregunta abierta 2): un *fixture* que abre la página con la sesión del administrador, de `profesor1` o de `estudiante1`.
@@ -228,7 +229,7 @@ Las pruebas de esta spec **son** el entregable; se comprueba que corren, que son
 
 ## Supuestos
 
-1. **La API la arranca el desarrollador**, con `DatosPrueba:Habilitado` y la base sembrada, como para la revisión a mano. Playwright solo comprueba que responde.
+1. **La API la arranca el desarrollador**, con `TestData:Enabled` y la base sembrada, como para la revisión a mano. Playwright solo comprueba que responde.
 2. **Las pruebas corren de a una** (`workers: 1`). Comparten las cuentas fijas de la siembra, y en serie el modo UI y el trace se siguen mejor. Si la suite se vuelve lenta, se paraleliza después.
 3. **Lo que consume la siembra se marca `@semilla` y no corre por defecto.** Por ejemplo, el cambio obligatorio de `estudiante2` (RN-24), que solo se puede hacer una vez por siembra, y cuya temporal vence a las 72 horas. Se corren con `pnpm e2e --grep @semilla` después de volver a sembrar.
 4. **Las cuentas de la siembra que se usan son `admin@instituto.local`, `profesor1@prueba.test` y `estudiante1@prueba.test`**, sin cambiarles la contraseña ni cerrarles la sesión: cerrar sesión termina todas las sesiones de la cuenta (RN-52). El cierre de sesión y lo que necesite un estudiante sin la historia de la siembra usan la cuenta de estudiante de las pruebas (decisión 6).
@@ -249,6 +250,7 @@ Decisiones del usuario del 2026-12-11 (historial): la 1, y de la 2 a la 5, las p
 4. **Los navegadores: Chromium por defecto, y Firefox y WebKit como proyectos a pedido** (`pnpm e2e --project=firefox`), por ejemplo antes de cerrar un módulo. Se descartó correr los tres siempre, que triplica el tiempo.
 5. **Los flujos de la primera versión son los nueve archivos de Alcance 6**, sin la ejecución de `V-39` (Fuera de alcance).
 6. **Una cuenta de estudiante propia de las pruebas** (2026-12-11, decisión del usuario en T3): `e2e.estudiante@prueba.test`, con la cédula `E2E-ESTUDIANTE` y la contraseña `E2E_PASSWORD`. El registro público de la API acepta 10 por cada 15 minutos por IP (`RateLimitPolicies.SignUp`), y registrar un estudiante por prueba agotaba el límite en dos corridas. La cuenta se registra la primera vez (después de sembrar) y se reutiliza: el cierre de sesión y la matrícula la usan. Solo `V-05` registra: el registro correcto y el repetido, que usa la cédula de `estudiante1`. Se descartaron pedir a la API que suba el límite en Development (decisión 4 del mapa) y esperar los 15 minutos.
+7. **Un reintento por prueba** (2026-12-11, decisión del usuario en T8): `retries: 1`. La API de desarrollo a veces tarda 8 s o más en responder (medido en los traces: un registro de 9,4 s, un listado de 8,4 s y peticiones sin respuesta a los 10 s); en reposo responde en milisegundos, y no es la aplicación. Eso hacía fallar de forma intermitente una prueba distinta en algunas corridas completas. Una prueba que pasa al segundo intento queda como "flaky" en la salida y en el reporte, con el trace del primero, así que no se esconde. Además, las comprobaciones esperan hasta 10 s en lugar de 5. Se descartaron subir las esperas a 20 s y dejarlo sin cambios; revisar la lentitud queda para el proyecto de la API.
 
 ## Preguntas abiertas
 

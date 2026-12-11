@@ -15,7 +15,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-01 | "Limpiar filtros" de `FilterBar`, siempre visible | Siempre visible; deshabilitado sin filtros aplicados | Completado |
 | C-02 | Autor "Sistema" de la auditoría | Texto normal, como el correo de una persona, sin la marca | Completado |
 | C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Pendiente |
-| C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Pendiente |
+| C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Completado |
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Pendiente |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Pendiente |
@@ -78,9 +78,9 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Decisión** (usuario, 2026-12-11): más separación.
 
-**Cambio.** `margin-bottom: var(--sm-space-1)` (4 px) en el `dt` de los ocho `scss`.
+**Cambio.** `margin-bottom: var(--sm-space-1)` (4 px) en el `dt` de los ocho `scss`. Solo estilo: sin pruebas nuevas; se revisa a mano.
 
-**Estado:** Pendiente.
+**Estado:** Completado.
 
 ## C-05: acciones de un registro de la auditoría con borde
 

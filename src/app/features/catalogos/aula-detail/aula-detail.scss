@@ -39,7 +39,9 @@ h2 {
   grid-column: 1 / -1;
 }
 
+// Separada de su dato, para que una marca no quede pegada a la etiqueta (COR-SPA-02 C-04).
 dt {
+  margin-bottom: var(--sm-space-1);
   font-size: 0.875rem;
   color: var(--sm-text-secondary);
 }

@@ -13,7 +13,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
 | C-01 | "Limpiar filtros" de `FilterBar`, siempre visible | Siempre visible; deshabilitado sin filtros aplicados | Completado |
-| C-02 | Autor "Sistema" de la auditoría | Texto normal, como el correo de una persona, sin la marca | Pendiente |
+| C-02 | Autor "Sistema" de la auditoría | Texto normal, como el correo de una persona, sin la marca | Completado |
 | C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Pendiente |
 | C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Pendiente |
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Pendiente |
@@ -50,9 +50,11 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Cambio.** El texto "Sistema" con la clase del correo. La marca `sistema` sale de `StatusBadge` y de su ejemplo del catálogo de componentes.
 
+**Pruebas:** la de `V-36` con el autor "Sistema" (texto, sin marca) y la de las marcas de `StatusBadge`.
+
 **Documentos afectados:** `docs/arquitectura.md` §6.2 (fila 9, las marcas) y el historial de `SPEC-16-sistema`.
 
-**Estado:** Pendiente.
+**Estado:** Completado.
 
 ## C-03: el periodo vigente en las matrículas
 

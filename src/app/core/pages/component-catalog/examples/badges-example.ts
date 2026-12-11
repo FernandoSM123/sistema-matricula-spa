@@ -96,7 +96,7 @@ export class BadgesExample {
     {
       dato: 'Otras marcas',
       kind: 'marca',
-      values: ['vigente', 'yaMatriculado', 'sinCupo', 'sistema', 'nuevo', 'nueva', 'usted'],
+      values: ['vigente', 'yaMatriculado', 'sinCupo', 'nuevo', 'nueva', 'usted'],
       refuerzo:
         'Periodo vigente, oferta (RFF-30), cupos llenos (doble), autor de auditoría null (RFF-39), periodo recién registrado',
     },

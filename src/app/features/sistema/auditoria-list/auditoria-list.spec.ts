@@ -125,11 +125,12 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
     expect(page().querySelector('mat-paginator')).not.toBeNull();
   });
 
-  it('el autor sin usuario se muestra como "Sistema" (RN-45)', async () => {
+  it('el autor sin usuario se muestra como "Sistema", en texto y sin marca (RN-45, COR-SPA-02 C-02)', async () => {
     await open('/auditoria', pageOf([AUDITORIA_SISTEMA]));
 
     expect(summaries()[0]).toContain('Periodo #5');
-    expect(clean(page().querySelector('.autor sm-status-badge')?.textContent)).toBe('Sistema');
+    expect(clean(page().querySelector('.autor .correo')?.textContent)).toBe('Sistema');
+    expect(page().querySelector('.autor sm-status-badge')).toBeNull();
   });
 
   it('lee los filtros de la URL y los envía a la API con sus nombres', async () => {

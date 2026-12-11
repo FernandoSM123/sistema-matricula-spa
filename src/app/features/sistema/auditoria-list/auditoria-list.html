@@ -167,7 +167,8 @@
                           <span class="correo">{{ registro.usuarioCorreo }}</span>
                           <span class="rol">{{ registro.usuarioRol | smLabel: 'rol' }}</span>
                         } @else {
-                          <sm-status-badge kind="marca" value="sistema" />
+                          <!-- En texto, como el correo de una persona (COR-SPA-02 C-02). -->
+                          <span class="correo">Sistema</span>
                         }
                       </span>
                       <span class="operacion" [matTooltip]="registro.operacionId">

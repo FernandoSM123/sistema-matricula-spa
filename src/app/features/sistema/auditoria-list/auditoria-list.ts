@@ -25,7 +25,6 @@ import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { PAGE_SIZES } from '../../../shared/ui/paginated-list/paginated-list';
 import { Banner } from '../../../shared/ui/banner/banner';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
-import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import type { AuditoriaListState } from '../../audit-link';
 import { toId } from '../../route-id';
 import { AuditChanges } from '../audit-changes/audit-changes';
@@ -96,7 +95,6 @@ function matcher(hasError: () => boolean): ErrorStateMatcher {
     RouterLink,
     SmDateTimePipe,
     SmLabelPipe,
-    StatusBadge,
   ],
   templateUrl: './auditoria-list.html',
   styleUrl: './auditoria-list.scss',

@@ -73,3 +73,109 @@ export async function createCurso(token: string): Promise<Curso> {
     },
   });
 }
+
+/** Lo que se usa del periodo vigente (`GET /periodos/vigente`, anónimo). */
+export interface Periodo {
+  id: number;
+  nombre: string;
+}
+
+/** El periodo vigente. Sin él, la oferta está vacía y las pruebas que crean grupos no pueden correr. */
+export async function getPeriodoVigente(): Promise<Periodo> {
+  return apiFetch<Periodo>('/periodos/vigente');
+}
+
+/**
+ * El profesor propio de las pruebas: los grupos de las pruebas se le asignan a él, para no chocar con los
+ * horarios de los profesores de la siembra (RN-07). Se registra la primera vez y después se reutiliza.
+ */
+export const E2E_PROFESOR = {
+  cedula: 'E2E-PROFESOR',
+  nombre: 'Profesor',
+  apellidos: 'Pruebas E2E',
+  telefono: '8888-0001',
+  correo: 'e2e.profesor@prueba.test',
+  especialidad: null,
+  fechaContratacion: null,
+} as const;
+
+interface ListPage<T> {
+  items: T[];
+  totalCount: number;
+}
+
+/** El id del profesor de las pruebas, registrándolo antes si no existe (`POST /profesores`). */
+export async function e2eProfesorId(token: string): Promise<number> {
+  const found = await apiFetch<ListPage<{ id: number; cedula: string }>>(
+    `/profesores?search=${E2E_PROFESOR.cedula}&pageSize=10`,
+    { token },
+  );
+  const existing = found.items.find((p) => p.cedula === E2E_PROFESOR.cedula);
+  if (existing !== undefined) return existing.id;
+  const created = await apiFetch<{ profesor: { id: number } }>('/profesores', {
+    method: 'POST',
+    token,
+    body: E2E_PROFESOR,
+  });
+  return created.profesor.id;
+}
+
+/** Lo que se usa de `GrupoResponse`. */
+export interface Grupo {
+  id: number;
+  nrc: string;
+  estado: string;
+}
+
+/** Un bloque de horario (`AddHorarioRequest`), con las horas en `HH:mm`. */
+export interface Horario {
+  dia: 'Lunes' | 'Martes' | 'Miercoles' | 'Jueves' | 'Viernes' | 'Sabado' | 'Domingo';
+  horaInicio: string;
+  horaFin: string;
+}
+
+/**
+ * Un grupo virtual `Abierto` (RF-42, RF-48, RF-47): lo crea `Planificado`, le agrega el bloque y lo abre,
+ * que exige al menos un horario. Virtual, para no depender de un aula (RN-08, RN-09).
+ */
+export async function createGrupoAbierto(
+  token: string,
+  data: { cursoId: number; periodoId: number; profesorId: number; horario: Horario; cupo?: number },
+): Promise<Grupo> {
+  const grupo = await apiFetch<Grupo>('/grupos', {
+    method: 'POST',
+    token,
+    body: {
+      nrc: unique(),
+      cursoId: data.cursoId,
+      profesorId: data.profesorId,
+      periodoId: data.periodoId,
+      aulaId: null,
+      cupo: data.cupo ?? 20,
+      modalidad: 'Virtual',
+    },
+  });
+  await apiFetch(`/grupos/${grupo.id}/horarios`, { method: 'POST', token, body: data.horario });
+  await apiFetch(`/grupos/${grupo.id}/estado`, { method: 'POST', token, body: { estado: 'Abierto' } });
+  return { ...grupo, estado: 'Abierto' };
+}
+
+/**
+ * Cancela los grupos del profesor de las pruebas que no estén `Cancelado` ni `Finalizado`: los de esta
+ * prueba al terminar y, antes de empezar, los que haya dejado una corrida interrumpida. Los cancelados
+ * salen de la oferta y no cuentan para los traslapes (supuesto 3 de SPEC-06-grupos de la API).
+ */
+export async function cancelE2eGrupos(token: string, profesorId: number): Promise<void> {
+  for (const estado of ['Planificado', 'Abierto', 'Cerrado', 'EnCurso']) {
+    // Cada vuelta pide la primera página otra vez: los cancelados ya no aparecen con este estado.
+    for (;;) {
+      const page = await apiFetch<ListPage<Grupo>>(`/grupos?profesorId=${profesorId}&estado=${estado}&pageSize=50`, {
+        token,
+      });
+      if (page.items.length === 0) break;
+      for (const grupo of page.items) {
+        await apiFetch(`/grupos/${grupo.id}/estado`, { method: 'POST', token, body: { estado: 'Cancelado' } });
+      }
+    }
+  }
+}

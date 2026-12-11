@@ -4,7 +4,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 3/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 4/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
@@ -12,6 +12,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 - 2026-12-11: plan y tareas aprobados. T1 implementada: Playwright 1.65.2 y Chromium, la configuración, los scripts, ESLint y Prettier, y la prueba trivial en verde (514,67 kB, sin cambios). El usuario aprueba agregar `@types/node` 24.19.4, que la spec no nombraba. Falta que el usuario abra `pnpm e2e:ui` y `pnpm e2e:report`.
 - 2026-12-11: T1 completada: el usuario corrió la prueba trivial en el modo UI. T2 completada: la sesión por rol escrita en `sessionStorage` (una vez por pestaña), las funciones de datos y la prueba de humo de los tres roles, en verde dos veces seguidas.
 - 2026-12-11: en T3 aparece el límite del registro público (10 por cada 15 minutos por IP). El usuario decide una cuenta de estudiante propia de las pruebas (decisión 6), que cambia el supuesto 4. T3 completada: `acceso` y `permisos` (21 pruebas en verde dos veces seguidas) y `V-03` con `@semilla`.
+- 2026-12-11: T4 completada: `oferta` y `catalogos` (27 pruebas en verde dos veces seguidas). La oferta estaba vacía: la prueba crea sus grupos abiertos con un profesor propio de las pruebas y los cancela al terminar, así que crear un grupo abierto pasa de T6 a T4.
 
 ## Objetivo
 

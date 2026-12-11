@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 3/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 4/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Infraestructura | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Apoyo: sesión, datos y reglas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `acceso` y `permisos` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. `oferta` y `catalogos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `oferta` y `catalogos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `personas` y `grupos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `matricula` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `cambios-estado` y `sistema` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -153,6 +153,20 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
 - Verify:
   - `pnpm e2e oferta catalogos` en verde dos veces seguidas, y `--repeat-each=3` en verde (punto de verificación del plan).
 - Files: `e2e/oferta.spec.ts`, `e2e/catalogos.spec.ts`, `e2e/support/api-data.ts`
+- **Resultado (2026-12-11):**
+  - **La oferta estaba vacía** (ningún grupo `Abierto` en el periodo vigente), así que la prueba prepara sus grupos. Crear un grupo abierto pasa de T6 a T4, en `api-data.ts`:
+    - `getPeriodoVigente()` y `e2eProfesorId()`: un profesor propio de las pruebas (`E2E-PROFESOR`, `e2e.profesor@prueba.test`), que se registra la primera vez, como la cuenta de estudiante (decisión 6). Así los horarios de las pruebas no chocan con los de los profesores de la siembra (RN-07).
+    - `createGrupoAbierto()`: un grupo virtual (sin aula, RN-08 y RN-09 no aplican), con un bloque de horario, que después se abre.
+    - `cancelE2eGrupos()`: cancela los grupos del profesor de las pruebas que no estén cancelados ni finalizados. Los cancelados salen de la oferta y no cuentan para los traslapes (supuesto 3 de SPEC-06-grupos de la API). La prueba lo llama antes de empezar, por si una corrida se interrumpió, y al terminar: la oferta queda como estaba.
+  - `oferta.spec.ts` (2 pruebas, reemplaza la trivial de T1): un curso propio con 11 grupos abiertos, uno más que la página de 10.
+    - La búsqueda, la modalidad, las filas por página y la página 2 quedan en la URL; recargar conserva la página, la búsqueda y la modalidad; volver atrás regresa a la página 1; "Limpiar filtros" los quita.
+    - "Inicie sesión para matricular" abre `V-02` con `volver` a la oferta con su búsqueda.
+  - `catalogos.spec.ts` (5 pruebas): registrar (los cuatro obligatorios, el código en mayúsculas, el detalle y su aviso); el código repetido; editar con "Seguir editando" y "Descartar cambios" (RUI-09); desactivar, verlo en "Inactivos" y reactivar desde el menú de la fila; eliminar desde el detalle.
+  - **El `409 RN-13` no va "en su campo",** como decía el criterio: según RUI-04, el formulario de cursos lo muestra como un error destacado junto a la acción. La prueba comprueba eso y que lo escrito se conserva. La aplicación no cambió.
+  - **`form-checks.ts` suma `chooseOption()`**, que abre un `mat-select` con el teclado: con el campo vacío, el rótulo flotante de Material queda encima y recibe el clic.
+  - **El alto de las filas en el formulario de cursos:** con `align-items: stretch` (sin commit), la prueba siguió pasando. En las dos filas de dos campos, uno ya tiene su texto de ayuda ("Se guarda en mayúsculas", "En colones…"), que ocupa el lugar del error, así que la fila no crece. Con el mismo cambio en `sign-up.scss`, la prueba de `V-05` falla (52 → 71 px): la revisión funciona donde la regla se puede romper. La de cursos queda, con un comentario.
+  - **Verificación:** `pnpm e2e oferta catalogos --repeat-each=3` en verde (21 pruebas en 1,3 min), y la suite completa dos veces seguidas: 27 pruebas en verde, en 1,5 min y 3,4 min (la segunda esperó el `429` del login).
+  - `pnpm format`, `pnpm lint` en verde. La aplicación no cambió, así que `pnpm test` y `pnpm build` dan lo mismo que en T3.
 
 ### T5. `personas` y `grupos`
 - Acceptance:
@@ -166,7 +180,7 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
 ### T6. `matricula`
 - Acceptance:
   - `e2e/matricula.spec.ts`: la cuenta de estudiante de las pruebas (decisión 6 de la spec, `e2eEstudianteSession()`) se matricula desde `V-01` en un grupo abierto creado por la API, con horario y cupo. Lo ve en `V-31` y en `V-34`, y lo retira desde `V-31`, con su confirmación.
-  - `api-data.ts` suma crear un grupo abierto con horario.
+  - `api-data.ts` ya tiene crear un grupo abierto con horario (pasó a T4).
   - Antes de matricular, la prueba retira por la API las matrículas activas que la cuenta haya dejado una corrida que falló, para que no choquen por horario (RN-06).
 - Verify:
   - `pnpm e2e matricula` en verde dos veces seguidas.

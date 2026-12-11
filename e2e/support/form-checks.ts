@@ -45,3 +45,12 @@ export async function expectStableRowHeights(input: Locator, provokeError: () =>
     expect(after, 'el alto de un campo sin error de la misma fila').toBe(before);
   }
 }
+
+/**
+ * Elige una opción de un `mat-select` por su rótulo. Se abre con el teclado: con el campo vacío, el rótulo
+ * flotante de Material queda encima del control y recibe el clic.
+ */
+export async function chooseOption(page: Page, label: string, option: string): Promise<void> {
+  await page.getByRole('combobox', { name: label, exact: true }).press('Enter');
+  await page.getByRole('option', { name: option, exact: true }).click();
+}

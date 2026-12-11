@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 4/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 5/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Apoyo: sesión, datos y reglas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `acceso` y `permisos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `oferta` y `catalogos` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. `personas` y `grupos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `personas` y `grupos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `matricula` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. `cambios-estado` y `sistema` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -176,6 +176,13 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
 - Verify:
   - `pnpm e2e personas grupos` en verde dos veces seguidas.
 - Files: `e2e/personas.spec.ts`, `e2e/grupos.spec.ts`, `e2e/support/api-data.ts`
+- **Resultado (2026-12-11):**
+  - `personas.spec.ts` (1 prueba): la cédula con espacios y `/` da su error sin estirar la fila (Fecha de nacimiento, opcional, se compara), junto con los obligatorios; el registro abre el detalle con su aviso, la cédula y el teléfono; editar el teléfono; desactivar, con el estado "Inactivo" y el botón "Reactivar".
+    - **El registro tarda unos 12 s:** la API responde después de intentar enviar la contraseña temporal por correo. La prueba espera la vuelta hasta 45 s y su límite es de 90 s. La aplicación no cambió; el tiempo es del envío del correo en la API de desarrollo.
+  - `grupos.spec.ts` (1 prueba): el periodo empieza en el vigente; el grupo se registra eligiendo curso y profesor en los campos con sugerencias; sin horarios, "Abrir grupo" está deshabilitado; un bloque que se traslapa con otro grupo del mismo profesor da el `409 RN-07` con el NRC del otro, en la ventana y sin cerrarla; uno contiguo (RN-14) se agrega; el grupo se abre.
+  - **`api-data.ts` no necesitó nada nuevo:** T4 ya agregó el periodo vigente, el profesor de las pruebas y crear un grupo abierto. El grupo es virtual, así que no hace falta un aula, y el profesor es el de las pruebas, no uno de la siembra. Los grupos se cancelan después de cada prueba.
+  - **Verificación:** `pnpm e2e personas grupos --repeat-each=2` en verde, y la suite completa dos veces seguidas: 29 pruebas en verde, en 4,0 y 4,2 min (con las esperas del `429` del login y los registros de personas).
+  - `pnpm format` y `pnpm lint` en verde. La aplicación no cambió.
 
 ### T6. `matricula`
 - Acceptance:

@@ -4,7 +4,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 4/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 5/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
@@ -13,6 +13,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 - 2026-12-11: T1 completada: el usuario corrió la prueba trivial en el modo UI. T2 completada: la sesión por rol escrita en `sessionStorage` (una vez por pestaña), las funciones de datos y la prueba de humo de los tres roles, en verde dos veces seguidas.
 - 2026-12-11: en T3 aparece el límite del registro público (10 por cada 15 minutos por IP). El usuario decide una cuenta de estudiante propia de las pruebas (decisión 6), que cambia el supuesto 4. T3 completada: `acceso` y `permisos` (21 pruebas en verde dos veces seguidas) y `V-03` con `@semilla`.
 - 2026-12-11: T4 completada: `oferta` y `catalogos` (27 pruebas en verde dos veces seguidas). La oferta estaba vacía: la prueba crea sus grupos abiertos con un profesor propio de las pruebas y los cancela al terminar, así que crear un grupo abierto pasa de T6 a T4.
+- 2026-12-11: T5 completada: `personas` y `grupos` (29 pruebas en verde dos veces seguidas). El registro de un estudiante por el administrador tarda unos 12 s, por el envío del correo en la API.
 
 ## Objetivo
 

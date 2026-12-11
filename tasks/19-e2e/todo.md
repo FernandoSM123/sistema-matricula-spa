@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 5/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 6/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. `acceso` y `permisos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `oferta` y `catalogos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `personas` y `grupos` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. `matricula` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `matricula` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. `cambios-estado` y `sistema` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -190,8 +190,18 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - `api-data.ts` ya tiene crear un grupo abierto con horario (pasó a T4).
   - Antes de matricular, la prueba retira por la API las matrículas activas que la cuenta haya dejado una corrida que falló, para que no choquen por horario (RN-06).
 - Verify:
-  - `pnpm e2e matricula` en verde dos veces seguidas.
+  - `pnpm e2e matricula.spec` en verde dos veces seguidas.
 - Files: `e2e/matricula.spec.ts`, `e2e/support/api-data.ts`, `e2e/support/fixtures.ts`
+- **Resultado (2026-12-11):**
+  - `matricula.spec.ts` (1 prueba), con la cuenta de estudiante de las pruebas y un grupo virtual del profesor de las pruebas, el lunes de 8:00 a 10:00 y con cupo 5:
+    - `V-01`: "Matricular" abre la ventana con el resumen del grupo; al confirmar, el aviso con el NRC.
+    - **Con éxito, la aplicación lleva a `V-31`** con la matrícula marcada "Nueva" (la prueba esperaba quedarse en la oferta; se ajustó a lo que hace la aplicación). De vuelta en `V-01`, el grupo muestra "Ya matriculado" y 4 de 5 cupos.
+    - `V-34`: el bloque en la sección del lunes de la lista del horario, la que leen los lectores de pantalla.
+    - `V-31`: "Retirarme" desde el menú de la fila, con su confirmación y su aviso; la matrícula sale de las actuales, y en la oferta vuelven los 5 cupos y "Matricular" (RF-52).
+  - `api-data.ts` suma `withdrawMatriculasActivas(token)`: antes de matricular, retira las matrículas activas de la cuenta en grupos abiertos. Las de los grupos de las pruebas ya las retira `cancelE2eGrupos` (RN-12), que corre después de cada prueba. `fixtures.ts` no cambió: la prueba usa `useSession` con la sesión de `e2eEstudianteSession()`.
+  - **`pnpm e2e matricula` corre toda la suite:** Playwright busca el filtro en la ruta completa, y la carpeta del proyecto es `sistema-matricula-spa`. Para un solo archivo, `pnpm e2e matricula.spec`. Queda anotado en los comandos de la spec, y se suma a la documentación de T8.
+  - **Verificación:** `pnpm e2e matricula.spec --repeat-each=2` en verde, y la suite completa dos veces seguidas: 30 pruebas en verde, en 5,1 y 4,5 min. Casi todo ese tiempo son las esperas del límite de inicios de sesión: una corrida ya usa 11 (3 de la preparación, 6 de `acceso` y 2 de la cuenta de estudiante), más que los 10 por minuto.
+  - `pnpm format` y `pnpm lint` en verde. La aplicación no cambió.
 
 ### T7. `cambios-estado` y `sistema`
 - Acceptance:

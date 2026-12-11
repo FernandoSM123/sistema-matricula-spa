@@ -72,6 +72,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-11: `e2e` T3 completada: `acceso` y `permisos`. El registro público acepta 10 por cada 15 minutos por IP, y el usuario decide una cuenta de estudiante propia de las pruebas (decisión 6 de `SPEC-19-e2e`).
 - 2026-12-11: `e2e` T4 completada: `oferta` y `catalogos`. Los grupos de la oferta los crea la prueba, con un profesor propio de las pruebas, y los cancela al terminar.
 - 2026-12-11: `e2e` T5 completada: `personas` y `grupos`.
+- 2026-12-11: `e2e` T6 completada: `matricula`.
 
 ## Módulos
 

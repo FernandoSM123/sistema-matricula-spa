@@ -179,3 +179,19 @@ export async function cancelE2eGrupos(token: string, profesorId: number): Promis
     }
   }
 }
+
+/**
+ * Retira las matrículas activas de la sesión de un estudiante (`GET /me/matriculas`, `POST
+ * /matriculas/{id}/retiro`) en grupos `Abierto`, por si una corrida interrumpida dejó alguna: chocaría con
+ * el horario del grupo nuevo (RN-06). Las de los grupos de las pruebas ya las retira `cancelE2eGrupos`
+ * (RN-12).
+ */
+export async function withdrawMatriculasActivas(token: string): Promise<void> {
+  const page = await apiFetch<ListPage<{ id: number; estadoGrupo: string }>>(
+    '/me/matriculas?estado=Activa&pageSize=100',
+    { token },
+  );
+  for (const matricula of page.items.filter((m) => m.estadoGrupo === 'Abierto')) {
+    await apiFetch(`/matriculas/${matricula.id}/retiro`, { method: 'POST', token });
+  }
+}

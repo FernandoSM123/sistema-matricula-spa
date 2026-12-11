@@ -324,11 +324,16 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
   it('el registro expandido ofrece abrir el registro, ver los cambios del autor y la operación', async () => {
     await open('/auditoria', pageOf([AUDITORIA_GRUPO, AUDITORIA_MODIFICACION, AUDITORIA_SISTEMA]));
 
-    expect(actions(await expand(0))).toEqual([
+    const first = await expand(0);
+    expect(actions(first)).toEqual([
       'Abrir registro /grupos/5',
       'Ver los cambios de este autor',
       'Ver toda la operación',
     ]);
+    // Con borde: botones de contorno (COR-SPA-02 C-05).
+    for (const action of first.querySelectorAll('.record-actions a, .record-actions button')) {
+      expect(action.classList).toContain('mat-mdc-outlined-button');
+    }
     // Una matrícula no tiene vista (supuesto 5); el Sistema no es un autor que se pueda filtrar.
     expect(actions(await expand(1))).toEqual(['Ver los cambios de este autor', 'Ver toda la operación']);
     expect(actions(await expand(2))).toEqual(['Ver toda la operación']);

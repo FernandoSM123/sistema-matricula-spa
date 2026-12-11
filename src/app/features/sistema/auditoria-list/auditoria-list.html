@@ -184,20 +184,21 @@
                         [accion]="registro.accion"
                         [cambios]="registro.cambios"
                       />
+                      <!-- Botones de contorno, el secundario (§6.6; COR-SPA-02 C-05). -->
                       <div class="record-actions">
                         @if (recordLink(registro); as link) {
-                          <a mat-button [routerLink]="link">
+                          <a mat-stroked-button [routerLink]="link">
                             <mat-icon svgIcon="visibility" />
                             Abrir registro
                           </a>
                         }
                         @if (registro.usuarioId !== null) {
-                          <button mat-button type="button" (click)="filterByAutor(registro.usuarioId)">
+                          <button mat-stroked-button type="button" (click)="filterByAutor(registro.usuarioId)">
                             <mat-icon svgIcon="person" />
                             Ver los cambios de este autor
                           </button>
                         }
-                        <button mat-button type="button" (click)="filterByOperacion(registro.operacionId)">
+                        <button mat-stroked-button type="button" (click)="filterByOperacion(registro.operacionId)">
                           <mat-icon svgIcon="history" />
                           Ver toda la operación
                         </button>

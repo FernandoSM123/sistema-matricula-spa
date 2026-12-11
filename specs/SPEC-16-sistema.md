@@ -20,7 +20,7 @@ Módulo `sistema` del [mapa de módulos](mapa-modulos.md), el último. Depende d
 - 2026-12-08: T8 completada: Lighthouse (escritorio, `dist/` con gzip): LCP 1,0 s en `/oferta` y en `/errores`, CLS 0,08 y 0,017; carga inicial 513,71 kB.
 - 2026-12-08: T9 completada: el recorrido en Firefox y Safari, en escritorio y en celular, sin fallas.
 - 2026-12-08: T10 completada: versión `1.0.0`, los comandos de cierre y `pnpm audit` en verde, y los 14 criterios de éxito cumplidos. Módulo completado.
-- 2026-12-11: [COR-SPA-02](../correcciones/COR-SPA-02-ajustes-interfaz.md), después del cierre: en `V-36`, el autor sin usuario es el texto "Sistema", sin la marca, que sale de `StatusBadge` (C-02).
+- 2026-12-11: [COR-SPA-02](../correcciones/COR-SPA-02-ajustes-interfaz.md), después del cierre: en `V-36`, el autor sin usuario es el texto "Sistema", sin la marca, que sale de `StatusBadge` (C-02); y las acciones de un registro expandido son botones de contorno (C-05).
 
 ## Objetivo
 

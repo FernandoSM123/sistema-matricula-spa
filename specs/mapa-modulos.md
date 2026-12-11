@@ -73,6 +73,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-11: `e2e` T4 completada: `oferta` y `catalogos`. Los grupos de la oferta los crea la prueba, con un profesor propio de las pruebas, y los cancela al terminar.
 - 2026-12-11: `e2e` T5 completada: `personas` y `grupos`.
 - 2026-12-11: `e2e` T6 completada: `matricula`.
+- 2026-12-11: `e2e` T7 completada: `cambios-estado` (sin ejecutar) y `sistema`.
 
 ## Módulos
 

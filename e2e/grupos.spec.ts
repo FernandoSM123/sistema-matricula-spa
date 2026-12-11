@@ -55,9 +55,10 @@ test('registrar un grupo, chocar con el horario de otro grupo del profesor y abr
   await page.getByRole('spinbutton', { name: 'Cupo', exact: true }).fill('15');
   await page.getByRole('button', { name: 'Registrar grupo' }).click();
 
+  // El aviso, primero: dura 5 s desde que se guarda, y el detalle puede tardar en cargar.
+  await expect(notification(page, 'Grupo registrado')).toBeVisible();
   await expect(page).toHaveURL(/\/grupos\/\d+$/);
   await expect(page.getByRole('heading', { level: 1, name: `Grupo ${nrc} · ${curso.nombre}` })).toBeVisible();
-  await expect(notification(page, 'Grupo registrado')).toBeVisible();
   await expect(page.getByText('El grupo se creó en estado Planificado.')).toBeVisible();
   // Sin horarios no se puede abrir (RF-47).
   await expect(page.getByRole('button', { name: 'Abrir grupo' })).toBeDisabled();

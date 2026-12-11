@@ -134,14 +134,21 @@ export interface Horario {
   horaFin: string;
 }
 
+/** Los datos de un grupo de las pruebas. */
+export interface GrupoData {
+  cursoId: number;
+  periodoId: number;
+  profesorId: number;
+  /** Sin horario, el grupo no se puede abrir (RF-47). */
+  horario?: Horario;
+  cupo?: number;
+}
+
 /**
- * Un grupo virtual `Abierto` (RF-42, RF-48, RF-47): lo crea `Planificado`, le agrega el bloque y lo abre,
- * que exige al menos un horario. Virtual, para no depender de un aula (RN-08, RN-09).
+ * Un grupo virtual `Planificado` (RF-42, RF-48), con su bloque si se da. Virtual, para no depender de un
+ * aula (RN-08, RN-09).
  */
-export async function createGrupoAbierto(
-  token: string,
-  data: { cursoId: number; periodoId: number; profesorId: number; horario: Horario; cupo?: number },
-): Promise<Grupo> {
+export async function createGrupoPlanificado(token: string, data: GrupoData): Promise<Grupo> {
   const grupo = await apiFetch<Grupo>('/grupos', {
     method: 'POST',
     token,
@@ -155,7 +162,15 @@ export async function createGrupoAbierto(
       modalidad: 'Virtual',
     },
   });
-  await apiFetch(`/grupos/${grupo.id}/horarios`, { method: 'POST', token, body: data.horario });
+  if (data.horario !== undefined) {
+    await apiFetch(`/grupos/${grupo.id}/horarios`, { method: 'POST', token, body: data.horario });
+  }
+  return grupo;
+}
+
+/** Un grupo virtual `Abierto` (RF-47): planificado, con su bloque, y abierto, que exige un horario. */
+export async function createGrupoAbierto(token: string, data: GrupoData & { horario: Horario }): Promise<Grupo> {
+  const grupo = await createGrupoPlanificado(token, data);
   await apiFetch(`/grupos/${grupo.id}/estado`, { method: 'POST', token, body: { estado: 'Abierto' } });
   return { ...grupo, estado: 'Abierto' };
 }

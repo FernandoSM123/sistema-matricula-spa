@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 6/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 7/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. `oferta` y `catalogos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. `personas` y `grupos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. `matricula` | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. `cambios-estado` y `sistema` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `cambios-estado` y `sistema` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -208,8 +208,23 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - `e2e/cambios-estado.spec.ts`: desde "Cambiar estados" de una fila de `V-23` se abre `V-39` con ese periodo. Se ve la vista previa de cada proceso y se quita un grupo, **sin ejecutar**.
   - `e2e/sistema.spec.ts`: el administrador crea un curso por la API y lo encuentra en `V-36`, con su autor y sus cambios; en `V-37` abre un error de prueba (`[DATO DE PRUEBA]`) y ve su detalle en `V-38`.
 - Verify:
-  - `pnpm e2e cambios-estado sistema` en verde dos veces seguidas.
+  - `pnpm e2e cambios-estado sistema.spec` en verde dos veces seguidas.
 - Files: `e2e/cambios-estado.spec.ts`, `e2e/sistema.spec.ts`, `e2e/support/api-data.ts`
+- **Resultado (2026-12-11):**
+  - `cambios-estado.spec.ts` (1 prueba, **sin ejecutar ningún proceso**): la prueba prepara en el periodo vigente dos grupos planificados con horario, uno sin horario y uno abierto, del profesor de las pruebas. Desde "Cambiar estados" de la fila del periodo en `V-23` se abre `V-39` con ese periodo.
+    - "Abrir matrícula": los dos planificados en "Grupos que pasarán a Abierto"; el que no tiene horario en "Grupos que no pueden cambiar", con su motivo. Quitar un grupo baja en uno la cuenta de elegidos y el número del botón "Abrir N grupos", que sigue habilitado.
+    - "Cerrar matrícula": el abierto en "Grupos que pasarán a Cerrado". "Iniciar clases" y "Finalizar": la vista previa del periodo, o su vacío si no hay grupos en ese estado. Al volver a "Abrir matrícula", los planificados siguen ahí: nada se ejecutó.
+    - El periodo puede tener otros grupos, así que la prueba solo cuenta los suyos. Elegir el proceso que ya sugieren las fechas del periodo no cambia la URL, así que en ese caso se comprueba que la opción quede elegida.
+  - `sistema.spec.ts` (2 pruebas):
+    - **`V-36`:** desde "Ver historial de cambios" de un curso creado por la API, el registro "Creación" de "Curso #id", con `admin@instituto.local` como autor; al abrirlo, el código y el nombre en sus cambios.
+    - **`V-37` y `V-38`:** la búsqueda `[DATO DE PRUEBA]` encuentra los errores de prueba de la siembra; "Ver detalle" del primero abre su detalle, con su descripción como título y las secciones "Datos del error" y "Detalle técnico". Depende de la siembra, pero no la gasta: no lleva `@semilla`.
+  - `api-data.ts` suma `createGrupoPlanificado()`, con horario opcional; `createGrupoAbierto()` lo usa.
+  - **El filtro `sistema` también coincide con todas las pruebas,** como `matricula`: se usa `sistema.spec`.
+  - **Dos fallas intermitentes en la primera corrida doble de la suite,** una en cada corrida, ninguna de la aplicación:
+    - **`sistema`:** la prueba abría el menú de una fila antes de que llegara el resultado de la búsqueda. Sin filtro, la lista ya muestra errores de prueba (todos llevan la marca), y al llegar el resultado la lista se redibujó con el menú abierto. Ahora espera la respuesta de `GET /errores?search=`.
+    - **`grupos`:** no se reprodujo aislada (15 de 15 con `--repeat-each=5`). La causa probable es el aviso de éxito, que dura 5 s desde que se guarda: las pruebas lo buscaban después del título del detalle, y si el detalle tarda en cargar, el aviso ya se fue. En `grupos`, `catalogos` (registrar y guardar) y `personas` (registrar), el aviso se comprueba ahora justo después de la acción.
+  - **Verificación:** `pnpm e2e cambios-estado sistema.spec --repeat-each=2` en verde (6 pruebas), `grupos.spec sistema.spec --repeat-each=5` en verde (15), y después de las dos correcciones, la suite completa dos veces seguidas: 33 pruebas en verde, en 3,3 y 2,9 min.
+  - `pnpm format` y `pnpm lint` en verde. La aplicación no cambió.
 
 ### T8. Documentos y cierre
 - Acceptance:

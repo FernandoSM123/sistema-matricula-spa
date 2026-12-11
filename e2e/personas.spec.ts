@@ -53,9 +53,10 @@ test('el administrador registra un estudiante, lo edita y lo desactiva', async (
   await field(page, 'Teléfono').fill('8888-1234');
   await page.getByRole('button', { name: 'Registrar estudiante' }).click();
 
-  await expect(page).toHaveURL(/\/estudiantes\/\d+$/, { timeout: 45_000 });
+  // El aviso, primero: dura 5 s desde que se guarda, y el detalle puede tardar en cargar.
+  await expect(notification(page, 'Estudiante registrado')).toBeVisible({ timeout: 45_000 });
+  await expect(page).toHaveURL(/\/estudiantes\/\d+$/);
   await expect(page.getByRole('heading', { level: 1, name: `${nombre} ${apellidos}` })).toBeVisible();
-  await expect(notification(page, 'Estudiante registrado')).toBeVisible();
   await expect(detailValue(page, 'Cédula')).toHaveText(cedula);
   await expect(detailValue(page, 'Teléfono')).toHaveText('8888-1234');
   await expect(detailValue(page, 'Estado')).toHaveText('Activo');

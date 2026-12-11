@@ -4,7 +4,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 6/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 7/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
@@ -15,6 +15,7 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 - 2026-12-11: T4 completada: `oferta` y `catalogos` (27 pruebas en verde dos veces seguidas). La oferta estaba vacía: la prueba crea sus grupos abiertos con un profesor propio de las pruebas y los cancela al terminar, así que crear un grupo abierto pasa de T6 a T4.
 - 2026-12-11: T5 completada: `personas` y `grupos` (29 pruebas en verde dos veces seguidas). El registro de un estudiante por el administrador tarda unos 12 s, por el envío del correo en la API.
 - 2026-12-11: T6 completada: `matricula` (30 pruebas en verde dos veces seguidas). Los comandos anotan que el filtro `matricula` coincide con todas las pruebas: se usa `matricula.spec`.
+- 2026-12-11: T7 completada: `cambios-estado` (solo la vista previa) y `sistema` (33 pruebas en verde dos veces seguidas). Se corrigieron dos fallas intermitentes de las pruebas: abrir un menú antes de que llegara una búsqueda, y buscar el aviso de éxito después de que se fuera.
 
 ## Objetivo
 
@@ -123,7 +124,7 @@ pnpm exec playwright install chromium
 pnpm e2e                          # toda la suite
 pnpm e2e:ui                       # modo UI: elegir una prueba y verla en vivo
 pnpm e2e catalogos                # un archivo (el filtro se busca en la ruta completa)
-pnpm e2e matricula.spec           # "matricula" sola coincide con todas: la carpeta es sistema-matricula-spa
+pnpm e2e matricula.spec           # "matricula" y "sistema" solas coinciden con todas: la carpeta es sistema-matricula-spa
 pnpm e2e -g "registra un curso"   # una prueba
 pnpm e2e --headed                 # con el navegador visible
 pnpm e2e --debug                  # paso a paso

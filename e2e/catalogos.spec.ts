@@ -54,9 +54,10 @@ test('registrar un curso: los errores del cliente, el alto de las filas y el det
   await expect(field(page, 'Código')).toHaveValue(codigo);
   await page.getByRole('button', { name: 'Registrar curso' }).click();
 
+  // El aviso, primero: dura 5 s desde que se guarda, y el detalle puede tardar en cargar.
+  await expect(notification(page, 'Curso registrado')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: `${codigo} · ${nombre}` })).toBeVisible();
   await expect(page).toHaveURL(/\/cursos\/\d+$/);
-  await expect(notification(page, 'Curso registrado')).toBeVisible();
   await expect(page.getByText('Intermedio', { exact: true })).toBeVisible();
   await expect(page.getByText('24 horas', { exact: true })).toBeVisible();
 });
@@ -100,9 +101,9 @@ test('editar un curso, con la pregunta por los cambios sin guardar al salir', as
   await expect(field(page, 'Nombre')).toHaveValue(nombre);
 
   await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(notification(page, 'Cambios guardados')).toBeVisible();
   await expect(page).toHaveURL(`/cursos/${curso.id}`);
   await expect(page.getByRole('heading', { level: 1, name: `${curso.codigo} · ${nombre}` })).toBeVisible();
-  await expect(notification(page, 'Cambios guardados')).toBeVisible();
 
   // "Descartar cambios" sale sin guardar.
   await page.getByRole('link', { name: 'Editar' }).click();

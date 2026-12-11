@@ -1,0 +1,150 @@
+# Tareas: e2e
+
+Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
+
+**Estado de la lista:** En revisión (2026-12-11). Completadas: 0/8 tareas
+
+Cada tarea termina con:
+- `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
+- `pnpm e2e` en verde dos veces seguidas, con la API en marcha y la base sembrada;
+- un solo commit en la rama `e2e`, con el código y la actualización de este archivo, la spec y el mapa. En la tabla se marca ✅, sin el hash.
+
+## Estado
+
+| Tarea | Estado | Código | Pruebas e2e | Verificación manual | Commit |
+|---|---|:---:|:---:|:---:|:---:|
+| T1. Infraestructura | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Apoyo: sesión, datos y reglas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `acceso` y `permisos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. `oferta` y `catalogos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. `personas` y `grupos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. `matricula` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. `cambios-estado` y `sistema` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+
+**Estados de tarea:**
+- **Pendiente:** no se ha empezado.
+- **En progreso:** se está trabajando en ella.
+- **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
+- **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
+- **Completada:** todas las columnas en ✅, ➖ o ⏳.
+
+**Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica · ⏳ parte diferida (anotada)
+
+## Verificaciones heredadas
+
+Ninguna: el mapa no tiene verificaciones heredadas.
+
+## Nombres accesibles agregados
+
+Controles de la aplicación a los que se les agregó un nombre accesible porque una prueba no los encontraba (decisión 1 de la spec). Si queda vacía, la aplicación no cambió (criterio 6).
+
+| Tarea | Vista | Control | Cambio |
+|---|---|---|---|
+
+## Detalle
+
+### T1. Infraestructura
+- Acceptance:
+  - `@playwright/test` en `devDependencies`, con versión exacta: la última que cumpla `minimumReleaseAge`. Se comprueba que la instalación no pide `allowBuilds`.
+  - Chromium instalado con `pnpm exec playwright install chromium`.
+  - `playwright.config.ts` (Alcance 2 de la spec): `testDir: 'e2e'`, `baseURL`, `webServer` con `pnpm start` y `reuseExistingServer`, `workers: 1`, `timezoneId: 'America/Costa_Rica'`, `locale: 'es-CR'`, trace, captura y video con `retain-on-failure`, y reporte HTML que no se abre solo. Proyectos `chromium` (por defecto), `firefox` y `webkit`; los dos últimos corren solo con `--project` (decisión 4). Pruebas `@semilla` excluidas por defecto (`grepInvert`), salvo que se pidan con `--grep @semilla`.
+  - `e2e/global-setup.ts`: carga `e2e/.env` si existe (`process.loadEnvFile`); falla con un mensaje claro si no hay `E2E_PASSWORD` o si la API no responde en `http://localhost:5022`.
+  - `e2e/.env.example` con `E2E_PASSWORD=` sin valor.
+  - `tsconfig.e2e.json` estricto, con los tipos de Node y de Playwright.
+  - Scripts `e2e`, `e2e:ui` y `e2e:report` en `package.json`.
+  - ESLint revisa `e2e/**/*.ts` y `playwright.config.ts` con un bloque propio, sin las reglas de las carpetas de `src/`. Prettier también los revisa.
+  - `.gitignore`: `/test-results`, `/playwright-report`, `/blob-report`, `/playwright/.cache` y `e2e/.env`.
+  - `e2e/oferta.spec.ts` con una prueba trivial: un visitante abre `/oferta` y ve su título.
+- Verify:
+  - `pnpm e2e` en verde; `pnpm e2e:ui` abre y muestra la prueba; `pnpm e2e:report` abre el reporte.
+  - Sin la API, o sin `E2E_PASSWORD`, la corrida falla al empezar, con su mensaje.
+  - Una prueba con un texto esperado que no existe falla y deja su trace.
+  - `pnpm lint` revisa `e2e/` (un error puesto a propósito lo detecta); `pnpm build` con la misma carga inicial (514,67 kB).
+  - `pnpm audit` sin hallazgos nuevos.
+- Files: `package.json`, `pnpm-lock.yaml`, `playwright.config.ts`, `tsconfig.e2e.json`, `eslint.config.js`, `.gitignore`, `e2e/global-setup.ts`, `e2e/.env.example`, `e2e/oferta.spec.ts`
+
+### T2. Apoyo: sesión, datos y reglas
+- Acceptance:
+  - `e2e/support/session.ts`: `login(rol)` por `POST /api/v1/auth/login` y `GET /api/v1/me`, con la espera y un reintento ante el `429`. Arma la sesión como `SessionService` (`matricula.session`, con `nombre`, `usuarioId`, `personaId` y `tabOpen: false`). La preparación global inicia sesión una vez por rol (administrador, `profesor1` y `estudiante1`) y deja las tres sesiones en un archivo de `test-results/`, que no se versiona.
+  - `e2e/support/fixtures.ts`: `test` extendido con `asAdministrador`, `asProfesor` y `asEstudiante`, que abren la página con la sesión escrita por `addInitScript` antes de que arranque la aplicación, y con `api`, un cliente con el token del administrador para preparar datos.
+  - `e2e/support/unique.ts`: `unique(prefijo)`, un texto corto y único por corrida y por prueba, que cumple las reglas de los campos donde se usa (largo y caracteres de un código de curso).
+  - `e2e/support/api-data.ts`: lo que necesitan T3 y T4 (registrar un estudiante con `POST /estudiantes/registro` y crear un curso). Las tareas siguientes le agregan lo suyo.
+  - `e2e/support/form-checks.ts`: `expectStableRowHeights(campo)`: mide el alto de los campos de la fila del campo antes y después de provocar su error, y falla si alguno cambia.
+  - `e2e/humo.spec.ts`: con cada rol, la página de inicio de ese rol y su nombre en el menú de la cuenta, sin pasar por `V-02`.
+- Verify:
+  - `pnpm e2e humo` en verde con los tres roles, dos veces seguidas.
+  - En el modo UI, la sesión no aparece como pestaña duplicada: recargar la página mantiene la sesión.
+  - Una corrida usa tres inicios de sesión en la preparación (se cuentan en el log de la API o en el trace).
+- Files: `e2e/global-setup.ts`, `e2e/support/session.ts`, `fixtures.ts`, `unique.ts`, `api-data.ts`, `form-checks.ts`, `e2e/humo.spec.ts`
+
+### T3. `acceso` y `permisos`
+- Acceptance:
+  - `e2e/acceso.spec.ts`:
+    - `V-02` por la pantalla con los tres roles: cada uno llega a su página de inicio.
+    - Credenciales inválidas: el mensaje de la API, sin datos de la cuenta.
+    - Campos vacíos: los errores del cliente, sin llamar a la API.
+    - Ruta protegida sin sesión → `V-02` con `volver`, y la vuelta a esa ruta después del login.
+    - `V-05`: la política RN-26 y la confirmación de la contraseña; un registro correcto abre `V-02` con el correo escrito; repetir la cédula da `409 RN-21`, con los enlaces a `V-02` y `V-04`.
+    - Cerrar sesión con un estudiante registrado por la prueba: vuelve a la oferta con el aviso "Cerró sesión", y una ruta protegida pide sesión de nuevo.
+    - `V-03` con `estudiante2@prueba.test`, marcada `@semilla`: el cambio obligatorio y la llegada a su página de inicio.
+  - `e2e/permisos.spec.ts`: las entradas del menú de cada rol; una ruta de otro rol (por ejemplo, `/cursos/nuevo` como estudiante) lleva a `V-10`.
+- Verify:
+  - `pnpm e2e acceso permisos` en verde dos veces seguidas. `pnpm e2e --grep @semilla` en verde una vez, después de volver a sembrar.
+  - La suite completa no llega al `429` (cuenta de inicios de sesión de la corrida).
+- Files: `e2e/acceso.spec.ts`, `e2e/permisos.spec.ts`, `e2e/support/api-data.ts`
+
+### T4. `oferta` y `catalogos`
+- Acceptance:
+  - `e2e/oferta.spec.ts` (reemplaza la prueba trivial de T1): el visitante ve `V-01`; un filtro y una página quedan en la URL y se conservan al recargar y al volver atrás; "Matricular" sin sesión lleva a `V-02`.
+  - `e2e/catalogos.spec.ts`, el ciclo de un curso como administrador:
+    - registrar: errores del cliente y `expectStableRowHeights`;
+    - código repetido: el `409` en su campo;
+    - editar, y los cambios sin guardar al salir (RUI-09);
+    - desactivar, verlo con el filtro "Estado" en Inactivos, y reactivar;
+    - eliminar un curso sin grupos.
+- Verify:
+  - `pnpm e2e oferta catalogos` en verde dos veces seguidas, y `--repeat-each=3` en verde (punto de verificación del plan).
+- Files: `e2e/oferta.spec.ts`, `e2e/catalogos.spec.ts`, `e2e/support/api-data.ts`
+
+### T5. `personas` y `grupos`
+- Acceptance:
+  - `e2e/personas.spec.ts`: el administrador registra un estudiante (la validación de la cédula, con su alto de fila), ve su detalle, lo edita y lo desactiva.
+  - `e2e/grupos.spec.ts`: el administrador registra un grupo de un curso creado por la API en el periodo vigente (consultado a la API), le agrega un horario, provoca un traslape con otro grupo de la prueba (el `409` y su mensaje) y lo abre.
+  - `api-data.ts` suma crear un curso listo para grupos y consultar el periodo vigente, un aula y un profesor activos.
+- Verify:
+  - `pnpm e2e personas grupos` en verde dos veces seguidas.
+- Files: `e2e/personas.spec.ts`, `e2e/grupos.spec.ts`, `e2e/support/api-data.ts`
+
+### T6. `matricula`
+- Acceptance:
+  - `e2e/matricula.spec.ts`: un estudiante registrado por la API inicia sesión (una vez, por la API) y se matricula desde `V-01` en un grupo abierto creado por la API, con horario y cupo. Lo ve en `V-31` y en `V-34`, y lo retira desde `V-31`, con su confirmación.
+  - `api-data.ts` suma crear un grupo abierto con horario.
+  - `fixtures.ts` suma una sesión para una cuenta cualquiera, no solo las tres de la preparación.
+- Verify:
+  - `pnpm e2e matricula` en verde dos veces seguidas.
+- Files: `e2e/matricula.spec.ts`, `e2e/support/api-data.ts`, `e2e/support/fixtures.ts`
+
+### T7. `cambios-estado` y `sistema`
+- Acceptance:
+  - `e2e/cambios-estado.spec.ts`: desde "Cambiar estados" de una fila de `V-23` se abre `V-39` con ese periodo. Se ve la vista previa de cada proceso y se quita un grupo, **sin ejecutar**.
+  - `e2e/sistema.spec.ts`: el administrador crea un curso por la API y lo encuentra en `V-36`, con su autor y sus cambios; en `V-37` abre un error de prueba (`[DATO DE PRUEBA]`) y ve su detalle en `V-38`.
+- Verify:
+  - `pnpm e2e cambios-estado sistema` en verde dos veces seguidas.
+- Files: `e2e/cambios-estado.spec.ts`, `e2e/sistema.spec.ts`, `e2e/support/api-data.ts`
+
+### T8. Documentos y cierre
+- Acceptance:
+  - `docs/arquitectura.md`: §1 (Playwright, su versión y su licencia), §2.2 (`e2e/`), §9 (las e2e dejan de estar diferidas: qué cubren, cómo se corren y la regla de los selectores), §10.4 (la dependencia) y §11.2 (los tres scripts).
+  - `AGENTS.md`: los comandos, y `pnpm e2e` en "Antes de cerrar un módulo".
+  - `README.md`: cómo preparar y correr las pruebas e2e (la API sembrada, `E2E_PASSWORD`, `pnpm exec playwright install`, `@semilla` y cómo volver a sembrar).
+  - `specs/mapa-modulos.md`: la decisión 3 y el historial.
+- Verify:
+  - `pnpm e2e` dos veces seguidas en verde, y `pnpm e2e --repeat-each=3` en verde. Se anota el tiempo de la corrida (si pasa de 15 minutos, se aplica el plan B de la decisión 3).
+  - `pnpm e2e --project=firefox` y `--project=webkit` en verde, o las diferencias anotadas.
+  - Una falla provocada a propósito, sin commit, deja un trace con la captura, la red y la consola.
+  - `git grep` no encuentra la contraseña, `waitForTimeout` ni `data-testid`.
+  - `pnpm build` con la carga inicial anotada; `pnpm audit` sin hallazgos.
+  - El usuario corre `pnpm e2e:ui`, elige `matricula`, la ve correr y recorre sus pasos.
+  - Revisión de los 8 criterios de éxito de la spec, uno por uno.
+- Files: `docs/arquitectura.md`, `AGENTS.md`, `README.md`, `specs/mapa-modulos.md`, `specs/SPEC-19-e2e.md`

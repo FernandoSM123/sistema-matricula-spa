@@ -4,10 +4,11 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **En revisión** | — | — | — |
+| **Aprobada** | [En revisión](../tasks/19-e2e/plan.md) | [En revisión](../tasks/19-e2e/todo.md) | 0/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
+- 2026-12-11: v1 aprobada por el usuario, con la dependencia `@playwright/test`, la decisión 1, los supuestos y la opción recomendada en las cuatro preguntas (decisiones 2 a 5). Plan y tareas en revisión (8 tareas).
 
 ## Objetivo
 
@@ -224,22 +225,19 @@ Las pruebas de esta spec **son** el entregable; se comprueba que corren, que son
 
 ## Decisiones
 
+Decisiones del usuario del 2026-12-11 (historial): la 1, y de la 2 a la 5, las preguntas abiertas de la v1, resueltas con la opción recomendada.
+
 1. **Selectores por rol y nombre accesible, sin `data-testid`.** Es como encuentra los controles un lector de pantalla, así que una prueba que no encuentra un control descubre también una falla de accesibilidad (§6.5). Si pasa, se le agrega el nombre al control y se anota. La alternativa, `data-testid` en los componentes, agrega atributos que solo sirven a las pruebas y no detecta esas fallas.
+
+2. **Los datos: cada prueba crea lo que necesita por la API, con nombres únicos,** y nunca cuenta registros de la siembra. La suite se repite sin volver a sembrar. Lo que consume la siembra va aparte, con `@semilla` (supuesto 3). Se descartó volver a sembrar antes de cada corrida: es más lento y obliga a reiniciar la API.
+3. **La sesión: un inicio de sesión por la API por rol, en la preparación global,** que un `addInitScript` escribe en `sessionStorage` con la forma que guarda `SessionService` (`matricula.session`, con `tabOpen: false` para que no se tome por una pestaña duplicada). `V-02` se prueba por la pantalla en `acceso.spec.ts`. Riesgos aceptados:
+   - Las pruebas dependen de la forma interna de la sesión. Si `SessionService` la cambia, falla la preparación, no una prueba suelta, y se corrige en `e2e/support/session.ts`.
+   - Cada renovación invalida el refresh token anterior (RN-51). El token de acceso dura 15 minutos: si la suite tarda más, cada archivo inicia su propia sesión, con la espera ante el `429` de Alcance 5.
+
+   Se descartó iniciar sesión por la pantalla una vez por archivo, que se acerca al límite de 10 por minuto.
+4. **Los navegadores: Chromium por defecto, y Firefox y WebKit como proyectos a pedido** (`pnpm e2e --project=firefox`), por ejemplo antes de cerrar un módulo. Se descartó correr los tres siempre, que triplica el tiempo.
+5. **Los flujos de la primera versión son los nueve archivos de Alcance 6**, sin la ejecución de `V-39` (Fuera de alcance).
 
 ## Preguntas abiertas
 
-1. **Los datos.** Las pruebas que registran, editan o eliminan dejan la base distinta para la próxima corrida.
-   - **Recomendada:** cada prueba crea lo que necesita por la API, con nombres únicos, y nunca cuenta registros de la siembra. La suite se puede repetir sin volver a sembrar. Lo que consume la siembra va aparte, con `@semilla` (supuesto 3).
-   - Alternativa: volver a sembrar antes de cada corrida (borrar la base y arrancar la API). Las pruebas pueden contar con los datos exactos de la siembra, pero cada corrida tarda más y necesita reiniciar la API.
-
-2. **La sesión.** El límite de 10 inicios de sesión por minuto impide iniciar sesión por la pantalla en cada prueba.
-   - **Recomendada:** la preparación global inicia sesión por la API una vez por rol (3 inicios), y cada prueba arranca con esa sesión, que un `addInitScript` escribe en `sessionStorage` con la forma que guarda `SessionService` (`matricula.session`, con `tabOpen: false` para que no se tome por una pestaña duplicada). `V-02` se prueba por la pantalla en `acceso.spec.ts`. Riesgos:
-     - La prueba depende de la forma interna de la sesión. Si `SessionService` la cambia, falla la preparación, no una prueba suelta, y se corrige en `e2e/support/session.ts`.
-     - Cada renovación invalida el refresh token anterior (RN-51), y una prueba que renueva dejaría inservible la copia de las demás. El token de acceso dura 15 minutos: si la suite tarda más, cada archivo inicia su propia sesión, con la espera ante el `429` de Alcance 5.
-   - Alternativa: iniciar sesión por la pantalla una vez por archivo, en serie. No depende de la forma interna, pero suma un inicio de sesión por archivo y por rol, y se acerca al límite.
-
-3. **Los navegadores.**
-   - **Recomendada:** Chromium por defecto, y Firefox y WebKit (el motor de Safari) como proyectos que se corren a pedido (`pnpm e2e --project=firefox`), por ejemplo antes de cerrar un módulo.
-   - Alternativa: los tres siempre. Triplica el tiempo de cada corrida.
-
-4. **Los flujos de la primera versión:** los nueve archivos de Alcance 6. ¿Agrega, quita o cambia alguno? En particular, la ejecución de `V-39` queda fuera (Fuera de alcance).
+Ninguna.

@@ -8,6 +8,7 @@ import {
   toPageSize,
   toSearch,
 } from '../../../shared/ui/paginated-list/list-query';
+import { TODOS_PERIODOS } from '../../../shared/ui/periodo-select/periodo-select';
 import { toId } from '../../route-id';
 
 /** Los dos estados de una matrícula, en el orden del filtro. */
@@ -23,12 +24,12 @@ export interface MatriculaQuery {
 }
 
 /**
- * Lo elegido en el historial, ya normalizado. Sin `periodoId`, todos los periodos: el historial
- * empieza en "Todos los periodos", y `?periodoId=todos` es lo mismo.
+ * Lo elegido en el historial, ya normalizado. Sin `periodoId`, el vigente (o todos si no hay); con
+ * `'todos'`, todos los periodos, como `V-28` y `V-35` (COR-SPA-02 C-03).
  */
 export interface MatriculaSelection {
   search?: string;
-  periodoId?: number;
+  periodoId?: number | typeof TODOS_PERIODOS;
   estado?: EstadoMatricula;
   page: number;
   pageSize: number;
@@ -39,7 +40,7 @@ export function toMatriculaSelection(query: MatriculaQuery): MatriculaSelection 
   const selection: MatriculaSelection = { page: toPage(query.page), pageSize: toPageSize(query.pageSize) };
   const search = toSearch(query.search);
   if (search) selection.search = search;
-  const periodoId = toId(query.periodoId);
+  const periodoId = query.periodoId === TODOS_PERIODOS ? TODOS_PERIODOS : toId(query.periodoId);
   if (periodoId !== null) selection.periodoId = periodoId;
   const estado = toOption(query.estado, ESTADOS_MATRICULA);
   if (estado) selection.estado = estado;
@@ -54,9 +55,23 @@ export function toActualesFilters(
   return { estado: 'Activa', periodoId, page: toPage(query.page), pageSize: toPageSize(query.pageSize) };
 }
 
-/** Hay algún filtro aplicado en el historial (RUI-13). */
+/**
+ * De la selección a los filtros de la API. Sin periodo elegido se usa el vigente (`vigenteId`):
+ * `null` si no hay (todos los periodos) y `undefined` mientras se averigua, para no pedir dos veces.
+ */
+export function toMatriculaApiFilters(
+  selection: MatriculaSelection,
+  vigenteId: number | null | undefined,
+): MatriculasFilters | undefined {
+  const { periodoId: periodo, ...rest } = selection;
+  const periodoId = periodo === undefined ? vigenteId : periodo === TODOS_PERIODOS ? null : periodo;
+  if (periodoId === undefined) return undefined;
+  return periodoId === null ? rest : { ...rest, periodoId };
+}
+
+/** Hay algún filtro aplicado en el historial (RUI-13); el periodo no cuenta, como en `V-28`. */
 export function isFiltered(selection: MatriculaSelection): boolean {
-  return !!selection.search || selection.periodoId !== undefined || selection.estado !== undefined;
+  return !!selection.search || selection.estado !== undefined;
 }
 
 /** De la selección a los `queryParams`, sin los valores por defecto, en el orden de los filtros. */

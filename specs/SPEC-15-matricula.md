@@ -26,6 +26,7 @@ Módulo `matricula` del [mapa de módulos](mapa-modulos.md). Depende de `oferta`
 - 2026-12-07: T12 completada: `V-32` del administrador ("Matricular" en `V-16`, con el periodo y el buscador de grupos), revisado por el usuario.
 - 2026-12-07: T13 completada: las pestañas de `V-19` (Datos, Grupos y Horario) y "Ver sus grupos" del `409 RN-37`, revisado por el usuario.
 - 2026-12-08: T14 completada: cierre del módulo, versión 0.9.0. Se cumplen los 13 criterios de éxito, con la revisión final del usuario. `minimatch` en 11.0.10: `pnpm audit` sin hallazgos. La carga inicial queda en 513,02 kB, sin el área `matricula` ni FullCalendar.
+- 2026-12-11: [COR-SPA-02](../correcciones/COR-SPA-02-ajustes-interfaz.md), después del cierre: el historial de `V-31` y la pestaña "Matrículas" de `V-16` empiezan en el periodo vigente, marcado "(vigente)", como `V-28` y `V-35`; "Todos los periodos" va en la URL como `periodoId=todos` (C-03).
 
 ## Objetivo
 

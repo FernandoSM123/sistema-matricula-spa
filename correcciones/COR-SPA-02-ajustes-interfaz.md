@@ -14,7 +14,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 |---|---|---|---|
 | C-01 | "Limpiar filtros" de `FilterBar`, siempre visible | Siempre visible; deshabilitado sin filtros aplicados | Completado |
 | C-02 | Autor "Sistema" de la auditoría | Texto normal, como el correo de una persona, sin la marca | Completado |
-| C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Pendiente |
+| C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Completado |
 | C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Completado |
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
@@ -64,11 +64,16 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Decisión** (usuario, 2026-12-11): en `V-16` y en el historial de `V-31`, el periodo empieza en el vigente, con "(vigente)" en la lista. Sin vigente, todos los periodos. Como en `V-28` y `V-35`: "Todos los periodos" va en la URL como `periodoId=todos`; el periodo no cuenta como filtro aplicado, y "Limpiar filtros" lo conserva.
 
-**Cambio.** `MatriculaSelection.periodo` (número o `'todos'`), los filtros de la API con el vigente por defecto, `V-16` pide el vigente y se lo pasa a la lista, y el vacío con un periodo: "No tiene matrículas en el periodo 2026-III." (en `V-16`, "Este estudiante no tiene…") y "Elija "Todos los periodos" para ver las anteriores.", como `ProfesorGrupos`.
+**Cambio.**
+- `MatriculaSelection.periodoId` admite `'todos'`, y `toMatriculaApiFilters` usa el vigente cuando no hay periodo elegido; mientras se averigua, la lista no pide nada.
+- En `'admin'` (`V-16`), `MatriculaTable` pide el vigente por su cuenta; en `V-31` sigue llegando de la vista. `V-16` no cambia.
+- El vacío con un periodo: "No tiene matrículas en el periodo 2026-III." (en `V-16`, "Este estudiante no tiene matrículas en el periodo 2026-III.") con el botón "Ver todos los periodos". Con "Todos los periodos", los vacíos de antes.
 
-**Documentos afectados:** `docs/requerimientos.md` (`V-31` y `V-16`) y el historial de `SPEC-15-matricula`.
+**Pruebas:** las de `matricula-params` (`'todos'`, `toMatriculaApiFilters` e `isFiltered` sin el periodo), las de `MatriculaTable` (el vigente marcado y pedido, sin vigente, "Todos los periodos", los vacíos y "Ver todos los periodos"), y las de `V-31` y `V-16` con el vigente.
 
-**Estado:** Pendiente.
+**Documentos afectados:** `docs/requerimientos.md` (RFF-32 y RFF-35) y el historial de `SPEC-15-matricula`.
+
+**Estado:** Completado.
 
 ## C-04: separación entre la etiqueta y el dato
 

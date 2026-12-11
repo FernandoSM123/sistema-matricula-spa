@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MatAnchor, MatIconButton } from '@angular/material/button';
+import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -25,6 +25,7 @@ import {
   isFiltered,
   MatriculaSelection,
   toActualesFilters,
+  toMatriculaApiFilters,
   toMatriculaQueryParams,
   toMatriculaSelection,
 } from './matricula-params';
@@ -59,6 +60,7 @@ const PERIODOS_FILTER = { pageSize: 100 } as const;
     ContentTemplate,
     FilterBar,
     MatAnchor,
+    MatButton,
     MatFormField,
     MatIcon,
     MatIconButton,
@@ -92,8 +94,9 @@ export class MatriculaTable {
   /** El nombre del estudiante (sin apellidos), para "¿Retirar a María Fernanda…?" en `'admin'`. */
   readonly estudianteNombre = input<string>();
   /**
-   * El periodo vigente, que la vista ya pidió: las actuales son sus matrículas activas, y el filtro
-   * del historial lo marca "(vigente)". `null` si no hay; `undefined` mientras se averigua.
+   * El periodo vigente, que `V-31` ya pidió: las actuales son sus matrículas activas, y el historial
+   * empieza en él, marcado "(vigente)". `null` si no hay; `undefined` mientras se averigua. En
+   * `'admin'` (`V-16`) la lista lo pide por su cuenta (COR-SPA-02 C-03).
    */
   readonly vigente = input<PeriodoResponse | null | undefined>(undefined);
   /** La matrícula recién registrada, con la marca "Nueva" (supuesto 5 de SPEC-15-matricula). */
@@ -106,6 +109,7 @@ export class MatriculaTable {
   readonly pageSize = input<string>();
 
   protected readonly estados = ESTADOS_MATRICULA;
+  protected readonly todos = TODOS_PERIODOS;
 
   protected readonly actuales = computed(() => this.actions() === 'actuales');
   protected readonly admin = computed(() => this.actions() === 'admin');
@@ -120,11 +124,25 @@ export class MatriculaTable {
     }),
   );
 
-  /** Las actuales esperan al vigente; sin él, no piden nada (la vista muestra su aviso). */
+  /** El vigente de `V-16`, que pide la lista (en `V-31` llega de la vista). */
+  private readonly adminVigente = inject(PeriodosApi).vigenteResource(() => this.admin());
+
+  /** El vigente: el de la vista o, en `'admin'`, el propio (`null` si no hay o no se pudo saber). */
+  private readonly vigenteValue = computed<PeriodoResponse | null | undefined>(() => {
+    if (!this.admin()) return this.vigente();
+    if (this.adminVigente.hasValue()) return this.adminVigente.value();
+    return this.adminVigente.status() === 'error' ? null : undefined;
+  });
+
+  /**
+   * Las actuales esperan al vigente; sin él, no piden nada (la vista muestra su aviso). El historial,
+   * sin periodo elegido, también lo espera: empieza en él o, sin vigente, en todos.
+   */
   private readonly filters = computed<MatriculasFilters | undefined>(
     () => {
-      if (!this.actuales()) return this.selection();
-      const vigente = this.vigente();
+      const vigente = this.vigenteValue();
+      if (!this.actuales())
+        return toMatriculaApiFilters(this.selection(), vigente === undefined ? undefined : (vigente?.id ?? null));
       return vigente ? toActualesFilters(vigente.id, { page: this.page(), pageSize: this.pageSize() }) : undefined;
     },
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
@@ -142,9 +160,26 @@ export class MatriculaTable {
   /** Los periodos del filtro, solo en el historial. */
   protected readonly periodos = inject(PeriodosApi).listResource(() => (this.actuales() ? undefined : PERIODOS_FILTER));
 
-  protected readonly vigenteId = computed(() => this.vigente()?.id ?? null);
-  protected readonly periodoValue = computed<PeriodoValue>(() => this.selection().periodoId ?? TODOS_PERIODOS);
+  protected readonly vigenteId = computed(() => this.vigenteValue()?.id ?? null);
+
+  /** El periodo que muestra el filtro: el elegido o, sin elegir, el vigente (o todos si no hay). */
+  protected readonly periodoValue = computed<PeriodoValue>(() => {
+    const periodo = this.selection().periodoId;
+    if (periodo !== undefined) return periodo;
+    const vigente = this.vigenteValue();
+    return vigente === undefined ? null : (vigente?.id ?? TODOS_PERIODOS);
+  });
+
   protected readonly filtered = computed(() => !this.actuales() && isFiltered(this.selection()));
+
+  /** El nombre del periodo del historial, para el vacío; `null` con "Todos los periodos". */
+  protected readonly periodoNombre = computed(() => {
+    const value = this.periodoValue();
+    if (this.actuales() || typeof value !== 'number') return null;
+    const fromList = this.periodos.hasValue() ? this.periodos.value().items.find((p) => p.id === value) : undefined;
+    const vigente = this.vigenteValue();
+    return fromList?.nombre ?? (vigente?.id === value ? vigente.nombre : null);
+  });
 
   /** Vuelve a pedir la lista, después de retirarse o cambiar de grupo. */
   reload(): void {
@@ -175,16 +210,17 @@ export class MatriculaTable {
   }
 
   protected applyPeriodo(periodo: number | typeof TODOS_PERIODOS): void {
-    this.applyFilter({ periodoId: periodo === TODOS_PERIODOS ? undefined : periodo });
+    this.applyFilter({ periodoId: periodo });
   }
 
   protected applyEstado(estado: EstadoMatricula | undefined): void {
     this.applyFilter({ estado });
   }
 
-  /** Quita los filtros y conserva el tamaño de página. */
+  /** Quita los filtros y conserva el periodo y el tamaño de página, como `V-28`. */
   protected clearFilters(): void {
-    this.navigate({ page: 1, pageSize: this.selection().pageSize });
+    const { periodoId, pageSize } = this.selection();
+    this.navigate({ periodoId, page: 1, pageSize });
   }
 
   /** Cambiar de página o de tamaño conserva los filtros (RUI-10). */

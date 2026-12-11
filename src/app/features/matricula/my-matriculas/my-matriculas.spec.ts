@@ -136,7 +136,8 @@ describe('MyMatriculas (V-31, RFF-32)', () => {
 
     expect(activeTab()).toBe('Historial');
     expect(request.request.params.get('estado')).toBe('Retirada');
-    expect(request.request.params.has('periodoId')).toBe(false);
+    // Sin periodo en la URL, el vigente (COR-SPA-02 C-03).
+    expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
     expect(page().querySelector('sm-filter-bar')).not.toBeNull();
   });
 

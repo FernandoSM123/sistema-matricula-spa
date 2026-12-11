@@ -122,12 +122,20 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
     harness.detectChanges();
   }
 
-  /** Abre la lista y responde los periodos (en el historial) y las matrículas. */
+  /**
+   * Abre la lista y responde el vigente (en `'admin'`, que lo pide la lista; COR-SPA-02 C-03), los
+   * periodos (en el historial) y las matrículas.
+   */
   async function open(
     address = '/matriculas',
     { matriculas = MATRICULAS_PAGE, listUrl = ME_URL }: { matriculas?: Page<MatriculaResponse>; listUrl?: string } = {},
   ): Promise<TestRequest> {
     harness = await RouterTestingHarness.create(address);
+    if (actions === 'admin') {
+      const request = http().expectOne(`${API}/periodos/vigente`);
+      if (vigente) request.flush(vigente);
+      else request.flush({ status: 404, detail: 'No hay periodo vigente.' }, { status: 404, statusText: 'Not Found' });
+    }
     if (actions !== 'actuales') http().expectOne(`${API}/periodos?pageSize=100`).flush(PERIODOS_PAGE);
     await render();
     const request = listRequest(listUrl);
@@ -313,8 +321,26 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
   });
 
   describe('"Historial"', () => {
-    it('pide todas, sin filtros; las columnas, la matrícula y el retiro', async () => {
+    it('empieza en el vigente, marcado "(vigente)" (COR-SPA-02 C-03)', async () => {
       const request = await open();
+
+      expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize', 'periodoId']);
+      expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
+      expect(selected('Periodo')).toBe('2026-III (vigente)');
+      // El periodo no cuenta como filtro: "Limpiar filtros" queda deshabilitado.
+      expect(page().querySelector<HTMLButtonElement>('sm-filter-bar .clear')?.disabled).toBe(true);
+    });
+
+    it('sin vigente, todos los periodos', async () => {
+      vigente = null;
+      const request = await open();
+
+      expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize']);
+      expect(selected('Periodo')).toBe('Todos los periodos');
+    });
+
+    it('con "Todos los periodos", pide todas; las columnas, la matrícula y el retiro', async () => {
+      const request = await open('/matriculas?periodoId=todos');
 
       expect(request.request.params.keys().sort()).toEqual(['page', 'pageSize']);
       expect(labels()).toEqual(['Buscar', 'Periodo', 'Estado']);
@@ -359,8 +385,21 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
       expect(selected('Estado')).toBe('Retirada');
     });
 
-    it('vacío sin filtros: "Todavía no tiene matrículas." y la oferta', async () => {
+    it('vacío en un periodo: "No tiene matrículas en el periodo…" y "Ver todos los periodos"', async () => {
       await open('/matriculas', { matriculas: EMPTY });
+
+      expect(text('sm-content-state .title')).toBe('No tiene matrículas en el periodo 2026-III.');
+      const all = page().querySelector<HTMLButtonElement>('sm-content-state button');
+      expect(all?.textContent?.trim()).toBe('Ver todos los periodos');
+      all!.click();
+      await render();
+      expect(url()).toBe('/matriculas?periodoId=todos');
+      listRequest().flush(MATRICULAS_PAGE);
+      await render();
+    });
+
+    it('vacío con "Todos los periodos": "Todavía no tiene matrículas." y la oferta', async () => {
+      await open('/matriculas?periodoId=todos', { matriculas: EMPTY });
 
       expect(text('sm-content-state .title')).toBe('Todavía no tiene matrículas.');
       expect(page().querySelector('sm-content-state a')?.getAttribute('href')).toBe('/oferta');
@@ -377,10 +416,10 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
 
       await choose('Estado', 'Retirada');
       expect(url()).toBe('/matriculas?pestana=historial&estado=Retirada');
-      await choose('Periodo', '2026-III (vigente)');
-      expect(url()).toBe('/matriculas?pestana=historial&estado=Retirada&periodoId=2');
+      await choose('Periodo', '2026-II');
+      expect(url()).toBe('/matriculas?pestana=historial&estado=Retirada&periodoId=1');
       await choose('Periodo', 'Todos los periodos');
-      expect(url()).toBe('/matriculas?pestana=historial&estado=Retirada');
+      expect(url()).toBe('/matriculas?pestana=historial&estado=Retirada&periodoId=todos');
     });
   });
 
@@ -437,8 +476,25 @@ describe('MatriculaTable (V-31, pestaña "Matrículas" de V-16, RFF-32, RFF-35)'
       await render();
     });
 
-    it('vacío: "Este estudiante todavía no tiene matrículas."', async () => {
+    it('pide el vigente y empieza en él, marcado "(vigente)" (COR-SPA-02 C-03)', async () => {
+      const request = await open('/matriculas', { listUrl: `${API}/estudiantes/21/matriculas` });
+
+      expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
+      expect(selected('Periodo')).toBe('2026-III (vigente)');
+    });
+
+    it('vacío en un periodo: "Este estudiante no tiene matrículas en el periodo…"', async () => {
       await open('/matriculas', { listUrl: `${API}/estudiantes/21/matriculas`, matriculas: EMPTY });
+
+      expect(text('sm-content-state .title')).toBe('Este estudiante no tiene matrículas en el periodo 2026-III.');
+      expect(page().querySelector('sm-content-state button')?.textContent?.trim()).toBe('Ver todos los periodos');
+    });
+
+    it('vacío con "Todos los periodos": "Este estudiante todavía no tiene matrículas."', async () => {
+      await open('/matriculas?periodoId=todos', {
+        listUrl: `${API}/estudiantes/21/matriculas`,
+        matriculas: EMPTY,
+      });
 
       expect(text('sm-content-state .title')).toBe('Este estudiante todavía no tiene matrículas.');
       expect(page().querySelector('sm-content-state a')).toBeNull();

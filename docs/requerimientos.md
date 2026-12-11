@@ -497,7 +497,7 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
   - Arriba, el periodo vigente con su rango de matrícula y su fecha límite de retiro (`GET /periodos/vigente`).
   - Dos pestañas sobre el mismo endpoint (supuesto 7 de `SPEC-07-matriculas`):
     - **Actuales:** matrículas `Activa` del periodo vigente (RF-20).
-    - **Historial:** todas, activas y retiradas, de todos los periodos (RF-54). Filtros por periodo y estado, y búsqueda por curso o NRC.
+    - **Historial:** todas, activas y retiradas, de cualquier periodo (RF-54). Filtros por periodo y estado, y búsqueda por curso o NRC. El periodo empieza en el vigente, marcado "(vigente)"; si no hay vigente, en "Todos los periodos" (COR-SPA-02 C-03).
   - Por matrícula: curso (código y nombre), NRC, periodo, profesor, modalidad, estado del grupo, fecha de matrícula, estado y, si está retirada, fecha y motivo de retiro (retiro voluntario, cambio de grupo o cancelación del grupo).
   - Acciones en las matrículas `Activa`: "Retirarme" (RFF-33), "Cambiar de grupo" (RFF-34) y "Ver grupo" (`V-30`).
   - Sin matrículas, invita a ver la oferta académica (`V-01`).
@@ -514,7 +514,7 @@ Los mensajes de las reglas de matrícula vienen de la API y nombran el dato que 
   - Con éxito (`201`), actualiza la lista: la matrícula anterior aparece retirada con motivo "Cambio de grupo" y la nueva, activa. Los rechazos (RF-53, RN-02…RN-06, RN-10, RN-11, `CONCURRENCIA`) se muestran como en RFF-30.
 
 - **RFF-35 Matrículas y horario en el detalle del estudiante** (`V-16`, RF-20, RF-21, RF-54):
-  - Sección "Matrículas": la misma lista y filtros de la pestaña "Historial" de RFF-32, desde `GET /estudiantes/{id}/matriculas`, con "Matricular" (RFF-31) y, por matrícula activa, "Retirar" (RFF-33) y "Cambiar de grupo" (RFF-34).
+  - Sección "Matrículas": la misma lista y filtros de la pestaña "Historial" de RFF-32 (el periodo empieza en el vigente), desde `GET /estudiantes/{id}/matriculas`, con "Matricular" (RFF-31) y, por matrícula activa, "Retirar" (RFF-33) y "Cambiar de grupo" (RFF-34).
   - Sección "Horario": la grilla semanal (RFF-29) con `GET /estudiantes/{id}/horario`.
   - Es el destino del enlace de RFF-16 cuando no se puede desactivar al estudiante por tener matrículas activas (RN-36).
 

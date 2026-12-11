@@ -295,6 +295,12 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     const horarioUrl = `${API}/estudiantes/21/horario`;
     const emptyPage = { items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 };
 
+    /** La lista de matrículas pide el vigente antes que las matrículas: empieza en él (COR-SPA-02 C-03). */
+    async function flushVigente() {
+      http().expectOne(`${API}/periodos/vigente`).flush(PERIODO_VIGENTE);
+      await settle();
+    }
+
     it('"Datos" no pide matrículas, periodos ni horario', async () => {
       await open();
 
@@ -303,18 +309,23 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
 
     it('?pestana=matriculas: la lista del estudiante, con su página en la URL, y su vacío', async () => {
       await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas&pageSize=50');
+      await flushVigente();
 
       expect(activeTab()).toBe('Matrículas');
       const request = http().expectOne((r) => r.url === matriculasUrl);
       expect(request.request.params.get('pageSize')).toBe('50');
+      expect(request.request.params.get('periodoId')).toBe(String(PERIODO_VIGENTE.id));
       request.flush(emptyPage);
       http().expectOne(`${API}/periodos?pageSize=100`).flush(emptyPage);
       await settle();
-      expect(text('sm-matricula-table .empty .title')).toBe('Este estudiante todavía no tiene matrículas.');
+      expect(text('sm-matricula-table .empty .title')).toBe(
+        `Este estudiante no tiene matrículas en el periodo ${PERIODO_VIGENTE.nombre}.`,
+      );
     });
 
     it('"Matricular" abre V-32 del administrador con el nombre completo; al cancelar, no recarga', async () => {
       await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas');
+      await flushVigente();
       http()
         .expectOne((r) => r.url === matriculasUrl)
         .flush(emptyPage);
@@ -339,6 +350,7 @@ describe('EstudianteDetail (V-16, RFF-14 a RFF-17)', () => {
     it('"Matricular" con éxito: la lista de matrículas se recarga', async () => {
       const enroll = vi.spyOn(TestBed.inject(EnrollAction), 'enroll').mockResolvedValue(MATRICULA_ACTIVA);
       await open(ESTUDIANTE_ACTIVO, '?pestana=matriculas');
+      await flushVigente();
       http()
         .expectOne((r) => r.url === matriculasUrl)
         .flush(emptyPage);

@@ -20,7 +20,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Completado |
 | C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Implementado |
-| C-09 | Favicon | El birrete, blanco sobre morado | Pendiente |
+| C-09 | Favicon | El birrete, blanco sobre morado | Completado |
 
 ---
 
@@ -159,9 +159,9 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Decisión** (usuario, 2026-12-11): el birrete del encabezado (`public/icons/school.svg`), blanco sobre un cuadro morado (`#6841A6`, el acento de la paleta) de esquinas redondeadas.
 
-**Cambio.** `public/favicon.svg` y un `public/favicon.ico` (16 y 32 px) dibujado desde el mismo trazo, para los navegadores que no usan el SVG.
+**Cambio.** `public/favicon.svg` (64 × 64, esquinas de 14) y `public/favicon.ico` con PNG de 16, 32 y 48 px, dibujado desde el mismo trazo con un script de un solo uso (fuera del repositorio), para los navegadores que no usan el SVG. `src/index.html` enlaza los dos.
 
-**Estado:** Pendiente.
+**Estado:** Completado.
 
 ## Verificación
 

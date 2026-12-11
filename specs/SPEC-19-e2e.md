@@ -4,12 +4,13 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 0/8 tareas (T1 implementada) |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 2/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
 - 2026-12-11: v1 aprobada por el usuario, con la dependencia `@playwright/test`, la decisión 1, los supuestos y la opción recomendada en las cuatro preguntas (decisiones 2 a 5). Plan y tareas en revisión (8 tareas).
 - 2026-12-11: plan y tareas aprobados. T1 implementada: Playwright 1.65.2 y Chromium, la configuración, los scripts, ESLint y Prettier, y la prueba trivial en verde (514,67 kB, sin cambios). El usuario aprueba agregar `@types/node` 24.19.4, que la spec no nombraba. Falta que el usuario abra `pnpm e2e:ui` y `pnpm e2e:report`.
+- 2026-12-11: T1 completada: el usuario corrió la prueba trivial en el modo UI. T2 completada: la sesión por rol escrita en `sessionStorage` (una vez por pestaña), las funciones de datos y la prueba de humo de los tres roles, en verde dos veces seguidas.
 
 ## Objetivo
 

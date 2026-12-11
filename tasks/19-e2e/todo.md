@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 0/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 2/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -13,8 +13,8 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas e2e | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Infraestructura | Implementada | ✅ | ✅ | ⬜ | ✅ |
-| T2. Apoyo: sesión, datos y reglas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Infraestructura | Completada | ✅ | ✅ | ✅ | ✅ |
+| T2. Apoyo: sesión, datos y reglas | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. `acceso` y `permisos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. `oferta` y `catalogos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `personas` y `grupos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -80,6 +80,7 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
     - No se probó la API apagada: no la arrancó esta sesión y no se detiene.
   - **Pendiente del usuario:** abrir `pnpm e2e:ui` y `pnpm e2e:report` (ventanas), y crear `e2e/.env` con `E2E_PASSWORD` para T2. Hasta entonces, las corridas usan una contraseña de relleno, que la prueba trivial no usa.
   - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (155 archivos, 1803 pruebas) y `pnpm build` (514,67 kB, sin cambios) en verde. `pnpm audit` sin hallazgos.
+  - **Revisión del usuario (2026-12-11):** con `e2e/.env` creado, corrió `oferta.spec.ts` en el modo UI y pasó. Antes, sin `e2e/.env`, el modo UI solo mostraba `global-setup.ts`, porque la preparación falla sin `E2E_PASSWORD`. Se explicó también que la contraseña va en `e2e/.env` sin comillas, salvo que tenga `#`, espacios en los extremos o comillas dobles, y entonces entre comillas simples.
 
 ### T2. Apoyo: sesión, datos y reglas
 - Acceptance:
@@ -94,6 +95,22 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - En el modo UI, la sesión no aparece como pestaña duplicada: recargar la página mantiene la sesión.
   - Una corrida usa tres inicios de sesión en la preparación (se cuentan en el log de la API o en el trace).
 - Files: `e2e/global-setup.ts`, `e2e/support/session.ts`, `fixtures.ts`, `unique.ts`, `api-data.ts`, `form-checks.ts`, `e2e/humo.spec.ts`
+- **Resultado (2026-12-11):**
+  - **`e2e/support/api.ts`** (nuevo, no estaba en la lista de archivos): el origen de la API, `seedPassword()`, `apiFetch()` y los tipos mínimos de `TokenResponse` y `ProfileResponse`, copiados porque `e2e/` no importa de `src/` (Alcance 7).
+  - **`session.ts`:** `login()` (con la espera de `Retry-After` y un reintento ante el `429`), `createSession()` (como `SessionService.start()`: el token y, sin cambio pendiente, nombre, `usuarioId` y `personaId` de `GET /me`) y `useSession()`.
+    - `useSession()` escribe la sesión con `addInitScript` **una sola vez por pestaña**, con una marca propia (`e2e.session-injected`). Si la escribiera en cada carga, al recargar pisaría una sesión ya renovada con un refresh token viejo, y la API terminaría la sesión (RN-51).
+    - Las sesiones de la preparación van en `playwright/.auth/sesiones.json`, que se agrega a `.gitignore`.
+  - **`fixtures.ts`:** `sessions`, `asAdministrador`, `asProfesor`, `asEstudiante` y `adminToken`. La spec hablaba de un *fixture* `api`; basta el token, porque `api-data.ts` usa `fetch`.
+  - **`api-data.ts`:** `registerEstudiante()` y `createCurso(token)`.
+  - **`unique.ts`:** el prefijo y 7 caracteres en mayúsculas (10 con `E2E`, el largo del NRC).
+  - **`form-checks.ts`:** `expectStableRowHeights(campo, provocarError)`. Se pone a prueba con el primer formulario, en T4.
+  - **`humo.spec.ts`:** cada rol llega a su página de inicio sin pasar por `V-02`, ve su nombre en el menú de la cuenta y mantiene la sesión al recargar.
+  - **Verificación:**
+    - `pnpm e2e` en verde dos veces seguidas: 4 pruebas en 5,7 s.
+    - **Falla provocada:** con `tabOpen: true` en la sesión escrita, la aplicación la toma por una pestaña duplicada y abre la oferta, y la prueba de humo falla en los tres roles.
+    - **Las funciones de datos:** una prueba temporal, borrada antes del commit, creó un curso y registró un estudiante que después inició sesión por la API.
+    - **El `429`:** las corridas de la verificación superaron los 10 inicios de sesión por minuto. En la siguiente, la preparación esperó lo que pedía `Retry-After` y siguió (1,1 min en total). Una corrida normal usa 3 inicios.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (1803 pruebas) y `pnpm build` (514,67 kB) en verde.
 
 ### T3. `acceso` y `permisos`
 - Acceptance:

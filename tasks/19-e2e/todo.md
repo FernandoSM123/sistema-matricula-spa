@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-11). Completadas: 2/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 3/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Infraestructura | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Apoyo: sesión, datos y reglas | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. `acceso` y `permisos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. `acceso` y `permisos` | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. `oferta` y `catalogos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. `personas` y `grupos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. `matricula` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -127,6 +127,19 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - `pnpm e2e acceso permisos` en verde dos veces seguidas. `pnpm e2e --grep @semilla` en verde una vez, después de volver a sembrar.
   - La suite completa no llega al `429` (cuenta de inicios de sesión de la corrida).
 - Files: `e2e/acceso.spec.ts`, `e2e/permisos.spec.ts`, `e2e/support/api-data.ts`
+- **Resultado (2026-12-11):**
+  - `acceso.spec.ts`: 11 pruebas, más `V-03` con `@semilla`. `permisos.spec.ts`: 7 (el menú de los cuatro públicos y tres rutas de otro rol).
+  - **Lo que encontraron las pruebas al escribirlas, todo en el apoyo de las pruebas y nada en la aplicación:**
+    - `getByLabel('Confirmar contraseña')` también encuentra el botón "Mostrar confirmar contraseña". `form-checks.ts` suma `field(page, rótulo)`, que busca el campo con `getByRole('textbox', { name, exact: true })`.
+    - `expectStableRowHeights` comparaba también los campos de la fila que mostraban su propio error. En `V-05`, Cédula, Fecha de nacimiento, Nombre y Apellidos van en una fila, y los dos últimos también son obligatorios. Ahora solo compara los campos sin error: Fecha de nacimiento mantuvo sus 52 px, así que la regla se cumple.
+    - **El límite del login** (10 por minuto) se alcanzó entre corridas seguidas. El llenado de `V-02` (`submitLogin`) y `tryLogin` esperan lo que pide `Retry-After` y alargan el tiempo de la prueba. Una corrida usa 9 inicios de sesión: 3 en la preparación, 3 de `V-02` por rol, el inválido, el de `volver` y el del cierre de sesión.
+    - **El límite del registro público** (10 por cada 15 minutos por IP, `RateLimitPolicies.SignUp`) no estaba en la spec, y con un estudiante por prueba se agotaba en dos corridas. Por decisión del usuario, hay una cuenta de estudiante propia de las pruebas (decisión 6 de la spec): `e2eEstudianteSession()` reemplaza a `registerEstudiante()`. El `409 RN-21` usa la cédula de `estudiante1` (`getEstudianteCedula`). Quedan 2 registros por corrida, unas 5 corridas cada 15 minutos. Si se pasa, `V-05` falla con el motivo y los minutos de espera.
+  - **Fallas provocadas:**
+    - Sin "Aulas" en el menú esperado del profesor y con otro título para `V-10`, fallan las 4 pruebas afectadas.
+    - Las de `acceso` fallaron de verdad mientras se escribían (los rótulos, el alto y los dos límites).
+  - **`V-03` (`@semilla`)** en verde con `pnpm e2e --grep @semilla`. Desde entonces, `estudiante2` tiene una contraseña definitiva y la prueba necesita volver a sembrar la base. Una corrida normal no la incluye (21 pruebas en `--list`, ninguna `@semilla`).
+  - **Dos corridas seguidas de la suite completa,** después de los 15 minutos del límite del registro: 21 pruebas en verde las dos, en 52 s y en 1,7 min. La segunda tardó más porque esperó el `429` del login, que se alcanza con dos corridas en el mismo minuto.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (1803 pruebas) y `pnpm build` (514,67 kB) en verde.
 
 ### T4. `oferta` y `catalogos`
 - Acceptance:
@@ -152,9 +165,9 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
 
 ### T6. `matricula`
 - Acceptance:
-  - `e2e/matricula.spec.ts`: un estudiante registrado por la API inicia sesión (una vez, por la API) y se matricula desde `V-01` en un grupo abierto creado por la API, con horario y cupo. Lo ve en `V-31` y en `V-34`, y lo retira desde `V-31`, con su confirmación.
+  - `e2e/matricula.spec.ts`: la cuenta de estudiante de las pruebas (decisión 6 de la spec, `e2eEstudianteSession()`) se matricula desde `V-01` en un grupo abierto creado por la API, con horario y cupo. Lo ve en `V-31` y en `V-34`, y lo retira desde `V-31`, con su confirmación.
   - `api-data.ts` suma crear un grupo abierto con horario.
-  - `fixtures.ts` suma una sesión para una cuenta cualquiera, no solo las tres de la preparación.
+  - Antes de matricular, la prueba retira por la API las matrículas activas que la cuenta haya dejado una corrida que falló, para que no choquen por horario (RN-06).
 - Verify:
   - `pnpm e2e matricula` en verde dos veces seguidas.
 - Files: `e2e/matricula.spec.ts`, `e2e/support/api-data.ts`, `e2e/support/fixtures.ts`

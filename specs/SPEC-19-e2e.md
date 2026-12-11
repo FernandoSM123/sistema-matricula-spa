@@ -4,13 +4,14 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 2/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 3/8 tareas |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
 - 2026-12-11: v1 aprobada por el usuario, con la dependencia `@playwright/test`, la decisión 1, los supuestos y la opción recomendada en las cuatro preguntas (decisiones 2 a 5). Plan y tareas en revisión (8 tareas).
 - 2026-12-11: plan y tareas aprobados. T1 implementada: Playwright 1.65.2 y Chromium, la configuración, los scripts, ESLint y Prettier, y la prueba trivial en verde (514,67 kB, sin cambios). El usuario aprueba agregar `@types/node` 24.19.4, que la spec no nombraba. Falta que el usuario abra `pnpm e2e:ui` y `pnpm e2e:report`.
 - 2026-12-11: T1 completada: el usuario corrió la prueba trivial en el modo UI. T2 completada: la sesión por rol escrita en `sessionStorage` (una vez por pestaña), las funciones de datos y la prueba de humo de los tres roles, en verde dos veces seguidas.
+- 2026-12-11: en T3 aparece el límite del registro público (10 por cada 15 minutos por IP). El usuario decide una cuenta de estudiante propia de las pruebas (decisión 6), que cambia el supuesto 4. T3 completada: `acceso` y `permisos` (21 pruebas en verde dos veces seguidas) y `V-03` con `@semilla`.
 
 ## Objetivo
 
@@ -51,13 +52,14 @@ Una suite de pruebas que recorre el SPA en un navegador real, contra la API en m
    - **Datos por la API** (pregunta abierta 1): funciones que preparan lo que una prueba necesita llamando a la API directamente, con el token del administrador, por ejemplo un curso, un grupo abierto con horario o un estudiante registrado. Así la prueba recorre por la pantalla solo el flujo que prueba, y no la preparación.
    - **Nombres únicos:** cada dato que crea una prueba lleva un sufijo único (por ejemplo, el código de curso `E2E-<marca>`), para que la suite se pueda repetir sin volver a sembrar y no choque con los datos de la siembra.
    - **`expectStableRowHeights`:** comprueba la regla de `AGENTS.md`: provoca el error de un campo y mide que los demás de su fila no cambian de alto.
-   - **Inicios de sesión dentro del límite:** el login tiene un límite de 10 por minuto por IP (`SPEC-02-acceso` de la API). La función que inicia sesión por la API, si recibe `429`, espera lo que indica la respuesta y reintenta una vez.
+   - **Inicios de sesión dentro del límite:** el login tiene un límite de 10 por minuto por IP (`SPEC-02-acceso` de la API). Ante un `429`, la función que inicia sesión por la API y la que llena `V-02` esperan lo que indica `Retry-After`, alargan el tiempo de la prueba y reintentan una vez.
+   - **Registros dentro del límite:** el registro público acepta 10 por cada 15 minutos por IP (decisión 6). Solo `V-05` registra de verdad (2 por corrida); si se pasa, la prueba falla con ese motivo.
 
 6. **Las pruebas** (pregunta abierta 4), un archivo por área, con las descripciones en español (§10.1):
 
    | Archivo | Flujos |
    |---|---|
-   | `acceso.spec.ts` | `V-02` por la pantalla con cada rol, que llega a su página de inicio; credenciales inválidas; campos vacíos. Ruta protegida sin sesión → `V-02` con `volver`, y la vuelta después del login. `V-05`: validaciones (política RN-26, confirmación), registro correcto que abre `V-02` con el correo escrito, y `409 RN-21` al repetir la cédula. Cerrar sesión con una cuenta registrada en la prueba. `V-03` con `estudiante2` (`@semilla`, supuesto 3) |
+   | `acceso.spec.ts` | `V-02` por la pantalla con cada rol, que llega a su página de inicio; credenciales inválidas; campos vacíos. Ruta protegida sin sesión → `V-02` con `volver`, y la vuelta después del login. `V-05`: validaciones (política RN-26, confirmación), registro correcto que abre `V-02` con el correo escrito, y `409 RN-21` al repetir la cédula. Cerrar sesión con la cuenta de estudiante de las pruebas (decisión 6). `V-03` con `estudiante2` (`@semilla`, supuesto 3) |
    | `permisos.spec.ts` | El menú de cada rol. La ruta de otro rol lleva a `V-10` |
    | `oferta.spec.ts` | El visitante ve `V-01`; filtros y página en la URL, que se conservan al recargar y al volver atrás; "Matricular" sin sesión lleva a `V-02` |
    | `catalogos.spec.ts` | El ciclo de un curso como administrador: registrar (validaciones del cliente y alto de las filas), código repetido (`409`, en su campo), editar, cambios sin guardar (RUI-09), desactivar, verlo con el filtro "Estado", reactivar y eliminar |
@@ -224,7 +226,7 @@ Las pruebas de esta spec **son** el entregable; se comprueba que corren, que son
 1. **La API la arranca el desarrollador**, con `DatosPrueba:Habilitado` y la base sembrada, como para la revisión a mano. Playwright solo comprueba que responde.
 2. **Las pruebas corren de a una** (`workers: 1`). Comparten las cuentas fijas de la siembra, y en serie el modo UI y el trace se siguen mejor. Si la suite se vuelve lenta, se paraleliza después.
 3. **Lo que consume la siembra se marca `@semilla` y no corre por defecto.** Por ejemplo, el cambio obligatorio de `estudiante2` (RN-24), que solo se puede hacer una vez por siembra, y cuya temporal vence a las 72 horas. Se corren con `pnpm e2e --grep @semilla` después de volver a sembrar.
-4. **Las cuentas de la siembra que se usan son `admin@instituto.local`, `profesor1@prueba.test` y `estudiante1@prueba.test`**, sin cambiarles la contraseña ni cerrarles la sesión: cerrar sesión termina todas las sesiones de la cuenta (RN-52). El cierre de sesión y el cambio de contraseña se prueban con un estudiante registrado por la prueba (`POST /estudiantes/registro`, que define su propia contraseña).
+4. **Las cuentas de la siembra que se usan son `admin@instituto.local`, `profesor1@prueba.test` y `estudiante1@prueba.test`**, sin cambiarles la contraseña ni cerrarles la sesión: cerrar sesión termina todas las sesiones de la cuenta (RN-52). El cierre de sesión y lo que necesite un estudiante sin la historia de la siembra usan la cuenta de estudiante de las pruebas (decisión 6).
 5. **Sin cambio de versión** al cerrar (sigue la 1.2.0): la aplicación no cambia para quien la usa. Si se agregan nombres accesibles, subiría a `1.2.1`.
 
 ## Decisiones
@@ -241,6 +243,7 @@ Decisiones del usuario del 2026-12-11 (historial): la 1, y de la 2 a la 5, las p
    Se descartó iniciar sesión por la pantalla una vez por archivo, que se acerca al límite de 10 por minuto.
 4. **Los navegadores: Chromium por defecto, y Firefox y WebKit como proyectos a pedido** (`pnpm e2e --project=firefox`), por ejemplo antes de cerrar un módulo. Se descartó correr los tres siempre, que triplica el tiempo.
 5. **Los flujos de la primera versión son los nueve archivos de Alcance 6**, sin la ejecución de `V-39` (Fuera de alcance).
+6. **Una cuenta de estudiante propia de las pruebas** (2026-12-11, decisión del usuario en T3): `e2e.estudiante@prueba.test`, con la cédula `E2E-ESTUDIANTE` y la contraseña `E2E_PASSWORD`. El registro público de la API acepta 10 por cada 15 minutos por IP (`RateLimitPolicies.SignUp`), y registrar un estudiante por prueba agotaba el límite en dos corridas. La cuenta se registra la primera vez (después de sembrar) y se reutiliza: el cierre de sesión y la matrícula la usan. Solo `V-05` registra: el registro correcto y el repetido, que usa la cédula de `estudiante1`. Se descartaron pedir a la API que suba el límite en Development (decisión 4 del mapa) y esperar los 15 minutos.
 
 ## Preguntas abiertas
 

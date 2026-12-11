@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Page } from '@playwright/test';
+import { type Page, test } from '@playwright/test';
 import { API_URL, apiFetch, type ProfileResponse, type Rol, type TokenResponse } from './api';
 
 /**
@@ -37,6 +37,13 @@ export interface StoredSession extends TokenResponse {
  * espera lo que dice `Retry-After` y reintenta una vez.
  */
 export async function login(correo: string, contrasena: string): Promise<TokenResponse> {
+  const token = await tryLogin(correo, contrasena);
+  if (token === null) throw new Error(`No se pudo iniciar sesión como ${correo}: credenciales inválidas (401).`);
+  return token;
+}
+
+/** Como `login()`, pero con credenciales inválidas (`401`) devuelve `null` en lugar de fallar. */
+export async function tryLogin(correo: string, contrasena: string): Promise<TokenResponse | null> {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -45,9 +52,11 @@ export async function login(correo: string, contrasena: string): Promise<TokenRe
     });
     if (response.status === 429 && attempt === 1) {
       const seconds = Number(response.headers.get('Retry-After') ?? '60');
+      extendTestTimeout((seconds + 5) * 1000);
       await new Promise((resolve) => setTimeout(resolve, (seconds + 1) * 1000));
       continue;
     }
+    if (response.status === 401) return null;
     if (!response.ok) {
       throw new Error(`No se pudo iniciar sesión como ${correo}: la API respondió ${response.status}.`);
     }
@@ -55,9 +64,24 @@ export async function login(correo: string, contrasena: string): Promise<TokenRe
   }
 }
 
+/** Dentro de una prueba, le suma `ms` a su tiempo límite; en la preparación global no hay prueba y no hace nada. */
+function extendTestTimeout(ms: number): void {
+  let info;
+  try {
+    info = test.info();
+  } catch {
+    return;
+  }
+  info.setTimeout(info.timeout + ms);
+}
+
 /** Inicia sesión y arma la sesión como `SessionService.start()`: el token y, de `GET /me`, nombre e identidad. */
 export async function createSession(correo: string, contrasena: string): Promise<StoredSession> {
-  const token = await login(correo, contrasena);
+  return toStoredSession(await login(correo, contrasena));
+}
+
+/** La sesión de una respuesta con token: sin un cambio pendiente, con nombre e identidad de `GET /me`. */
+export async function toStoredSession(token: TokenResponse): Promise<StoredSession> {
   const session: StoredSession = { ...token, nombre: null, usuarioId: null, personaId: null, tabOpen: false };
   if (token.debeCambiarContrasena) return session; // GET /me respondería 403 RN-24.
 

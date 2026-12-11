@@ -69,6 +69,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-11: spec de `e2e` aprobada, con la dependencia `@playwright/test` y la opción recomendada en las cuatro preguntas (decisiones 2 a 5 de `SPEC-19-e2e`). Plan y tareas en revisión (8 tareas).
 - 2026-12-11: plan y tareas de `e2e` aprobados. T1 implementada: Playwright 1.65.2 y `@types/node` 24.19.4 (aprobada por el usuario), la configuración, los scripts, ESLint y la prueba trivial en verde (514,67 kB). Falta que el usuario abra el modo UI y el reporte.
 - 2026-12-11: `e2e` T1 completada (revisada por el usuario en el modo UI) y T2 completada: la sesión por rol, las funciones de datos y la prueba de humo de los tres roles.
+- 2026-12-11: `e2e` T3 completada: `acceso` y `permisos`. El registro público acepta 10 por cada 15 minutos por IP, y el usuario decide una cuenta de estudiante propia de las pruebas (decisión 6 de `SPEC-19-e2e`).
 
 ## Módulos
 

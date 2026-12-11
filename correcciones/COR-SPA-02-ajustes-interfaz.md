@@ -165,8 +165,24 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 ## Verificación
 
-Se completa al cerrar.
+- `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (155 archivos, 1803 pruebas) y `pnpm build` en verde. La carga inicial no cambia: 514,64 kB.
+- Las pruebas que se agregan o cambian están en la sección de cada punto.
+
+**Verificación manual**, con la API en marcha, en los dos modos (claro y oscuro):
+
+| Punto | Qué revisar | Resultado |
+|---|---|---|
+| C-01 | Un listado sin filtros: "Limpiar filtros" visible y deshabilitado; con un filtro, se habilita y limpia | Pendiente |
+| C-02 | `V-36`: un cambio sin autor dice "Sistema" como texto, igual que un correo | Pendiente |
+| C-03 | `V-16` (pestaña Matrículas) y `V-31` (Historial): empiezan en el vigente con "(vigente)"; "Todos los periodos", el vacío y "Ver todos los periodos" | Pendiente |
+| C-04 | Un detalle con una marca (estado del grupo, "Activo"): separada de su etiqueta | Pendiente |
+| C-05 | `V-36`, un registro expandido: las tres acciones con borde | Pendiente |
+| C-06 | `V-29` al registrar y al editar: el periodo vigente con "(vigente)" en el campo y en las opciones | Pendiente |
+| C-07 | Las cuatro ventanas: la X arriba; ni Escape ni un clic fuera las cierran; la X y "Cancelar" deshabilitadas mientras trabajan; el foco inicial en el primer campo o en "Cancelar" | Pendiente |
+| C-08 | `V-30` de un grupo con todas las acciones: el ícono de "Ver historial de cambios" centrado con su texto | Pendiente |
+| C-09 | La pestaña del navegador muestra el birrete, en Chrome, Edge, Brave, Firefox y Safari | Pendiente |
 
 ## Historial
 
 - 2026-12-11: pedido por el usuario. Las cuatro dudas de diseño, resueltas por el usuario; los nueve puntos, Pendientes. Se trabaja en la rama `cor-spa-02`.
+- 2026-12-11: los nueve puntos implementados, un commit por punto, con los comandos de cierre en verde. Ocho completados; C-08, implementado, falta confirmar la causa en `V-30`. Falta la verificación manual del usuario.

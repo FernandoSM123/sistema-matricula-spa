@@ -17,7 +17,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Pendiente |
 | C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Completado |
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
-| C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Pendiente |
+| C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Pendiente |
 | C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Implementado |
 | C-09 | Favicon | El birrete, blanco sobre morado | Pendiente |
@@ -106,9 +106,13 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Decisión** (usuario, 2026-12-11): el vigente siempre con "(vigente)", como `PeriodoSelect`.
 
-**Cambio.** El vigente se pide también al editar; las opciones y el texto inicial del campo llevan "(vigente)" en el periodo vigente.
+**Cambio.** El vigente se pide también al editar, cuando llega un grupo que se puede editar; las opciones y el texto inicial del campo llevan "(vigente)" en el periodo vigente.
 
-**Estado:** Pendiente.
+**Pruebas:** las de `V-29`: las opciones del periodo con "(vigente)", y el campo al registrar y al editar.
+
+**Documentos afectados:** el historial de `SPEC-13-grupos`.
+
+**Estado:** Completado.
 
 ## C-07: las ventanas emergentes se cierran con la X o con "Cancelar"
 

@@ -19,7 +19,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Pendiente |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Pendiente |
-| C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Pendiente |
+| C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Implementado |
 | C-09 | Favicon | El birrete, blanco sobre morado | Pendiente |
 
 ---
@@ -128,11 +128,13 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Problema.** En el encabezado de `V-30`, el ícono del botón "Ver historial de cambios" no queda centrado.
 
-**Verificación en el código.** `src/app/features/grupos/grupo-detail/grupo-detail.html`. La causa se confirma en el navegador.
+**Verificación en el código.** `src/app/features/grupos/grupo-detail/grupo-detail.html` usa el mismo enlace que los demás detalles, y su `scss` no toca los íconos. Lo distinto de `V-30` es el encabezado: un nombre largo ("Grupo 1234 · Inglés conversacional…") y hasta cinco acciones. `.actions` de `DetailHeader` se puede encoger, así que los botones se angostan y "Ver historial de cambios" se parte en dos líneas; el ícono queda centrado en el botón, pero no junto al texto.
 
 **Decisión** (usuario, 2026-12-11): centrarlo.
 
-**Estado:** Pendiente.
+**Cambio.** `white-space: nowrap` en `.actions` de `DetailHeader`, para todos los detalles: el texto de cada acción en una línea y, si no caben, los botones pasan a la fila siguiente.
+
+**Estado:** Implementado; falta confirmar en `V-30` con la API que esa era la causa.
 
 ## C-09: favicon del birrete
 

@@ -19,7 +19,8 @@ export class ChangeGrupoAction {
     const ref = this.dialog.open<ChangeGrupoDialog, ChangeGrupoDialogData, MatriculaResponse>(ChangeGrupoDialog, {
       data: { matricula, destinoId },
       maxWidth: '36rem',
-      autoFocus: 'first-tabbable',
+      // "Cancelar": los grupos todavía no llegaron, y la X de arriba no es el primer paso (COR-SPA-02 C-07).
+      autoFocus: '.cancel',
     });
     const nueva = await firstValueFrom(ref.afterClosed());
     if (!nueva) return null;

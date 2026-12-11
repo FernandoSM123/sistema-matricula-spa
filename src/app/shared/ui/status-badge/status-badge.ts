@@ -5,7 +5,7 @@ import { toLabel } from '../../formatting/labels';
 export type BadgeKind = 'estadoGrupo' | 'estadoMatricula' | 'activo' | 'activa' | 'marca';
 
 /** Las marcas que no son un enum de la API (wireframe, sección 9). */
-export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'sistema' | 'nuevo' | 'nueva' | 'usted';
+export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'nuevo' | 'nueva' | 'usted';
 
 type Tone = 'success' | 'error' | 'warning' | 'info' | 'neutral' | 'muted';
 /** El refuerzo visual, para que el estado no dependa solo del color (RUI-20). */
@@ -35,7 +35,6 @@ const MARCAS: Record<Marca, Badge> = {
   vigente: { text: 'Vigente', tone: 'info', shape: 'plain' },
   yaMatriculado: { text: 'Ya matriculado', tone: 'success', shape: 'plain' },
   sinCupo: { text: 'Sin cupo', tone: 'warning', shape: 'double' },
-  sistema: { text: 'Sistema', tone: 'neutral', shape: 'plain' },
   /** El periodo recién registrado en `V-23` (supuesto 7 de SPEC-11-catalogos). */
   nuevo: { text: 'Nuevo', tone: 'neutral', shape: 'plain' },
   /** La matrícula recién registrada en `V-31` (supuesto 5 de SPEC-15-matricula). */

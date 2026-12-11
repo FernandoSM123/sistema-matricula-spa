@@ -6,12 +6,12 @@ import {
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import type { ApiError } from '../../../api/api-error';
 import { retryCountdown } from '../../forms/retry-countdown';
 import { ActionError } from '../action-error/action-error';
 import { asApiError } from '../as-api-error';
+import { DialogTitle } from '../dialog-title/dialog-title';
 
 /** La acción adicional de RUI-04 que ofrece la ventana ante un rechazo, p. ej. "Desactivar curso". */
 export interface ConfirmAlternative {
@@ -72,7 +72,7 @@ const FINAL_STATUSES = new Set([403, 404, 409]);
 @Component({
   selector: 'sm-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionError, MatButton, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle],
+  imports: [ActionError, MatButton, MatDialogActions, MatDialogClose, MatDialogContent, DialogTitle],
   templateUrl: './confirm-dialog.html',
   styleUrl: './confirm-dialog.scss',
   host: { '[class.irreversible]': 'options.irreversible' },
@@ -119,8 +119,6 @@ export class ConfirmDialog {
   private async execute(what: 'action' | 'alternative', run: () => Promise<unknown>): Promise<void> {
     this.busy.set(what);
     this.failure.set(null);
-    // Mientras trabaja no se cierra con Escape ni con un clic fuera: la acción ya salió.
-    this.ref.disableClose = true;
     try {
       await run();
       this.ref.close(what === 'action' ? true : undefined);
@@ -133,7 +131,6 @@ export class ConfirmDialog {
       }
     } finally {
       this.busy.set(null);
-      this.ref.disableClose = false;
     }
   }
 }

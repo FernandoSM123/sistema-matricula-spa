@@ -87,9 +87,11 @@ describe('WithdrawAction (RFF-33, RF-52)', () => {
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
   const dialogText = () => normalizeWhitespace(dialog()?.textContent ?? '');
   const dialogButtons = () =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].map((b) => b.textContent?.trim());
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].map((b) => b.textContent?.trim());
   const dialogButton = (label: string) =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label)!;
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].find(
+      (b) => b.textContent?.trim() === label,
+    )!;
   const errorParagraphs = () =>
     [...(dialog()?.querySelectorAll('sm-action-error p') ?? [])].map((p) =>
       normalizeWhitespace(p.textContent ?? '').trim(),

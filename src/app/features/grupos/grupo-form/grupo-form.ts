@@ -129,8 +129,20 @@ export class GrupoForm implements HasUnsavedChanges {
   protected readonly formErrors = signal<string[]>([]);
   protected readonly waitSeconds = retryCountdown(this.error);
 
-  /** El vigente, solo al registrar: el periodo empieza en él. */
-  private readonly vigente = this.periodosApi.vigenteResource(() => !this.editing());
+  /**
+   * El vigente: al registrar, el periodo empieza en él; al registrar y al editar, se marca
+   * "(vigente)", como en `PeriodoSelect` (COR-SPA-02 C-06). Al editar, se pide cuando llega un
+   * grupo que se puede editar.
+   */
+  private readonly vigente = this.periodosApi.vigenteResource(
+    () => !this.editing() || (this.loaded() !== null && this.editable().editable),
+  );
+  private readonly vigenteId = computed(() => (this.vigente.hasValue() ? this.vigente.value().id : null));
+
+  /** El nombre de un periodo, con "(vigente)" si lo es. */
+  private periodoText(id: number, nombre: string): string {
+    return id === this.vigenteId() ? `${nombre} (vigente)` : nombre;
+  }
 
   /** El grupo que se edita, cuando ya llegó. */
   private readonly loaded = computed<GrupoDetailResponse | null>(() =>
@@ -154,13 +166,15 @@ export class GrupoForm implements HasUnsavedChanges {
     const grupo = this.loaded();
     if (grupo) {
       return {
-        periodo: grupo.periodoNombre,
+        periodo: this.periodoText(grupo.periodoId, grupo.periodoNombre),
         curso: `${grupo.cursoCodigo} · ${grupo.cursoNombre}`,
         profesor: grupo.profesorNombre,
         aula: grupo.aulaCodigo ?? undefined,
       };
     }
-    return { periodo: this.vigente.hasValue() ? this.vigente.value().nombre : undefined };
+    if (!this.vigente.hasValue()) return { periodo: undefined };
+    const vigente = this.vigente.value();
+    return { periodo: this.periodoText(vigente.id, vigente.nombre) };
   });
 
   protected readonly modalidad = toSignal(this.form.controls.modalidad.valueChanges, {
@@ -195,7 +209,7 @@ export class GrupoForm implements HasUnsavedChanges {
   protected readonly searchPeriodos = (text: string): Observable<SearchOption[]> =>
     this.periodosApi
       .list({ ...SEARCH_FILTER, search: text })
-      .pipe(map((page) => page.items.map((p) => ({ id: p.id, text: p.nombre }))));
+      .pipe(map((page) => page.items.map((p) => ({ id: p.id, text: this.periodoText(p.id, p.nombre) }))));
 
   protected readonly searchCursos = (text: string): Observable<SearchOption[]> =>
     this.cursosApi.list({ ...SEARCH_FILTER, search: text }).pipe(
@@ -229,7 +243,7 @@ export class GrupoForm implements HasUnsavedChanges {
     warnBeforeUnload(() => this.hasUnsavedChanges());
     // Al registrar, el periodo empieza en el vigente, si lo hay y el usuario no eligió otro.
     effect(() => {
-      if (!this.vigente.hasValue()) return;
+      if (this.editing() || !this.vigente.hasValue()) return;
       const id = this.vigente.value().id;
       untracked(() => {
         const periodo = this.form.controls.periodoId;

@@ -125,11 +125,12 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
     expect(page().querySelector('mat-paginator')).not.toBeNull();
   });
 
-  it('el autor sin usuario se muestra como "Sistema" (RN-45)', async () => {
+  it('el autor sin usuario se muestra como "Sistema", en texto y sin marca (RN-45, COR-SPA-02 C-02)', async () => {
     await open('/auditoria', pageOf([AUDITORIA_SISTEMA]));
 
     expect(summaries()[0]).toContain('Periodo #5');
-    expect(clean(page().querySelector('.autor sm-status-badge')?.textContent)).toBe('Sistema');
+    expect(clean(page().querySelector('.autor .correo')?.textContent)).toBe('Sistema');
+    expect(page().querySelector('.autor sm-status-badge')).toBeNull();
   });
 
   it('lee los filtros de la URL y los envía a la API con sus nombres', async () => {
@@ -323,11 +324,16 @@ describe('AuditoriaList (V-36, RFF-39)', () => {
   it('el registro expandido ofrece abrir el registro, ver los cambios del autor y la operación', async () => {
     await open('/auditoria', pageOf([AUDITORIA_GRUPO, AUDITORIA_MODIFICACION, AUDITORIA_SISTEMA]));
 
-    expect(actions(await expand(0))).toEqual([
+    const first = await expand(0);
+    expect(actions(first)).toEqual([
       'Abrir registro /grupos/5',
       'Ver los cambios de este autor',
       'Ver toda la operación',
     ]);
+    // Con borde: botones de contorno (COR-SPA-02 C-05).
+    for (const action of first.querySelectorAll('.record-actions a, .record-actions button')) {
+      expect(action.classList).toContain('mat-mdc-outlined-button');
+    }
     // Una matrícula no tiene vista (supuesto 5); el Sistema no es un autor que se pueda filtrar.
     expect(actions(await expand(1))).toEqual(['Ver los cambios de este autor', 'Ver toda la operación']);
     expect(actions(await expand(2))).toEqual(['Ver toda la operación']);

@@ -8,7 +8,6 @@ import {
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { firstValueFrom, map, Observable, of } from 'rxjs';
 import type { ApiError } from '../../../api/api-error';
@@ -31,6 +30,7 @@ import { PeriodoSelect, PeriodoValue } from '../../../shared/ui/periodo-select/p
 import { SearchOption, SearchSelect } from '../../../shared/ui/search-select/search-select';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { matriculaErrorHeading } from '../matricula-error';
+import { DialogTitle } from '../../../shared/ui/dialog-title/dialog-title';
 
 /**
  * Lo que recibe la ventana. El estudiante: el grupo en que se matricula y sus matrículas activas, las
@@ -103,7 +103,7 @@ export function toGrupoOption(grupo: GrupoResponse): SearchOption {
     MatDialogActions,
     MatDialogClose,
     MatDialogContent,
-    MatDialogTitle,
+    DialogTitle,
     PeriodoSelect,
     ReactiveFormsModule,
     SearchSelect,
@@ -213,8 +213,6 @@ export class EnrollDialog {
     if (this.submitting() || grupoId === null || !this.grupo.hasValue()) return;
     this.submitting.set(true);
     this.error.set(null);
-    // Mientras se envía no se cierra con Escape ni con un clic fuera: la matrícula ya salió.
-    this.dialogRef.disableClose = true;
     try {
       const request =
         this.estudiante === null ? this.meApi.enroll(grupoId) : this.matriculasApi.enroll(this.estudiante.id, grupoId);
@@ -224,7 +222,6 @@ export class EnrollDialog {
       this.error.set(asApiError(e));
     } finally {
       this.submitting.set(false);
-      this.dialogRef.disableClose = false;
     }
   }
 

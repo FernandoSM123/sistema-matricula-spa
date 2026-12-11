@@ -16,8 +16,8 @@ export { ActionFailure } from './confirm-dialog/confirm-dialog';
  * Si `run` rechaza con un `ActionFailure` (un fallo que no es de la API), la ventana muestra su
  * texto y el botón de confirmar pasa a "Intentar de nuevo" (decisión 2 de SPEC-12-personas).
  *
- * `MatDialog` lleva el foco a la ventana y lo devuelve al cerrarla (§6.5). En la irreversible, el
- * foco inicial va a "Cancelar" (RUI-07).
+ * `MatDialog` lleva el foco a la ventana y lo devuelve al cerrarla (§6.5). El foco inicial va a
+ * "Cancelar", también en la que no es irreversible: no a la X de arriba (RUI-07, COR-SPA-02 C-07).
  */
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
@@ -26,7 +26,8 @@ export class ConfirmService {
   async confirm(options: ConfirmOptions): Promise<boolean> {
     const ref = this.dialog.open<ConfirmDialog, ConfirmOptions, true>(ConfirmDialog, {
       data: options,
-      autoFocus: options.irreversible ? '.cancel' : 'first-tabbable',
+      // "Cancelar", el primer botón: no la X de arriba (COR-SPA-02 C-07).
+      autoFocus: '.cancel',
       restoreFocus: true,
       maxWidth: '32rem',
       width: 'calc(100vw - 32px)',

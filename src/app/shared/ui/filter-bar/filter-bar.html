@@ -46,8 +46,9 @@
       </mat-select>
     </mat-form-field>
   }
-  @if (filtered()) {
-    <!-- Secundario, de contorno (§6.6), como "Limpiar filtros" del estado vacío (decisión del usuario, 2026-12-07). -->
-    <button mat-stroked-button type="button" class="clear" (click)="clearAll()">Limpiar filtros</button>
-  }
+  <!-- Secundario, de contorno (§6.6), como "Limpiar filtros" del estado vacío (decisión del usuario, 2026-12-07).
+       Siempre visible y deshabilitado sin filtros aplicados (COR-SPA-02 C-01). -->
+  <button mat-stroked-button type="button" class="clear" [disabled]="!filtered()" (click)="clearAll()">
+    Limpiar filtros
+  </button>
 </form>

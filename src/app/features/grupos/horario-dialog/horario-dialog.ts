@@ -7,7 +7,6 @@ import {
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -28,6 +27,7 @@ import { endAfterStart } from '../../../shared/forms/validators';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { toApiTime } from './horario-time';
+import { DialogTitle } from '../../../shared/ui/dialog-title/dialog-title';
 
 /** Los días de la semana, de lunes a domingo, como los nombra la API. */
 export const DIAS: readonly DiaSemana[] = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
@@ -55,7 +55,7 @@ export interface HorarioDialogData {
     MatDialogActions,
     MatDialogClose,
     MatDialogContent,
-    MatDialogTitle,
+    DialogTitle,
     MatError,
     MatFormField,
     MatHint,
@@ -108,7 +108,6 @@ export class HorarioDialog {
     const { dia, horaInicio, horaFin } = this.form.getRawValue();
     this.submitting.set(true);
     this.error.set(null);
-    this.dialogRef.disableClose = true;
     try {
       const grupo = await firstValueFrom(
         this.gruposApi.addHorario(this.grupo.id, {
@@ -126,7 +125,6 @@ export class HorarioDialog {
       focusFirstError(this.element);
     } finally {
       this.submitting.set(false);
-      this.dialogRef.disableClose = false;
     }
   }
 }

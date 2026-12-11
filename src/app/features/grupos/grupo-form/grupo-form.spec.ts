@@ -173,7 +173,7 @@ describe('GrupoForm (V-29, RFF-24)', () => {
 
   it('el periodo empieza en el vigente, sin contar como un cambio', async () => {
     await open();
-    expect(input('Periodo').value).toBe('2026-III');
+    expect(input('Periodo').value).toBe('2026-III (vigente)');
     expect(hint('Periodo')).toBe('Empieza en el periodo vigente.');
     expect(component().hasUnsavedChanges()).toBe(false);
   });
@@ -204,6 +204,22 @@ describe('GrupoForm (V-29, RFF-24)', () => {
         o.querySelector('.option-detail')?.textContent?.trim(),
       ]),
     ).toEqual([['EXC-110 · Excel para la oficina', 'Básico · 32 horas']]);
+  });
+
+  it('las opciones del periodo marcan el vigente (COR-SPA-02 C-06)', async () => {
+    const pasado = { ...PERIODO_VIGENTE, id: PERIODO_VIGENTE.id + 1, nombre: '2026-II' };
+    await open();
+    input('Periodo').focus();
+    type('Periodo', '2026');
+    await new Promise((resolve) => setTimeout(resolve, SEARCH_DELAY_MS + 20));
+    await settle();
+    await respond(
+      http().expectOne((r) => r.url === `${API}/periodos`),
+      pageOf([PERIODO_VIGENTE, pasado]),
+    );
+    expect(
+      [...document.querySelectorAll('mat-option')].map((o) => o.querySelector('.option-text')?.textContent?.trim()),
+    ).toEqual([`${PERIODO_VIGENTE.nombre} (vigente)`, '2026-II']);
   });
 
   describe('el aula según la modalidad y la capacidad junto al cupo', () => {
@@ -326,16 +342,20 @@ describe('GrupoForm (V-29, RFF-24)', () => {
   });
 
   describe('edición (/grupos/:id/editar)', () => {
-    /** Abre la edición, responde el grupo y, si tiene aula, el aula para su capacidad. */
+    /**
+     * Abre la edición, responde el vigente (para marcarlo, COR-SPA-02 C-06), el grupo y, si tiene
+     * aula, el aula para su capacidad.
+     */
     async function openEdit(grupo: GrupoDetailResponse) {
       harness = await RouterTestingHarness.create(`/grupos/${grupo.id}/editar`);
       http().expectOne(`${API}/grupos/${grupo.id}`).flush(grupo);
+      await settle();
+      for (const request of http().match(`${API}/periodos/vigente`)) request.flush(PERIODO_VIGENTE);
       await settle();
       if (grupo.aulaId !== null) {
         http().expectOne(`${API}/aulas/${grupo.aulaId}`).flush(AULA_ACTIVA);
         await settle();
       }
-      http().expectNone(`${API}/periodos/vigente`);
     }
 
     it('el formulario relleno y limpio, con los textos de los selectores', async () => {
@@ -344,7 +364,7 @@ describe('GrupoForm (V-29, RFF-24)', () => {
       expect(text('h1')).toBe('Editar grupo 1003');
       expect(texts('.breadcrumb > *')).toEqual(['Grupos', 'Editar']);
       expect(input('NRC').value).toBe('1003');
-      expect(input('Periodo').value).toBe('2026-III');
+      expect(input('Periodo').value).toBe('2026-III (vigente)');
       expect(input('Curso').value).toBe('EXC-110 · Excel para la oficina');
       expect(input('Profesor').value).toBe('Laura Jiménez Mora');
       expect(input('Aula').value).toBe('B-201');

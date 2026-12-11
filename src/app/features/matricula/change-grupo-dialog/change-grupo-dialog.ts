@@ -6,7 +6,6 @@ import {
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { firstValueFrom } from 'rxjs';
@@ -23,6 +22,7 @@ import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { matriculaErrorHeading } from '../matricula-error';
 import { grupoSummary, toDestinos } from './destinos';
+import { DialogTitle } from '../../../shared/ui/dialog-title/dialog-title';
 
 /** Lo que recibe la ventana: la matrícula activa de origen y, desde el `RN-05` de `V-32`, el destino. */
 export interface ChangeGrupoDialogData {
@@ -56,7 +56,7 @@ const FINAL_STATUSES = new Set([403, 404, 409]);
     MatDialogActions,
     MatDialogClose,
     MatDialogContent,
-    MatDialogTitle,
+    DialogTitle,
     MatRadioButton,
     MatRadioGroup,
     StatusBadge,
@@ -133,8 +133,6 @@ export class ChangeGrupoDialog {
     if (this.submitting() || destino === null) return;
     this.submitting.set(true);
     this.error.set(null);
-    // Mientras se envía no se cierra con Escape ni con un clic fuera: el cambio ya salió.
-    this.dialogRef.disableClose = true;
     try {
       const nueva = await firstValueFrom(this.matriculasApi.changeGrupo(this.matricula.id, destino));
       this.dialogRef.close(nueva);
@@ -142,7 +140,6 @@ export class ChangeGrupoDialog {
       this.error.set(asApiError(e));
     } finally {
       this.submitting.set(false);
-      this.dialogRef.disableClose = false;
     }
   }
 

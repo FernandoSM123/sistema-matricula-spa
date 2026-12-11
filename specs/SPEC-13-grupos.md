@@ -23,6 +23,7 @@ Módulo `grupos` del [mapa de módulos](mapa-modulos.md). Depende de `catalogos`
 - 2026-12-04: T9 completada: `HorarioDialog` y quitar un bloque en `V-30`. RN-15 usa el validador compartido `endAfterStart` en lugar de un `horarioRange` nuevo. Punto de verificación cumplido: un grupo de punta a punta.
 - 2026-12-04: T10 completada: la sección "Ocupación" de `V-27` (`AulaOcupacion`) y "Ver la ocupación" del `409 RN-37`, desde `V-27` y `V-25`. FullCalendar sigue solo en su chunk diferido.
 - 2026-12-04: T11 completada: cierre del módulo, versión 0.8.0. Se cumplen los 12 criterios de éxito. La carga inicial queda en 507,68 kB, sin el área `grupos` ni FullCalendar. Antes del cierre, tres ajustes de diseño pedidos por el usuario: la barra y el menú lateral fijos, los filtros de `V-28` en una grilla de 3 columnas y las cards de `V-30` del mismo alto. La verificación de `cross-spawn` pasa a `matricula`, con dos altos nuevos del mismo paquete.
+- 2026-12-11: [COR-SPA-02](../correcciones/COR-SPA-02-ajustes-interfaz.md), después del cierre: en `V-29`, el periodo vigente lleva "(vigente)" en las opciones y en el campo, al registrar y al editar (C-06).
 
 ## Objetivo
 

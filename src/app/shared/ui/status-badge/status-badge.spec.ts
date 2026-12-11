@@ -44,7 +44,6 @@ describe('StatusBadge (RUI-19, RUI-20)', () => {
     expect(toBadge('marca', 'vigente').text).toBe('Vigente');
     expect(toBadge('marca', 'yaMatriculado').text).toBe('Ya matriculado');
     expect(toBadge('marca', 'sinCupo')).toEqual({ text: 'Sin cupo', tone: 'warning', shape: 'double' });
-    expect(toBadge('marca', 'sistema').text).toBe('Sistema');
     expect(toBadge('marca', 'nuevo')).toEqual({ text: 'Nuevo', tone: 'neutral', shape: 'plain' });
     expect(toBadge('marca', 'nueva')).toEqual({ text: 'Nueva', tone: 'neutral', shape: 'plain' });
     expect(toBadge('marca', 'usted')).toEqual({ text: 'Usted', tone: 'neutral', shape: 'plain' });

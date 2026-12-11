@@ -76,7 +76,9 @@ describe('PeriodoList (V-23, RFF-21)', () => {
     [...page().querySelectorAll<HTMLButtonElement>('button')].filter((b) => b.textContent?.trim() === label);
   const dialog = () => overlay.querySelector<HTMLElement>('sm-confirm-dialog');
   const dialogButton = (label: string) =>
-    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent?.trim() === label);
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button:not(.close)') ?? [])].find(
+      (b) => b.textContent?.trim() === label,
+    );
   const listRequest = (): TestRequest => http().expectOne((r) => r.url === `${API}/periodos`);
 
   async function settle() {
@@ -263,7 +265,9 @@ describe('PeriodoList (V-23, RFF-21)', () => {
       expect(normalizeWhitespace(dialog()?.textContent ?? '')).toContain(
         'No se puede eliminar el periodo porque tiene grupos.',
       );
-      expect([...dialog()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Cerrar']);
+      expect([...dialog()!.querySelectorAll('button:not(.close)')].map((b) => b.textContent?.trim())).toEqual([
+        'Cerrar',
+      ]);
       dialogButton('Cerrar')!.click();
       await settle();
       expect(notified).toEqual([]);

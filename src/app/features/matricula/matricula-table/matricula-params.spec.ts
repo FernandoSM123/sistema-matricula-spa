@@ -1,8 +1,14 @@
-import { isFiltered, toActualesFilters, toMatriculaQueryParams, toMatriculaSelection } from './matricula-params';
+import {
+  isFiltered,
+  toActualesFilters,
+  toMatriculaApiFilters,
+  toMatriculaQueryParams,
+  toMatriculaSelection,
+} from './matricula-params';
 
 describe('matricula-params (§3.4, RUI-11)', () => {
   describe('toMatriculaSelection', () => {
-    it('sin parámetros: todos los periodos y estados, página 1 de 20', () => {
+    it('sin parámetros: sin periodo elegido (el vigente) y todos los estados, página 1 de 20', () => {
       expect(toMatriculaSelection({})).toEqual({ page: 1, pageSize: 20 });
     });
 
@@ -12,10 +18,10 @@ describe('matricula-params (§3.4, RUI-11)', () => {
       ).toEqual({ search: 'ING', periodoId: 2, estado: 'Retirada', page: 3, pageSize: 50 });
     });
 
-    it('"todos" y los valores inválidos se ignoran, sin llegar a la API', () => {
+    it('"todos" se conserva (COR-SPA-02 C-03); los valores inválidos se ignoran, sin llegar a la API', () => {
       expect(
         toMatriculaSelection({ search: ' ', periodoId: 'todos', estado: 'activa', page: '0', pageSize: '30' }),
-      ).toEqual({ page: 1, pageSize: 20 });
+      ).toEqual({ periodoId: 'todos', page: 1, pageSize: 20 });
       expect(toMatriculaSelection({ periodoId: '-1', estado: 'Cancelada', page: 'x' })).toEqual({
         page: 1,
         pageSize: 20,
@@ -33,10 +39,24 @@ describe('matricula-params (§3.4, RUI-11)', () => {
     });
   });
 
-  it('isFiltered: la búsqueda, el periodo o el estado; la página no cuenta', () => {
+  it('toMatriculaApiFilters: sin periodo, el vigente; con "todos" o sin vigente, todos (COR-SPA-02 C-03)', () => {
+    expect(toMatriculaApiFilters({ page: 1, pageSize: 20 }, 4)).toEqual({ periodoId: 4, page: 1, pageSize: 20 });
+    expect(toMatriculaApiFilters({ page: 1, pageSize: 20 }, null)).toEqual({ page: 1, pageSize: 20 });
+    expect(toMatriculaApiFilters({ page: 1, pageSize: 20 }, undefined)).toBeUndefined();
+    expect(toMatriculaApiFilters({ periodoId: 'todos', page: 1, pageSize: 20 }, 4)).toEqual({ page: 1, pageSize: 20 });
+    expect(toMatriculaApiFilters({ periodoId: 2, estado: 'Activa', page: 1, pageSize: 20 }, undefined)).toEqual({
+      periodoId: 2,
+      estado: 'Activa',
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  it('isFiltered: la búsqueda o el estado; el periodo y la página no cuentan', () => {
     expect(isFiltered({ page: 3, pageSize: 50 })).toBe(false);
     expect(isFiltered({ search: 'ING', page: 1, pageSize: 20 })).toBe(true);
-    expect(isFiltered({ periodoId: 2, page: 1, pageSize: 20 })).toBe(true);
+    expect(isFiltered({ periodoId: 2, page: 1, pageSize: 20 })).toBe(false);
+    expect(isFiltered({ periodoId: 'todos', page: 1, pageSize: 20 })).toBe(false);
     expect(isFiltered({ estado: 'Activa', page: 1, pageSize: 20 })).toBe(true);
   });
 

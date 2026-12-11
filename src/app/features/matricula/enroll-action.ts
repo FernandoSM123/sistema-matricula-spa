@@ -27,7 +27,8 @@ export class EnrollAction {
   async enroll(estudiante: EnrollTarget): Promise<MatriculaResponse | null> {
     const ref = this.dialog.open<EnrollDialog, EnrollDialogData, EnrollDialogResult>(EnrollDialog, {
       data: { estudiante },
-      autoFocus: 'first-tabbable',
+      // El grupo, el primer campo: no la X de arriba (COR-SPA-02 C-07).
+      autoFocus: 'sm-search-select input',
       restoreFocus: true,
       maxWidth: '40rem',
       width: 'calc(100vw - 32px)',

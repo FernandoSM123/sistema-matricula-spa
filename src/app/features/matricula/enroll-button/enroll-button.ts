@@ -78,7 +78,8 @@ export class EnrollButton {
     const grupo = this.grupo();
     const ref = this.dialog.open<EnrollDialog, EnrollDialogData, EnrollDialogResult>(EnrollDialog, {
       data: { grupoId: grupo.grupoId, activas: this.activas() ?? [] },
-      autoFocus: 'first-tabbable',
+      // "Cancelar": el grupo todavía no llegó, y la X de arriba no es el primer paso (COR-SPA-02 C-07).
+      autoFocus: '.cancel',
       restoreFocus: true,
       maxWidth: '32rem',
       width: 'calc(100vw - 32px)',

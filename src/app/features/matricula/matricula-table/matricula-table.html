@@ -42,11 +42,21 @@
             <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
           }
           @case ('historial') {
-            <p class="title">Todavía no tiene matrículas.</p>
-            <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+            @if (periodoNombre(); as nombre) {
+              <p class="title">No tiene matrículas en el periodo {{ nombre }}.</p>
+              <button mat-stroked-button type="button" (click)="applyPeriodo(todos)">Ver todos los periodos</button>
+            } @else {
+              <p class="title">Todavía no tiene matrículas.</p>
+              <a mat-stroked-button routerLink="/oferta">Ver la oferta académica</a>
+            }
           }
           @case ('admin') {
-            <p class="title">Este estudiante todavía no tiene matrículas.</p>
+            @if (periodoNombre(); as nombre) {
+              <p class="title">Este estudiante no tiene matrículas en el periodo {{ nombre }}.</p>
+              <button mat-stroked-button type="button" (click)="applyPeriodo(todos)">Ver todos los periodos</button>
+            } @else {
+              <p class="title">Este estudiante todavía no tiene matrículas.</p>
+            }
           }
         }
       </div>

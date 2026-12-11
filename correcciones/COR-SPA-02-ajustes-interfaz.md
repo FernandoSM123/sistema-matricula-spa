@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** | 2026-12-11 | Pedido del usuario, después de cerrar `cambios-estado` | `componentes`, `personas`, `catalogos`, `grupos`, `matricula`, `sistema`, `fundacion` |
+| **Cerrado** | 2026-12-11 | Pedido del usuario, después de cerrar `cambios-estado` | `componentes`, `personas`, `catalogos`, `grupos`, `matricula`, `sistema`, `fundacion` |
 
 ## Contexto
 
@@ -172,15 +172,15 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 | Punto | Qué revisar | Resultado |
 |---|---|---|
-| C-01 | Un listado sin filtros: "Limpiar filtros" visible y deshabilitado; con un filtro, se habilita y limpia | Pendiente |
-| C-02 | `V-36`: un cambio sin autor dice "Sistema" como texto, igual que un correo | Pendiente |
-| C-03 | `V-16` (pestaña Matrículas) y `V-31` (Historial): empiezan en el vigente con "(vigente)"; "Todos los periodos", el vacío y "Ver todos los periodos" | Pendiente |
-| C-04 | Un detalle con una marca (estado del grupo, "Activo"): separada de su etiqueta | Pendiente |
-| C-05 | `V-36`, un registro expandido: las tres acciones con borde | Pendiente |
-| C-06 | `V-29` al registrar y al editar: el periodo vigente con "(vigente)" en el campo y en las opciones | Pendiente |
-| C-07 | Las cuatro ventanas: la X arriba; ni Escape ni un clic fuera las cierran; la X y "Cancelar" deshabilitadas mientras trabajan; el foco inicial en el primer campo o en "Cancelar" | Pendiente |
+| C-01 | Un listado sin filtros: "Limpiar filtros" visible y deshabilitado; con un filtro, se habilita y limpia | Correcto (usuario, 2026-12-11) |
+| C-02 | `V-36`: un cambio sin autor dice "Sistema" como texto, igual que un correo | Correcto (usuario, 2026-12-11) |
+| C-03 | `V-16` (pestaña Matrículas) y `V-31` (Historial): empiezan en el vigente con "(vigente)"; "Todos los periodos", el vacío y "Ver todos los periodos" | Correcto (usuario, 2026-12-11) |
+| C-04 | Un detalle con una marca (estado del grupo, "Activo"): separada de su etiqueta | Correcto (usuario, 2026-12-11) |
+| C-05 | `V-36`, un registro expandido: las tres acciones con borde | Correcto (usuario, 2026-12-11) |
+| C-06 | `V-29` al registrar y al editar: el periodo vigente con "(vigente)" en el campo y en las opciones | Correcto (usuario, 2026-12-11) |
+| C-07 | Las cuatro ventanas: la X arriba; ni Escape ni un clic fuera las cierran; la X y "Cancelar" deshabilitadas mientras trabajan; el foco inicial en el primer campo o en "Cancelar" | Correcto (usuario, 2026-12-11) |
 | C-08 | Los íconos centrados con su texto en `V-30` ("Ver historial de cambios") y en `V-36` (las acciones de un registro); sin cambios raros en los demás íconos (menú lateral, menús de las filas, barra, campos) | Correcto (usuario, 2026-12-11) |
-| C-09 | La pestaña del navegador muestra el birrete, en Chrome, Edge, Brave, Firefox y Safari | Pendiente |
+| C-09 | La pestaña del navegador muestra el birrete, en Chrome, Edge, Brave, Firefox y Safari | Correcto (usuario, 2026-12-11) |
 
 ## Historial
 
@@ -188,3 +188,4 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 - 2026-12-11: los nueve puntos implementados, un commit por punto, con los comandos de cierre en verde. Ocho completados; C-08, implementado, falta confirmar la causa en `V-30`. Falta la verificación manual del usuario.
 - 2026-12-11: el usuario muestra los íconos de las acciones de `V-36` más altos que su texto. Es la causa real de C-08, en toda la aplicación: el `svg` de `mat-icon` queda en línea. Se corrige en `src/styles.scss` y se deshace el primer intento en `DetailHeader`.
 - 2026-12-11: el usuario confirma C-08 en el navegador: los íconos quedan centrados. Los nueve puntos, completados.
+- 2026-12-11: el usuario completa la verificación manual de los nueve puntos, sin fallas. Corrección cerrada, en la rama `cor-spa-02`; el pull request a `main` lo abre el usuario.

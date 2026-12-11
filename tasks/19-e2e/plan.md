@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e`: las pruebas e2e con Playwright (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Tareas: [`todo.md`](todo.md)
 
-**Estado del plan:** En revisión (2026-12-11)
+**Estado del plan:** Aprobado (2026-12-11)
 
 ## Enfoque
 

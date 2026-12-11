@@ -4,11 +4,12 @@ Spec de corrección, como [`filtro-estado`](SPEC-17-filtro-estado.md). No es un 
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [En revisión](../tasks/19-e2e/plan.md) | [En revisión](../tasks/19-e2e/todo.md) | 0/8 tareas |
+| **Aprobada** | [Aprobado](../tasks/19-e2e/plan.md) | [Aprobadas](../tasks/19-e2e/todo.md) | 0/8 tareas (T1 implementada) |
 
 **Historial:**
 - 2026-12-11: v1 en revisión, en la rama `e2e`. El usuario preguntó si se pueden automatizar las pruebas de las pantallas, los flujos y las validaciones, y correr un flujo por separado para verlo en vivo. Se le propuso Playwright y el usuario pidió empezar la spec. Quedan cuatro preguntas abiertas: los datos, la sesión, los navegadores y los flujos de la primera versión.
 - 2026-12-11: v1 aprobada por el usuario, con la dependencia `@playwright/test`, la decisión 1, los supuestos y la opción recomendada en las cuatro preguntas (decisiones 2 a 5). Plan y tareas en revisión (8 tareas).
+- 2026-12-11: plan y tareas aprobados. T1 implementada: Playwright 1.65.2 y Chromium, la configuración, los scripts, ESLint y Prettier, y la prueba trivial en verde (514,67 kB, sin cambios). El usuario aprueba agregar `@types/node` 24.19.4, que la spec no nombraba. Falta que el usuario abra `pnpm e2e:ui` y `pnpm e2e:report`.
 
 ## Objetivo
 
@@ -97,9 +98,11 @@ Una suite de pruebas que recorre el SPA en un navegador real, contra la API en m
 
 | Paquete | Versión | Licencia | Por qué |
 |---|---|---|---|
-| `@playwright/test` | La última que cumpla `minimumReleaseAge`; hoy 1.66.0, se confirma en T1 | Apache-2.0 | El corredor e2e de referencia, ya nombrado en §9. Trae el modo UI, el trace viewer y `codegen` |
+| `@playwright/test` | **1.65.2**: la última que cumple `minimumReleaseAge` (la 1.66.0 salió el 2026-12-10) | Apache-2.0 | El corredor e2e de referencia, ya nombrado en §9. Trae el modo UI, el trace viewer y `codegen` |
+| `@types/node` | **24.19.4**, la de Node 24 que cumple `minimumReleaseAge` | MIT | Los tipos de `process` y `node:fs` en `e2e/` y `playwright.config.ts`. Solo los ve `tsconfig.e2e.json`: `tsconfig.app.json` sigue con `"types": []`. Aprobada por el usuario en T1 (2026-12-11) |
 
-- Trae `playwright` y `playwright-core`, sin scripts de instalación: no hace falta tocar `allowBuilds` (se confirma en T1).
+- Trae `playwright` y `playwright-core`, sin scripts de instalación: no hace falta tocar `allowBuilds` (confirmado en T1).
+- Playwright corre las pruebas sin revisar tipos: los revisa `pnpm lint`, que pasa a ser `ng lint && tsc -p tsconfig.e2e.json`.
 - Los navegadores se descargan aparte, con `pnpm exec playwright install chromium` (o los de la pregunta abierta 3), a la caché del usuario, no al repositorio. No llegan al navegador del usuario final: la regla de "nada desde un CDN" (`AGENTS.md`) es sobre la aplicación.
 - Sin `dotenv`: Node 24 lee `e2e/.env` con `process.loadEnvFile`.
 

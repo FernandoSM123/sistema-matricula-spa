@@ -2,7 +2,7 @@
 
 Spec de corrección `e2e` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-19-e2e.md`](../../specs/SPEC-19-e2e.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** En revisión (2026-12-11). Completadas: 0/8 tareas
+**Estado de la lista:** Aprobada (2026-12-11). Completadas: 0/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde;
@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas e2e | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Infraestructura | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Infraestructura | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Apoyo: sesión, datos y reglas | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. `acceso` y `permisos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. `oferta` y `catalogos` | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -63,6 +63,23 @@ Controles de la aplicación a los que se les agregó un nombre accesible porque 
   - `pnpm lint` revisa `e2e/` (un error puesto a propósito lo detecta); `pnpm build` con la misma carga inicial (514,67 kB).
   - `pnpm audit` sin hallazgos nuevos.
 - Files: `package.json`, `pnpm-lock.yaml`, `playwright.config.ts`, `tsconfig.e2e.json`, `eslint.config.js`, `.gitignore`, `e2e/global-setup.ts`, `e2e/.env.example`, `e2e/oferta.spec.ts`
+- **Resultado (2026-12-11):**
+  - **`@playwright/test` 1.65.2:** la 1.66.0 salió el 2026-12-10 y no cumple `minimumReleaseAge`. Se instaló sin pedir `allowBuilds`. Chromium, con `pnpm exec playwright install chromium`. Los avisos de dependencias *peer* de `pnpm install` ya estaban antes (`openapi-typescript` y `@emnapi/runtime`).
+  - **`@types/node` 24.19.4, aprobado por el usuario:** sin esos tipos, TypeScript no reconoce `process` ni `node:fs`. Solo lo ve `tsconfig.e2e.json` (`"types": ["node"]`); `tsconfig.app.json` sigue con `"types": []`. El lockfile también lo enlaza como *peer* opcional de `vite` y `vitest`.
+  - **`playwright.config.ts`:**
+    - Lee `e2e/.env` con `process.loadEnvFile` si existe. `workers: 1`, `es-CR`, `America/Costa_Rica`, artefactos solo si la prueba falla, y reporte HTML que no se abre solo.
+    - Proyectos: solo `chromium`, salvo que se pase `--project`. `@semilla` queda excluido salvo que aparezca en los argumentos. Playwright no tiene un "proyecto por defecto" ni un `grepInvert` que se anule con `--grep`, así que las dos cosas se resuelven leyendo `process.argv`.
+  - **`e2e/global-setup.ts`:** comprueba `E2E_PASSWORD` y `GET /health` de la API.
+  - **Revisión de tipos:** Playwright corre las pruebas sin revisar tipos, así que `pnpm lint` pasa a `ng lint && tsc -p tsconfig.e2e.json`. `angular.json` suma `e2e/**/*.ts` y `playwright.config.ts` a `lintFilePatterns`. No hizo falta un bloque propio en `eslint.config.js`: las reglas de las carpetas solo miran `src/app/…`.
+  - **ESLint en `e2e/`:** encontró un error real en la preparación global (`preserve-caught-error`, corregido con `cause`), con lo que se comprueba que revisa la carpeta.
+  - **Verificación:**
+    - Sin `E2E_PASSWORD`, la corrida se detiene antes de la primera prueba con el mensaje.
+    - Con la API y el SPA en marcha (`reuseExistingServer`), la prueba trivial pasa en Chromium (1,1 s).
+    - Con un título que no existe, falla y deja captura, trace, video y `error-context.md` en `test-results/`, que git no muestra.
+    - `--list` muestra solo `[chromium]`, y `--list --project=firefox`, `[firefox]`.
+    - No se probó la API apagada: no la arrancó esta sesión y no se detiene.
+  - **Pendiente del usuario:** abrir `pnpm e2e:ui` y `pnpm e2e:report` (ventanas), y crear `e2e/.env` con `E2E_PASSWORD` para T2. Hasta entonces, las corridas usan una contraseña de relleno, que la prueba trivial no usa.
+  - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` (155 archivos, 1803 pruebas) y `pnpm build` (514,67 kB, sin cambios) en verde. `pnpm audit` sin hallazgos.
 
 ### T2. Apoyo: sesión, datos y reglas
 - Acceptance:

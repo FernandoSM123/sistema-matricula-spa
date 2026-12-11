@@ -23,6 +23,13 @@ a {
   }
 }
 
+// El dibujo de un ícono SVG, en bloque: en línea, Material lo deja sobre la línea base del texto y
+// sube unos píxeles por el espacio de los descendentes, así que en un botón queda más alto que su
+// texto (COR-SPA-02 C-08). Solo selectores de elemento, no las clases internas de Material (§10).
+mat-icon > svg {
+  display: block;
+}
+
 // El foco siempre es visible: 2 px del acento (§6.5).
 :focus-visible {
   outline: 2px solid var(--sm-accent);

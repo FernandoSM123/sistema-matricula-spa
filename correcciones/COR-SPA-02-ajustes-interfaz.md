@@ -19,7 +19,7 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-05 | Acciones de un registro de la auditoría | Botones de contorno | Completado |
 | C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Completado |
 | C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Completado |
-| C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Implementado |
+| C-08 | Íconos de los botones, más altos que su texto (`V-30`, `V-36`) | Centrados verticalmente, en toda la aplicación | Implementado |
 | C-09 | Favicon | El birrete, blanco sobre morado | Completado |
 
 ---
@@ -139,17 +139,17 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 
 **Estado:** Completado.
 
-## C-08: ícono de "Ver historial de cambios" centrado en `V-30`
+## C-08: íconos de los botones centrados verticalmente
 
 **Problema.** En el encabezado de `V-30`, el ícono del botón "Ver historial de cambios" no queda centrado.
 
-**Verificación en el código.** `src/app/features/grupos/grupo-detail/grupo-detail.html` usa el mismo enlace que los demás detalles, y su `scss` no toca los íconos. Lo distinto de `V-30` es el encabezado: un nombre largo ("Grupo 1234 · Inglés conversacional…") y hasta cinco acciones. `.actions` de `DetailHeader` se puede encoger, así que los botones se angostan y "Ver historial de cambios" se parte en dos líneas; el ícono queda centrado en el botón, pero no junto al texto.
+**Verificación en el código.** La primera hipótesis (el texto del botón que se partía en dos líneas en el encabezado de `V-30`) no era la causa: el usuario mostró lo mismo en las acciones de un registro de `V-36` (C-05), con el texto en una línea. Material da a `.mat-icon` `display: inline-block` y un alto fijo, pero nada al `<svg>` de adentro, que queda en línea: se apoya en la línea base y sube por el espacio de los descendentes. Pasa en todos los botones con ícono.
 
-**Decisión** (usuario, 2026-12-11): centrarlo.
+**Decisión** (usuario, 2026-12-11): centrar el ícono de `V-30` y, después, los de las acciones de `V-36`.
 
-**Cambio.** `white-space: nowrap` en `.actions` de `DetailHeader`, para todos los detalles: el texto de cada acción en una línea y, si no caben, los botones pasan a la fila siguiente.
+**Cambio.** `mat-icon > svg { display: block; }` en `src/styles.scss`, para toda la aplicación. Se deshace el primer intento (`white-space: nowrap` en `.actions` de `DetailHeader`), que no era la causa.
 
-**Estado:** Implementado; falta confirmar en `V-30` con la API que esa era la causa.
+**Estado:** Implementado; falta confirmarlo en el navegador (`V-30`, `V-36` y una revisión general de los íconos: menús, barra, botones de ícono).
 
 ## C-09: favicon del birrete
 
@@ -179,10 +179,11 @@ Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de emp
 | C-05 | `V-36`, un registro expandido: las tres acciones con borde | Pendiente |
 | C-06 | `V-29` al registrar y al editar: el periodo vigente con "(vigente)" en el campo y en las opciones | Pendiente |
 | C-07 | Las cuatro ventanas: la X arriba; ni Escape ni un clic fuera las cierran; la X y "Cancelar" deshabilitadas mientras trabajan; el foco inicial en el primer campo o en "Cancelar" | Pendiente |
-| C-08 | `V-30` de un grupo con todas las acciones: el ícono de "Ver historial de cambios" centrado con su texto | Pendiente |
+| C-08 | Los íconos centrados con su texto en `V-30` ("Ver historial de cambios") y en `V-36` (las acciones de un registro); sin cambios raros en los demás íconos (menú lateral, menús de las filas, barra, campos) | Pendiente |
 | C-09 | La pestaña del navegador muestra el birrete, en Chrome, Edge, Brave, Firefox y Safari | Pendiente |
 
 ## Historial
 
 - 2026-12-11: pedido por el usuario. Las cuatro dudas de diseño, resueltas por el usuario; los nueve puntos, Pendientes. Se trabaja en la rama `cor-spa-02`.
 - 2026-12-11: los nueve puntos implementados, un commit por punto, con los comandos de cierre en verde. Ocho completados; C-08, implementado, falta confirmar la causa en `V-30`. Falta la verificación manual del usuario.
+- 2026-12-11: el usuario muestra los íconos de las acciones de `V-36` más altos que su texto. Es la causa real de C-08, en toda la aplicación: el `svg` de `mat-icon` queda en línea. Se corrige en `src/styles.scss` y se deshace el primer intento en `DetailHeader`.

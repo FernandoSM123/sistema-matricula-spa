@@ -48,15 +48,10 @@ h1 {
   color: var(--sm-text-secondary);
 }
 
-// El texto de cada acción en una sola línea: con varias acciones y un nombre largo (`V-30`), los
-// botones se encogían y el texto se partía en dos, y el ícono quedaba descentrado. `white-space` se
-// hereda, así que alcanza a los botones proyectados sin tocar sus clases (COR-SPA-02 C-08). Si no
-// caben, los botones pasan a la fila siguiente.
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sm-space-2);
-  white-space: nowrap;
 }
 
 .actions:empty {

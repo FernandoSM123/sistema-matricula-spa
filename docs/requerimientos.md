@@ -648,7 +648,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
   - Los selectores con búsqueda de los formularios (glosario) no siguen esta regla: sugieren opciones mientras se escribe.
   - Los filtros que eligen un registro de una lista larga, como el curso y el profesor de `V-28`, son selectores con búsqueda que siguen esta regla: buscan al presionar Enter, sin botón "Buscar", y el filtro se aplica al elegir una de las coincidencias. La "x" lo quita (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)).
   - Cambiar la búsqueda o un filtro vuelve a la página 1.
-  - Hay una acción "Limpiar filtros" cuando hay alguno aplicado.
+  - Hay una acción "Limpiar filtros", siempre visible, que se habilita cuando hay alguno aplicado (COR-SPA-02 C-01).
   - La búsqueda, los filtros y la página se reflejan en la dirección de la vista, así que se conservan al volver atrás, al recargar y al compartir el enlace.
 
 - **RUI-12 Registros inactivos:** el filtro "Estado" (RN-41) ofrece Activos, Inactivos y Todos, y empieza en Activos, que no va en la dirección. Un registro inactivo se identifica con la etiqueta "Inactivo", no solo con un color.

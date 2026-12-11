@@ -182,14 +182,15 @@ describe('FilterBar (RUI-11, RUI-12)', () => {
     expect(host.estados).toEqual(['Todos', undefined]);
   });
 
-  it('"Limpiar filtros" solo con filtros aplicados', () => {
+  it('"Limpiar filtros" siempre visible, habilitado solo con filtros aplicados (COR-SPA-02 C-01)', () => {
     const { fixture, host, button } = create();
-    expect(button('Limpiar filtros')).toBeUndefined();
+    expect(button('Limpiar filtros')!.disabled).toBe(true);
 
     host.filtered.set(true);
     fixture.detectChanges();
     // Secundario, de contorno (§6.6).
     expect(button('Limpiar filtros')!.classList).toContain('mat-mdc-outlined-button');
+    expect(button('Limpiar filtros')!.disabled).toBe(false);
     button('Limpiar filtros')!.click();
     expect(host.clears).toBe(1);
   });

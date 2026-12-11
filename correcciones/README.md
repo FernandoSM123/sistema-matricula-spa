@@ -51,3 +51,4 @@ Regla aprobada por el usuario el 2026-12-10 (decisión 9 de [`specs/mapa-modulos
 | Id | Tema | Fecha | Estado | Puntos |
 |---|---|---|---|---|
 | [COR-SPA-01](COR-SPA-01-numeracion-specs.md) | Specs y carpetas de tareas numeradas por orden de implementación (dentro de `SPEC-17-filtro-estado`) | 2026-12-10 | Cerrado | 1 completado |
+| [COR-SPA-02](COR-SPA-02-ajustes-interfaz.md) | Ajustes de interfaz: filtros, auditoría, periodo vigente, detalles, ventanas emergentes y favicon | 2026-12-11 | Abierto | 1 completado, 8 pendientes |

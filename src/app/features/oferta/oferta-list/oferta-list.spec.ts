@@ -257,10 +257,10 @@ describe('OfertaList (V-01, RFF-07)', () => {
       expect(url()).toBe('/oferta?pageSize=50');
     });
 
-    it('sin filtros no ofrece "Limpiar filtros"', async () => {
+    it('sin filtros, "Limpiar filtros" queda deshabilitado (COR-SPA-02 C-01)', async () => {
       await open('/oferta?page=2');
 
-      expect(button('Limpiar filtros')).toBeUndefined();
+      expect((button('Limpiar filtros') as HTMLButtonElement).disabled).toBe(true);
     });
 
     it('vacío con filtros: "No hay resultados..." y su "Limpiar filtros" (RUI-13)', async () => {

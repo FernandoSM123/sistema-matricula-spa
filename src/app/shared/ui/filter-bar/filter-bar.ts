@@ -25,7 +25,8 @@ import { ESTADOS } from '../paginated-list/list-query';
  * - El selector "Estado" (Activos, Inactivos o Todos, RN-41), si la vista lo pide con `showEstado`:
  *   después de los filtros de la vista y antes de "Limpiar filtros". Sin `estado`, muestra Activos, y
  *   elegir Activos avisa con `undefined`, porque es el valor por defecto (COR-07 de la API).
- * - "Limpiar filtros", solo con `filtered`. También vacía el campo, aunque lo escrito no se haya aplicado.
+ * - "Limpiar filtros", siempre visible y deshabilitado sin `filtered` (COR-SPA-02 C-01). También vacía
+ *   el campo, aunque lo escrito no se haya aplicado.
  * - Con `columns`, la búsqueda y los filtros van en una grilla de esa cantidad de columnas, en el
  *   orden en que se proyectan, y "Limpiar filtros" en una fila propia; sin él, se acomodan en filas
  *   según su ancho. Por debajo de 600 px, siempre uno debajo del otro.
@@ -57,7 +58,7 @@ export class FilterBar {
   readonly showEstado = input(false, { transform: booleanAttribute });
   /** El estado aplicado, el de la URL; sin él, Activos. */
   readonly estado = input<EstadoFilter>();
-  /** Si hay algún filtro aplicado: muestra "Limpiar filtros". */
+  /** Si hay algún filtro aplicado: habilita "Limpiar filtros". */
   readonly filtered = input(false);
   /** Columnas de la grilla de filtros; 0, sin grilla. */
   readonly columns = input(0, { transform: numberAttribute });

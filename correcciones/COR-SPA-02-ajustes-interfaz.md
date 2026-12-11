@@ -1,0 +1,149 @@
+# COR-SPA-02: Ajustes de interfaz
+
+| Estado | Fecha | Origen | Módulos afectados |
+|---|---|---|---|
+| **Abierto** | 2026-12-11 | Pedido del usuario, después de cerrar `cambios-estado` | `componentes`, `personas`, `catalogos`, `grupos`, `matricula`, `sistema`, `fundacion` |
+
+## Contexto
+
+El usuario pidió nueve ajustes menores de interfaz, sin cambios en la API. Cada uno es un estilo, un texto o un valor por defecto, así que van como un lote de correcciones, con un commit por punto, en la rama `cor-spa-02` (no hay un módulo en curso).
+
+Las cuatro dudas de diseño las resolvió el usuario el 2026-12-11, antes de empezar: "Limpiar filtros" deshabilitado sin filtros (C-01), el periodo vigente por defecto también en el historial de `V-31` (C-03), las ventanas emergentes sin Escape (C-07) y el favicon blanco sobre morado (C-09).
+
+| Punto | Tema | Decisión | Estado |
+|---|---|---|---|
+| C-01 | "Limpiar filtros" de `FilterBar`, siempre visible | Siempre visible; deshabilitado sin filtros aplicados | Completado |
+| C-02 | Autor "Sistema" de la auditoría | Texto normal, como el correo de una persona, sin la marca | Pendiente |
+| C-03 | El periodo de las matrículas de `V-16` y del historial de `V-31` | Empieza en el vigente, marcado "(vigente)"; "Todos los periodos" sigue en la lista | Pendiente |
+| C-04 | Separación entre la etiqueta y el dato de los detalles | 4 px entre `dt` y `dd` | Pendiente |
+| C-05 | Acciones de un registro de la auditoría | Botones de contorno | Pendiente |
+| C-06 | El periodo del formulario de grupo | El vigente, marcado "(vigente)" en la búsqueda y en el campo | Pendiente |
+| C-07 | Cierre de las ventanas emergentes | Una X arriba; solo la X y "Cancelar" las cierran | Pendiente |
+| C-08 | Ícono de "Ver historial de cambios" en `V-30` | Centrado | Pendiente |
+| C-09 | Favicon | El birrete, blanco sobre morado | Pendiente |
+
+---
+
+## C-01: "Limpiar filtros" siempre visible
+
+**Problema.** "Limpiar filtros" aparece solo con algún filtro aplicado, y al aparecer mueve la barra.
+
+**Verificación en el código.** `src/app/shared/ui/filter-bar/filter-bar.html`: el botón va dentro de `@if (filtered())`.
+
+**Decisión** (usuario, 2026-12-11): siempre visible; sin filtros aplicados, deshabilitado.
+
+**Cambio.** El botón sale del `@if` y queda `[disabled]="!filtered()"`.
+
+**Pruebas:** la de `FilterBar` (deshabilitado sin `filtered`, habilitado con él) y la de `V-01` sin filtros.
+
+**Documentos afectados:** `docs/arquitectura.md` §6.2 (fila 2) y `docs/requerimientos.md` (RUI-11).
+
+**Estado:** Completado.
+
+## C-02: autor "Sistema" sin marca
+
+**Problema.** En `V-36`, el autor de un cambio sin usuario se muestra con la marca "Sistema" (`StatusBadge`), y el de una persona, como texto.
+
+**Verificación en el código.** `src/app/features/sistema/auditoria-list/auditoria-list.html`, columna Autor: `<sm-status-badge kind="marca" value="sistema" />`. Es el único uso de la marca `sistema`.
+
+**Decisión** (usuario, 2026-12-11): "Sistema" en texto normal, como el correo.
+
+**Cambio.** El texto "Sistema" con la clase del correo. La marca `sistema` sale de `StatusBadge` y de su ejemplo del catálogo de componentes.
+
+**Documentos afectados:** `docs/arquitectura.md` §6.2 (fila 9, las marcas) y el historial de `SPEC-16-sistema`.
+
+**Estado:** Pendiente.
+
+## C-03: el periodo vigente en las matrículas
+
+**Problema.** La pestaña "Matrículas" de `V-16` y el historial de `V-31` empiezan en "Todos los periodos", y en `V-16` el selector no marca el vigente.
+
+**Verificación en el código.** `src/app/features/matricula/matricula-table/matricula-params.ts` ignora `periodoId=todos` y, sin periodo, no filtra. `estudiante-detail.html` no pasa `vigente` a `MatriculaTable`, así que `PeriodoSelect` no marca "(vigente)".
+
+**Decisión** (usuario, 2026-12-11): en `V-16` y en el historial de `V-31`, el periodo empieza en el vigente, con "(vigente)" en la lista. Sin vigente, todos los periodos. Como en `V-28` y `V-35`: "Todos los periodos" va en la URL como `periodoId=todos`; el periodo no cuenta como filtro aplicado, y "Limpiar filtros" lo conserva.
+
+**Cambio.** `MatriculaSelection.periodo` (número o `'todos'`), los filtros de la API con el vigente por defecto, `V-16` pide el vigente y se lo pasa a la lista, y el vacío con un periodo: "No tiene matrículas en el periodo 2026-III." (en `V-16`, "Este estudiante no tiene…") y "Elija "Todos los periodos" para ver las anteriores.", como `ProfesorGrupos`.
+
+**Documentos afectados:** `docs/requerimientos.md` (`V-31` y `V-16`) y el historial de `SPEC-15-matricula`.
+
+**Estado:** Pendiente.
+
+## C-04: separación entre la etiqueta y el dato
+
+**Problema.** En los detalles, la etiqueta (`dt`) y su dato (`dd`) van pegados; una marca (`StatusBadge`) casi toca la etiqueta.
+
+**Verificación en el código.** Los ocho detalles con `<dl class="data">` (`V-06`, `V-13`, `V-16`, `V-19`, `V-22`, `V-27`, `V-30` y `V-38`): `dt` sin margen y `dd` con `margin: 0`.
+
+**Decisión** (usuario, 2026-12-11): más separación.
+
+**Cambio.** `margin-bottom: var(--sm-space-1)` (4 px) en el `dt` de los ocho `scss`.
+
+**Estado:** Pendiente.
+
+## C-05: acciones de un registro de la auditoría con borde
+
+**Problema.** "Abrir registro", "Ver los cambios de este autor" y "Ver toda la operación" son botones de texto, sin borde, y se confunden con el contenido.
+
+**Verificación en el código.** `auditoria-list.html`, `.record-actions`: `mat-button`.
+
+**Decisión** (usuario, 2026-12-11): con borde.
+
+**Cambio.** `mat-stroked-button`, el botón secundario (§6.6).
+
+**Estado:** Pendiente.
+
+## C-06: el periodo vigente en el formulario de grupo
+
+**Problema.** En `V-29`, el selector de periodo no distingue el vigente.
+
+**Verificación en el código.** `src/app/features/grupos/grupo-form/grupo-form.ts`: `searchPeriodos` da solo el nombre, y el vigente se pide solo al registrar.
+
+**Decisión** (usuario, 2026-12-11): el vigente siempre con "(vigente)", como `PeriodoSelect`.
+
+**Cambio.** El vigente se pide también al editar; las opciones y el texto inicial del campo llevan "(vigente)" en el periodo vigente.
+
+**Estado:** Pendiente.
+
+## C-07: las ventanas emergentes se cierran con la X o con "Cancelar"
+
+**Problema.** Las ventanas emergentes se cierran también con un clic fuera o con Escape, y se pierde lo escrito (por ejemplo, en "Agregar horario").
+
+**Verificación en el código.** Cuatro ventanas: `ConfirmDialog` (`shared/ui`), `HorarioDialog`, `EnrollDialog` y `ChangeGrupoDialog`. Todas ponen `disableClose` solo mientras trabajan.
+
+**Decisión** (usuario, 2026-12-11): todas llevan una X arriba a la derecha, y solo la X y "Cancelar" (o "Cerrar") las cierran: ni el clic fuera ni Escape. La X se alcanza con el teclado y, como "Cancelar", queda deshabilitada mientras la ventana trabaja.
+
+**Cambio.** `disableClose: true` por defecto para toda la aplicación (`MAT_DIALOG_DEFAULT_OPTIONS`), sin quitarlo al terminar. Una pieza nueva de `shared/ui`, `DialogTitle` (`sm-dialog-title`), con el título y la X ("Cerrar", `mat-dialog-close`), en las cuatro ventanas, con su ejemplo en el catálogo de componentes.
+
+**Documentos afectados:** `docs/arquitectura.md` §6 (las piezas de `shared/ui` y la ventana de confirmación) y `docs/requerimientos.md` (RUI-07).
+
+**Estado:** Pendiente.
+
+## C-08: ícono de "Ver historial de cambios" centrado en `V-30`
+
+**Problema.** En el encabezado de `V-30`, el ícono del botón "Ver historial de cambios" no queda centrado.
+
+**Verificación en el código.** `src/app/features/grupos/grupo-detail/grupo-detail.html`. La causa se confirma en el navegador.
+
+**Decisión** (usuario, 2026-12-11): centrarlo.
+
+**Estado:** Pendiente.
+
+## C-09: favicon del birrete
+
+**Problema.** El favicon es el de Angular por defecto.
+
+**Verificación en el código.** `public/favicon.ico` y `src/index.html`.
+
+**Decisión** (usuario, 2026-12-11): el birrete del encabezado (`public/icons/school.svg`), blanco sobre un cuadro morado (`#6841A6`, el acento de la paleta) de esquinas redondeadas.
+
+**Cambio.** `public/favicon.svg` y un `public/favicon.ico` (16 y 32 px) dibujado desde el mismo trazo, para los navegadores que no usan el SVG.
+
+**Estado:** Pendiente.
+
+## Verificación
+
+Se completa al cerrar.
+
+## Historial
+
+- 2026-12-11: pedido por el usuario. Las cuatro dudas de diseño, resueltas por el usuario; los nueve puntos, Pendientes. Se trabaja en la rama `cor-spa-02`.

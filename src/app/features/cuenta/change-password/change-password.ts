@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAnchor } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { ActionError } from '../../../shared/ui/action-error/action-error';
 import { Banner } from '../../../shared/ui/banner/banner';
 import { PasswordField } from '../../../shared/ui/password-field/password-field';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { DEMO_NOTE } from '../demo-note';
 
 /** Los `409` que van a un campo (RUI-04): la actual incorrecta y la nueva igual a la actual. */
 const CODE_FIELDS = { 'RF-09': 'contrasenaActual', 'RN-25': 'nuevaContrasena' } as const;
@@ -23,7 +24,8 @@ const CODE_FIELDS = { 'RF-09': 'contrasenaActual', 'RN-25': 'nuevaContrasena' } 
 /**
  * `V-07` Cambiar contraseña (RFF-09, RF-09): con la actual, quien inició sesión define una nueva. La
  * API cierra las otras sesiones de la cuenta y devuelve un par nuevo, con el que sigue esta sesión.
- * Con éxito, el formulario se reemplaza por el aviso fijo del wireframe (RN-33).
+ * Con éxito, el formulario se reemplaza por el aviso fijo del wireframe (RN-33). Una cuenta de
+ * demostración no puede cambiarla: en lugar del formulario, el aviso (RN-53, SPEC-20-modo-demo).
  */
 @Component({
   selector: 'sm-change-password',
@@ -36,6 +38,10 @@ export class ChangePassword {
   private readonly authApi = inject(AuthApi);
   private readonly session = inject(SessionService);
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
+
+  /** La cuenta de la sesión es de demostración (`GET /me`): la API rechazaría el cambio (RN-53). */
+  protected readonly demo = computed(() => this.session.proteccion() === 'Demo');
+  protected readonly demoNote = DEMO_NOTE;
 
   protected readonly form = inject(NonNullableFormBuilder).group(
     {

@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   ADMINISTRADOR_PROFILE,
+  ESTUDIANTE_DEMO_PROFILE,
   ESTUDIANTE_PROFILE,
   ESTUDIANTE_TOKEN,
   NOW,
@@ -123,5 +124,31 @@ describe('Profile (V-06, RFF-08)', () => {
 
     expect(data('Cuenta')['Correo']).toBe('admin@prueba.test');
     expect(data('Datos personales')).toEqual({});
+  });
+
+  describe('cuentas protegidas (RN-53, SPEC-20-modo-demo)', () => {
+    const note = 'Esta es una cuenta de demostración: no se puede modificar.';
+
+    it('el estudiante de demostración: sin acciones, con la nota', async () => {
+      await open(ESTUDIANTE_DEMO_PROFILE);
+
+      expect(actions()).toEqual([]);
+      expect(page().querySelector('sm-banner')?.textContent).toContain(note);
+      expect(data('Cuenta')['Correo']).toBe('estudiante.demo@demo.local');
+    });
+
+    it('el administrador de demostración: sin "Cambiar contraseña" ni "Editar mis datos"', async () => {
+      await open({ ...ADMINISTRADOR_PROFILE, proteccion: 'Demo' });
+
+      expect(actions()).toEqual([]);
+      expect(page().querySelector('sm-banner')?.textContent).toContain(note);
+    });
+
+    it('el propietario: como cualquier administrador, sin nota', async () => {
+      await open({ ...ADMINISTRADOR_PROFILE, proteccion: 'Propietario' });
+
+      expect(actions()).toEqual(['Cambiar contraseña', 'Editar mis datos']);
+      expect(page().querySelector('sm-banner')).toBeNull();
+    });
   });
 });

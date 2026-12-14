@@ -29,7 +29,7 @@
   </div>
   <mat-divider />
 
-  @for (item of items; track item.path) {
+  @for (item of items(); track item.path) {
     <a mat-menu-item [routerLink]="item.path">
       <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
       <span>{{ item.label }}</span>

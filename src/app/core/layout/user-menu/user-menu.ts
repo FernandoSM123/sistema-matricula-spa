@@ -28,7 +28,12 @@ export class UserMenu {
   protected readonly session = inject(SessionService);
   protected readonly theme = inject(ThemeService);
   protected readonly dark = computed(() => this.theme.mode() === 'dark');
-  protected readonly items = USER_MENU_ITEMS;
+  /** Una cuenta de demostración no puede cambiar su contraseña (RN-53, SPEC-20-modo-demo): sin esa opción. */
+  protected readonly items = computed(() =>
+    this.session.proteccion() === 'Demo'
+      ? USER_MENU_ITEMS.filter((item) => item.path !== '/cambiar-contrasena')
+      : USER_MENU_ITEMS,
+  );
   /** El menú está abierto: gira la flecha. */
   protected readonly open = signal(false);
 

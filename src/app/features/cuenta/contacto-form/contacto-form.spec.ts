@@ -6,7 +6,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TRACE_ID } from '../../../../testing/problem-details';
-import { ESTUDIANTE_PROFILE, ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
+import { ESTUDIANTE_DEMO_PROFILE, ESTUDIANTE_PROFILE, ESTUDIANTE_TOKEN, NOW } from '../../../../testing/session';
 import { API_URL } from '../../../api/api-url';
 import { errorInterceptor } from '../../../core/http/error-interceptor';
 import { tokenInterceptor } from '../../../core/http/token-interceptor';
@@ -117,5 +117,35 @@ describe('ContactoForm (V-08, RFF-10)', () => {
 
   it('"Cancelar" lleva a Mi perfil', () => {
     expect(page().querySelector('.actions a')?.getAttribute('href')).toBe('/mi-perfil');
+  });
+});
+
+describe('ContactoForm con una cuenta de demostración (RN-53, SPEC-20-modo-demo)', () => {
+  it('el aviso con "Volver a Mi perfil", sin el formulario', async () => {
+    sessionStorage.clear();
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...ESTUDIANTE_TOKEN, nombre: 'Elena Demo' }));
+    TestBed.configureTestingModule({
+      imports: [MatIconTestingModule],
+      providers: [
+        provideRouter([{ path: 'mis-datos-contacto', component: ContactoForm }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_URL, useValue: API },
+        { provide: CLOCK, useValue: () => NOW },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/mis-datos-contacto');
+    TestBed.inject(HttpTestingController).expectOne(`${API}/me`).flush(ESTUDIANTE_DEMO_PROFILE);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const page = harness.routeNativeElement as HTMLElement;
+    const component = harness.routeDebugElement!.componentInstance as ContactoForm;
+
+    expect(page.querySelector('form')).toBeNull();
+    expect(page.querySelector('sm-banner')?.textContent).toContain(
+      'Esta es una cuenta de demostración: no se puede modificar.',
+    );
+    expect(page.querySelector('sm-banner a')?.getAttribute('href')).toBe('/mi-perfil');
+    expect(component.hasUnsavedChanges()).toBe(false);
   });
 });

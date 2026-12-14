@@ -6,12 +6,14 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
 import type { EstadoFilter, EstudianteResponse } from '../../../api/models';
+import { SessionService } from '../../../core/session/session-service';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { FilterBar } from '../../../shared/ui/filter-bar/filter-bar';
 import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/paginated-list/paginated-list';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { EstudianteActionResult, EstudianteActions } from '../estudiante-actions';
 import { nombreCompleto } from '../persona-name';
+import { proteccionMarca } from '../protected-note';
 import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../persona-params';
 
 /**
@@ -46,6 +48,7 @@ export class EstudianteList {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(EstudianteActions);
+  private readonly session = inject(SessionService);
 
   // Los parámetros de la URL, con los nombres de la API (withComponentInputBinding, §3.4).
   readonly search = input<string>();
@@ -54,6 +57,12 @@ export class EstudianteList {
   readonly pageSize = input<string>();
 
   protected readonly nombreCompleto = nombreCompleto;
+
+  /** Una cuenta protegida lleva su marca y no ofrece las acciones de cuenta (RN-53, decisión 2 de SPEC-20-modo-demo). */
+  protected readonly proteccionMarca = proteccionMarca;
+  protected canChange(estudiante: EstudianteResponse): boolean {
+    return this.session.canChange(estudiante);
+  }
 
   protected readonly filters = computed(() =>
     toPersonaFilters({

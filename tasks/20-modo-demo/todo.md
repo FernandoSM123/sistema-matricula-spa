@@ -2,7 +2,7 @@
 
 Módulo `modo-demo` del [mapa](../../specs/mapa-modulos.md), el 12. Spec: [`specs/SPEC-20-modo-demo.md`](../../specs/SPEC-20-modo-demo.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-14). Completadas: 2/7 tareas
+**Estado de la lista:** Aprobada (2026-12-14). Completadas: 3/7 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Tipos, sesión y regla | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Administradores | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Mi cuenta | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Pruebas e2e | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
@@ -39,6 +39,8 @@ Cada tarea termina con:
 - La nota del detalle va en un `Banner` informativo debajo del encabezado; en el formulario, el mismo `Banner` con "Volver al detalle" (`backLink`) reemplaza al formulario.
 - Revisión del usuario: la marca dice "Demo" en lugar de "Demostración". Aprobó el aspecto para estudiantes y profesores.
 - Carga inicial: 515,01 kB.
+
+**T3:** el listado de estudiantes no tenía la clase `.name` de `V-11`; se agregó para separar el nombre de la marca. Las pestañas de `V-16` no cambian. Revisada por el usuario con la API. Carga inicial: 515,01 kB.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 

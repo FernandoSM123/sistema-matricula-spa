@@ -7,7 +7,12 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ESTUDIANTE_ACTIVO, ESTUDIANTE_INACTIVO, estudianteCreated } from '../../../../testing/personas';
+import {
+  ESTUDIANTE_ACTIVO,
+  ESTUDIANTE_DEMO,
+  ESTUDIANTE_INACTIVO,
+  estudianteCreated,
+} from '../../../../testing/personas';
 import { TRACE_ID } from '../../../../testing/problem-details';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -322,6 +327,20 @@ describe('EstudianteForm (V-15, RFF-12, RFF-13)', () => {
 
       expect(notified).toEqual(['Estudiante reactivado']);
       expect(url()).toBe('/estudiantes/22');
+    });
+  });
+
+  describe('el estudiante de demostración (RN-53, SPEC-20-modo-demo)', () => {
+    it('el aviso con "Volver al detalle", sin el formulario', async () => {
+      await openEdit(ESTUDIANTE_DEMO);
+
+      expect(text('h1')).toBe('Editar estudiante');
+      expect(page().querySelector('form')).toBeNull();
+      expect(text('sm-banner')).toContain('Esta es una cuenta de demostración: no se puede modificar.');
+      const back = page().querySelector('sm-banner a');
+      expect(back?.textContent?.trim()).toBe('Volver al detalle');
+      expect(back?.getAttribute('href')).toBe(`/estudiantes/${ESTUDIANTE_DEMO.id}`);
+      expect(component().hasUnsavedChanges()).toBe(false);
     });
   });
 

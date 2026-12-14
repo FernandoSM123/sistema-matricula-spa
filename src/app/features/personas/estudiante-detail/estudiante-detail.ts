@@ -5,6 +5,7 @@ import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
 import type { EstudianteResponse } from '../../../api/models';
+import { SessionService } from '../../../core/session/session-service';
 import { SmDatePipe } from '../../../shared/formatting/date-pipe';
 import { SmDateTimePipe } from '../../../shared/formatting/date-time-pipe';
 import { Banner } from '../../../shared/ui/banner/banner';
@@ -17,6 +18,7 @@ import { toId } from '../../route-id';
 import { EstudianteActionResult, EstudianteActions } from '../estudiante-actions';
 import { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
+import { protectedNote, proteccionMarca } from '../protected-note';
 
 /** Las pestañas, con su nombre en la URL (`?pestana=matriculas`, §6.2 fila 11). */
 const TABS = ['datos', 'matriculas', 'horario'] as const;
@@ -57,6 +59,7 @@ export class EstudianteDetail {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(EstudianteActions);
+  private readonly session = inject(SessionService);
   private readonly enrollAction = inject(EnrollAction);
   /** La lista de la pestaña "Matrículas", para recargarla después de matricular. */
   private readonly matriculas = viewChild(MatriculaTable);
@@ -74,6 +77,18 @@ export class EstudianteDetail {
   protected readonly selectedIndex = computed(() => Math.max(0, TABS.indexOf(this.pestana() as never)));
 
   protected readonly nombreCompleto = nombreCompleto;
+
+  /**
+   * Una cuenta protegida lleva su marca y, en lugar de las acciones de cuenta, la nota (RN-53, decisión 2
+   * de SPEC-20-modo-demo). Las matrículas y el horario no cambian: los datos relacionados no se protegen.
+   */
+  protected readonly proteccionMarca = proteccionMarca;
+  protected canChange(estudiante: EstudianteResponse): boolean {
+    return this.session.canChange(estudiante);
+  }
+  protected note(estudiante: EstudianteResponse): string | null {
+    return this.canChange(estudiante) ? null : protectedNote(estudiante.proteccion);
+  }
   protected readonly estudianteId = computed(() => toId(this.id()));
   protected readonly estudiante = inject(EstudiantesApi).getResource(this.estudianteId);
 

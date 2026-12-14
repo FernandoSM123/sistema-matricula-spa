@@ -22,6 +22,7 @@ import type { ApiError } from '../../../api/api-error';
 import { EstudiantesApi } from '../../../api/estudiantes-api';
 import type { CreateEstudianteRequest, EstudianteResponse } from '../../../api/models';
 import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes-guard';
+import { SessionService } from '../../../core/session/session-service';
 import { warnBeforeUnload } from '../../../shared/forms/before-unload';
 import { FieldError } from '../../../shared/forms/field-error/field-error';
 import { focusFirstError } from '../../../shared/forms/focus-first-error';
@@ -41,6 +42,7 @@ import { toId } from '../../route-id';
 import { confirmCorreoChange, correoChanged } from '../correo-change';
 import type { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
+import { protectedNote } from '../protected-note';
 
 /** Los valores del formulario: la fecha es el `Date` del selector (medianoche local), o `null`. */
 export interface EstudianteFormValue {
@@ -133,6 +135,7 @@ export class EstudianteForm implements HasUnsavedChanges {
   private readonly confirmService = inject(ConfirmService);
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   /** El `:id` de `/estudiantes/:id/editar`; sin él, registro. */
@@ -141,6 +144,16 @@ export class EstudianteForm implements HasUnsavedChanges {
   protected readonly editing = computed(() => this.id() !== undefined);
   protected readonly estudianteId = computed(() => toId(this.id()));
   protected readonly estudiante = this.estudiantesApi.getResource(() => (this.editing() ? this.estudianteId() : null));
+
+  /**
+   * La nota de una cuenta protegida (RN-53, SPEC-20-modo-demo): en su lugar no se muestra el formulario,
+   * que la API rechazaría con `409 RN-53`. `null` en el registro.
+   */
+  protected readonly protectedNote = computed(() => {
+    if (!this.editing() || !this.estudiante.hasValue()) return null;
+    const estudiante = this.estudiante.value();
+    return this.session.canChange(estudiante) ? null : protectedNote(estudiante.proteccion);
+  });
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     cedula: ['', [Validators.required, Validators.maxLength(LIMITS.persona.cedula), cedula]],

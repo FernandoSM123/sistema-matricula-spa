@@ -60,6 +60,14 @@ h1 {
   font-weight: 600;
 }
 
+// El nombre y la marca "Demo" de una cuenta protegida, como "Usted" en `V-11` (SPEC-20-modo-demo).
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-space-1) var(--sm-space-2);
+}
+
 .nowrap {
   white-space: nowrap;
 }

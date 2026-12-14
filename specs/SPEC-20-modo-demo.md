@@ -13,6 +13,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 - 2026-12-14: el usuario elige la opción C (decisión 3): el administrador de las e2e sigue con `E2E_PASSWORD`, porque en desarrollo `AdminSeed:Password` y `TestData:Password` llevan el mismo valor. No quedan preguntas abiertas.
 - 2026-12-14: v1 aprobada por el usuario. Plan y tareas en revisión (7 tareas). La etiqueta de `proteccion` en `LABELS` pasa a ser dos marcas de `StatusBadge` (plan).
 - 2026-12-14: plan y tareas aprobados (7 tareas). El usuario sigue en la rama `modo-demo` de la API, ya en marcha con `Demo:Enabled`, `Demo:Password` y `AdminSeed:Password` igual a `TestData:Password`, para corregir ahí lo que surja: T1 no espera a que se integre a su `main` (supuesto 1).
+- 2026-12-14: T1 implementada: los tipos con `proteccion`, `proteccion` y `canChange` en `SessionService`, y las marcas `demo` y `propietario` en `StatusBadge` (515,01 kB). La comprobación de la sesión con una cuenta demo queda para la revisión de T2.
 
 ## Objetivo
 

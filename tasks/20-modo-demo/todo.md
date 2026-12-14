@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Tipos, sesión y regla | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Tipos, sesión y regla | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T2. Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -27,6 +27,12 @@ Cada tarea termina con:
 - **Implementada:** el código está hecho, pero falta alguna columna o la revisión del usuario.
 - **Bloqueada:** no puede avanzar; se indica el motivo debajo de la tabla.
 - **Completada:** todas las columnas en ✅ o ➖.
+
+**T1:**
+- `pnpm api:types` solo agrega `proteccion` (`ProteccionCuenta`) a los cuatro esquemas.
+- Comprobado con la API en marcha: el propietario entra con `E2E_PASSWORD` (decisión 3) y `GET /me` trae `Propietario`; un estudiante de prueba, `Ninguna`; `GET /administradores` lista al administrador demo con `Demo`. Falta que el usuario compruebe en la revisión de T2 que, con una cuenta demo, la sesión guardada (`matricula.session`) lleva `"proteccion":"Demo"`.
+- `src/testing/`: `ADMINISTRADOR_PROPIETARIO`, `ADMINISTRADOR_DEMO`, `ESTUDIANTE_DEMO`, `PROFESOR_DEMO` y `ESTUDIANTE_DEMO_PROFILE`.
+- Carga inicial: 515,01 kB.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 

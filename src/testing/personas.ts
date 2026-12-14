@@ -21,6 +21,7 @@ export const ADMINISTRADOR_ACTIVO: AdministradorResponse = {
   telefono: '8712-9087',
   correo: 'roberto.castillo@correo.test',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2023-03-10T20:05:00Z',
   ultimoIngreso: '2026-11-19T13:58:00Z',
 };
@@ -35,6 +36,7 @@ export const ADMINISTRADOR_INACTIVO: AdministradorResponse = {
   telefono: '8901-2345',
   correo: 'sofia.mendez@correo.test',
   activo: false,
+  proteccion: 'Ninguna',
   fechaCreacion: '2026-11-19T15:40:00Z',
   ultimoIngreso: null,
 };
@@ -52,6 +54,7 @@ export const ESTUDIANTE_ACTIVO: EstudianteResponse = {
   direccion: 'Barrio Escalante, San José',
   fechaRegistro: '2026-07-03',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2026-07-03T15:12:00Z',
   ultimoIngreso: '2026-11-19T14:15:00Z',
 };
@@ -69,6 +72,7 @@ export const ESTUDIANTE_INACTIVO: EstudianteResponse = {
   direccion: null,
   fechaRegistro: '2026-11-19',
   activo: false,
+  proteccion: 'Ninguna',
   fechaCreacion: '2026-11-19T15:40:00Z',
   ultimoIngreso: null,
 };
@@ -85,6 +89,7 @@ export const PROFESOR_ACTIVO: ProfesorResponse = {
   especialidad: 'Inglés',
   fechaContratacion: '2020-01-15',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2020-01-15T16:30:00Z',
   ultimoIngreso: '2026-11-18T23:40:00Z',
 };
@@ -101,8 +106,50 @@ export const PROFESOR_INACTIVO: ProfesorResponse = {
   especialidad: null,
   fechaContratacion: null,
   activo: false,
+  proteccion: 'Ninguna',
   fechaCreacion: '2026-11-19T15:40:00Z',
   ultimoIngreso: null,
+};
+
+/**
+ * Las cuentas protegidas (RN-53, SPEC-20-modo-demo): el propietario (el administrador inicial) y una
+ * cuenta de demostración por rol, con los correos por defecto de la API.
+ */
+export const ADMINISTRADOR_PROPIETARIO: AdministradorResponse = {
+  ...ADMINISTRADOR_ACTIVO,
+  id: 3,
+  usuarioId: 103,
+  nombre: 'John',
+  apellidos: 'Doe',
+  correo: 'admin@instituto.local',
+  proteccion: 'Propietario',
+};
+export const ADMINISTRADOR_DEMO: AdministradorResponse = {
+  ...ADMINISTRADOR_ACTIVO,
+  id: 4,
+  usuarioId: 104,
+  nombre: 'Adriana',
+  apellidos: 'Demo',
+  correo: 'admin.demo@demo.local',
+  proteccion: 'Demo',
+};
+export const ESTUDIANTE_DEMO: EstudianteResponse = {
+  ...ESTUDIANTE_ACTIVO,
+  id: 23,
+  usuarioId: 223,
+  nombre: 'Elena',
+  apellidos: 'Demo',
+  correo: 'estudiante.demo@demo.local',
+  proteccion: 'Demo',
+};
+export const PROFESOR_DEMO: ProfesorResponse = {
+  ...PROFESOR_ACTIVO,
+  id: 33,
+  usuarioId: 333,
+  nombre: 'Pablo',
+  apellidos: 'Demo',
+  correo: 'profesor.demo@demo.local',
+  proteccion: 'Demo',
 };
 
 export const ADMINISTRADORES_PAGE = pageOf([ADMINISTRADOR_ACTIVO, ADMINISTRADOR_INACTIVO]);

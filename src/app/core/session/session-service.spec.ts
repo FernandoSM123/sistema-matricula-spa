@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import {
   ADMINISTRADOR_PROFILE,
   ADMINISTRADOR_TOKEN,
+  ESTUDIANTE_DEMO_PROFILE,
   ESTUDIANTE_PROFILE,
   ESTUDIANTE_TOKEN,
   NOW,
@@ -57,7 +58,13 @@ describe('SessionService (§4.1)', () => {
     return value;
   };
   const store = (value: unknown) => sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
-  const storedSession = { ...ESTUDIANTE_TOKEN, nombre: 'María Fernanda Quesada Rojas', usuarioId: 7, personaId: 3 };
+  const storedSession = {
+    ...ESTUDIANTE_TOKEN,
+    nombre: 'María Fernanda Quesada Rojas',
+    usuarioId: 7,
+    personaId: 3,
+    proteccion: 'Ninguna',
+  };
 
   describe('al arrancar', () => {
     it('sin clave, no hay sesión', () => {
@@ -112,6 +119,7 @@ describe('SessionService (§4.1)', () => {
       ['un fin de sesión inválido', JSON.stringify({ ...storedSession, refreshExpiraEn: 'mañana' })],
       ['un usuarioId que no es un id', JSON.stringify({ ...storedSession, usuarioId: '7' })],
       ['un personaId que no es un id', JSON.stringify({ ...storedSession, personaId: 0 })],
+      ['una protección desconocida (RN-53)', JSON.stringify({ ...storedSession, proteccion: 'Total' })],
     ])('descarta %s', (_case, value) => {
       sessionStorage.setItem(SESSION_KEY, value);
       expect(create().isActive()).toBe(false);
@@ -138,6 +146,23 @@ describe('SessionService (§4.1)', () => {
       expect(session.isSelf(7)).toBe(false);
       TestBed.tick();
       expect(stored()).toEqual({ ...storedSession, usuarioId: null, personaId: null });
+    });
+
+    it('lee la protección guardada (RN-53, SPEC-20-modo-demo)', () => {
+      store({ ...storedSession, proteccion: 'Demo' });
+      expect(create().proteccion()).toBe('Demo');
+    });
+
+    it('lee una sesión guardada sin protección, como antes de SPEC-20-modo-demo: sigue válida, con Ninguna', () => {
+      const previous: Record<string, unknown> = { ...storedSession };
+      delete previous['proteccion'];
+      store(previous);
+      const session = create();
+
+      expect(session.isActive()).toBe(true);
+      expect(session.proteccion()).toBe('Ninguna');
+      TestBed.tick();
+      expect(stored()).toEqual(storedSession);
     });
 
     it('lee una sesión sin refresh token: temporal (RN-52) o guardada antes de la renovación', () => {
@@ -262,11 +287,24 @@ describe('SessionService (§4.1)', () => {
       expect(stored()).toEqual(storedSession);
     });
 
+    it('guarda la protección de GET /me; antes de la respuesta vale Ninguna (RN-53)', async () => {
+      const session = create();
+      const starting = session.start(ESTUDIANTE_TOKEN);
+      expect(session.proteccion()).toBe('Ninguna');
+
+      http().expectOne(`${API}/me`).flush(ESTUDIANTE_DEMO_PROFILE);
+      await starting;
+      expect(session.proteccion()).toBe('Demo');
+      TestBed.tick();
+      expect(stored().proteccion).toBe('Demo');
+    });
+
     it('reemplaza la identidad de la sesión anterior y no la conoce mientras GET /me responde', async () => {
-      store(storedSession);
+      store({ ...storedSession, proteccion: 'Demo' });
       const session = create();
       const starting = session.start(ADMINISTRADOR_TOKEN);
       expect(session.usuarioId()).toBeNull();
+      expect(session.proteccion()).toBe('Ninguna');
 
       http().expectOne(`${API}/me`).flush(ADMINISTRADOR_PROFILE);
       await starting;
@@ -293,6 +331,7 @@ describe('SessionService (§4.1)', () => {
       expect(session.nombre()).toBeNull();
       expect(session.usuarioId()).toBeNull();
       expect(session.personaId()).toBeNull();
+      expect(session.proteccion()).toBe('Ninguna');
     });
 
     it('reemplaza el token, como tras el cambio obligatorio (RFF-02)', async () => {
@@ -564,6 +603,28 @@ describe('SessionService (§4.1)', () => {
       session.updateNombre('Otro');
       expect(session.nombre()).toBeNull();
       expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
+    });
+  });
+
+  describe('canChange() (RN-53, SPEC-20-modo-demo)', () => {
+    // La sesión de prueba es la del usuario 7.
+    it.each([
+      ['Ninguna', 7, true],
+      ['Ninguna', 8, true],
+      ['Propietario', 7, true],
+      ['Propietario', 8, false],
+      ['Demo', 7, false],
+      ['Demo', 8, false],
+    ] as const)('una cuenta %s del usuario %i: %s', (proteccion, usuarioId, expected) => {
+      store(storedSession);
+      expect(create().canChange({ usuarioId, proteccion })).toBe(expected);
+    });
+
+    it('sin identidad, solo las cuentas Ninguna', () => {
+      const session = create();
+      expect(session.canChange({ usuarioId: 7, proteccion: 'Ninguna' })).toBe(true);
+      expect(session.canChange({ usuarioId: 7, proteccion: 'Propietario' })).toBe(false);
+      expect(session.canChange({ usuarioId: 7, proteccion: 'Demo' })).toBe(false);
     });
   });
 

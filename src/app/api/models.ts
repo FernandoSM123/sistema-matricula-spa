@@ -6,6 +6,12 @@ type Esquemas = components['schemas'];
 
 export type Rol = Esquemas['Rol'];
 
+/**
+ * La protección de una cuenta (RN-53, `modo-demo` de la API): `Demo` no la cambia nadie;
+ * `Propietario` (el administrador inicial), solo ella misma. La asignan las siembras de la API.
+ */
+export type ProteccionCuenta = Esquemas['ProteccionCuenta'];
+
 /** El filtro por estado de los listados con activos e inactivos (RN-41, COR-07 de la API). Sin él, `Activos`. */
 export type EstadoFilter = Esquemas['EstadoFilter'];
 

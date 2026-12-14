@@ -4,7 +4,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 6/7 tareas |
+| **Completada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 7/7 tareas |
 
 **Historial:**
 - 2026-12-14: v1 en revisión, en la rama `modo-demo`. Parte del análisis del mismo día: de los cambios de la API posteriores al 2026-12-10, solo `modo-demo` afecta al SPA (COR-08 y `pruebas-integracion` no cambian el contrato). Cuatro preguntas abiertas.
@@ -21,6 +21,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 - 2026-12-14: T5 completada, revisada por el usuario con la API: `V-06` a `V-08` y el menú de la cuenta con una cuenta demo, y el cierre de una sola sesión (515,01 kB).
 - 2026-12-14: durante T6, el usuario decide cambiar el aviso del cierre de sesión de una cuenta demo (decisión 4; Alcance 3 y supuesto 4).
 - 2026-12-14: T6 completada: `pnpm e2e` completo, 36 en verde con las cuentas demo activas y `E2E_DEMO_PASSWORD`; sin la variable, las 3 de `modo-demo.spec.ts` se saltan. El mensaje de `global-setup.ts`, comprobado con una contraseña equivocada (515,07 kB).
+- 2026-12-14: T7 completada, aprobada por el usuario: requerimientos, arquitectura §4, el wireframe de `V-16`, `AGENTS.md`, README y la versión `1.3.0`; el criterio 7 ajustado al plan de T6 y quitado de "Fuera de alcance" lo que contradecía la decisión 4. Se cumplen los 9 criterios de éxito. Spec completada.
 
 ## Objetivo
 
@@ -82,7 +83,6 @@ Con este módulo, nadie ve acciones que la API va a rechazar, y las pruebas e2e 
 - **El despliegue** (hosting, dominio, CORS del dominio del SPA, `apiUrl` de producción): como en la API, va aparte.
 - **Avisar al visitante que una cuenta demo es compartida en cada vista** (por ejemplo, una barra fija). Bastan las notas de `V-06` y los detalles.
 - **Mostrar cuántos correos quedan** (RN-54): la API no lo expone, y `correoEnviado: false` ya se trata.
-- **Distinguir en el cierre de sesión** si se cerraron todas las sesiones o solo la actual: para el SPA es igual (RFF-04).
 - **Reiniciar los datos de la demostración** desde el SPA: la API no lo ofrece (su decisión 4).
 
 ## Tech Stack
@@ -180,7 +180,7 @@ Vitest, junto a cada pieza (§9 de la arquitectura); la regla y la configuració
 4. El propietario sobre su propia cuenta y las cuentas `Ninguna` se comportan exactamente como antes.
 5. Los formularios de edición, `V-07` y `V-08` abiertos por la dirección sobre una cuenta protegida no muestran un formulario que va a fallar.
 6. `pnpm e2e` en verde con `E2E_PASSWORD`, sobre una base nueva sembrada con la API de `modo-demo`; `modo-demo.spec.ts` en verde con las cuentas demo activas.
-7. Ni el código de la aplicación ni el repositorio tienen los correos o las contraseñas de las cuentas demo ni del propietario.
+7. El código de la aplicación no tiene los correos ni las contraseñas de las cuentas demo ni del propietario, y el repositorio no tiene ninguna de esas contraseñas. Los correos por defecto de la API solo están en las pruebas (`DEMO_ACCOUNTS` de `e2e/support/session.ts`, como `SEED_ACCOUNTS`, y los datos de `src/testing/`), como dice el plan de T6.
 8. Los requerimientos, la arquitectura, los wireframes, `AGENTS.md`, el README y el mapa están al día.
 9. `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build` y `pnpm audit` sin errores; la carga inicial dentro de la meta de 550 kB.
 

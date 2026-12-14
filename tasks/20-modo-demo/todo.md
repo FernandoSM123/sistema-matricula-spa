@@ -2,7 +2,7 @@
 
 Módulo `modo-demo` del [mapa](../../specs/mapa-modulos.md), el 12. Spec: [`specs/SPEC-20-modo-demo.md`](../../specs/SPEC-20-modo-demo.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-14). Completadas: 6/7 tareas
+**Estado de la lista:** Aprobada (2026-12-14). Completadas: 7/7 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Mi cuenta | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. Pruebas e2e | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T7. Documentos y cierre | Completada | ✅ | ➖ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -53,6 +53,8 @@ Cada tarea termina con:
 - `submitLogin` pasó de `acceso.spec.ts` a `e2e/support/login-form.ts`, para usarlo también en `modo-demo.spec.ts`. Ninguna prueba existente cambió por las filas demo.
 - Decisión 4 de la spec, tomada durante la tarea: con una cuenta demo, el aviso al cerrar sesión dice solo "Cerró sesión." (`aviso=sesion-cerrada-demo`, en `SessionService`, `unsavedChangesGuard` y `V-01`, con sus pruebas unitarias).
 - `pnpm e2e`: 36 en verde con `E2E_DEMO_PASSWORD`; sin ella, 33 y 3 saltadas. Carga inicial: 515,07 kB.
+
+**T7:** los documentos del Alcance 5, el estado "Cuenta de demostración" en el wireframe de `V-16` y la versión `1.3.0`. En la spec se quitó de "Fuera de alcance" lo que contradecía la decisión 4, y el criterio 7 se ajustó al plan de T6. Revisada y aprobada por el usuario. Verificación de cierre: 1841 pruebas, `pnpm audit` sin vulnerabilidades, `pnpm e2e` 36 en verde, 515,07 kB.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 
@@ -149,3 +151,18 @@ Cada tarea termina con:
   - La verificación manual de la spec, con el usuario.
   - Los 9 criterios de éxito de la spec, revisados uno por uno al final de esta tarea.
 - Files: `docs/requerimientos.md`, `docs/arquitectura.md`, `docs/wireframes/admin/V-16-estudiante.html`, `AGENTS.md`, `README.md`, `package.json`, `specs/SPEC-20-modo-demo.md`, `specs/mapa-modulos.md`
+
+#### Revisión de los criterios de éxito
+
+| # | Criterio | Resultado |
+|---|---|---|
+| 1 | Las tres cuentas demo entran por `V-02` a la página de inicio de su rol | ✅ `modo-demo.spec.ts` (las tres, por el formulario); verificado por el usuario (T5) |
+| 2 | Ninguna vista ofrece una acción que la API rechace con `409 RN-53` | ✅ Pruebas de `canChange` y de las vistas de personas y de la cuenta (T1 a T5); `modo-demo.spec.ts`; verificado por el usuario |
+| 3 | Las cuentas protegidas llevan su marca en listados y detalles, con la nota | ✅ T2 a T4, con pruebas por vista; verificado por el usuario |
+| 4 | El propietario sobre sí mismo y las cuentas `Ninguna`, como antes | ✅ Pruebas del propietario en administradores (T2) y todas las pruebas existentes sin cambios; `pnpm e2e` con `admin@instituto.local` |
+| 5 | Formularios, `V-07` y `V-08` abiertos por la dirección sobre una cuenta protegida, sin formulario | ✅ Pruebas de los tres formularios de personas y de `V-07` y `V-08`; verificado por el usuario |
+| 6 | `pnpm e2e` en verde con `E2E_PASSWORD`, y `modo-demo.spec.ts` con las cuentas demo | ✅ T6 y T7: 36 en verde, sobre la base sembrada por la API de `modo-demo` |
+| 7 | Sin correos ni contraseñas de las cuentas protegidas en el código de la aplicación; sin contraseñas en el repositorio | ✅ Búsqueda en `src/app` (fuera de las pruebas) sin resultados; `e2e/.env` no se versiona (redacción del criterio ajustada en T7 al plan de T6) |
+| 8 | Requerimientos, arquitectura, wireframes, `AGENTS.md`, README y mapa al día | ✅ T7 (`verificar-enlaces.sh` sin errores) |
+| 9 | Los comandos de cierre y `pnpm audit` sin errores; la carga inicial dentro de 550 kB | ✅ T7: 1841 pruebas, sin vulnerabilidades, 515,07 kB |
+

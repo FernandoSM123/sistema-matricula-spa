@@ -4,7 +4,7 @@ Frontend web del sistema de matrícula de un instituto de cursos libres. Consume
 
 ## Fuentes de verdad
 - **Contrato y reglas de negocio:** la API.
-  - `../sistema-matricula-api/docs/requerimientos.md` (RF-01..RF-61, RN-01..RN-52).
+  - `../sistema-matricula-api/docs/requerimientos.md` (RF-01..RF-62, RN-01..RN-54).
   - `../sistema-matricula-api/specs/SPEC-<nn>-<modulo>.md` (endpoints, DTOs, códigos de error).
   - El OpenAPI en `http://localhost:5022/openapi/v1.json`, con la API en marcha.
 
@@ -30,7 +30,7 @@ pnpm lint                        # ESLint, incluidas las dependencias entre carp
 pnpm format:check                # Prettier en modo revisión (pnpm format para aplicar)
 pnpm api:types                   # regenerar src/app/api/schema.d.ts desde el OpenAPI
 pnpm audit                       # revisar las dependencias
-pnpm e2e                         # pruebas e2e (Playwright), con la API sembrada y E2E_PASSWORD (README)
+pnpm e2e                         # pruebas e2e (Playwright), con la API sembrada y E2E_PASSWORD; modo-demo, con E2E_DEMO_PASSWORD (README)
 pnpm e2e:ui                      # modo UI: elegir una prueba y verla correr
 ```
 

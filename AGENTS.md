@@ -30,9 +30,11 @@ pnpm lint                        # ESLint, incluidas las dependencias entre carp
 pnpm format:check                # Prettier en modo revisión (pnpm format para aplicar)
 pnpm api:types                   # regenerar src/app/api/schema.d.ts desde el OpenAPI
 pnpm audit                       # revisar las dependencias
+pnpm e2e                         # pruebas e2e (Playwright), con la API sembrada y E2E_PASSWORD (README)
+pnpm e2e:ui                      # modo UI: elegir una prueba y verla correr
 ```
 
-**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, y `pnpm audit`. Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11). En cada formulario, provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
+**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, `pnpm audit` y `pnpm e2e`. Las pruebas e2e van en `e2e/`, por rol y nombre accesible, sin `data-testid` ni `waitForTimeout` (`docs/arquitectura.md` §9). Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11). En cada formulario, provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
 
 ## Estructura del código
 ```

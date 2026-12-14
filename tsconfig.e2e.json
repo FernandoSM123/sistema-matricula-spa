@@ -1,0 +1,11 @@
+/* Pruebas e2e con Playwright (SPEC-19-e2e). Playwright no revisa tipos: lo hace `pnpm lint`. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "include": ["e2e/**/*.ts", "playwright.config.ts"]
+}

@@ -26,7 +26,16 @@
         <a mat-stroked-button routerLink="/administradores">Ir a Administradores</a>
       </div>
       <ng-template [smContent]="administrador">
-        <ng-container [ngTemplateOutlet]="formTemplate" />
+        <!-- Una cuenta protegida que la sesión no puede cambiar: el aviso, sin el formulario (RN-53). -->
+        @if (protectedNote(); as note) {
+          <div class="content">
+            <sm-banner tone="info" [message]="note">
+              <a bannerActions mat-stroked-button [routerLink]="backLink()">Volver al detalle</a>
+            </sm-banner>
+          </div>
+        } @else {
+          <ng-container [ngTemplateOutlet]="formTemplate" />
+        }
       </ng-template>
     </sm-content-state>
   }

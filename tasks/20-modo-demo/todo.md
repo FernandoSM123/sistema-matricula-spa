@@ -2,7 +2,7 @@
 
 Módulo `modo-demo` del [mapa](../../specs/mapa-modulos.md), el 12. Spec: [`specs/SPEC-20-modo-demo.md`](../../specs/SPEC-20-modo-demo.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-14). Completadas: 0/7 tareas
+**Estado de la lista:** Aprobada (2026-12-14). Completadas: 2/7 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -13,8 +13,8 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas unitarias | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Tipos, sesión y regla | Implementada | ✅ | ✅ | ⬜ | ✅ |
-| T2. Administradores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Tipos, sesión y regla | Completada | ✅ | ✅ | ✅ | ✅ |
+| T2. Administradores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Estudiantes | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Profesores | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Mi cuenta | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -30,8 +30,14 @@ Cada tarea termina con:
 
 **T1:**
 - `pnpm api:types` solo agrega `proteccion` (`ProteccionCuenta`) a los cuatro esquemas.
-- Comprobado con la API en marcha: el propietario entra con `E2E_PASSWORD` (decisión 3) y `GET /me` trae `Propietario`; un estudiante de prueba, `Ninguna`; `GET /administradores` lista al administrador demo con `Demo`. Falta que el usuario compruebe en la revisión de T2 que, con una cuenta demo, la sesión guardada (`matricula.session`) lleva `"proteccion":"Demo"`.
+- Comprobado con la API en marcha: el propietario entra con `E2E_PASSWORD` (decisión 3) y `GET /me` trae `Propietario`; un estudiante de prueba, `Ninguna`; `GET /administradores` lista al administrador demo con `Demo`. En la revisión de T2, el usuario comprobó que con una cuenta demo la sesión guardada (`matricula.session`) lleva `"proteccion":"Demo"`.
 - `src/testing/`: `ADMINISTRADOR_PROPIETARIO`, `ADMINISTRADOR_DEMO`, `ESTUDIANTE_DEMO`, `PROFESOR_DEMO` y `ESTUDIANTE_DEMO_PROFILE`.
+- Carga inicial: 515,01 kB.
+
+**T2:**
+- `protected-note.ts`: `protectedNote(proteccion)` y `proteccionMarca(proteccion)`, que usan también estudiantes y profesores.
+- La nota del detalle va en un `Banner` informativo debajo del encabezado; en el formulario, el mismo `Banner` con "Volver al detalle" (`backLink`) reemplaza al formulario.
+- Revisión del usuario: la marca dice "Demo" en lugar de "Demostración". Aprobó el aspecto para estudiantes y profesores.
 - Carga inicial: 515,01 kB.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
@@ -50,7 +56,7 @@ Cada tarea termina con:
   - `pnpm api:types`: `proteccion` en `AdministradorResponse`, `EstudianteResponse`, `ProfesorResponse` y `ProfileResponse`, sin otros cambios en el contrato. El alias `ProteccionCuenta` en `models.ts`.
   - `src/testing/`: `proteccion: 'Ninguna'` en los datos existentes, más una cuenta `Demo` y el propietario.
   - `SessionService`: `proteccion` en la sesión, desde `GET /me`; el signal `proteccion()`; `'Ninguna'` antes de `GET /me`, si falla y en una sesión guardada sin el dato; `canChange(cuenta)`.
-  - `StatusBadge`: las marcas `demo` ("Demostración") y `propietario` ("Propietario").
+  - `StatusBadge`: las marcas `demo` ("Demo") y `propietario` ("Propietario").
 - Verify:
   - Pruebas primero en `session-service.spec.ts`: `proteccion` desde `GET /me`; una sesión guardada sin el dato vale `Ninguna`; un valor desconocido invalida la sesión; `canChange` con los tres valores, con la propia cuenta y con otra, y sin identidad.
   - `status-badge.spec.ts`: las dos marcas.

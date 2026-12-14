@@ -41,6 +41,7 @@ import { toId } from '../../route-id';
 import { confirmCorreoChange, correoChanged } from '../correo-change';
 import type { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
+import { protectedNote } from '../protected-note';
 
 /** Los valores del formulario: los cinco campos comunes, todos obligatorios. */
 export interface AdministradorFormValue {
@@ -130,6 +131,16 @@ export class AdministradorForm implements HasUnsavedChanges {
   protected readonly self = computed(() => {
     const id = this.administradorId();
     return this.editing() && id !== null && id === this.session.personaId();
+  });
+
+  /**
+   * La nota de una cuenta protegida que la sesión no puede cambiar (RN-53, SPEC-20-modo-demo): en su
+   * lugar no se muestra el formulario, que la API rechazaría con `409 RN-53`. `null` en el registro.
+   */
+  protected readonly protectedNote = computed(() => {
+    if (!this.editing() || !this.administrador.hasValue()) return null;
+    const administrador = this.administrador.value();
+    return this.session.canChange(administrador) ? null : protectedNote(administrador.proteccion);
   });
 
   protected readonly form = inject(NonNullableFormBuilder).group({

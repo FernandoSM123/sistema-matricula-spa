@@ -42,7 +42,7 @@ const MARCAS: Record<Marca, Badge> = {
   /** El administrador de la sesión, en `V-11` y `V-13` (decisión 1 de SPEC-12-personas). */
   usted: { text: 'Usted', tone: 'neutral', shape: 'plain' },
   /** Las cuentas protegidas (RN-53), en personas (decisión 2 de SPEC-20-modo-demo). */
-  demo: { text: 'Demostración', tone: 'neutral', shape: 'plain' },
+  demo: { text: 'Demo', tone: 'neutral', shape: 'plain' },
   propietario: { text: 'Propietario', tone: 'neutral', shape: 'plain' },
 };
 

@@ -117,8 +117,9 @@ export const PROFESOR_INACTIVO: ProfesorResponse = {
  */
 export const ADMINISTRADOR_PROPIETARIO: AdministradorResponse = {
   ...ADMINISTRADOR_ACTIVO,
-  id: 3,
-  usuarioId: 103,
+  id: 5,
+  usuarioId: 105,
+  cedula: '1-0101-0101',
   nombre: 'John',
   apellidos: 'Doe',
   correo: 'admin@instituto.local',
@@ -126,8 +127,9 @@ export const ADMINISTRADOR_PROPIETARIO: AdministradorResponse = {
 };
 export const ADMINISTRADOR_DEMO: AdministradorResponse = {
   ...ADMINISTRADOR_ACTIVO,
-  id: 4,
-  usuarioId: 104,
+  id: 6,
+  usuarioId: 106,
+  cedula: '9-0000-0001',
   nombre: 'Adriana',
   apellidos: 'Demo',
   correo: 'admin.demo@demo.local',
@@ -137,6 +139,7 @@ export const ESTUDIANTE_DEMO: EstudianteResponse = {
   ...ESTUDIANTE_ACTIVO,
   id: 23,
   usuarioId: 223,
+  cedula: '9-0000-0003',
   nombre: 'Elena',
   apellidos: 'Demo',
   correo: 'estudiante.demo@demo.local',
@@ -146,6 +149,7 @@ export const PROFESOR_DEMO: ProfesorResponse = {
   ...PROFESOR_ACTIVO,
   id: 33,
   usuarioId: 333,
+  cedula: '9-0000-0002',
   nombre: 'Pablo',
   apellidos: 'Demo',
   correo: 'profesor.demo@demo.local',

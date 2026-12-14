@@ -7,7 +7,12 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ADMINISTRADOR_ACTIVO, ADMINISTRADOR_INACTIVO } from '../../../../testing/personas';
+import {
+  ADMINISTRADOR_ACTIVO,
+  ADMINISTRADOR_DEMO,
+  ADMINISTRADOR_INACTIVO,
+  ADMINISTRADOR_PROPIETARIO,
+} from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -163,6 +168,46 @@ describe('AdministradorDetail (V-13, RFF-14 a RFF-16)', () => {
       'Ver historial de la cuenta',
     ]);
     expect(page().querySelector('sm-detail-header a[href="/administradores/3/editar"]')).not.toBeNull();
+  });
+
+  describe('cuentas protegidas (RN-53, decisión 2 de SPEC-20-modo-demo)', () => {
+    it('una cuenta de demostración: la marca, la nota y solo los historiales', async () => {
+      await open(ADMINISTRADOR_DEMO);
+
+      expect(badges()).toEqual(['Demo', 'Activo']);
+      expect(actions()).toEqual(['Ver historial de cambios', 'Ver historial de la cuenta']);
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'Esta es una cuenta de demostración: no se puede modificar.',
+      );
+    });
+
+    it('el propietario visto por otro administrador: la marca, la nota y solo los historiales', async () => {
+      await open(ADMINISTRADOR_PROPIETARIO);
+
+      expect(badges()).toEqual(['Propietario', 'Activo']);
+      expect(actions()).toEqual(['Ver historial de cambios', 'Ver historial de la cuenta']);
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo.',
+      );
+    });
+
+    it('el propietario en su propia cuenta: "Usted", "Propietario" y todas las acciones, sin nota', async () => {
+      sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ ...ADMINISTRADOR_TOKEN, nombre: 'John Doe', usuarioId: 105, personaId: 5 }),
+      );
+      await open(ADMINISTRADOR_PROPIETARIO);
+
+      expect(badges()).toEqual(['Usted', 'Propietario', 'Activo']);
+      expect(actions()).toEqual([
+        'Editar',
+        'Reenviar temporal',
+        'Desactivar',
+        'Ver historial de cambios',
+        'Ver historial de la cuenta',
+      ]);
+      expect(banner()).toBeNull();
+    });
   });
 
   it('Desactivar a otro: el aviso y la recarga', async () => {

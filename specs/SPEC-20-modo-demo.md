@@ -4,7 +4,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 0/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 2/7 tareas |
 
 **Historial:**
 - 2026-12-14: v1 en revisión, en la rama `modo-demo`. Parte del análisis del mismo día: de los cambios de la API posteriores al 2026-12-10, solo `modo-demo` afecta al SPA (COR-08 y `pruebas-integracion` no cambian el contrato). Cuatro preguntas abiertas.
@@ -14,6 +14,8 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 - 2026-12-14: v1 aprobada por el usuario. Plan y tareas en revisión (7 tareas). La etiqueta de `proteccion` en `LABELS` pasa a ser dos marcas de `StatusBadge` (plan).
 - 2026-12-14: plan y tareas aprobados (7 tareas). El usuario sigue en la rama `modo-demo` de la API, ya en marcha con `Demo:Enabled`, `Demo:Password` y `AdminSeed:Password` igual a `TestData:Password`, para corregir ahí lo que surja: T1 no espera a que se integre a su `main` (supuesto 1).
 - 2026-12-14: T1 implementada: los tipos con `proteccion`, `proteccion` y `canChange` en `SessionService`, y las marcas `demo` y `propietario` en `StatusBadge` (515,01 kB). La comprobación de la sesión con una cuenta demo queda para la revisión de T2.
+- 2026-12-14: en la revisión de T2, el usuario pide que la marca de las cuentas de demostración diga "Demo" en lugar de "Demostración".
+- 2026-12-14: T1 y T2 completadas, revisadas por el usuario con la API: la sesión de una cuenta demo guarda `proteccion: Demo`, y en administradores (`V-11` a `V-13`) las cuentas protegidas llevan su marca y su nota, sin acciones de cuenta, y el formulario de edición muestra el aviso. El usuario aprueba el aspecto para T3 y T4 (515,01 kB).
 
 ## Objetivo
 
@@ -42,11 +44,11 @@ Con este módulo, nadie ve acciones que la API va a rechazar, y las pruebas e2e 
    - `pnpm api:types` con la API de `modo-demo`; el alias `ProteccionCuenta` en `models.ts`. Los datos de ejemplo de las pruebas unitarias agregan `proteccion`.
    - `SessionService` guarda `proteccion` junto a `usuarioId` y `personaId`, de la misma llamada a `GET /me` (decisión 1 de `SPEC-12-personas`). Una sesión guardada antes de este módulo, sin el dato, se toma como `Ninguna`.
    - `SessionService.canChange(cuenta)`: la regla de RN-53 en el SPA, para mostrar u ocultar acciones (con `cuenta` = `{ usuarioId, proteccion }`). Cita RN-53; no la redefine: la API sigue decidiendo.
-   - Las marcas "Demostración" y "Propietario" en `StatusBadge`, como "Usted" (plan, "Las marcas").
+   - Las marcas "Demo" y "Propietario" en `StatusBadge`, como "Usted" (plan, "Las marcas").
 
 2. **Personas: cuentas protegidas** (`V-11` a `V-19`, decisión 2):
    - Las acciones que la API rechaza con `RN-53` **no se muestran** cuando `canChange` es `false`: en el menú de cada fila de los listados (`V-11`, `V-14`, `V-17`), en los encabezados de los detalles (`V-13`, `V-16`, `V-19`) y en "Desactivar en su lugar". Quedan "Ver detalle", "Ver historial de cambios", "Ver historial de la cuenta" y las acciones sobre datos relacionados (las matrículas de `V-16`, los grupos de `V-19`).
-   - La marca **"Demostración"** o **"Propietario"** (`StatusBadge`) junto al estado, en el listado y en el detalle. En el detalle, una nota explica por qué faltan acciones: "Esta es una cuenta de demostración: no se puede modificar." o "Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo."
+   - La marca **"Demo"** o **"Propietario"** (`StatusBadge`) junto al estado, en el listado y en el detalle. En el detalle, una nota explica por qué faltan acciones: "Esta es una cuenta de demostración: no se puede modificar." o "Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo."
    - El propietario, sobre su propia cuenta, ve todo como hoy (con "Usted").
    - **Los formularios de edición** (`V-12`, `V-15`, `V-18`) abiertos por la dirección sobre una cuenta protegida: en lugar del formulario, un `Banner` con la misma nota y el enlace "Volver al detalle".
 
@@ -97,7 +99,7 @@ pnpm start                       # verificación manual con Demo:Enabled en los 
 src/app/api/schema.d.ts (generado), models.ts
 src/app/core/session/session-service.ts (+ spec)            proteccion y canChange
 src/app/core/layout/user-menu/                               "Cambiar contraseña" según proteccion
-src/app/shared/ui/status-badge/                              las marcas "Demostración" y "Propietario"
+src/app/shared/ui/status-badge/                              las marcas "Demo" y "Propietario"
 src/app/features/cuenta/{profile,change-password,contacto-form}/ (+ spec)
 src/app/features/personas/{administrador,estudiante,profesor}-{list,detail,form}/, *-actions.ts (+ spec)
 e2e/global-setup.ts, e2e/support/{api,session}.ts, e2e/modo-demo.spec.ts, e2e/.env.example
@@ -190,7 +192,7 @@ Vitest, junto a cada pieza (§9 de la arquitectura); la regla y la configuració
 Se aplican las decisiones 2, 3, 5, 7, 8 y 9 del mapa.
 
 1. **Las cuentas de demostración no se ofrecen en el SPA** (2026-12-14, decisión del usuario): sus correos, su contraseña y sus datos los suministra el propietario por aparte. `V-02` no cambia, y el SPA no guarda ni muestra esos datos.
-2. **Cuentas protegidas en personas** (2026-12-14, pregunta 1, opción A): las acciones de cuenta se ocultan, con la marca "Demostración" o "Propietario" en el listado y el detalle y la nota en el detalle (Alcance 2). Se descartan mostrarlas deshabilitadas con un tooltip y ocultarlas sin marca ni nota.
+2. **Cuentas protegidas en personas** (2026-12-14, pregunta 1, opción A): las acciones de cuenta se ocultan, con la marca "Demo" o "Propietario" en el listado y el detalle y la nota en el detalle (Alcance 2). Se descartan mostrarlas deshabilitadas con un tooltip y ocultarlas sin marca ni nota.
 3. **El administrador de las pruebas e2e** (2026-12-14, pregunta 2, opción C): `admin@instituto.local` es el propietario y la única cuenta de administrador sembrada. Desde `modo-demo` de la API se crea con `AdminSeed:Password`, y la siembra de datos de prueba ya no le asigna `TestData:Password`. En desarrollo las dos claves llevan el mismo valor, así que sigue entrando con `E2E_PASSWORD`, sin variable nueva. `global-setup.ts` lo comprueba, y el README y `e2e/.env.example` lo documentan. Se descartan una variable `E2E_ADMIN_PASSWORD` y usar el administrador de demostración.
 
 ## Preguntas abiertas

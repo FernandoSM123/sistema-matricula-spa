@@ -7,7 +7,12 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ADMINISTRADOR_ACTIVO, administradorCreated } from '../../../../testing/personas';
+import {
+  ADMINISTRADOR_ACTIVO,
+  ADMINISTRADOR_DEMO,
+  ADMINISTRADOR_PROPIETARIO,
+  administradorCreated,
+} from '../../../../testing/personas';
 import { TRACE_ID } from '../../../../testing/problem-details';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -318,6 +323,39 @@ describe('AdministradorForm (V-12, RFF-12, RFF-13, RFF-08)', () => {
 
       http().expectNone(() => true);
       expect(text('.state .title')).toBe('El administrador que busca no existe.');
+    });
+  });
+
+  describe('cuentas protegidas (RN-53, SPEC-20-modo-demo)', () => {
+    it.each([
+      ['de demostración', ADMINISTRADOR_DEMO, 'Esta es una cuenta de demostración: no se puede modificar.'],
+      [
+        'del propietario, vista por otro',
+        ADMINISTRADOR_PROPIETARIO,
+        'Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo.',
+      ],
+    ])('una cuenta %s: el aviso con "Volver al detalle", sin el formulario', async (_case, administrador, note) => {
+      await openEdit(administrador);
+
+      expect(text('h1')).toBe('Editar administrador');
+      expect(page().querySelector('form')).toBeNull();
+      expect(text('sm-banner')).toContain(note);
+      const back = page().querySelector('sm-banner a');
+      expect(back?.textContent?.trim()).toBe('Volver al detalle');
+      expect(back?.getAttribute('href')).toBe(`/administradores/${administrador.id}`);
+      expect(component().hasUnsavedChanges()).toBe(false);
+    });
+
+    it('el propietario edita su propia cuenta: el formulario de siempre', async () => {
+      sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ ...ADMINISTRADOR_TOKEN, nombre: 'John Doe', usuarioId: 105, personaId: 5 }),
+      );
+      await openEdit(ADMINISTRADOR_PROPIETARIO);
+
+      expect(text('h1')).toBe('Editar mis datos');
+      expect(page().querySelector('form')).not.toBeNull();
+      expect(page().querySelector('sm-banner')).toBeNull();
     });
   });
 

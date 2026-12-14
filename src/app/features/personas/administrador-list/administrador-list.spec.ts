@@ -8,7 +8,13 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
-import { ADMINISTRADOR_ACTIVO, ADMINISTRADOR_INACTIVO, pageOf } from '../../../../testing/personas';
+import {
+  ADMINISTRADOR_ACTIVO,
+  ADMINISTRADOR_DEMO,
+  ADMINISTRADOR_INACTIVO,
+  ADMINISTRADOR_PROPIETARIO,
+  pageOf,
+} from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -182,6 +188,47 @@ describe('AdministradorList (V-11, RFF-11)', () => {
     await closeMenu();
     expect((await rowAction(OTRO.cedula, 'Editar')).getAttribute('href')).toBe('/administradores/3/editar');
     await closeMenu();
+  });
+
+  it('las cuentas protegidas: la marca y el menú solo con "Ver detalle" (RN-53, SPEC-20-modo-demo)', async () => {
+    await open('/administradores', pageOf([ADMINISTRADOR_ACTIVO, ADMINISTRADOR_PROPIETARIO, ADMINISTRADOR_DEMO]));
+
+    expect(row(ADMINISTRADOR_PROPIETARIO.cedula)).toMatchObject({ Nombre: 'John Doe Propietario' });
+    expect(row(ADMINISTRADOR_DEMO.cedula)).toMatchObject({ Nombre: 'Adriana Demo Demo' });
+    expect(row(ADMINISTRADOR_ACTIVO.cedula)).toMatchObject({ Nombre: 'Roberto Castillo Vega Usted' });
+    expect(await rowActions(ADMINISTRADOR_PROPIETARIO.cedula)).toEqual(['Ver detalle']);
+    expect(await rowActions(ADMINISTRADOR_DEMO.cedula)).toEqual(['Ver detalle']);
+    expect(await rowActions(ADMINISTRADOR_ACTIVO.cedula)).toEqual([
+      'Ver detalle',
+      'Editar',
+      'Reenviar temporal',
+      'Desactivar',
+    ]);
+  });
+
+  it('el propietario en su propia fila: "Usted", "Propietario" y todas las acciones', async () => {
+    sessionStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        ...ADMINISTRADOR_TOKEN,
+        nombre: 'John Doe',
+        usuarioId: 105,
+        personaId: 5,
+        proteccion: 'Propietario',
+      }),
+    );
+    await open('/administradores', pageOf([ADMINISTRADOR_PROPIETARIO]));
+
+    const marcas = [...rowOf(ADMINISTRADOR_PROPIETARIO.cedula)!.querySelectorAll('sm-status-badge')].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(marcas).toEqual(['Usted', 'Propietario', 'Activo']);
+    expect(await rowActions(ADMINISTRADOR_PROPIETARIO.cedula)).toEqual([
+      'Ver detalle',
+      'Editar',
+      'Reenviar temporal',
+      'Desactivar',
+    ]);
   });
 
   it('Desactivar a otro: el aviso y la recarga', async () => {

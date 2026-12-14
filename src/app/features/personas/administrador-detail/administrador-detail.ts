@@ -15,6 +15,7 @@ import { toId } from '../../route-id';
 import { AdministradorActionResult, AdministradorActions } from '../administrador-actions';
 import { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
+import { protectedNote, proteccionMarca } from '../protected-note';
 
 /**
  * `V-13` Detalle de administrador (RFF-14 a RFF-16): los datos y las acciones según el estado, sin
@@ -53,6 +54,18 @@ export class AdministradorDetail {
   /** El detalle del administrador de la sesión lleva "Usted" (decisión 1). */
   protected isSelf(administrador: AdministradorResponse): boolean {
     return this.session.isSelf(administrador.usuarioId);
+  }
+
+  /**
+   * Una cuenta protegida lleva su marca y, si no se puede cambiar, la nota en lugar de las acciones de
+   * cuenta (RN-53, decisión 2 de SPEC-20-modo-demo).
+   */
+  protected readonly proteccionMarca = proteccionMarca;
+  protected canChange(administrador: AdministradorResponse): boolean {
+    return this.session.canChange(administrador);
+  }
+  protected note(administrador: AdministradorResponse): string | null {
+    return this.canChange(administrador) ? null : protectedNote(administrador.proteccion);
   }
   protected readonly administradorId = computed(() => toId(this.id()));
   protected readonly administrador = inject(AdministradoresApi).getResource(this.administradorId);

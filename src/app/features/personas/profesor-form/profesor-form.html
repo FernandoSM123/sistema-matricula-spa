@@ -21,7 +21,16 @@
         <a mat-stroked-button routerLink="/profesores">Ir a Profesores</a>
       </div>
       <ng-template [smContent]="profesor">
-        <ng-container [ngTemplateOutlet]="formTemplate" />
+        <!-- Una cuenta protegida: el aviso, sin el formulario (RN-53, SPEC-20-modo-demo). -->
+        @if (protectedNote(); as note) {
+          <div class="content">
+            <sm-banner tone="info" [message]="note">
+              <a bannerActions mat-stroked-button [routerLink]="cancelLink()">Volver al detalle</a>
+            </sm-banner>
+          </div>
+        } @else {
+          <ng-container [ngTemplateOutlet]="formTemplate" />
+        }
       </ng-template>
     </sm-content-state>
   }

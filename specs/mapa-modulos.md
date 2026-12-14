@@ -76,7 +76,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-11: `e2e` T7 completada: `cambios-estado` (sin ejecutar) y `sistema`.
 - 2026-12-11: `e2e` T8 completada y spec completada (8/8): las pruebas e2e dejan de estar diferidas (decisión 3). El usuario decide un reintento por prueba por la lentitud intermitente de la API de desarrollo (decisión 7 de `SPEC-19-e2e`).
 - 2026-12-14: `e2e` integrado a `main` (PR #17). La API agregó el módulo `modo-demo` (su `SPEC-15-modo-demo`, en su rama `modo-demo`): RF-62 (cuentas de demostración, una por rol), RN-53 (las cuentas de demostración no se modifican; la del propietario, solo ella misma), RN-54 (topes diarios de correo) y el ajuste de RN-52 (el cierre de sesión de una cuenta demo termina solo esa sesión). Agrega `proteccion` a las respuestas de personas y a `GET /me`, y el propietario ya no recibe `TestData:Password`. COR-08 y `pruebas-integracion` de la API no cambian el contrato. Por decisión del usuario, el módulo 12 `modo-demo`, en la rama `modo-demo`, con su [spec](SPEC-20-modo-demo.md) en revisión. El mismo día, el usuario resuelve sus preguntas (decisiones 1 a 3 de `SPEC-20-modo-demo`): el SPA no ofrece las cuentas de demostración (las suministra él por aparte), las acciones de cuenta sobre las cuentas protegidas se ocultan con una marca y una nota, y las e2e siguen con `E2E_PASSWORD` (en desarrollo, `AdminSeed:Password` igual a `TestData:Password`). Spec en revisión, sin preguntas abiertas. Mapa v3 en revisión.
-- 2026-12-14: spec, plan y tareas de `modo-demo` aprobados (7 tareas) y mapa v3 aprobado. La API sigue en su rama `modo-demo`, en marcha, para corregir ahí lo que surja. T1 a T3 completadas: los tipos, la protección en la sesión, `canChange`, administradores y estudiantes, con la marca "Demo" o "Propietario" y la nota (515,01 kB).
+- 2026-12-14: spec, plan y tareas de `modo-demo` aprobados (7 tareas) y mapa v3 aprobado. La API sigue en su rama `modo-demo`, en marcha, para corregir ahí lo que surja. T1 a T4 completadas: los tipos, la protección en la sesión, `canChange` y las tres áreas de personas, con la marca "Demo" o "Propietario" y la nota (515,01 kB).
 
 ## Módulos
 
@@ -118,7 +118,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `matricula` | [Aprobada](SPEC-15-matricula.md) | [Aprobado](../tasks/15-matricula/plan.md) | [Aprobadas](../tasks/15-matricula/todo.md) | 14/14 | Completado |
 | `sistema` | [Aprobada](SPEC-16-sistema.md) | [Aprobado](../tasks/16-sistema/plan.md) | [Aprobadas](../tasks/16-sistema/todo.md) | 10/10 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-18-cambios-estado.md) | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 5/5 | Completado |
-| `modo-demo` | [Aprobada](SPEC-20-modo-demo.md) | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 3/7 | En implementación |
+| `modo-demo` | [Aprobada](SPEC-20-modo-demo.md) | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 4/7 | En implementación |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.

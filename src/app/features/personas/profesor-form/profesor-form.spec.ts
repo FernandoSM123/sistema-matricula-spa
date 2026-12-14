@@ -7,7 +7,7 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { PROFESOR_ACTIVO, PROFESOR_INACTIVO, profesorCreated } from '../../../../testing/personas';
+import { PROFESOR_ACTIVO, PROFESOR_DEMO, PROFESOR_INACTIVO, profesorCreated } from '../../../../testing/personas';
 import { TRACE_ID } from '../../../../testing/problem-details';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
@@ -330,6 +330,20 @@ describe('ProfesorForm (V-18, RFF-12, RFF-13)', () => {
 
       expect(notified).toEqual(['Profesor reactivado']);
       expect(url()).toBe('/profesores/32');
+    });
+  });
+
+  describe('el profesor de demostración (RN-53, SPEC-20-modo-demo)', () => {
+    it('el aviso con "Volver al detalle", sin el formulario', async () => {
+      await openEdit(PROFESOR_DEMO);
+
+      expect(text('h1')).toBe('Editar profesor');
+      expect(page().querySelector('form')).toBeNull();
+      expect(text('sm-banner')).toContain('Esta es una cuenta de demostración: no se puede modificar.');
+      const back = page().querySelector('sm-banner a');
+      expect(back?.textContent?.trim()).toBe('Volver al detalle');
+      expect(back?.getAttribute('href')).toBe(`/profesores/${PROFESOR_DEMO.id}`);
+      expect(component().hasUnsavedChanges()).toBe(false);
     });
   });
 

@@ -8,7 +8,13 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
-import { PROFESOR_ACTIVO, PROFESOR_INACTIVO, PROFESORES_PAGE, pageOf } from '../../../../testing/personas';
+import {
+  PROFESOR_ACTIVO,
+  PROFESOR_DEMO,
+  PROFESOR_INACTIVO,
+  PROFESORES_PAGE,
+  pageOf,
+} from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -188,6 +194,14 @@ describe('ProfesorList (V-17, RFF-11)', () => {
   const noContent = { status: 204, statusText: 'No Content' };
 
   describe('el menú de acciones de cada fila (RFF-14, §6.2)', () => {
+    it('el profesor de demostración: la marca "Demo" y solo "Ver detalle" (RN-53, SPEC-20-modo-demo)', async () => {
+      await open('/profesores', pageOf([PROFESOR_ACTIVO, PROFESOR_DEMO]));
+
+      expect(row(PROFESOR_DEMO.cedula)).toMatchObject({ Nombre: 'Pablo Demo Demo' });
+      expect(await rowActions(PROFESOR_DEMO.cedula)).toEqual(['Ver detalle']);
+      expect(await rowActions(PROFESOR_ACTIVO.cedula)).toContain('Editar');
+    });
+
     it('según el estado, con Eliminar al final y en rojo', async () => {
       await open();
 

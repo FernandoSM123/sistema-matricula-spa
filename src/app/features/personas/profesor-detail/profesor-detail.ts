@@ -5,6 +5,7 @@ import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProfesoresApi } from '../../../api/profesores-api';
 import type { ProfesorResponse } from '../../../api/models';
+import { SessionService } from '../../../core/session/session-service';
 import { SmDatePipe } from '../../../shared/formatting/date-pipe';
 import { SmDateTimePipe } from '../../../shared/formatting/date-time-pipe';
 import { Banner } from '../../../shared/ui/banner/banner';
@@ -17,6 +18,7 @@ import { toId } from '../../route-id';
 import { ProfesorActionResult, ProfesorActions } from '../profesor-actions';
 import { PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
+import { protectedNote, proteccionMarca } from '../protected-note';
 
 /** Las pestañas, con su nombre en la URL (`?pestana=grupos`, §6.2 fila 11). */
 const TABS = ['datos', 'grupos', 'horario'] as const;
@@ -57,6 +59,7 @@ export class ProfesorDetail {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly actions = inject(ProfesorActions);
+  private readonly session = inject(SessionService);
 
   /** El `:id` de la dirección (withComponentInputBinding, §3.4). */
   readonly id = input<string>();
@@ -69,6 +72,18 @@ export class ProfesorDetail {
   protected readonly selectedIndex = computed(() => Math.max(0, TABS.indexOf(this.pestana() as never)));
 
   protected readonly nombreCompleto = nombreCompleto;
+
+  /**
+   * Una cuenta protegida lleva su marca y, en lugar de las acciones de cuenta, la nota (RN-53, decisión 2
+   * de SPEC-20-modo-demo). Los grupos y el horario no cambian: los datos relacionados no se protegen.
+   */
+  protected readonly proteccionMarca = proteccionMarca;
+  protected canChange(profesor: ProfesorResponse): boolean {
+    return this.session.canChange(profesor);
+  }
+  protected note(profesor: ProfesorResponse): string | null {
+    return this.canChange(profesor) ? null : protectedNote(profesor.proteccion);
+  }
   protected readonly profesorId = computed(() => toId(this.id()));
   protected readonly profesor = inject(ProfesoresApi).getResource(this.profesorId);
 

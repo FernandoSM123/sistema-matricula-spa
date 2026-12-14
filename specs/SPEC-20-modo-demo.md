@@ -4,7 +4,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 3/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 4/7 tareas |
 
 **Historial:**
 - 2026-12-14: v1 en revisión, en la rama `modo-demo`. Parte del análisis del mismo día: de los cambios de la API posteriores al 2026-12-10, solo `modo-demo` afecta al SPA (COR-08 y `pruebas-integracion` no cambian el contrato). Cuatro preguntas abiertas.
@@ -17,6 +17,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 - 2026-12-14: en la revisión de T2, el usuario pide que la marca de las cuentas de demostración diga "Demo" en lugar de "Demostración".
 - 2026-12-14: T1 y T2 completadas, revisadas por el usuario con la API: la sesión de una cuenta demo guarda `proteccion: Demo`, y en administradores (`V-11` a `V-13`) las cuentas protegidas llevan su marca y su nota, sin acciones de cuenta, y el formulario de edición muestra el aviso. El usuario aprueba el aspecto para T3 y T4 (515,01 kB).
 - 2026-12-14: T3 completada, revisada por el usuario con la API: el estudiante demo en `V-14`, `V-15` y `V-16`, con las matrículas y el horario sin cambios (515,01 kB).
+- 2026-12-14: T4 completada, revisada por el usuario con la API: el profesor demo en `V-17`, `V-18` y `V-19`, con los grupos y el horario sin cambios (515,01 kB).
 
 ## Objetivo
 

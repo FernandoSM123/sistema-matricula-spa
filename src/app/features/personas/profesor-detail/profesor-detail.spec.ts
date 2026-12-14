@@ -8,7 +8,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { PERIODO_VIGENTE } from '../../../../testing/matriculas';
-import { PROFESOR_ACTIVO, PROFESOR_INACTIVO } from '../../../../testing/personas';
+import { PROFESOR_ACTIVO, PROFESOR_DEMO, PROFESOR_INACTIVO } from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -167,6 +167,21 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
       'Ver historial de la cuenta',
     ]);
     expect(page().querySelector('sm-detail-header a[href="/profesores/31/editar"]')).not.toBeNull();
+  });
+
+  it('el profesor de demostración: la marca, la nota y solo los historiales (RN-53, SPEC-20-modo-demo)', async () => {
+    await open(PROFESOR_DEMO);
+
+    expect([...page().querySelectorAll('sm-detail-header sm-status-badge')].map((b) => b.textContent?.trim())).toEqual([
+      'Demo',
+      'Activo',
+    ]);
+    expect(actions()).toEqual(['Ver historial de cambios', 'Ver historial de la cuenta']);
+    expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+      'Esta es una cuenta de demostración: no se puede modificar.',
+    );
+    // Los datos relacionados no se protegen: las pestañas siguen (grupos y horario).
+    expect(tabs()).toEqual(['Datos', 'Grupos', 'Horario']);
   });
 
   it('inactivo: Editar, Reactivar y Eliminar', async () => {

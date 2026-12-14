@@ -1,11 +1,6 @@
 <div class="page">
-  @if (loggedOut()) {
-    <sm-banner
-      tone="info"
-      message="Cerró sesión. La sesión se cerró en todos sus dispositivos."
-      closable
-      (closed)="closeNotice()"
-    />
+  @if (loggedOutNotice(); as notice) {
+    <sm-banner tone="info" [message]="notice" closable (closed)="closeNotice()" />
   }
 
   <header>

@@ -209,9 +209,11 @@ export class SessionService {
   /**
    * RFF-04: envía `POST /auth/logout` (renovando antes si el token venció), descarta la sesión
    * aunque la llamada falle y abre la oferta con el aviso de sesión cerrada (supuesto 3 de
-   * SPEC-05-nucleo).
+   * SPEC-05-nucleo). En una cuenta de demostración la API cierra solo esta sesión (RN-52): el aviso
+   * es otro (SPEC-20-modo-demo).
    */
   async logout(): Promise<void> {
+    const aviso = this.proteccion() === 'Demo' ? 'sesion-cerrada-demo' : 'sesion-cerrada';
     // Decisión 4 de SPEC-07-sesiones: con el token vencido, renueva primero, así el cierre llega a la
     // API y termina también las sesiones de los demás dispositivos. Si no se puede renovar, el
     // logout fallaría igual: solo se descarta la sesión local.
@@ -226,7 +228,7 @@ export class SessionService {
     } catch {
       // Igual se cierra la sesión local (RFF-04).
     }
-    await this.router.navigateByUrl('/oferta?aviso=sesion-cerrada');
+    await this.router.navigateByUrl(`/oferta?aviso=${aviso}`);
   }
 
   private async renew(): Promise<RefreshResult> {

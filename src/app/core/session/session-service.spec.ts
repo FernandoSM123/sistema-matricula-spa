@@ -659,6 +659,16 @@ describe('SessionService (§4.1)', () => {
       expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
     });
 
+    it('con una cuenta de demostración, el aviso de que se cerró solo esta sesión (RN-52, SPEC-20-modo-demo)', async () => {
+      store({ ...storedSession, proteccion: 'Demo' });
+      const session = create();
+      const closing = session.logout();
+      http().expectOne(`${API}/auth/logout`).flush(null, { status: 204, statusText: 'No Content' });
+      await closing;
+
+      expect(navigate).toHaveBeenCalledWith('/oferta?aviso=sesion-cerrada-demo');
+    });
+
     it('si la API responde 401 (sesión ya vencida), igual cierra y navega', async () => {
       store(storedSession);
       const session = create();

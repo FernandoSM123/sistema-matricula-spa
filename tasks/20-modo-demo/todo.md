@@ -2,7 +2,7 @@
 
 Módulo `modo-demo` del [mapa](../../specs/mapa-modulos.md), el 12. Spec: [`specs/SPEC-20-modo-demo.md`](../../specs/SPEC-20-modo-demo.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-14). Completadas: 5/7 tareas
+**Estado de la lista:** Aprobada (2026-12-14). Completadas: 6/7 tareas
 
 Cada tarea termina con:
 - `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, con la carga inicial anotada;
@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Estudiantes | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Profesores | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Mi cuenta | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. Pruebas e2e | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
+| T6. Pruebas e2e | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. Documentos y cierre | Pendiente | ⬜ | ➖ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -48,6 +48,11 @@ Cada tarea termina con:
 - `V-06` y `V-08` deciden con la `proteccion` de su propio `GET /me`; `V-07` y el menú de la cuenta, con la de la sesión.
 - `features/cuenta/demo-note.ts` repite el texto de `protectedNote`, porque `cuenta` no puede importar `personas`.
 - Revisada por el usuario con la API, incluido el cierre de una sola sesión en una cuenta demo (RN-52). Carga inicial: 515,01 kB (el menú de la cuenta es diferido).
+
+**T6:**
+- `submitLogin` pasó de `acceso.spec.ts` a `e2e/support/login-form.ts`, para usarlo también en `modo-demo.spec.ts`. Ninguna prueba existente cambió por las filas demo.
+- Decisión 4 de la spec, tomada durante la tarea: con una cuenta demo, el aviso al cerrar sesión dice solo "Cerró sesión." (`aviso=sesion-cerrada-demo`, en `SessionService`, `unsavedChangesGuard` y `V-01`, con sus pruebas unitarias).
+- `pnpm e2e`: 36 en verde con `E2E_DEMO_PASSWORD`; sin ella, 33 y 3 saltadas. Carga inicial: 515,07 kB.
 
 **Columnas:** ✅ hecho · ⬜ pendiente · ➖ no aplica
 
@@ -127,7 +132,7 @@ Cada tarea termina con:
   - `e2e/.env.example`: `E2E_DEMO_PASSWORD` y la nota de `AdminSeed:Password`.
   - Las pruebas existentes que dependan de que no haya cuentas demo en los listados, ajustadas.
 - Verify: `pnpm e2e` completo en verde con las cuentas demo activas y `E2E_DEMO_PASSWORD`; sin la variable, `modo-demo.spec.ts` aparece como saltada y el resto en verde. Con una contraseña de administrador distinta (por ejemplo, `E2E_PASSWORD` cambiada a mano), el mensaje de `global-setup.ts`. `pnpm lint` incluye `e2e/`.
-- Files: `e2e/global-setup.ts`, `e2e/support/api.ts`, `e2e/support/session.ts`, `e2e/modo-demo.spec.ts`, `e2e/.env.example`
+- Files: `e2e/global-setup.ts`, `e2e/support/api.ts`, `e2e/support/session.ts`, `e2e/support/login-form.ts`, `e2e/acceso.spec.ts`, `e2e/modo-demo.spec.ts`, `e2e/.env.example`; por la decisión 4, `core/session/session-service.ts`, `core/guards/unsaved-changes-guard.ts` y `features/oferta/oferta-list/*` (con sus pruebas)
 
 ### T7. Documentos y cierre
 - Acceptance:

@@ -4,7 +4,7 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 5/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 6/7 tareas |
 
 **Historial:**
 - 2026-12-14: v1 en revisión, en la rama `modo-demo`. Parte del análisis del mismo día: de los cambios de la API posteriores al 2026-12-10, solo `modo-demo` afecta al SPA (COR-08 y `pruebas-integracion` no cambian el contrato). Cuatro preguntas abiertas.
@@ -19,6 +19,8 @@ Módulo `modo-demo` del [mapa de módulos](mapa-modulos.md), el 12. Lleva al SPA
 - 2026-12-14: T3 completada, revisada por el usuario con la API: el estudiante demo en `V-14`, `V-15` y `V-16`, con las matrículas y el horario sin cambios (515,01 kB).
 - 2026-12-14: T4 completada, revisada por el usuario con la API: el profesor demo en `V-17`, `V-18` y `V-19`, con los grupos y el horario sin cambios (515,01 kB).
 - 2026-12-14: T5 completada, revisada por el usuario con la API: `V-06` a `V-08` y el menú de la cuenta con una cuenta demo, y el cierre de una sola sesión (515,01 kB).
+- 2026-12-14: durante T6, el usuario decide cambiar el aviso del cierre de sesión de una cuenta demo (decisión 4; Alcance 3 y supuesto 4).
+- 2026-12-14: T6 completada: `pnpm e2e` completo, 36 en verde con las cuentas demo activas y `E2E_DEMO_PASSWORD`; sin la variable, las 3 de `modo-demo.spec.ts` se saltan. El mensaje de `global-setup.ts`, comprobado con una contraseña equivocada (515,07 kB).
 
 ## Objetivo
 
@@ -60,6 +62,7 @@ Con este módulo, nadie ve acciones que la API va a rechazar, y las pruebas e2e 
    - El menú de la cuenta oculta "Cambiar contraseña" en una cuenta `Demo`.
    - `V-07` y `V-08` abiertos por la dirección con una cuenta `Demo`: el `Banner` con la nota y el enlace a `V-06`, sin formulario.
    - El propietario no cambia: puede editar su cuenta y su contraseña.
+   - Al cerrar sesión con una cuenta `Demo`, la oferta avisa solo "Cerró sesión.", sin "en todos sus dispositivos": la API cierra solo esa sesión (RN-52, decisión 4).
 
 4. **Pruebas e2e** (decisión 3):
    - El administrador de las e2e (`admin@instituto.local`, el propietario) sigue entrando con `E2E_PASSWORD`, como las demás cuentas: en desarrollo, `AdminSeed:Password` lleva el mismo valor que `TestData:Password`. `global-setup.ts` comprueba antes de empezar que el administrador entra con `E2E_PASSWORD`, y si no, termina con un mensaje que explica que las dos claves de la API deben coincidir.
@@ -186,7 +189,7 @@ Vitest, junto a cada pieza (§9 de la arquitectura); la regla y la configuració
 1. **Los tipos se generan con la API de `modo-demo` en marcha.** El usuario la mantiene en su rama `modo-demo` mientras dure este módulo, para corregir ahí lo que surja; se integra a su `main` aparte.
 2. **La regla de RN-53 se repite en el SPA solo para la presentación** (`canChange`), como `isSelf` para "Usted". Si la API la cambia, el `409` se sigue mostrando bien y el SPA se ajusta con una corrección.
 3. **Un `409 RN-53` que llegue igual** (por ejemplo, con una lista abierta desde antes) se muestra con `ActionError`, como hoy, sin título propio.
-4. **RN-54, el olvido de contraseña con una cuenta demo y el cierre de sesión de una cuenta demo no cambian el SPA**: ya trata `correoEnviado: false`, el olvido siempre muestra el mensaje de la API y el cierre de sesión descarta la sesión local.
+4. **RN-54 y el olvido de contraseña con una cuenta demo no cambian el SPA**: ya trata `correoEnviado: false`, y el olvido siempre muestra el mensaje de la API. El cierre de sesión de una cuenta demo sí cambia el aviso (decisión 4).
 5. **El primer ingreso del propietario ya no pasa por `V-03`** (contraseña definitiva desde la configuración). `V-03` sigue para las cuentas creadas por un administrador; no cambia.
 6. **La versión sube a `1.3.0` al cerrar.**
 
@@ -197,6 +200,7 @@ Se aplican las decisiones 2, 3, 5, 7, 8 y 9 del mapa.
 1. **Las cuentas de demostración no se ofrecen en el SPA** (2026-12-14, decisión del usuario): sus correos, su contraseña y sus datos los suministra el propietario por aparte. `V-02` no cambia, y el SPA no guarda ni muestra esos datos.
 2. **Cuentas protegidas en personas** (2026-12-14, pregunta 1, opción A): las acciones de cuenta se ocultan, con la marca "Demo" o "Propietario" en el listado y el detalle y la nota en el detalle (Alcance 2). Se descartan mostrarlas deshabilitadas con un tooltip y ocultarlas sin marca ni nota.
 3. **El administrador de las pruebas e2e** (2026-12-14, pregunta 2, opción C): `admin@instituto.local` es el propietario y la única cuenta de administrador sembrada. Desde `modo-demo` de la API se crea con `AdminSeed:Password`, y la siembra de datos de prueba ya no le asigna `TestData:Password`. En desarrollo las dos claves llevan el mismo valor, así que sigue entrando con `E2E_PASSWORD`, sin variable nueva. `global-setup.ts` lo comprueba, y el README y `e2e/.env.example` lo documentan. Se descartan una variable `E2E_ADMIN_PASSWORD` y usar el administrador de demostración.
+4. **El aviso al cerrar sesión con una cuenta demo** (2026-12-14, durante T6): la oferta decía "La sesión se cerró en todos sus dispositivos.", que no es cierto en una cuenta `Demo` (RN-52). `SessionService.logout()` navega con `aviso=sesion-cerrada-demo`, la oferta muestra solo "Cerró sesión." y `unsavedChangesGuard` lo trata como fin de sesión.
 
 ## Preguntas abiertas
 

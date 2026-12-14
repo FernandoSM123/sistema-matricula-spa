@@ -18,9 +18,9 @@ export const DISCARD_CHANGES: ConfirmOptions = {
 
 /**
  * Las navegaciones que provoca el fin de la sesión: el `401` sin renovación y las guardas (RFF-03)
- * y el cierre de sesión (RFF-04). La sesión ya se descartó, así que no tiene sentido quedarse.
+ * y el cierre de sesión (RFF-04), también el de una cuenta de demostración (SPEC-20-modo-demo). La sesión ya se descartó, así que no tiene sentido quedarse.
  */
-const SESSION_END_NOTICES = new Set(['sesion-terminada', 'sesion-cerrada']);
+const SESSION_END_NOTICES = new Set(['sesion-terminada', 'sesion-cerrada', 'sesion-cerrada-demo']);
 
 /**
  * RUI-09 (§4.3): al salir de un formulario con cambios sin guardar, pregunta si se descartan. No

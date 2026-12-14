@@ -325,6 +325,12 @@ describe('OfertaList (V-01, RFF-07)', () => {
       },
     );
 
+    it('con aviso=sesion-cerrada-demo, solo "Cerró sesión.": la API cerró solo esa sesión (RN-52, SPEC-20-modo-demo)', async () => {
+      await open('/oferta?aviso=sesion-cerrada-demo');
+      expect(text('sm-banner')).toContain('Cerró sesión.');
+      expect(text('sm-banner')).not.toContain('dispositivos');
+    });
+
     it('con aviso=sesion-cerrada, el aviso arriba', async () => {
       await open('/oferta?aviso=sesion-cerrada');
       expect(text('sm-banner')).toContain('Cerró sesión. La sesión se cerró en todos sus dispositivos.');

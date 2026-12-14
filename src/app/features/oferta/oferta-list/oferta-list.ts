@@ -85,7 +85,20 @@ export class OfertaList {
       this.router.createUrlTree(['/oferta'], { queryParams: toQueryParams(this.filters()) }),
     ),
   }));
-  protected readonly loggedOut = computed(() => this.aviso() === 'sesion-cerrada');
+  /**
+   * El aviso del cierre de sesión (RFF-04). En una cuenta de demostración la API cierra solo esa sesión
+   * (RN-52, SPEC-20-modo-demo), así que no dice "en todos sus dispositivos".
+   */
+  protected readonly loggedOutNotice = computed(() => {
+    switch (this.aviso()) {
+      case 'sesion-cerrada':
+        return 'Cerró sesión. La sesión se cerró en todos sus dispositivos.';
+      case 'sesion-cerrada-demo':
+        return 'Cerró sesión.';
+      default:
+        return null;
+    }
+  });
 
   protected readonly oferta = inject(OfertaApi).listResource(this.filters);
   /** Sin periodo vigente responde `404`: la barra no se muestra (RFF-07, supuesto 2, decisión 1). */

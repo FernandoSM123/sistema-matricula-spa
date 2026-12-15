@@ -7,6 +7,7 @@ const angular = require('angular-eslint');
 // Dependencias entre carpetas (docs/arquitectura.md §2.3, §2.4 y §10.2).
 // Los patrones solo miran imports relativos ('./' o '../'), para no confundir
 // una carpeta del SPA con un paquete como '@angular/core'.
+/** @param {string} name */
 const folder = (name) => `^\\.{1,2}/(.*/)?${name}(/|$)`;
 
 const AREAS = ['acceso', 'oferta', 'cuenta', 'personas', 'catalogos', 'grupos', 'matricula', 'sistema'];
@@ -14,8 +15,13 @@ const AREAS = ['acceso', 'oferta', 'cuenta', 'personas', 'catalogos', 'grupos', 
 const MATRICULA_IMPORTERS = ['oferta', 'personas', 'catalogos', 'grupos'];
 const AREAS_MESSAGE = 'Entre áreas, solo el index.ts de matricula y desde las áreas de la tabla (§2.4)';
 
+/**
+ * @param {object[]} patterns
+ * @returns {import('eslint').Linter.RulesRecord}
+ */
 const restrict = (patterns) => ({ '@typescript-eslint/no-restricted-imports': ['error', { patterns }] });
 
+/** @param {string} area */
 const areaRules = (area) =>
   restrict(
     AREAS.filter((other) => other !== area).map((other) =>

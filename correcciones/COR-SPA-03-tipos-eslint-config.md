@@ -42,8 +42,9 @@ VS Code marca ocho errores de tipos en `eslint.config.js`, que siguen ahí al re
 
 | Punto | Qué revisar | Resultado |
 |---|---|---|
-| C-01 | Abrir `eslint.config.js` en VS Code: sin errores en el panel de problemas | Pendiente (usuario) |
+| C-01 | Abrir `eslint.config.js` en VS Code: sin errores en el panel de problemas | Correcto (usuario, 2026-12-15) |
 
 ## Historial
 
 - 2026-12-15: el usuario muestra los ocho errores del editor y aprueba el arreglo con JSDoc. C-01 implementado y completado, en la rama `cor-spa-03`, con `tsc`, `pnpm format:check` y `pnpm lint` en verde. Falta que el usuario confirme en VS Code que desaparecen; el pull request a `main` lo abre el usuario.
+- 2026-12-15: el usuario confirma en VS Code que los errores ya no aparecen. Corrección cerrada; el pull request a `main` lo abre el usuario.

@@ -31,6 +31,7 @@ export const ESTUDIANTE_PROFILE: ProfileResponse = {
   correo: 'estudiante1@prueba.test',
   rol: 'Estudiante',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2026-01-10T15:00:00Z',
   ultimoIngreso: '2026-03-05T17:59:00Z',
   fechaCambioContrasena: null,
@@ -69,6 +70,7 @@ export const PROFESOR_PROFILE: ProfileResponse = {
   correo: 'profesor1@prueba.test',
   rol: 'Profesor',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2025-12-01T14:00:00Z',
   ultimoIngreso: '2026-03-04T23:30:00Z',
   fechaCambioContrasena: '2025-12-02T15:10:00Z',
@@ -92,6 +94,7 @@ export const ADMINISTRADOR_PROFILE: ProfileResponse = {
   correo: 'admin@prueba.test',
   rol: 'Administrador',
   activo: true,
+  proteccion: 'Ninguna',
   fechaCreacion: '2025-11-01T12:00:00Z',
   ultimoIngreso: null,
   fechaCambioContrasena: null,
@@ -106,4 +109,13 @@ export const ADMINISTRADOR_PROFILE: ProfileResponse = {
     especialidad: null,
     fechaContratacion: null,
   },
+};
+
+/** Perfil del estudiante de demostración (RF-62): la API rechaza cualquier cambio a su cuenta (RN-53). */
+export const ESTUDIANTE_DEMO_PROFILE: ProfileResponse = {
+  ...ESTUDIANTE_PROFILE,
+  usuarioId: 223,
+  personaId: 23,
+  correo: 'estudiante.demo@demo.local',
+  proteccion: 'Demo',
 };

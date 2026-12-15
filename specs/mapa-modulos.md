@@ -9,7 +9,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 
 | Estado | Avance |
 |---|---|
-| **Aprobado** | 10/11 módulos completados |
+| **Aprobado** (v3) | 12/12 módulos completados |
 
 **Historial:**
 - 2026-11-23: v1 en revisión.
@@ -75,6 +75,8 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 - 2026-12-11: `e2e` T6 completada: `matricula`.
 - 2026-12-11: `e2e` T7 completada: `cambios-estado` (sin ejecutar) y `sistema`.
 - 2026-12-11: `e2e` T8 completada y spec completada (8/8): las pruebas e2e dejan de estar diferidas (decisión 3). El usuario decide un reintento por prueba por la lentitud intermitente de la API de desarrollo (decisión 7 de `SPEC-19-e2e`).
+- 2026-12-14: `e2e` integrado a `main` (PR #17). La API agregó el módulo `modo-demo` (su `SPEC-15-modo-demo`, en su rama `modo-demo`): RF-62 (cuentas de demostración, una por rol), RN-53 (las cuentas de demostración no se modifican; la del propietario, solo ella misma), RN-54 (topes diarios de correo) y el ajuste de RN-52 (el cierre de sesión de una cuenta demo termina solo esa sesión). Agrega `proteccion` a las respuestas de personas y a `GET /me`, y el propietario ya no recibe `TestData:Password`. COR-08 y `pruebas-integracion` de la API no cambian el contrato. Por decisión del usuario, el módulo 12 `modo-demo`, en la rama `modo-demo`, con su [spec](SPEC-20-modo-demo.md) en revisión. El mismo día, el usuario resuelve sus preguntas (decisiones 1 a 3 de `SPEC-20-modo-demo`): el SPA no ofrece las cuentas de demostración (las suministra él por aparte), las acciones de cuenta sobre las cuentas protegidas se ocultan con una marca y una nota, y las e2e siguen con `E2E_PASSWORD` (en desarrollo, `AdminSeed:Password` igual a `TestData:Password`). Spec en revisión, sin preguntas abiertas. Mapa v3 en revisión.
+- 2026-12-14: spec, plan y tareas de `modo-demo` aprobados (7 tareas) y mapa v3 aprobado. La API sigue en su rama `modo-demo`, en marcha, para corregir ahí lo que surja. T1 a T7 completadas: los tipos, la protección en la sesión, `canChange`, las tres áreas de personas, la cuenta propia, las pruebas e2e (con el aviso del cierre de sesión de una cuenta demo, decisión 4 de la spec) y los documentos, con la versión `1.3.0`. Se cumplen los 9 criterios de éxito. Módulo completado, en la rama `modo-demo`; el pull request a `main` lo abre el usuario. Las cuentas protegidas llevan la marca "Demo" o "Propietario" y la nota. Carga inicial: 515,07 kB.
 
 ## Módulos
 
@@ -91,11 +93,13 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | 9 | `matricula` | Mis matrículas, matricular, cambiar de grupo y retirar. Mi horario y mis grupos. Las secciones que agrega a vistas anteriores (decisión 2) | `V-31` a `V-35` | RFF-30 a RFF-38 | — | `oferta`, `catalogos`, `personas`, `grupos` |
 | 10 | `sistema` | Auditoría y errores. El enlace "Ver historial de cambios" de los detalles (RFF-40) | `V-36` a `V-38` | RFF-39 a RFF-41 | — | `catalogos`, `personas`, `grupos` |
 | 11 | `cambios-estado` | Cambios de estado de los grupos de un periodo en lote (RF-61): vista previa por proceso (apertura, cierre, inicio y finalización), quitar grupos y ejecutar. La entrada del menú y la acción "Cambiar estados" de `V-23` (decisión 2) | `V-39` | RFF-42 | — | `catalogos`, `grupos` |
+| 12 | `modo-demo` | La demostración pública (RF-62, RN-53, RN-54): las acciones de cuenta según `proteccion` en personas y en la cuenta propia, y la contraseña del propietario en las pruebas e2e | — (cambia `V-06` a `V-08` y `V-11` a `V-19`) | — (ajusta RFF-01, RFF-08 a RFF-17) | — | `acceso`, `personas`, `e2e` |
 
-**Orden de construcción:** `fundacion` → `nucleo` → `componentes` → `acceso` → `oferta` → `catalogos` → `personas` → `grupos` → `matricula` → `sistema` → `cambios-estado`
+**Orden de construcción:** `fundacion` → `nucleo` → `componentes` → `acceso` → `oferta` → `catalogos` → `personas` → `grupos` → `matricula` → `sistema` → `cambios-estado` → `modo-demo`
 
 - Es el orden de `docs/arquitectura.md` §12. Algunos pares se podrían intercambiar, porque no dependen entre sí: `oferta` con los que le siguen hasta `grupos`, y `catalogos` con `personas`. Se mantiene el orden lineal porque el proyecto lo construye una sola persona.
 - El módulo 11 se agregó después de cerrar los 10 primeros (2026-12-10), por RF-61 de la API. `V-39` y RFF-42 se agregan a `docs/requerimientos.md` con su spec.
+- El módulo 12 se agregó el 2026-12-14, por el módulo `modo-demo` de la API. No agrega vistas: cambia vistas de `acceso` y `personas`.
 - La columna `#` es el número del módulo en este mapa. El número de su spec y de su carpeta de tareas (`SPEC-<nn>-<id>.md`) es otro: el orden de implementación de todo lo que tiene spec, con la fase 0 y las specs de corrección (decisión 10). Por ejemplo, `fundacion` es el módulo 1 y su spec, `SPEC-04-fundacion.md`.
 - Las 39 vistas y los 42 RFF quedan en un solo módulo cada uno. Las RUI 22 (trato de usted) y la accesibilidad de §6 de los requerimientos las aplican todos los módulos.
 
@@ -114,6 +118,7 @@ Se arma con los tres documentos de la [fase 0](fase-0.md):
 | `matricula` | [Aprobada](SPEC-15-matricula.md) | [Aprobado](../tasks/15-matricula/plan.md) | [Aprobadas](../tasks/15-matricula/todo.md) | 14/14 | Completado |
 | `sistema` | [Aprobada](SPEC-16-sistema.md) | [Aprobado](../tasks/16-sistema/plan.md) | [Aprobadas](../tasks/16-sistema/todo.md) | 10/10 | Completado |
 | `cambios-estado` | [Aprobada](SPEC-18-cambios-estado.md) | [Aprobado](../tasks/18-cambios-estado/plan.md) | [Aprobadas](../tasks/18-cambios-estado/todo.md) | 5/5 | Completado |
+| `modo-demo` | [Aprobada](SPEC-20-modo-demo.md) | [Aprobado](../tasks/20-modo-demo/plan.md) | [Aprobadas](../tasks/20-modo-demo/todo.md) | 7/7 | Completado |
 
 **Estados de un documento** (spec, plan o lista de tareas):
 - **Borrador:** se está escribiendo.
@@ -157,4 +162,4 @@ Verificaciones que un módulo no puede hacer por falta de vistas o de datos. Se 
 7. **Catálogo de componentes** (2026-11-27, decisión 1 de [`SPEC-08-componentes`](SPEC-08-componentes.md)). Las piezas de `shared/` se revisan a mano en `/componentes`, con datos de ejemplo, contra `docs/wireframes/componentes.html`. La página no pide sesión, ningún menú ni enlace lleva a ella y está en todos los ambientes. Los módulos que agregan piezas a `shared/` (por ejemplo, `grupos` con `WeeklySchedule` y `PeriodoSelect`) les agregan su ejemplo ahí.
 8. **La apariencia y el modo oscuro** (2026-12-05, corrección [`apariencia`](SPEC-14-apariencia.md)). La paleta es una escala de morados desde el acento `#6841A6`, con un modo claro y uno oscuro para todas las vistas y roles (RUI-24). El modo se recuerda en `localStorage`, que solo usa `ThemeService`, y sin elección sigue al sistema operativo. `V-02`, `V-03` y `V-04` van en la card de acceso, con degradado. Cada módulo que agrega vistas o piezas las revisa en los dos modos, con colores solo de la paleta (`docs/arquitectura.md` §6.6), y la marca nunca va como texto o borde (`--sm-brand-text`).
 9. **Correcciones o specs después del cierre** (2026-12-10, decisión del usuario). Un ajuste chico (uno o dos commits, sin decisiones de diseño abiertas) se registra en `correcciones/COR-SPA-<nn>-<tema>.md`, sin plan ni lista de tareas, con un commit por punto, como `correcciones/` de la API. Lo que necesita plan, varias tareas o decisiones de diseño va como spec (`SPEC-<nn>-<id>.md` y `tasks/<nn>-<id>/`), y una funcionalidad nueva, como módulo del mapa. Una corrección que crece pasa a una spec. El prefijo `COR-SPA` la distingue de las correcciones de la API. Detalle en [`correcciones/README.md`](../correcciones/README.md).
-10. **Specs y carpetas de tareas numeradas por orden de implementación** (2026-12-10, decisión del usuario, [COR-SPA-01](../correcciones/COR-SPA-01-numeracion-specs.md)), como en la API. `specs/SPEC-<nn>-<id>.md` y `tasks/<nn>-<id>/`, con `<nn>` de dos cifras: el orden real en que se trabajó todo lo que tiene spec, con la fase 0 (01 a 03) y las specs de corrección (`nombres`, `sesiones`, `apariencia`, `filtro-estado`). El número se asigna al crear la spec y no se reutiliza; el siguiente es el 20 (el 19 es `e2e`). El id del módulo, su rama y sus rutas no llevan número. Las specs de la API se citan con su numeración (`SPEC-06-grupos` de la API), para no confundir las que tienen el mismo id en los dos proyectos (`fundacion`, `acceso`, `nombres`, `sesiones`, `catalogos` y `grupos`).
+10. **Specs y carpetas de tareas numeradas por orden de implementación** (2026-12-10, decisión del usuario, [COR-SPA-01](../correcciones/COR-SPA-01-numeracion-specs.md)), como en la API. `specs/SPEC-<nn>-<id>.md` y `tasks/<nn>-<id>/`, con `<nn>` de dos cifras: el orden real en que se trabajó todo lo que tiene spec, con la fase 0 (01 a 03) y las specs de corrección (`nombres`, `sesiones`, `apariencia`, `filtro-estado`). El número se asigna al crear la spec y no se reutiliza; el siguiente es el 21 (el 19 es `e2e` y el 20, `modo-demo`). El id del módulo, su rama y sus rutas no llevan número. Las specs de la API se citan con su numeración (`SPEC-06-grupos` de la API), para no confundir las que tienen el mismo id en los dos proyectos (`fundacion`, `acceso`, `nombres`, `sesiones`, `catalogos` y `grupos`).

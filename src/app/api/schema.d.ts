@@ -4870,6 +4870,7 @@ export interface components {
             telefono: string;
             correo: string;
             activo: boolean;
+            proteccion: components["schemas"]["ProteccionCuenta"];
             /** Format: date-time */
             fechaCreacion: string;
             /** Format: date-time */
@@ -5114,6 +5115,7 @@ export interface components {
             /** Format: date */
             fechaRegistro: string;
             activo: boolean;
+            proteccion: components["schemas"]["ProteccionCuenta"];
             /** Format: date-time */
             fechaCreacion: string;
             /** Format: date-time */
@@ -5427,6 +5429,7 @@ export interface components {
             /** Format: date */
             fechaContratacion: null | string;
             activo: boolean;
+            proteccion: components["schemas"]["ProteccionCuenta"];
             /** Format: date-time */
             fechaCreacion: string;
             /** Format: date-time */
@@ -5440,6 +5443,7 @@ export interface components {
             correo: string;
             rol: components["schemas"]["Rol"];
             activo: boolean;
+            proteccion: components["schemas"]["ProteccionCuenta"];
             /** Format: date-time */
             fechaCreacion: string;
             /** Format: date-time */
@@ -5448,6 +5452,8 @@ export interface components {
             fechaCambioContrasena: null | string;
             datosPersonales: null | components["schemas"]["DatosPersonalesResponse"];
         };
+        /** @enum {unknown} */
+        ProteccionCuenta: "Ninguna" | "Propietario" | "Demo";
         RefreshTokenRequest: {
             refreshToken: string;
         };

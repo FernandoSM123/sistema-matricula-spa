@@ -158,6 +158,14 @@ describe('Layout (§6.1, RUI-23)', () => {
       expect(items).toEqual(['Mi perfil', 'Cambiar contraseña', 'Modo oscuro', 'Cerrar sesión']);
     });
 
+    it('con una cuenta de demostración, sin "Cambiar contraseña" (RN-53, SPEC-20-modo-demo)', async () => {
+      const { fixture, root } = await create({ token: { ...ESTUDIANTE_TOKEN, proteccion: 'Demo' } as TokenResponse });
+      root.querySelector<HTMLButtonElement>('.account')?.click();
+      await fixture.whenStable();
+      const items = Array.from(document.querySelectorAll('.mat-mdc-menu-item'), (e) => e.textContent?.trim());
+      expect(items).toEqual(['Mi perfil', 'Modo oscuro', 'Cerrar sesión']);
+    });
+
     it('cada opción del menú lleva su ícono (2026-12-07)', async () => {
       const { fixture, root } = await create({ token: ESTUDIANTE_TOKEN });
       root.querySelector<HTMLButtonElement>('.account')?.click();

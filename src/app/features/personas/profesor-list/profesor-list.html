@@ -38,9 +38,16 @@
             <ng-template [smColumn]="page" name="cedula" header="Cédula" let-e>
               <span class="nowrap">{{ e.cedula }}</span>
             </ng-template>
-            <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-e>{{
-              nombreCompleto(e)
-            }}</ng-template>
+            <ng-template [smColumn]="page" name="nombre" header="Nombre" primary let-e>
+              @if (proteccionMarca(e.proteccion); as marca) {
+                <span class="name">
+                  {{ nombreCompleto(e) }}
+                  <sm-status-badge kind="marca" [value]="marca" />
+                </span>
+              } @else {
+                {{ nombreCompleto(e) }}
+              }
+            </ng-template>
             <ng-template [smColumn]="page" name="especialidad" header="Especialidad" let-e>{{
               e.especialidad ?? '—'
             }}</ng-template>
@@ -79,28 +86,31 @@
       <mat-icon svgIcon="visibility" />
       <span>Ver detalle</span>
     </a>
-    <a mat-menu-item [routerLink]="['/profesores', e.id, 'editar']">
-      <mat-icon svgIcon="edit" />
-      <span>Editar</span>
-    </a>
-    @if (e.activo) {
-      <button mat-menu-item type="button" (click)="resend(e)">
-        <mat-icon svgIcon="mail" />
-        <span>Reenviar temporal</span>
-      </button>
-      <button mat-menu-item type="button" (click)="deactivate(e)">
-        <mat-icon svgIcon="deactivate" />
-        <span>Desactivar</span>
-      </button>
-    } @else {
-      <button mat-menu-item type="button" (click)="reactivate(e)">
-        <mat-icon svgIcon="reactivate" />
-        <span>Reactivar</span>
+    <!-- Una cuenta protegida, solo con "Ver detalle" (RN-53, decisión 2 de SPEC-20-modo-demo). -->
+    @if (canChange(e)) {
+      <a mat-menu-item [routerLink]="['/profesores', e.id, 'editar']">
+        <mat-icon svgIcon="edit" />
+        <span>Editar</span>
+      </a>
+      @if (e.activo) {
+        <button mat-menu-item type="button" (click)="resend(e)">
+          <mat-icon svgIcon="mail" />
+          <span>Reenviar temporal</span>
+        </button>
+        <button mat-menu-item type="button" (click)="deactivate(e)">
+          <mat-icon svgIcon="deactivate" />
+          <span>Desactivar</span>
+        </button>
+      } @else {
+        <button mat-menu-item type="button" (click)="reactivate(e)">
+          <mat-icon svgIcon="reactivate" />
+          <span>Reactivar</span>
+        </button>
+      }
+      <button mat-menu-item type="button" class="danger" (click)="remove(e)">
+        <mat-icon svgIcon="delete" />
+        <span>Eliminar</span>
       </button>
     }
-    <button mat-menu-item type="button" class="danger" (click)="remove(e)">
-      <mat-icon svgIcon="delete" />
-      <span>Eliminar</span>
-    </button>
   </ng-template>
 </mat-menu>

@@ -47,6 +47,8 @@ describe('StatusBadge (RUI-19, RUI-20)', () => {
     expect(toBadge('marca', 'nuevo')).toEqual({ text: 'Nuevo', tone: 'neutral', shape: 'plain' });
     expect(toBadge('marca', 'nueva')).toEqual({ text: 'Nueva', tone: 'neutral', shape: 'plain' });
     expect(toBadge('marca', 'usted')).toEqual({ text: 'Usted', tone: 'neutral', shape: 'plain' });
+    expect(toBadge('marca', 'demo')).toEqual({ text: 'Demo', tone: 'neutral', shape: 'plain' });
+    expect(toBadge('marca', 'propietario')).toEqual({ text: 'Propietario', tone: 'neutral', shape: 'plain' });
   });
 
   it('un valor desconocido: neutro, con su texto tal como llega', () => {

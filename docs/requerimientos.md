@@ -1,6 +1,6 @@
 # Sistema de Matrícula — Requerimientos del frontend
 
-> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Modificado el 2026-12-10: el filtro "Estado" (Activos, Inactivos o Todos) reemplaza a "Incluir inactivos" en RFF-11, RFF-18 y RUI-12, por COR-07 de la API (corrección [`filtro-estado`](../specs/SPEC-17-filtro-estado.md)). Modificado el 2026-12-10: se agregan `V-39` Cambios de estado y RFF-42, los cambios de estado de los grupos de un periodo en lote (RF-61 de la API), en §1.2, §1.3, §2.3, §3.6, §4.5, §4.6, RUI-07 y §7 (módulo [`cambios-estado`](../specs/SPEC-18-cambios-estado.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
+> **Estado:** aprobado (2026-11-17). Modificado el 2026-11-19: se agrega RUI-23 (pie de página), pedido durante los wireframes. Modificado el 2026-11-20: se agrega la brecha B-05 (`Retry-After` no expuesto por CORS), encontrada durante la arquitectura. Modificado el 2026-11-23: B-05 queda resuelta en el backend (COR-02). Modificado el 2026-11-23: el nombre del instituto en RUI-23. Modificado el 2026-11-24: se agregan las brechas B-06 y B-07 (tipos del OpenAPI), encontradas en `nucleo` y resueltas en el backend (COR-03). Modificado el 2026-11-26: la sesión se renueva con el refresh token que agregó el módulo `sesiones` de la API (RF-60, RN-50 a RN-52), en RFF-03, RFF-04, §1.3, §2.5, §6 y el glosario (corrección [`sesiones`](../specs/SPEC-07-sesiones.md)). Modificado el 2026-12-04: en RUI-11, los filtros de curso y profesor de `V-28` son selectores con búsqueda que buscan al presionar Enter (decisión 3 de [`SPEC-13-grupos`](../specs/SPEC-13-grupos.md)). Modificado el 2026-12-05: el modo oscuro entra en el alcance, con RUI-24 "Modo claro y oscuro", y el contraste de §6 se cumple en los dos modos (corrección [`apariencia`](../specs/SPEC-14-apariencia.md)). Modificado el 2026-12-10: el filtro "Estado" (Activos, Inactivos o Todos) reemplaza a "Incluir inactivos" en RFF-11, RFF-18 y RUI-12, por COR-07 de la API (corrección [`filtro-estado`](../specs/SPEC-17-filtro-estado.md)). Modificado el 2026-12-10: se agregan `V-39` Cambios de estado y RFF-42, los cambios de estado de los grupos de un periodo en lote (RF-61 de la API), en §1.2, §1.3, §2.3, §3.6, §4.5, §4.6, RUI-07 y §7 (módulo [`cambios-estado`](../specs/SPEC-18-cambios-estado.md)). Modificado el 2026-12-14: las cuentas protegidas de la API (RF-62, RN-53, RN-54 y el ajuste de RN-52) en §1.2, §1.3, RFF-03, RFF-04, RFF-08 a RFF-14, §7 y el glosario (módulo [`modo-demo`](../specs/SPEC-20-modo-demo.md)). Spec: [SPEC-01-requerimientos.md](../specs/SPEC-01-requerimientos.md) · Tareas: [tasks/01-requerimientos/todo.md](../tasks/01-requerimientos/todo.md).
 
 Este documento define qué hace el frontend (SPA) del sistema de matrícula. Las reglas de negocio, los datos y los permisos ya están definidos e implementados en la API, y aquí **se citan, no se repiten**: `RF-xx` y `RN-xx` se refieren a los [requerimientos del backend](../../sistema-matricula-api/docs/requerimientos.md). Los códigos propios del frontend son:
 
@@ -20,7 +20,7 @@ Ofrecer a cada tipo de usuario del instituto una aplicación web para usar el si
 ### 1.2 Relación con la API
 - El frontend es un cliente de la API REST del backend (`../sistema-matricula-api`), versión `v1`. En desarrollo, la URL base es `http://localhost:5022/api/v1`.
 - La API es la fuente de verdad del contrato y de las reglas:
-  - Requerimientos y reglas: `docs/requerimientos.md` del backend (RF-01…RF-61, RN-01…RN-52).
+  - Requerimientos y reglas: `docs/requerimientos.md` del backend (RF-01…RF-62, RN-01…RN-54).
   - Endpoints, datos y códigos de error de cada módulo: `specs/SPEC-<nn>-<modulo>.md` del backend.
   - Contrato técnico: el documento OpenAPI en `/openapi/v1.json`.
 - La API valida todas las reglas. El frontend puede anticipar algunas para orientar al usuario (por ejemplo, ocultar una acción que el estado del grupo no permite), pero **nunca las reemplaza**: lo que decide es la respuesta de la API.
@@ -96,7 +96,7 @@ Las vistas concretas, con sus ids, se definen en la sección 3. El menú solo mu
 | La dirección no corresponde a ninguna vista | Página de "no encontrada" con un enlace a su página de inicio |
 | El registro que pide no existe (la API responde `404`) | La vista muestra que el registro no existe, con un enlace al listado correspondiente |
 
-El token de acceso vence a los 15 minutos, pero eso no termina la sesión: el frontend lo renueva sin que el usuario lo note (RF-60). La sesión termina a las 8 horas del inicio de sesión (RN-50), y puede invalidarse antes: al cerrar sesión en otro dispositivo, al cambiar la contraseña o al ser desactivada la cuenta (RN-52, §7 de la arquitectura del backend). En todos los casos el frontend lo detecta porque la renovación responde `401`, y aplica la misma regla.
+El token de acceso vence a los 15 minutos, pero eso no termina la sesión: el frontend lo renueva sin que el usuario lo note (RF-60). La sesión termina a las 8 horas del inicio de sesión (RN-50), y puede invalidarse antes: al cerrar sesión en otro dispositivo (salvo en una cuenta de demostración, donde cerrar sesión termina solo esa sesión), al cambiar la contraseña o al ser desactivada la cuenta (RN-52, §7 de la arquitectura del backend). En todos los casos el frontend lo detecta porque la renovación responde `401`, y aplica la misma regla.
 
 ---
 
@@ -231,7 +231,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-03 Sesión terminada o invalidada** (§2.5):
   - **Renovación (RF-60):** cuando el token de acceso vence (15 minutos, RN-50), el frontend lo renueva sin que el usuario lo note y repite la petición. Si la renovación no responde (sin conexión, `429` o `5xx`), la petición falla con ese error (RUI-03) y la sesión sigue.
   - Cuando la sesión ya no se puede renovar (la API responde `401`), el frontend descarta la sesión, recuerda la vista actual y abre `V-02` con el aviso "Su sesión terminó. Inicie sesión de nuevo".
-  - Aplica igual si pasaron las 8 horas desde el inicio de sesión (RN-50), si se cerró en otro dispositivo, si se cambió la contraseña o si se desactivó la cuenta (RN-52). Una sesión iniciada con una contraseña temporal no se renueva (RN-52): termina a los 15 minutos.
+  - Aplica igual si pasaron las 8 horas desde el inicio de sesión (RN-50), si se cerró en otro dispositivo (no en una cuenta de demostración, donde cada cierre termina solo su sesión), si se cambió la contraseña o si se desactivó la cuenta (RN-52). Una sesión iniciada con una contraseña temporal no se renueva (RN-52): termina a los 15 minutos.
   - Los datos que el usuario estaba escribiendo en un formulario se pierden en esos casos. No hay aviso previo al fin de la sesión (fuera del alcance, §1.3).
   - Cada pestaña tiene su propia sesión. Una pestaña duplicada empieza sin sesión, como una nueva (decisión 3 de `SPEC-07-sesiones`).
 
@@ -239,6 +239,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Desde el menú de la cuenta o desde `V-03`. Llama a `POST /auth/logout`, descarta la sesión y abre `V-01`. Si el token de acceso venció, primero lo renueva, para que el cierre llegue a la API.
   - Si la llamada o la renovación fallan (por ejemplo, la sesión ya había terminado), igual descarta la sesión local.
   - Informa que la sesión se cerró en todos los dispositivos, porque la API invalida todos los tokens de la cuenta (supuesto 3 de `SPEC-02-acceso`).
+  - En una cuenta de demostración, la API cierra solo esa sesión (RN-52): el aviso dice solo "Cerró sesión." (decisión 4 de `SPEC-20-modo-demo`).
 
 - **RFF-05 Olvido de contraseña** (`V-04`):
   - Pide el correo y, al enviarlo, muestra siempre el mismo mensaje que devuelve la API, exista o no el correo (RN-28).
@@ -280,15 +281,18 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     - Estudiante: "Editar mis datos de contacto" (`V-08`). El resto de sus datos y su correo solo los cambia un administrador (decisiones 1 y 2 de `SPEC-03-estudiantes`); la vista lo indica.
     - Profesor: sin edición; sus datos los cambia un administrador (matriz §2.2).
     - Administrador: "Editar mis datos", que abre la edición de su registro de administrador (`V-12`, RFF-13) con el `personaId` que devuelve `GET /me` (B-02, resuelta).
+    - Cuenta de demostración (`proteccion: Demo` en `GET /me`): ninguna acción, con la nota "Esta es una cuenta de demostración: no se puede modificar." La API rechazaría cualquier cambio (RN-53). El menú de la cuenta tampoco ofrece "Cambiar contraseña".
 
 - **RFF-09 Cambiar contraseña** (`V-07`, RF-09):
   - Pide la contraseña actual, la nueva y su confirmación, y muestra la política (RN-26).
   - Si la contraseña actual es incorrecta (`409 RF-09`), lo indica en ese campo. Si la nueva es igual a la actual (`409 RN-25`), en el de la nueva.
   - Con un cambio correcto, reemplaza la sesión por el token nuevo e informa que se envió un aviso al correo (RN-33) y que las sesiones abiertas en otros dispositivos se cerraron.
+  - Con una cuenta de demostración, en lugar del formulario muestra la nota de RFF-08 y el enlace a `V-06` (RN-53).
 
 - **RFF-10 Datos de contacto del estudiante** (`V-08`):
   - Muestra el teléfono y la dirección actuales para editarlos. La dirección es opcional.
   - Con un cambio correcto, actualiza `V-06` con el perfil que devuelve la API y muestra un mensaje de éxito.
+  - Con una cuenta de demostración, como en RFF-09: la nota y el enlace a `V-06`, sin formulario (RN-53).
 
 ### 4.4 Administración: personas
 
@@ -297,6 +301,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Búsqueda por texto: nombre, apellidos, cédula o correo; en profesores, también especialidad.
   - Filtro "Estado" con Activos, Inactivos y Todos, en Activos por defecto (RN-41, COR-07 de la API). Los inactivos se distinguen a simple vista.
   - Paginados (§5). Cada fila abre el detalle. El botón "Registrar" abre el formulario.
+  - Una cuenta protegida (RN-53) lleva junto al nombre su marca, "Demo" o "Propietario", y su menú de acciones solo ofrece "Ver detalle", salvo el propietario sobre su propia fila (RFF-14).
 
 - **RFF-12 Registrar una persona** (`V-12`, `V-15`, `V-18`):
   - Campos comunes: cédula, nombre, apellidos, teléfono y correo. Estudiante: además, fecha de nacimiento y dirección (opcionales). Profesor: además, especialidad y fecha de contratación (opcionales). No hay campo de contraseña: la API genera una temporal y la envía al correo (RF-05, RN-23); el formulario lo explica.
@@ -313,6 +318,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
   - Si cambia el correo, advierte antes de guardar que la persona iniciará sesión con el correo nuevo y que las temporales llegarán ahí (RN-31). Cambiar el correo no cierra la sesión de la persona (supuesto 7 de `SPEC-02-acceso`).
   - Con `409 RN-13`, como en RFF-12. Con un cambio correcto, vuelve al detalle con un mensaje de éxito.
   - Un administrador edita sus propios datos con este mismo formulario, desde `V-06`, con el `personaId` de su perfil (RFF-08).
+  - Abierto por la dirección sobre una cuenta que no se puede modificar (RFF-14), muestra la nota y "Volver al detalle" en lugar del formulario.
 
 - **RFF-14 Detalle de una persona** (`V-13`, `V-16`, `V-19`):
   - Muestra los datos personales (los mismos del formulario), el correo, el estado, la fecha de creación y el último ingreso. Estudiante: además, la fecha de registro.
@@ -325,6 +331,11 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
     | Desactivar (RFF-16) | ✔ | — | ✔ |
     | Reactivar (RFF-16) | — | ✔ | ✔ |
     | Eliminar (RFF-17) | ✔ | ✔ | ❌ nunca (RN-35) |
+
+  - Cuentas protegidas (RN-53, con el campo `proteccion` de la respuesta): el detalle lleva la marca junto al estado y, en lugar de las acciones de la tabla, una nota. Los historiales y los datos relacionados (matrículas, grupos, horario) no cambian.
+    - `Demo`: nadie la modifica, ni la propia cuenta. Nota: "Esta es una cuenta de demostración: no se puede modificar."
+    - `Propietario`: solo el propietario sobre sí mismo, que ve todas sus acciones. Para los demás, la nota: "Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo."
+    - Si un `409 RN-53` llega igual (por ejemplo, con una vista abierta desde antes), se muestra su mensaje como cualquier error de una acción.
 
 - **RFF-15 Reenviar contraseña temporal** (RF-12):
   - Pide confirmación, indicando el correo al que se enviará y que la temporal vence en 72 horas y reemplaza a cualquier otra pendiente (RN-23, RN-27).
@@ -882,6 +893,7 @@ Todos los RF del backend que tienen interfaz están cubiertos. Los que no tienen
 | RF-58 Registrar los errores inesperados | Sin interfaz: la API lo hace automáticamente. El usuario solo ve el código del error (RUI-03) | — |
 | RF-59 Consultar los errores | `V-37`, `V-38` | RFF-41 |
 | RF-61 Cambios de estado de los grupos de un periodo en lote | `V-39`; acceso desde `V-23` | RFF-42 |
+| RF-62 Cuentas de demostración | Sin vista propia: las cuentas se suministran por aparte; sus acciones se ocultan en `V-06` a `V-08` y `V-11` a `V-19` (RN-53) | RFF-08 a RFF-14 |
 
 ---
 
@@ -916,6 +928,7 @@ Solo los términos propios de la interfaz. Los del negocio (NRC, grupo, cupo, pe
 | **Menú de la cuenta** | El menú con Mi perfil, Cambiar contraseña y Cerrar sesión, disponible para cualquier rol con sesión. |
 | **Sesión** | El periodo en que el usuario está identificado ante la API. El token de acceso dura 15 minutos y el frontend lo renueva con el refresh token (RF-60); la sesión dura como máximo 8 horas desde el inicio de sesión (RN-50). |
 | **Sesión terminada** | Una sesión que llegó a sus 8 horas o que la API invalidó (cierre de sesión, cambio de contraseña, desactivación). El frontend la detecta porque la renovación responde `401` (RFF-03). |
+| **Cuenta protegida** | Una cuenta que la API no deja modificar (RN-53): la de demostración, que nadie modifica, y la del propietario del sistema, que solo modifica él mismo. Lleva su marca y no ofrece acciones de cuenta (RFF-14). |
 | **Cambio pendiente** | El estado de una sesión iniciada con una contraseña temporal: solo permite el cambio obligatorio y cerrar sesión (RN-24). |
 | **Listado** | Una vista con una tabla paginada de registros, búsqueda y filtros (§5.3). |
 | **Detalle** | Una vista con los datos de un registro y sus acciones. |

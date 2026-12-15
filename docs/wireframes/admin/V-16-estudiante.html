@@ -11,7 +11,7 @@
       data-wf-raiz="../"
       data-wf-marco="administrador"
       data-wf-menu="V-14"
-      data-wf-estados="activo:Activo|inactivo:Inactivo|creado:Recién registrado (temporal no enviada)|guardado:Después de editar|reactivado:Después de reactivar|rechazos:Activo, con rechazos de la API en las ventanas|matriculado:Después de matricular (1007)|retirado:Después de retirar (1004)|cambiado:Después de cambiar de grupo (1001 → 1008)|cargando:Cargando|no-existe:Registro inexistente (404)|error:Error">
+      data-wf-estados="activo:Activo|inactivo:Inactivo|creado:Recién registrado (temporal no enviada)|guardado:Después de editar|reactivado:Después de reactivar|rechazos:Activo, con rechazos de la API en las ventanas|matriculado:Después de matricular (1007)|retirado:Después de retirar (1004)|cambiado:Después de cambiar de grupo (1001 → 1008)|demo:Cuenta de demostración (RN-53)|cargando:Cargando|no-existe:Registro inexistente (404)|error:Error">
 
   <main class="wf-vista">
     <div class="wf-cargando" role="status" aria-label="Cargando el estudiante" data-wf-estado="cargando">
@@ -26,21 +26,22 @@
       <button type="button" class="wf-boton">Reintentar</button>
     </div>
 
-    <header class="wf-encabezado" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado">
+    <header class="wf-encabezado" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado demo">
       <div>
         <p class="wf-migas"><a href="V-14-estudiantes.html">Estudiantes</a> / Detalle</p>
         <div class="wf-detalle-titulo">
-          <h1 style="margin:0">María Fernanda Quesada Rojas</h1>
-          <span class="wf-etiqueta" data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado">Activo</span>
+          <h1 style="margin:0"><span data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado">María Fernanda Quesada Rojas</span><span data-wf-estado="demo">Elena Demo</span></h1>
+          <span class="wf-etiqueta wf-e-gris" data-wf-estado="demo">Demo</span>
+          <span class="wf-etiqueta" data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado demo">Activo</span>
           <span class="wf-etiqueta wf-e-apagada" data-wf-estado="inactivo">Inactivo</span>
         </div>
       </div>
       <div class="wf-acciones">
-        <a class="wf-boton" href="V-15-estudiante-form.html#estado=edicion">Editar</a>
+        <a class="wf-boton" href="V-15-estudiante-form.html#estado=edicion" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado">Editar</a>
         <button type="button" class="wf-boton" data-wf-abrir="dlg-reenviar" data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado">Reenviar temporal</button>
         <button type="button" class="wf-boton" data-wf-abrir="dlg-desactivar" data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado">Desactivar</button>
         <button type="button" class="wf-boton wf-principal" data-wf-abrir="dlg-reactivar" data-wf-estado="inactivo">Reactivar</button>
-        <button type="button" class="wf-boton wf-peligro" data-wf-abrir="dlg-eliminar">Eliminar</button>
+        <button type="button" class="wf-boton wf-peligro" data-wf-abrir="dlg-eliminar" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado">Eliminar</button>
         <a class="wf-boton wf-enlace" href="V-36-auditoria.html#estado=filtrado">Ver historial de cambios</a>
       </div>
     </header>
@@ -57,12 +58,17 @@
       </div>
     </div>
 
+    <div class="wf-mensaje" role="note" data-wf-estado="demo">
+      <span class="wf-mensaje-icono" aria-hidden="true">[i]</span>
+      <div class="wf-mensaje-texto"><p>Esta es una cuenta de demostración: no se puede modificar.</p></div>
+    </div>
+
     <div class="wf-mensaje" role="note" data-wf-estado="rechazos">
       <span class="wf-mensaje-icono" aria-hidden="true">[i]</span>
       <div class="wf-mensaje-texto"><p>En este estado, las ventanas de Reenviar temporal, Desactivar, Eliminar y Retirar muestran la respuesta de rechazo de la API.</p></div>
     </div>
 
-    <div class="wf-pestanas" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado">
+    <div class="wf-pestanas" data-wf-estado="activo inactivo creado guardado reactivado rechazos matriculado retirado cambiado demo">
       <div role="tablist" aria-label="Secciones del estudiante">
         <button type="button" role="tab" id="tab-datos" aria-controls="panel-datos" aria-selected="true">Datos</button>
         <button type="button" role="tab" id="tab-matriculas" aria-controls="panel-matriculas" data-wf-pestana-inicial="matriculado retirado cambiado">Matrículas</button>
@@ -85,10 +91,10 @@
           <h2 id="t-cuenta">Cuenta</h2>
           <dl class="wf-datos">
             <div><dt>Correo</dt><dd>maria.quesada@correo.test</dd></div>
-            <div><dt>Estado</dt><dd><span data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado">Activo</span><span data-wf-estado="inactivo">Inactivo</span></dd></div>
-            <div><dt>Fecha de registro</dt><dd><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado">03/07/2026</span><span data-wf-estado="creado">19/11/2026</span></dd></div>
-            <div><dt>Cuenta creada</dt><dd><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado">03/07/2026 9:12 a. m.</span><span data-wf-estado="creado">19/11/2026 9:40 a. m.</span></dd></div>
-            <div><dt>Último ingreso</dt><dd><span data-wf-estado="creado">Nunca ha ingresado</span><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado">19/11/2026 8:15 a. m.</span></dd></div>
+            <div><dt>Estado</dt><dd><span data-wf-estado="activo creado guardado reactivado rechazos matriculado retirado cambiado demo">Activo</span><span data-wf-estado="inactivo">Inactivo</span></dd></div>
+            <div><dt>Fecha de registro</dt><dd><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado demo">03/07/2026</span><span data-wf-estado="creado">19/11/2026</span></dd></div>
+            <div><dt>Cuenta creada</dt><dd><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado demo">03/07/2026 9:12 a. m.</span><span data-wf-estado="creado">19/11/2026 9:40 a. m.</span></dd></div>
+            <div><dt>Último ingreso</dt><dd><span data-wf-estado="creado">Nunca ha ingresado</span><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado demo">19/11/2026 8:15 a. m.</span></dd></div>
           </dl>
         </section>
       </div>
@@ -112,7 +118,7 @@
             </div>
           </form>
 
-          <div class="wf-listado" data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado">
+          <div class="wf-listado" data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado demo">
             <table class="wf-tabla">
               <thead>
                 <tr><th scope="col">Curso</th><th scope="col">NRC</th><th scope="col">Periodo</th><th scope="col">Profesor</th><th scope="col">Estado del grupo</th><th scope="col">Matrícula</th><th scope="col">Retiro</th><th scope="col"><span class="wf-solo-lector">Acciones</span></th></tr>
@@ -141,9 +147,9 @@
               <tr>
                 <td class="wf-celda-principal" data-etiqueta="Curso">ING-101 · Inglés conversacional I</td><td data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1001</a></td><td data-etiqueta="Periodo">2026-III</td><td data-etiqueta="Profesor">Laura Jiménez Mora</td>
                 <td data-etiqueta="Estado del grupo"><span class="wf-etiqueta wf-e-llena">Abierto</span></td>
-                <td data-etiqueta="Matrícula"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado"><span class="wf-etiqueta wf-e-llena">Activa</span> <span class="wf-nowrap">10/11/2026</span></span><span data-wf-estado="cambiado"><span class="wf-etiqueta wf-e-apagada">Retirada</span> <span class="wf-nowrap">10/11/2026</span></span></td>
-                <td data-etiqueta="Retiro"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado">—</span><span data-wf-estado="cambiado"><span class="wf-nowrap">19/11/2026</span> · Cambio de grupo</span></td>
-                <td class="wf-col-acciones"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado"><span class="wf-acciones">
+                <td data-etiqueta="Matrícula"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado demo"><span class="wf-etiqueta wf-e-llena">Activa</span> <span class="wf-nowrap">10/11/2026</span></span><span data-wf-estado="cambiado"><span class="wf-etiqueta wf-e-apagada">Retirada</span> <span class="wf-nowrap">10/11/2026</span></span></td>
+                <td data-etiqueta="Retiro"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado demo">—</span><span data-wf-estado="cambiado"><span class="wf-nowrap">19/11/2026</span> · Cambio de grupo</span></td>
+                <td class="wf-col-acciones"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado demo"><span class="wf-acciones">
                   <a class="wf-boton wf-boton-pequeno" href="../compartidas/V-33-cambiar-grupo.html#estado=elegir&amp;rol=administrador">Cambiar de grupo</a>
                   <button type="button" class="wf-boton wf-boton-pequeno" data-wf-abrir="dlg-retirar-m">Retirar</button>
                 </span></span></td>
@@ -151,9 +157,9 @@
               <tr>
                 <td class="wf-celda-principal" data-etiqueta="Curso">EXC-110 · Excel para la oficina</td><td data-etiqueta="NRC"><a href="../compartidas/V-30-grupo.html#estado=abierto&amp;rol=administrador">1004</a></td><td data-etiqueta="Periodo">2026-III</td><td data-etiqueta="Profesor">Carlos Vargas Solís</td>
                 <td data-etiqueta="Estado del grupo"><span class="wf-etiqueta wf-e-llena">Abierto</span></td>
-                <td data-etiqueta="Matrícula"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado"><span class="wf-etiqueta wf-e-llena">Activa</span> <span class="wf-nowrap">10/11/2026</span></span><span data-wf-estado="retirado"><span class="wf-etiqueta wf-e-apagada">Retirada</span> <span class="wf-nowrap">10/11/2026</span></span></td>
-                <td data-etiqueta="Retiro"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado">—</span><span data-wf-estado="retirado"><span class="wf-nowrap">19/11/2026</span> · Retiro voluntario</span></td>
-                <td class="wf-col-acciones"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado"><span class="wf-acciones">
+                <td data-etiqueta="Matrícula"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado demo"><span class="wf-etiqueta wf-e-llena">Activa</span> <span class="wf-nowrap">10/11/2026</span></span><span data-wf-estado="retirado"><span class="wf-etiqueta wf-e-apagada">Retirada</span> <span class="wf-nowrap">10/11/2026</span></span></td>
+                <td data-etiqueta="Retiro"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado demo">—</span><span data-wf-estado="retirado"><span class="wf-nowrap">19/11/2026</span> · Retiro voluntario</span></td>
+                <td class="wf-col-acciones"><span data-wf-estado="activo inactivo guardado reactivado rechazos matriculado cambiado demo"><span class="wf-acciones">
                   <a class="wf-boton wf-boton-pequeno" href="../compartidas/V-33-cambiar-grupo.html#estado=elegir&amp;rol=administrador">Cambiar de grupo</a>
                   <button type="button" class="wf-boton wf-boton-pequeno" data-wf-abrir="dlg-retirar-m">Retirar</button>
                 </span></span></td>
@@ -175,7 +181,7 @@
               </tbody>
             </table>
             <div class="wf-paginacion">
-              <span class="wf-paginacion-rango" data-wf-estado="activo inactivo guardado reactivado rechazos retirado">1–4 de 4</span>
+              <span class="wf-paginacion-rango" data-wf-estado="activo inactivo guardado reactivado rechazos retirado demo">1–4 de 4</span>
               <span class="wf-paginacion-rango" data-wf-estado="matriculado cambiado">1–5 de 5</span>
               <div class="wf-paginacion-controles">
                 <button type="button" class="wf-boton wf-boton-pequeno" disabled>← Anterior</button>
@@ -189,7 +195,7 @@
         </div>
       </div>
       <div role="tabpanel" id="panel-horario" aria-labelledby="tab-horario">
-        <section class="wf-horario" aria-label="Horario semanal" data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado">
+        <section class="wf-horario" aria-label="Horario semanal" data-wf-estado="activo inactivo guardado reactivado rechazos matriculado retirado cambiado demo">
           <div class="wf-horario-cabecera">
             <h2 style="margin:0">Horario semanal</h2>
             <div class="wf-campo">
@@ -280,7 +286,7 @@
     </div>
     <div class="wf-dialogo-pie">
       <button type="button" class="wf-boton" data-wf-cerrar>Cancelar</button>
-      <a class="wf-boton wf-principal" href="#estado=retirado" data-wf-estado="activo inactivo guardado reactivado matriculado cambiado">Retirar</a>
+      <a class="wf-boton wf-principal" href="#estado=retirado" data-wf-estado="activo inactivo guardado reactivado matriculado cambiado demo">Retirar</a>
     </div>
   </dialog>
 
@@ -296,7 +302,7 @@
     </div>
     <div class="wf-dialogo-pie">
       <button type="button" class="wf-boton" data-wf-cerrar>Cancelar</button>
-      <button type="button" class="wf-boton wf-principal" data-wf-enviando="Enviando…" data-wf-estado="activo inactivo creado guardado reactivado matriculado retirado cambiado">Reenviar temporal</button>
+      <button type="button" class="wf-boton wf-principal" data-wf-enviando="Enviando…" data-wf-estado="activo inactivo creado guardado reactivado matriculado retirado cambiado demo">Reenviar temporal</button>
       <button type="button" class="wf-boton wf-principal" data-wf-enviando="Enviando…" data-wf-estado="rechazos">Intentar de nuevo</button>
     </div>
   </dialog>
@@ -317,7 +323,7 @@
     </div>
     <div class="wf-dialogo-pie">
       <button type="button" class="wf-boton" data-wf-cerrar>Cancelar</button>
-      <a class="wf-boton wf-principal" href="#estado=inactivo" data-wf-estado="activo creado guardado reactivado matriculado retirado cambiado">Desactivar estudiante</a>
+      <a class="wf-boton wf-principal" href="#estado=inactivo" data-wf-estado="activo creado guardado reactivado matriculado retirado cambiado demo">Desactivar estudiante</a>
     </div>
   </dialog>
 
@@ -343,7 +349,7 @@
     </div>
     <div class="wf-dialogo-pie">
       <button type="button" class="wf-boton" data-wf-cerrar autofocus>Cancelar</button>
-      <a class="wf-boton wf-peligro" href="V-14-estudiantes.html#estado=eliminado" data-wf-estado="activo inactivo creado guardado reactivado matriculado retirado cambiado">Eliminar estudiante</a>
+      <a class="wf-boton wf-peligro" href="V-14-estudiantes.html#estado=eliminado" data-wf-estado="activo inactivo creado guardado reactivado matriculado retirado cambiado demo">Eliminar estudiante</a>
     </div>
   </dialog>
 

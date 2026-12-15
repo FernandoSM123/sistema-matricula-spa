@@ -13,6 +13,7 @@ import { ColumnTemplate, PageChange, PaginatedList } from '../../../shared/ui/pa
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { AdministradorActionResult, AdministradorActions } from '../administrador-actions';
 import { nombreCompleto } from '../persona-name';
+import { proteccionMarca } from '../protected-note';
 import { PersonaListFilters, toPersonaFilters, toPersonaQueryParams } from '../persona-params';
 
 /**
@@ -61,6 +62,12 @@ export class AdministradorList {
   /** La fila del administrador de la sesión lleva "Usted" (decisión 1). */
   protected isSelf(administrador: AdministradorResponse): boolean {
     return this.session.isSelf(administrador.usuarioId);
+  }
+
+  /** Las cuentas protegidas llevan su marca y no ofrecen las acciones de cuenta (RN-53, decisión 2 de SPEC-20-modo-demo). */
+  protected readonly proteccionMarca = proteccionMarca;
+  protected canChange(administrador: AdministradorResponse): boolean {
+    return this.session.canChange(administrador);
   }
 
   protected readonly filters = computed(() =>

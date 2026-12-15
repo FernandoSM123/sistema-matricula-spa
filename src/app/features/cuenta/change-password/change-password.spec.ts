@@ -108,3 +108,34 @@ describe('ChangePassword (V-07, RFF-09)', () => {
     http().expectNone(`${API}/auth/cambiar-contrasena`);
   });
 });
+
+describe('ChangePassword con una cuenta de demostración (RN-53, SPEC-20-modo-demo)', () => {
+  it('el aviso con "Volver a Mi perfil", sin el formulario', async () => {
+    sessionStorage.clear();
+    sessionStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({ ...ESTUDIANTE_TOKEN, nombre: 'Elena Demo', usuarioId: 223, personaId: 23, proteccion: 'Demo' }),
+    );
+    TestBed.configureTestingModule({
+      imports: [MatIconTestingModule],
+      providers: [
+        provideRouter([{ path: 'cambiar-contrasena', component: ChangePassword }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_URL, useValue: API },
+        { provide: CLOCK, useValue: () => NOW },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/cambiar-contrasena');
+    const page = harness.routeNativeElement as HTMLElement;
+
+    expect(page.querySelector('h1')?.textContent).toBe('Cambiar contraseña');
+    expect(page.querySelector('form')).toBeNull();
+    expect(page.querySelector('sm-banner')?.textContent).toContain(
+      'Esta es una cuenta de demostración: no se puede modificar.',
+    );
+    const back = page.querySelector('sm-banner a');
+    expect(back?.textContent?.trim()).toBe('Volver a Mi perfil');
+    expect(back?.getAttribute('href')).toBe('/mi-perfil');
+  });
+});

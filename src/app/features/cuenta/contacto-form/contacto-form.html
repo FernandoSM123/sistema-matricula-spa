@@ -9,36 +9,45 @@
   </header>
 
   <sm-content-state [resource]="profile" loadingLabel="Cargando sus datos">
-    <ng-template [smContent]="profile">
-      <div class="content">
-        <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
+    <ng-template [smContent]="profile" let-perfil>
+      @if (perfil.proteccion === 'Demo') {
+        <!-- Una cuenta de demostración: el aviso, sin el formulario (RN-53, SPEC-20-modo-demo). -->
+        <div class="content">
+          <sm-banner tone="info" [message]="demoNote">
+            <a bannerActions mat-stroked-button routerLink="/mi-perfil">Volver a Mi perfil</a>
+          </sm-banner>
+        </div>
+      } @else {
+        <div class="content">
+          <sm-action-error [error]="error()" [waitSeconds]="waitSeconds()" (retry)="submit()" />
 
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <sm-form-errors [messages]="formErrors()" heading="No se pudieron guardar los datos." />
-          <p class="required-note">Los campos con * son obligatorios.</p>
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <sm-form-errors [messages]="formErrors()" heading="No se pudieron guardar los datos." />
+            <p class="required-note">Los campos con * son obligatorios.</p>
 
-          <mat-form-field>
-            <mat-label>Teléfono</mat-label>
-            <input matInput type="tel" formControlName="telefono" autocomplete="tel" required />
-            <sm-clear-button matSuffix [control]="form.controls.telefono" label="Teléfono" />
-            <mat-error><sm-field-error [control]="form.controls.telefono" field="el teléfono" /></mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>Dirección</mat-label>
-            <textarea matInput formControlName="direccion" autocomplete="street-address" rows="2"></textarea>
-            <sm-clear-button matSuffix [control]="form.controls.direccion" label="Dirección" />
-            <mat-hint>Opcional, hasta {{ limits.direccion }} caracteres.</mat-hint>
-            <mat-error><sm-field-error [control]="form.controls.direccion" /></mat-error>
-          </mat-form-field>
+            <mat-form-field>
+              <mat-label>Teléfono</mat-label>
+              <input matInput type="tel" formControlName="telefono" autocomplete="tel" required />
+              <sm-clear-button matSuffix [control]="form.controls.telefono" label="Teléfono" />
+              <mat-error><sm-field-error [control]="form.controls.telefono" field="el teléfono" /></mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Dirección</mat-label>
+              <textarea matInput formControlName="direccion" autocomplete="street-address" rows="2"></textarea>
+              <sm-clear-button matSuffix [control]="form.controls.direccion" label="Dirección" />
+              <mat-hint>Opcional, hasta {{ limits.direccion }} caracteres.</mat-hint>
+              <mat-error><sm-field-error [control]="form.controls.direccion" /></mat-error>
+            </mat-form-field>
 
-          <div class="actions">
-            <a mat-stroked-button routerLink="/mi-perfil">Cancelar</a>
-            <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
-              Guardar cambios
-            </sm-submit-button>
-          </div>
-        </form>
-      </div>
+            <div class="actions">
+              <a mat-stroked-button routerLink="/mi-perfil">Cancelar</a>
+              <sm-submit-button [submitting]="submitting()" [waitSeconds]="waitSeconds()" working="Guardando…">
+                Guardar cambios
+              </sm-submit-button>
+            </div>
+          </form>
+        </div>
+      }
     </ng-template>
   </sm-content-state>
 </div>

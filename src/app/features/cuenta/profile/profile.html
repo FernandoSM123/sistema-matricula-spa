@@ -4,7 +4,8 @@
       <h1>Mi perfil</h1>
       <p class="subtitle">Sus datos de cuenta y personales.</p>
     </div>
-    @if (profile.hasValue()) {
+    <!-- Una cuenta de demostración, sin acciones: la API las rechaza (RN-53, SPEC-20-modo-demo). -->
+    @if (profile.hasValue() && profile.value().proteccion !== 'Demo') {
       <div class="actions">
         <a mat-stroked-button routerLink="/cambiar-contrasena">Cambiar contraseña</a>
         @if (profile.value().rol === 'Estudiante') {
@@ -19,6 +20,10 @@
 
   <sm-content-state [resource]="profile" loadingLabel="Cargando el perfil">
     <ng-template [smContent]="profile" let-perfil>
+      @if (perfil.proteccion === 'Demo') {
+        <sm-banner tone="info" [message]="demoNote" />
+      }
+
       <section class="box" aria-labelledby="account-heading">
         <h2 id="account-heading">Cuenta</h2>
         <dl class="data">

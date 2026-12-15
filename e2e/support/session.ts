@@ -21,6 +21,16 @@ export const SEED_ACCOUNTS: Readonly<Record<Rol, string>> = {
   Estudiante: 'estudiante1@prueba.test',
 };
 
+/**
+ * Las cuentas de demostración de la API (`Demo:Cuentas`, con sus correos por defecto), solo para
+ * `modo-demo.spec.ts`. La aplicación no las conoce (decisión 1 de SPEC-20-modo-demo).
+ */
+export const DEMO_ACCOUNTS: Readonly<Record<Rol, string>> = {
+  Administrador: 'admin.demo@demo.local',
+  Profesor: 'profesor.demo@demo.local',
+  Estudiante: 'estudiante.demo@demo.local',
+};
+
 /** Las sesiones de la preparación global, fuera del repositorio (`.gitignore`). */
 export const SESSIONS_FILE = 'playwright/.auth/sesiones.json';
 

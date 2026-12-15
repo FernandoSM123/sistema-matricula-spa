@@ -17,22 +17,26 @@ import { retryCountdown } from '../../../shared/forms/retry-countdown';
 import { applyServerErrors } from '../../../shared/forms/server-errors';
 import { telefono } from '../../../shared/forms/validators';
 import { ActionError } from '../../../shared/ui/action-error/action-error';
+import { Banner } from '../../../shared/ui/banner/banner';
 import { ClearButton } from '../../../shared/ui/clear-button/clear-button';
 import { ContentState, ContentTemplate } from '../../../shared/ui/content-state/content-state';
 import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
+import { DEMO_NOTE } from '../demo-note';
 import { toForm, toRequest } from './contacto-mapping';
 
 /**
  * `V-08` Datos de contacto (RFF-10, RF-17): el estudiante cambia su teléfono y su dirección. El
  * formulario se llena con `GET /me`; con éxito vuelve a `V-06`, que pide el perfil de nuevo
- * (decisión 2). Con cambios sin guardar, pregunta antes de salir (RUI-09).
+ * (decisión 2). Con cambios sin guardar, pregunta antes de salir (RUI-09). Con una cuenta de
+ * demostración, el aviso en lugar del formulario (RN-53, SPEC-20-modo-demo).
  */
 @Component({
   selector: 'sm-contacto-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionError,
+    Banner,
     ClearButton,
     ContentState,
     ContentTemplate,
@@ -59,6 +63,7 @@ export class ContactoForm implements HasUnsavedChanges {
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected readonly profile = this.meApi.profileResource();
+  protected readonly demoNote = DEMO_NOTE;
   protected readonly limits = LIMITS.persona;
 
   protected readonly form = inject(NonNullableFormBuilder).group({

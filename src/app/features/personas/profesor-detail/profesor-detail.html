@@ -13,19 +13,27 @@
       <ng-template [smContent]="profesor" let-e>
         <sm-detail-header [heading]="nombreCompleto(e)">
           <a detailBreadcrumb routerLink="/profesores">Profesores</a>
+          @if (proteccionMarca(e.proteccion); as marca) {
+            <sm-status-badge detailStatus kind="marca" [value]="marca" />
+          }
           <sm-status-badge detailStatus kind="activo" [value]="e.activo" />
-          <!-- Un @if por elemento: ng-content solo proyecta en su select un bloque con una sola raíz. -->
-          <a detailActions mat-stroked-button [routerLink]="['/profesores', e.id, 'editar']">Editar</a>
-          @if (e.activo) {
+          <!-- Un @if por elemento: ng-content solo proyecta en su select un bloque con una sola raíz.
+               Las acciones de cuenta, solo si la API las acepta (RN-53, SPEC-20-modo-demo). -->
+          @if (canChange(e)) {
+            <a detailActions mat-stroked-button [routerLink]="['/profesores', e.id, 'editar']">Editar</a>
+          }
+          @if (canChange(e) && e.activo) {
             <button detailActions mat-stroked-button type="button" (click)="resend(e)">Reenviar temporal</button>
           }
-          @if (e.activo) {
+          @if (canChange(e) && e.activo) {
             <button detailActions mat-stroked-button type="button" (click)="deactivate(e)">Desactivar</button>
           }
-          @if (!e.activo) {
+          @if (canChange(e) && !e.activo) {
             <button detailActions mat-flat-button type="button" (click)="reactivate(e)">Reactivar</button>
           }
-          <button detailActions mat-flat-button type="button" class="danger" (click)="remove(e)">Eliminar</button>
+          @if (canChange(e)) {
+            <button detailActions mat-flat-button type="button" class="danger" (click)="remove(e)">Eliminar</button>
+          }
           @if (historial(); as h) {
             <a
               detailActions
@@ -51,6 +59,10 @@
             </a>
           }
         </sm-detail-header>
+
+        @if (note(e); as text) {
+          <sm-banner tone="info" [message]="text" />
+        }
 
         @if (correoNoEnviado()) {
           <sm-banner

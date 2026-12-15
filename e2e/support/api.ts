@@ -33,6 +33,14 @@ export function seedPassword(): string {
   return password;
 }
 
+/**
+ * La contraseña de las cuentas de demostración (`Demo:Password` de la API), de `E2E_DEMO_PASSWORD`. Es
+ * opcional: sin ella, `modo-demo.spec.ts` se salta (SPEC-20-modo-demo, Alcance 4).
+ */
+export function demoPassword(): string | null {
+  return process.env['E2E_DEMO_PASSWORD'] || null;
+}
+
 /** Una petición a la API con `fetch`; con `token`, autenticada. Falla con el código y el cuerpo si no es 2xx. */
 export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown; token?: string } = {}) {
   const response = await fetch(`${API_URL}${path}`, {

@@ -55,6 +55,8 @@ Las pruebas e2e abren el SPA en un navegador real (Chromium) y recorren sus fluj
 
 1. La API en marcha con los datos de prueba sembrados (`TestData:Enabled` en sus user-secrets; ver "Datos de prueba" en el [`README` de la API](../sistema-matricula-api/README.md)).
 2. La contraseña de las cuentas de prueba, la de `TestData:Password`, en `e2e/.env` (copiar `e2e/.env.example`), o en la variable de entorno `E2E_PASSWORD`. `e2e/.env` no se versiona. Sin comillas, salvo que la contraseña tenga `#`, espacios al principio o al final, o comillas dobles: entonces entre comillas simples.
+   - Con ella entra también `admin@instituto.local`, el propietario del sistema, que la API crea con `AdminSeed:Password` y no con `TestData:Password`: en desarrollo, las dos claves deben llevar el mismo valor. Si no, las pruebas se detienen al empezar con un mensaje que lo explica (decisión 3 de `SPEC-20-modo-demo`).
+   - Opcional: la de las cuentas de demostración, la de `Demo:Password` (con `Demo:Enabled` en la API), en `E2E_DEMO_PASSWORD`. Sin ella, `e2e/modo-demo.spec.ts` se salta.
 3. El navegador de las pruebas:
 
    ```bash

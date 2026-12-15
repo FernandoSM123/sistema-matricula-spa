@@ -5,7 +5,7 @@ import { toLabel } from '../../formatting/labels';
 export type BadgeKind = 'estadoGrupo' | 'estadoMatricula' | 'activo' | 'activa' | 'marca';
 
 /** Las marcas que no son un enum de la API (wireframe, sección 9). */
-export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'nuevo' | 'nueva' | 'usted';
+export type Marca = 'vigente' | 'yaMatriculado' | 'sinCupo' | 'nuevo' | 'nueva' | 'usted' | 'demo' | 'propietario';
 
 type Tone = 'success' | 'error' | 'warning' | 'info' | 'neutral' | 'muted';
 /** El refuerzo visual, para que el estado no dependa solo del color (RUI-20). */
@@ -41,6 +41,9 @@ const MARCAS: Record<Marca, Badge> = {
   nueva: { text: 'Nueva', tone: 'neutral', shape: 'plain' },
   /** El administrador de la sesión, en `V-11` y `V-13` (decisión 1 de SPEC-12-personas). */
   usted: { text: 'Usted', tone: 'neutral', shape: 'plain' },
+  /** Las cuentas protegidas (RN-53), en personas (decisión 2 de SPEC-20-modo-demo). */
+  demo: { text: 'Demo', tone: 'neutral', shape: 'plain' },
+  propietario: { text: 'Propietario', tone: 'neutral', shape: 'plain' },
 };
 
 const UNKNOWN: Omit<Badge, 'text'> = { tone: 'neutral', shape: 'plain' };

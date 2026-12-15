@@ -8,7 +8,13 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { filter, firstValueFrom } from 'rxjs';
-import { ESTUDIANTE_ACTIVO, ESTUDIANTE_INACTIVO, ESTUDIANTES_PAGE, pageOf } from '../../../../testing/personas';
+import {
+  ESTUDIANTE_ACTIVO,
+  ESTUDIANTE_DEMO,
+  ESTUDIANTE_INACTIVO,
+  ESTUDIANTES_PAGE,
+  pageOf,
+} from '../../../../testing/personas';
 import { ADMINISTRADOR_TOKEN, NOW } from '../../../../testing/session';
 import { normalizeWhitespace } from '../../../../testing/whitespace';
 import { API_URL } from '../../../api/api-url';
@@ -183,6 +189,14 @@ describe('EstudianteList (V-14, RFF-11)', () => {
   const noContent = { status: 204, statusText: 'No Content' };
 
   describe('el menú de acciones de cada fila (RFF-14, §6.2)', () => {
+    it('el estudiante de demostración: la marca "Demo" y solo "Ver detalle" (RN-53, SPEC-20-modo-demo)', async () => {
+      await open('/estudiantes', pageOf([ESTUDIANTE_ACTIVO, ESTUDIANTE_DEMO]));
+
+      expect(row(ESTUDIANTE_DEMO.cedula)).toMatchObject({ Nombre: 'Elena Demo Demo' });
+      expect(row(ESTUDIANTE_ACTIVO.cedula)).toMatchObject({ Nombre: 'María Fernanda Quesada Rojas' });
+      expect(await rowActions(ESTUDIANTE_DEMO.cedula)).toEqual(['Ver detalle']);
+    });
+
     it('según el estado, con Eliminar al final y en rojo', async () => {
       await open();
 

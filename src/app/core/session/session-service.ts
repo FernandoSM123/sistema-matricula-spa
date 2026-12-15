@@ -4,13 +4,14 @@ import { firstValueFrom } from 'rxjs';
 import { ApiError, isApiError, toApiError } from '../../api/api-error';
 import { AuthApi } from '../../api/auth-api';
 import { MeApi } from '../../api/me-api';
-import { Rol, TokenResponse } from '../../api/models';
+import { ProteccionCuenta, Rol, TokenResponse } from '../../api/models';
 import { CLOCK } from './clock';
 
 /** Única clave de `sessionStorage` de la aplicación (§4.1). */
 export const SESSION_KEY = 'matricula.session';
 
 const ROLES: readonly Rol[] = ['Administrador', 'Profesor', 'Estudiante'];
+const PROTECCIONES: readonly ProteccionCuenta[] = ['Ninguna', 'Propietario', 'Demo'];
 
 /** Margen antes de `expiraEn` para renovar: la latencia y una diferencia pequeña de reloj. */
 const ACCESS_MARGIN = 30_000;
@@ -26,12 +27,14 @@ export type RefreshResult = 'renewed' | 'ended' | ApiError;
 
 /**
  * Lo que se guarda de la sesión: la respuesta con token y, de `GET /me`, el nombre y la identidad
- * (`usuarioId` y `personaId`, decisión 1 de SPEC-12-personas).
+ * (`usuarioId` y `personaId`, decisión 1 de SPEC-12-personas), y la protección de la cuenta (RN-53,
+ * SPEC-20-modo-demo).
  */
 interface Session extends TokenResponse {
   nombre: string | null;
   usuarioId: number | null;
   personaId: number | null;
+  proteccion: ProteccionCuenta;
 }
 
 /**
@@ -67,6 +70,11 @@ export class SessionService {
   readonly usuarioId = computed(() => this.session()?.usuarioId ?? null);
   /** El id del administrador, estudiante o profesor de la sesión (`GET /me`); `null` si no se conoce. */
   readonly personaId = computed(() => this.session()?.personaId ?? null);
+  /**
+   * La protección de la cuenta de la sesión (`GET /me`, RN-53): `Ninguna` hasta que responde, si
+   * falla o en una sesión guardada antes de SPEC-20-modo-demo. La API rechaza igual lo que no se puede.
+   */
+  readonly proteccion = computed(() => this.session()?.proteccion ?? 'Ninguna');
   /** Cambio de contraseña pendiente (RN-24): solo `V-03` y cerrar sesión (RFF-02). */
   readonly passwordChangePending = computed(() => this.session()?.debeCambiarContrasena ?? false);
   /** La sesión terminó durante el uso (401, cierre): RUI-09 deja salir sin preguntar. */
@@ -133,6 +141,7 @@ export class SessionService {
       nombre: null,
       usuarioId: null,
       personaId: null,
+      proteccion: 'Ninguna',
     };
     this.session.set(session);
     this.wasEnded.set(false);
@@ -151,6 +160,7 @@ export class SessionService {
           nombre: datos ? `${datos.nombre} ${datos.apellidos}` : null,
           usuarioId: profile.usuarioId,
           personaId: profile.personaId,
+          proteccion: profile.proteccion,
         });
       }
     } catch {
@@ -165,6 +175,22 @@ export class SessionService {
   isSelf(usuarioId: number): boolean {
     const own = this.usuarioId();
     return own !== null && own === usuarioId;
+  }
+
+  /**
+   * RN-53 de la API, para mostrar u ocultar las acciones sobre una cuenta (SPEC-20-modo-demo): una de
+   * demostración no la cambia nadie; la del propietario, solo ella misma. La API rechaza igual con
+   * `409 RN-53`. Sin identidad, la del propietario cuenta como de otro.
+   */
+  canChange(cuenta: { usuarioId: number; proteccion: ProteccionCuenta }): boolean {
+    switch (cuenta.proteccion) {
+      case 'Ninguna':
+        return true;
+      case 'Propietario':
+        return this.isSelf(cuenta.usuarioId);
+      case 'Demo':
+        return false;
+    }
   }
 
   /** Cambia el nombre del menú de la cuenta, después de "Editar mis datos" (RFF-13). Sin sesión, nada. */
@@ -183,9 +209,11 @@ export class SessionService {
   /**
    * RFF-04: envía `POST /auth/logout` (renovando antes si el token venció), descarta la sesión
    * aunque la llamada falle y abre la oferta con el aviso de sesión cerrada (supuesto 3 de
-   * SPEC-05-nucleo).
+   * SPEC-05-nucleo). En una cuenta de demostración la API cierra solo esta sesión (RN-52): el aviso
+   * es otro (SPEC-20-modo-demo).
    */
   async logout(): Promise<void> {
+    const aviso = this.proteccion() === 'Demo' ? 'sesion-cerrada-demo' : 'sesion-cerrada';
     // Decisión 4 de SPEC-07-sesiones: con el token vencido, renueva primero, así el cierre llega a la
     // API y termina también las sesiones de los demás dispositivos. Si no se puede renovar, el
     // logout fallaría igual: solo se descarta la sesión local.
@@ -200,7 +228,7 @@ export class SessionService {
     } catch {
       // Igual se cierra la sesión local (RFF-04).
     }
-    await this.router.navigateByUrl('/oferta?aviso=sesion-cerrada');
+    await this.router.navigateByUrl(`/oferta?aviso=${aviso}`);
   }
 
   private async renew(): Promise<RefreshResult> {
@@ -288,7 +316,7 @@ function toSession(text: string | null): Session | null {
   if (typeof value !== 'object' || value === null) return null;
 
   const v = value as Record<string, unknown>;
-  const { accessToken, expiraEn, rol, debeCambiarContrasena, nombre, usuarioId, personaId } = v;
+  const { accessToken, expiraEn, rol, debeCambiarContrasena, nombre, usuarioId, personaId, proteccion } = v;
   if (
     typeof accessToken !== 'string' ||
     accessToken === '' ||
@@ -297,7 +325,8 @@ function toSession(text: string | null): Session | null {
     typeof debeCambiarContrasena !== 'boolean' ||
     (nombre !== null && nombre !== undefined && typeof nombre !== 'string') ||
     !isOptionalId(usuarioId) ||
-    !isOptionalId(personaId)
+    !isOptionalId(personaId) ||
+    (proteccion !== undefined && !PROTECCIONES.includes(proteccion as ProteccionCuenta))
   ) {
     return null;
   }
@@ -316,6 +345,8 @@ function toSession(text: string | null): Session | null {
     // Una sesión guardada antes de la decisión 1 de SPEC-12-personas no los trae: sigue válida, sin identidad.
     usuarioId: usuarioId ?? null,
     personaId: personaId ?? null,
+    // Una sesión guardada antes de SPEC-20-modo-demo no la trae: sigue válida, sin protección.
+    proteccion: (proteccion as ProteccionCuenta | undefined) ?? 'Ninguna',
   };
 }
 

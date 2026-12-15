@@ -44,7 +44,7 @@ describe('unsavedChangesGuard (RUI-09, §4.3)', () => {
     expect(DISCARD_CHANGES).toMatchObject({ action: 'Descartar cambios', cancel: 'Seguir editando' });
   });
 
-  it.each(['sesion-terminada', 'sesion-cerrada'])(
+  it.each(['sesion-terminada', 'sesion-cerrada', 'sesion-cerrada-demo'])(
     'con la sesión terminada y la navegación del fin de la sesión (aviso=%s), deja salir sin preguntar',
     (aviso) => {
       ended.set(true);

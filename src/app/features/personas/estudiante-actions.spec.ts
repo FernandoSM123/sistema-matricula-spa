@@ -99,6 +99,24 @@ describe('EstudianteActions (RFF-14 a RFF-17)', () => {
       expect(notified).toEqual(['Contraseña temporal enviada']);
     });
 
+    it('con topeCorreoAlcanzado: true, el texto del tope solo con "Cerrar" (RN-54, COR-SPA-04 C-01)', async () => {
+      const result = actions().resendTemporaryPassword(ESTUDIANTE_ACTIVO);
+      await settle();
+      dialogButton('Reenviar temporal').click();
+      http()
+        .expectOne(`${API}/usuarios/221/reenviar-temporal`)
+        .flush({ correoEnviado: false, topeCorreoAlcanzado: true });
+      await settle();
+
+      expect(dialogText()).toContain('Se alcanzó el límite diario de correos para este destinatario. Intente mañana.');
+      expect(dialogButtons()).toEqual(['Cerrar']);
+
+      dialogButton('Cerrar').click();
+      await settle();
+      await expect(result).resolves.toBeNull();
+      expect(notified).toEqual([]);
+    });
+
     it('409 RN-29: el detail, sin alternativa; cerrar da null', async () => {
       const result = actions().resendTemporaryPassword(ESTUDIANTE_ACTIVO);
       await settle();

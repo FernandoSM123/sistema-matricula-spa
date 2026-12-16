@@ -14,7 +14,8 @@ export { ActionFailure } from './confirm-dialog/confirm-dialog';
  * error sin cerrarse, con la acción alternativa de RUI-04 si la hay (decisión 3 de
  * SPEC-08-componentes). Después de la alternativa resuelve `false`: la alternativa avisa por su cuenta.
  * Si `run` rechaza con un `ActionFailure` (un fallo que no es de la API), la ventana muestra su
- * texto y el botón de confirmar pasa a "Intentar de nuevo" (decisión 2 de SPEC-12-personas).
+ * texto y el botón de confirmar pasa a "Intentar de nuevo" (decisión 2 de SPEC-12-personas); con
+ * `{ retry: false }`, sin el botón de confirmar y con "Cerrar" (COR-SPA-04 C-01).
  *
  * `MatDialog` lleva el foco a la ventana y lo devuelve al cerrarla (§6.5). El foco inicial va a
  * "Cancelar", también en la que no es irreversible: no a la X de arriba (RUI-07, COR-SPA-02 C-07).

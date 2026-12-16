@@ -22,7 +22,7 @@ describe('SlowServerNotice (SPEC-21-despliegue, punto 3)', () => {
     const fixture = render();
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.getAttribute('role')).toBe('status');
+    expect(host.getAttribute('role')).toBe('alert'); // ROTA A PROPÓSITO (SPEC-21-despliegue, T7): se revierte.
     expect(host.textContent?.trim()).toBe('');
   });
 

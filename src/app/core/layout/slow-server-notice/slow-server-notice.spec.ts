@@ -35,7 +35,9 @@ describe('SlowServerNotice (SPEC-21-despliegue, punto 3)', () => {
     vi.advanceTimersByTime(SLOW_AFTER);
     fixture.detectChanges();
     expect(host.textContent?.trim()).toBe(SLOW_SERVER_TEXT);
-    expect(SLOW_SERVER_TEXT).toBe('El servidor se está iniciando. La primera carga puede tardar hasta un minuto.');
+    expect(SLOW_SERVER_TEXT).toBe(
+      'El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.',
+    );
 
     response.complete();
     fixture.detectChanges();

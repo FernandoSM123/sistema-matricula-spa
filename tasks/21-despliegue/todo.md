@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 2/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 3/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Alineación de `docs/arquitectura.md` | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. `semver` 7.8.6 | Completada | ✅ | ✅ | ➖ | ✅ |
-| T3. El aviso del arranque en frío | Implementada | ✅ | ✅ | ⬜ | ✅ |
+| T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. La configuración de producción | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. La CI | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. La CD y la primera publicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -58,11 +58,11 @@ Ninguna: el mapa no tiene verificaciones heredadas.
 - Acceptance:
   - `requestTimeout` en `environment.development.ts` (30 s) y en `environment.ts` (90 s); `errorInterceptor` lo usa en lugar de `REQUEST_TIMEOUT` (por un token, como `API_URL`).
   - Un servicio de `core/http` cuenta las peticiones a la API sin respuesta después de 5 s y expone si hay alguna, con signals. Lo alimenta el interceptor: cada petición a la API arranca su temporizador y lo cancela al terminar (respuesta, error o cancelación).
-  - Un componente de `core/layout` muestra, arriba de la vista y con `role="status"`, "El servidor se está iniciando. La primera carga puede tardar hasta un minuto." mientras haya una petición lenta. Va en `app.html`, así que se ve también en las vistas de acceso. Colores de la paleta, en los dos modos (decisión 8 del mapa).
+  - Un componente de `core/layout` muestra, arriba de la vista y con `role="status"`, "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto." mientras haya una petición lenta. Va en `app.html`, así que se ve también en las vistas de acceso. Colores de la paleta, en los dos modos (decisión 8 del mapa).
   - Pruebas: el servicio con tiempos falsos (menos de 5 s, más de 5 s, respuesta, error, dos peticiones), el interceptor con el plazo del entorno y el componente.
 - Verify: los cuatro comandos de cierre y `pnpm e2e`. Manual: con la red limitada en Chrome (latencia de 10 s), el aviso aparece a los 5 s y se va al responder, en `V-01` y en `V-02`, en los dos modos y a 360 px.
 - Files: `src/environments/*.ts`, `src/app/core/http/error-interceptor.ts` y el servicio nuevo, el componente nuevo en `core/layout`, `src/app/app.html`, `app.config.ts` y sus pruebas.
-- Resultado (2026-12-16): `REQUEST_TIMEOUT` pasa a ser un token (`core/http/slow-requests.ts`, 30 s por defecto) que `app.config.ts` toma de `environment.requestTimeout`. `SlowRequests.track()` envuelve cada petición a la API en `errorInterceptor`, también la renovación y la repetición de un `401`. `SlowServerNotice` (`core/layout/slow-server-notice/`) va en `layout.html`, arriba de `<ng-content />` dentro de `main`, y no en `app.html`: el layout envuelve todas las vistas, también las de acceso, y así el aviso respeta el margen de `main` y queda pegado arriba (`position: sticky`) si la vista se desplaza. Usa su propio marcado con los colores del tono de información, sin `Banner`, por la carga inicial. 9 pruebas nuevas (1859 en total) y las 36 e2e en verde. Carga inicial: 516,65 kB (+1,58 kB). Falta la verificación manual.
+- Resultado (2026-12-16): `REQUEST_TIMEOUT` pasa a ser un token (`core/http/slow-requests.ts`, 30 s por defecto) que `app.config.ts` toma de `environment.requestTimeout`. `SlowRequests.track()` envuelve cada petición a la API en `errorInterceptor`, también la renovación y la repetición de un `401`. `SlowServerNotice` (`core/layout/slow-server-notice/`) va en `layout.html`, arriba de `<ng-content />` dentro de `main`, y no en `app.html`: el layout envuelve todas las vistas, también las de acceso, y así el aviso respeta el margen de `main` y queda pegado arriba (`position: sticky`) si la vista se desplaza. Usa su propio marcado con los colores del tono de información, sin `Banner`, por la carga inicial. 9 pruebas nuevas (1859 en total) y las 36 e2e en verde. Carga inicial: 516,65 kB (+1,58 kB). Verificado por el usuario con una latencia de 10 s en Chrome: el aviso aparece y se quita. Por decisión del usuario, el texto pasa a "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.", que sirve también para una acción lenta por otro motivo (decisión 3 de la spec).
 
 ### T4. La configuración de producción
 - Acceptance:

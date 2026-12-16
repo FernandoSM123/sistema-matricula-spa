@@ -2,8 +2,12 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { SlowRequests } from '../../http/slow-requests';
 
-/** El texto del aviso, también para las pruebas. */
-export const SLOW_SERVER_TEXT = 'El servidor se está iniciando. La primera carga puede tardar hasta un minuto.';
+/**
+ * El texto del aviso, también para las pruebas. Sirve para el arranque en frío y para cualquier acción
+ * lenta, como el registro de una persona mientras sale el correo (usuario, 2026-12-16, T3).
+ */
+export const SLOW_SERVER_TEXT =
+  'El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.';
 
 /**
  * El aviso del arranque en frío de la API (SPEC-21-despliegue, punto 3): aparece mientras una

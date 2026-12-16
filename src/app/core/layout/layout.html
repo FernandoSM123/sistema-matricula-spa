@@ -119,6 +119,8 @@
 
   <mat-sidenav-content class="content">
     <main>
+      <!-- El aviso del arranque en frío de la API, arriba de cualquier vista (SPEC-21-despliegue). -->
+      <sm-slow-server-notice />
       <ng-content />
     </main>
     <!-- Dentro del área que se desplaza: al final del contenido, sin quedar fijo (RUI-23). -->

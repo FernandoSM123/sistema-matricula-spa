@@ -14,9 +14,7 @@ import { toApiError } from '../../api/api-error';
 import { NO_SESSION } from '../../api/http-context';
 import { endSession } from '../session/end-session';
 import { SessionService } from '../session/session-service';
-
-/** Tiempo de espera de las peticiones a la API. Si se agota, cuenta como sin respuesta (§3.1, RUI-03). */
-export const REQUEST_TIMEOUT = 30_000;
+import { REQUEST_TIMEOUT, SlowRequests } from './slow-requests';
 
 /** La petición ya se repitió una vez tras renovar: otro `401` es RFF-03, sin renovar de nuevo. */
 const RETRIED = new HttpContextToken<boolean>(() => false);
@@ -29,6 +27,10 @@ const RETRIED = new HttpContextToken<boolean>(() => false);
  * - `403 RN-24`: abre `V-03` (RFF-02).
  * Los demás siguen hasta el componente, que los presenta junto a la acción o en la vista (RUI-01).
  *
+ * Además, cada petición a la API lleva el plazo del entorno (`REQUEST_TIMEOUT`) y pasa por
+ * `SlowRequests`, para el aviso del arranque en frío (SPEC-21-despliegue, punto 3): la vigilancia
+ * cubre también la renovación y la repetición de un `401`.
+ *
  * Debe ir después de `tokenInterceptor`, para ver el encabezado `Authorization`.
  */
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
@@ -37,8 +39,9 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   }
   const session = inject(SessionService);
   const router = inject(Router);
-  const withTimeout = request.timeout ? request : request.clone({ timeout: REQUEST_TIMEOUT });
-  return handle(withTimeout, next, session, router);
+  const timeout = inject(REQUEST_TIMEOUT);
+  const withTimeout = request.timeout ? request : request.clone({ timeout });
+  return inject(SlowRequests).track(handle(withTimeout, next, session, router));
 };
 
 function handle(

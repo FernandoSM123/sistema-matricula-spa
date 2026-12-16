@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Alineación de `docs/arquitectura.md` | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. `semver` 7.8.6 | Completada | ✅ | ✅ | ➖ | ✅ |
-| T3. El aviso del arranque en frío | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. El aviso del arranque en frío | Implementada | ✅ | ✅ | ⬜ | ✅ |
 | T4. La configuración de producción | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. La CI | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. La CD y la primera publicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -62,6 +62,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Pruebas: el servicio con tiempos falsos (menos de 5 s, más de 5 s, respuesta, error, dos peticiones), el interceptor con el plazo del entorno y el componente.
 - Verify: los cuatro comandos de cierre y `pnpm e2e`. Manual: con la red limitada en Chrome (latencia de 10 s), el aviso aparece a los 5 s y se va al responder, en `V-01` y en `V-02`, en los dos modos y a 360 px.
 - Files: `src/environments/*.ts`, `src/app/core/http/error-interceptor.ts` y el servicio nuevo, el componente nuevo en `core/layout`, `src/app/app.html`, `app.config.ts` y sus pruebas.
+- Resultado (2026-12-16): `REQUEST_TIMEOUT` pasa a ser un token (`core/http/slow-requests.ts`, 30 s por defecto) que `app.config.ts` toma de `environment.requestTimeout`. `SlowRequests.track()` envuelve cada petición a la API en `errorInterceptor`, también la renovación y la repetición de un `401`. `SlowServerNotice` (`core/layout/slow-server-notice/`) va en `layout.html`, arriba de `<ng-content />` dentro de `main`, y no en `app.html`: el layout envuelve todas las vistas, también las de acceso, y así el aviso respeta el margen de `main` y queda pegado arriba (`position: sticky`) si la vista se desplaza. Usa su propio marcado con los colores del tono de información, sin `Banner`, por la carga inicial. 9 pruebas nuevas (1859 en total) y las 36 e2e en verde. Carga inicial: 516,65 kB (+1,58 kB). Falta la verificación manual.
 
 ### T4. La configuración de producción
 - Acceptance:

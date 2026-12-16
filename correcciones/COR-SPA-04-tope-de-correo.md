@@ -2,7 +2,7 @@
 
 | Estado | Fecha | Origen | Módulos afectados |
 |---|---|---|---|
-| **Abierto** | 2026-12-16 | COR-12 de la API (C-02), encontrada en su primer despliegue (`SPEC-16-despliegue` de la API) | `personas`, `componentes` (`ConfirmDialog`) |
+| **Cerrado** | 2026-12-16 | COR-12 de la API (C-02), encontrada en su primer despliegue (`SPEC-16-despliegue` de la API) | `personas`, `componentes` (`ConfirmDialog`) |
 
 ## Contexto
 
@@ -14,8 +14,8 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
-| C-01 | "Reenviar temporal" con el tope agotado ofrece "Intentar de nuevo" | Tipos regenerados; un `ActionFailure` sin reintento en `ConfirmDialog` y el mensaje del tope en `TemporaryPassword` | Implementado |
-| C-02 | El aviso fijo del detalle, al registrar una persona con el tope agotado, invita a reenviar | Un aviso propio del tope en los tres detalles, sin "Reenviar temporal" | Implementado |
+| C-01 | "Reenviar temporal" con el tope agotado ofrece "Intentar de nuevo" | Tipos regenerados; un `ActionFailure` sin reintento en `ConfirmDialog` y el mensaje del tope en `TemporaryPassword` | Completado |
+| C-02 | El aviso fijo del detalle, al registrar una persona con el tope agotado, invita a reenviar | Un aviso propio del tope en los tres detalles, sin "Reenviar temporal" | Completado |
 
 ---
 
@@ -38,7 +38,7 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 
 **Documentos afectados.** `docs/requerimientos.md` RFF-15 (y su encabezado) y `docs/arquitectura.md` §6.2, la fila de `ConfirmService`.
 
-**Estado:** Implementado. Falta la verificación manual.
+**Estado:** Completado.
 
 ## C-02: el aviso del detalle al registrar con el tope agotado
 
@@ -58,7 +58,7 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 
 **Documentos afectados.** `docs/requerimientos.md` RFF-12 y RUI-21.
 
-**Estado:** Implementado. Falta la verificación manual.
+**Estado:** Completado.
 
 ## Verificación
 
@@ -72,12 +72,13 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 
 | Punto | Qué revisar | Resultado |
 |---|---|---|
-| C-01 | Reenviar la temporal de una persona cuatro veces: la cuarta muestra el mensaje del tope, sin "Intentar de nuevo" | |
-| C-01 | Con el correo fallando por otra causa (por ejemplo, el SMTP de desarrollo apagado): "Intentar de nuevo", como antes | |
-| C-02 | Registrar una persona con un correo que ya agotó su tope: el detalle muestra el aviso del tope, sin "Reenviar temporal" | |
+| C-01 | Reenviar la temporal de una persona cuatro veces: la cuarta muestra el mensaje del tope, sin "Intentar de nuevo" | Correcto (usuario, 2026-12-16) |
+| C-01 | Con el correo fallando por otra causa (por ejemplo, el SMTP de desarrollo apagado): "Intentar de nuevo", como antes | Correcto (usuario, 2026-12-16) |
+| C-02 | Registrar una persona con un correo que ya agotó su tope: el detalle muestra el aviso del tope, sin "Reenviar temporal" | Correcto (usuario, 2026-12-16) |
 
 ## Historial
 
 - 2026-12-16: redactada a partir de COR-12 de la API. Puntos en revisión.
 - 2026-12-16: el usuario aprueba los dos puntos (Pendiente). C-01 implementado en la rama `cor-spa-04`: tipos regenerados, `ActionFailure` con `{ retry: false }` y el texto del tope en `TemporaryPassword`. `pnpm format:check`, `pnpm lint`, las 1843 pruebas unitarias y `pnpm build` en verde (carga inicial: 515,07 kB, sin cambios). Falta su verificación manual, que se hace con la de C-02.
 - 2026-12-16: C-02 implementado: `createdState` en los tres formularios y el aviso del tope, sin "Reenviar temporal", en los tres detalles. `pnpm format:check`, `pnpm lint`, las 1850 pruebas unitarias, `pnpm build` (515,07 kB) y las 36 pruebas e2e en verde. `pnpm audit` muestra un aviso moderado nuevo, ajeno a esta corrección: `semver` < 7.8.6 (GHSA-rfgr-cjwv-66j6), que traen `@angular/cli` y `@angular/build`. Falta la verificación manual de los dos puntos.
+- 2026-12-16: el usuario hace la verificación manual de los dos puntos, sin fallas. Corrección cerrada; el pull request a `main` lo abre el usuario.

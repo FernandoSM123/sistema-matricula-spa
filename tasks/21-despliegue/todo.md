@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 0/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 2/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -13,8 +13,8 @@ Cada tarea termina con:
 
 | Tarea | Estado | Código | Pruebas | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Alineación de `docs/arquitectura.md` | Implementada | ✅ | ➖ | ⬜ | ✅ |
-| T2. `semver` 7.8.6 | Pendiente | ⬜ | ⬜ | ➖ | ⬜ |
+| T1. Alineación de `docs/arquitectura.md` | Completada | ✅ | ➖ | ✅ | ✅ |
+| T2. `semver` 7.8.6 | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. El aviso del arranque en frío | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. La configuración de producción | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. La CI | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -44,7 +44,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - §3.1 y §4.5 no se tocan todavía: se reescriben en T8.
 - Verify: `pnpm format:check`. Revisión del usuario de la lista de cambios.
 - Files: `docs/arquitectura.md`.
-- Resultado (2026-12-16): §12 reescrita ("Orden de implementación": los 12 módulos, las specs de corrección y el mapa como fuente del orden). Desfases corregidos: el encabezado (COR-SPA-04 y esta tarea); §1, typescript-eslint 8.73.0 (`matricula` T1); §2.2, la identidad y `proteccion` en la sesión, los archivos sueltos de `features/` (`route-id.ts`, `audit-link.ts`, `uppercase.ts`), `E2E_DEMO_PASSWORD` y `modo-demo.spec.ts`; §2.4, 39 vistas (`grupos` tiene 4 con `V-39`); §2.6, el `401` renueva antes de RFF-03; §3.3, `CreateCursoRequest`; §4.5, la excepción de los íconos; §6.6, los íconos `swap-horiz` y `published-with-changes`; §8.1, la excepción de `ViewEncapsulation.None` en `WeeklyScheduleCalendar`; §9, las cuentas de demostración en las e2e; §10.3, los commits de las specs de corrección y de las correcciones; §11.2, `pnpm audit` antes de cerrar. Para T8: §10.4 dice que un hallazgo alto o crítico "se resuelve o se anota", y la decisión 8 de la spec pide cero hallazgos para mezclar. Falta la revisión del usuario.
+- Resultado (2026-12-16): §12 reescrita ("Orden de implementación": los 12 módulos, las specs de corrección y el mapa como fuente del orden). Desfases corregidos: el encabezado (COR-SPA-04 y esta tarea); §1, typescript-eslint 8.73.0 (`matricula` T1); §2.2, la identidad y `proteccion` en la sesión, los archivos sueltos de `features/` (`route-id.ts`, `audit-link.ts`, `uppercase.ts`), `E2E_DEMO_PASSWORD` y `modo-demo.spec.ts`; §2.4, 39 vistas (`grupos` tiene 4 con `V-39`); §2.6, el `401` renueva antes de RFF-03; §3.3, `CreateCursoRequest`; §4.5, la excepción de los íconos; §6.6, los íconos `swap-horiz` y `published-with-changes`; §8.1, la excepción de `ViewEncapsulation.None` en `WeeklyScheduleCalendar`; §9, las cuentas de demostración en las e2e; §10.3, los commits de las specs de corrección y de las correcciones; §11.2, `pnpm audit` antes de cerrar. Para T8: §10.4 dice que un hallazgo alto o crítico "se resuelve o se anota", y la decisión 8 de la spec pide cero hallazgos para mezclar. Revisada por el usuario (2026-12-16).
 
 ### T2. `semver` 7.8.6
 - Acceptance:
@@ -52,6 +52,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - `pnpm install` actualiza el lockfile sin otros cambios de versión; `pnpm audit` sin hallazgos.
 - Verify: los cuatro comandos de cierre, `pnpm audit` y `git diff pnpm-lock.yaml` (solo `semver`).
 - Files: `pnpm-workspace.yaml`, `pnpm-lock.yaml`.
+- Resultado (2026-12-16): el lockfile solo cambia `semver` (7.8.5 sale; las tres dependencias que lo pedían usan 7.8.6) y `pnpm audit` queda sin hallazgos. Los tres avisos de `pnpm peers check` (`@emnapi/core` y `@emnapi/runtime` de `@napi-rs/wasm-runtime`, y `typescript` ^5 de `openapi-typescript`) ya estaban antes, sin efecto (§1). `docs/arquitectura.md` §10.4 suma `overrides`. Carga inicial: 515,07 kB.
 
 ### T3. El aviso del arranque en frío
 - Acceptance:

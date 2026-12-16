@@ -868,6 +868,8 @@ packages:
 saveExact: true              # versiones exactas en package.json, sin ^ ni ~
 minimumReleaseAge: 10080     # no instalar versiones publicadas hace menos de una semana
 trustPolicy: no-downgrade    # fallar si un paquete perdió evidencia de confianza respecto de versiones anteriores
+overrides:                   # versiones forzadas en todo el árbol, por un aviso de pnpm audit
+  semver: 7.8.6              # GHSA-rfgr-cjwv-66j6 (`despliegue` T2)
 allowBuilds:                 # scripts de instalación: denegados salvo que se autoricen aquí
   '@parcel/watcher': false
   esbuild: false
@@ -879,6 +881,7 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
   - Una dependencia con scripts que no está en `allowBuilds` hace fallar la instalación (`strictDepBuilds`, activo por defecto).
   - Autorizar una (`true`) requiere saber qué hace su script y anotarlo aquí.
   - Las de la lista funcionan sin sus scripts (T1).
+- **`overrides`:** fuerzan una versión corregida de un paquete que llega por otro (como `semver` por `@angular/cli`), con el aviso que lo justifica en un comentario. Se quitan cuando el paquete que lo trae ya pide una versión corregida.
 - **Excepciones a `minimumReleaseAge`** (en `minimumReleaseAgeExclude`): solo para un parche de seguridad urgente, y con la razón anotada.
 - **Instalación reproducible:** el lockfile (`pnpm-lock.yaml`) se versiona. Al clonar se instala con `--frozen-lockfile`, que en CI es el valor por defecto.
 - **Solo en desarrollo:** `@playwright/test` y `@types/node` (§1) no tienen scripts de instalación; los navegadores se descargan aparte, con `pnpm exec playwright install`, fuera de `node_modules`.

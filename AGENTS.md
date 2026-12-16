@@ -29,12 +29,12 @@ pnpm test --watch=false          # pruebas unitarias (Vitest)
 pnpm lint                        # ESLint, incluidas las dependencias entre carpetas
 pnpm format:check                # Prettier en modo revisión (pnpm format para aplicar)
 pnpm api:types                   # regenerar src/app/api/schema.d.ts desde el OpenAPI
-pnpm audit                       # revisar las dependencias
+pnpm audit                       # revisar las dependencias (también en la CI: bloquea el merge)
 pnpm e2e                         # pruebas e2e (Playwright), con la API sembrada y E2E_PASSWORD; modo-demo, con E2E_DEMO_PASSWORD (README)
 pnpm e2e:ui                      # modo UI: elegir una prueba y verla correr
 ```
 
-**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, `pnpm audit` y `pnpm e2e`. Las pruebas e2e van en `e2e/`, por rol y nombre accesible, sin `data-testid` ni `waitForTimeout` (`docs/arquitectura.md` §9). Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11). En cada formulario, provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
+**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, `pnpm audit` y `pnpm e2e`. En GitHub, la CI (`.github/workflows/ci.yml`) repite `build-test` y `audit` en cada pull request, y `main` solo acepta un pull request con los dos en verde. Mezclar a `main` publica el SPA en `https://sistema-matricula.pages.dev` (README, *Despliegue*). Un aviso de `pnpm audit` bloquea: se corrige con un `override` en `pnpm-workspace.yaml`, o se ignora solo con la aprobación del usuario. Las pruebas e2e van en `e2e/`, por rol y nombre accesible, sin `data-testid` ni `waitForTimeout` (`docs/arquitectura.md` §9). Después, revisar sus vistas contra los wireframes con la API en marcha (`docs/arquitectura.md` §9, §11). En cada formulario, provocar el error de un campo y comprobar que los demás de su fila no cambian de alto.
 
 ## Estructura del código
 ```
@@ -90,6 +90,7 @@ src/styles/   Paleta (--sm-*), tema de Material y estilos globales
 **Nunca**
 - Modificar la API desde este proyecto. Las brechas con el backend se anotan en `docs/requerimientos.md` y se deciden aparte.
 - Guardar o mostrar contraseñas o temporales fuera de los campos de formulario que las piden.
+- Poner secretos en el repositorio o en `src/environments/`, que llega al navegador. Los de Cloudflare (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) van solo en los secretos del repositorio de GitHub, nunca en el código, el workflow ni el log.
 - Poner el token o el refresh token en la dirección, escribirlos en la consola o enviarlos a un origen que no sea la API. El refresh token solo va en el cuerpo de `POST /auth/refresh`. No usar `console.*` en el código de la aplicación.
 - Usar `innerHTML` con datos de la API o `bypassSecurityTrust*`; cargar scripts, fuentes o íconos desde un CDN. Única excepción: `bypassSecurityTrustResourceUrl` en `core/config/icons.ts`, sobre las rutas fijas de `public/icons/` que exige `MatIconRegistry.addSvgIcon` (decisión del usuario, 2026-11-23).
 - Editar a mano `src/app/api/schema.d.ts`, desactivar las opciones estrictas de TypeScript o usar `any`.

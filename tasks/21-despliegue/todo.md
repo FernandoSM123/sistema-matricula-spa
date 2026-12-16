@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 7/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 8/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -20,7 +20,7 @@ Cada tarea termina con:
 | T5. La CI | Completada | ✅ | ➖ | ✅ | ✅ |
 | T6. La CD y la primera publicación | Completada | ✅ | ➖ | ✅ | ✅ |
 | T7. La verificación en producción | Completada | ➖ | ✅ | ✅ | ✅ |
-| T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T8. Documentos y cierre | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -115,3 +115,4 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Los 10 criterios de éxito revisados en la spec.
 - Verify: los cuatro comandos de cierre, `pnpm audit`, `pnpm e2e`, y al mezclar, la versión `1.4.0` en el pie del SPA publicado.
 - Files: `README.md`, `docs/arquitectura.md`, `docs/requerimientos.md`, `AGENTS.md`, `specs/mapa-modulos.md`, `specs/SPEC-21-despliegue.md`, `package.json`.
+- Resultado (2026-12-16): README con la sección *Despliegue* (la arquitectura, los jobs, los secretos, `_headers`, montarlo desde cero, la operación con el rollback y el arranque en frío) y dos frases al día (la URL por entorno y `pnpm audit` sin hallazgos). `docs/arquitectura.md`: filas *Publicación* y *CI/CD* en §1, la URL de producción, el CORS y `requestTimeout` en §3.1, el aviso de las peticiones lentas en §4.2, la CSP y los encabezados en §4.5, la CI sin e2e en §9, `inlineCritical`, `requestTimeout` y `public/` en §11.3, §11.4 nueva (CI/CD) y las secciones del despliegue en §12; ya no dice "diferido" en §3.1 ni en §4.5. `docs/requerimientos.md` §6, `AGENTS.md` y la decisión 11 del mapa (y el siguiente número de spec, 22, en la decisión 10). Los diez criterios de éxito, revisados en la spec. Versión 1.4.0. La versión en el pie del sitio publicado se comprueba al mezclar.

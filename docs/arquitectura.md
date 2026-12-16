@@ -1,6 +1,6 @@
 # Arquitectura y buenas prácticas — SPA Sistema de Matrícula
 
-> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-16 en la spec `despliegue` T1: alineación con lo construido (§1, §2.2, §2.4, §2.6, §3.3, §4.5, §6.6, §8.1, §9, §10.3, §11.2 y §12). Modificado el 2026-12-16 en COR-SPA-04: `ActionFailure` sin reintento (§6.2). Modificado el 2026-12-14 en el módulo `modo-demo` T7: `proteccion` en la sesión, `canChange` y el cierre de sesión de una cuenta de demostración (§4.1 y §4.4). Modificado el 2026-12-11 en la spec `e2e` T8: las pruebas e2e con Playwright dejan de estar diferidas (§1, §2.2, §9, §10.4 y §11.2). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
+> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-16 en la spec `despliegue` T8: el despliegue en Cloudflare Pages y la CI/CD (§1, §3.1, §4.2, §4.5, §9 y §11). Modificado el 2026-12-16 en la spec `despliegue` T1: alineación con lo construido (§1, §2.2, §2.4, §2.6, §3.3, §4.5, §6.6, §8.1, §9, §10.3, §11.2 y §12). Modificado el 2026-12-16 en COR-SPA-04: `ActionFailure` sin reintento (§6.2). Modificado el 2026-12-14 en el módulo `modo-demo` T7: `proteccion` en la sesión, `canChange` y el cierre de sesión de una cuenta de demostración (§4.1 y §4.4). Modificado el 2026-12-11 en la spec `e2e` T8: las pruebas e2e con Playwright dejan de estar diferidas (§1, §2.2, §9, §10.4 y §11.2). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
 
 Este documento fija con qué y cómo se construye el frontend del sistema de matrícula: una SPA en Angular que consume la API de `../sistema-matricula-api`. **Qué** hace el frontend está en [`requerimientos.md`](requerimientos.md), y **cómo se ve cada vista**, en [`wireframes/`](wireframes/index.html). Aquí se citan sus códigos (`V-xx`, `RFF-xx`, `RUI-xx`) sin repetirlos.
 
@@ -48,6 +48,8 @@ Versiones verificadas el 2026-11-20 (`npm view` y una prueba desechable, T1 de l
 | Calidad | **angular-eslint 22.7** (con ESLint y typescript-eslint) y **Prettier 3.10** | Lo estándar en Angular. Prettier ya viene con el CLI. ESLint también hace cumplir las dependencias entre carpetas (§2.3) |
 | Idioma | `LOCALE_ID` `es-CR` con `registerLocaleData` | Un solo idioma (§1.3 de los requerimientos) |
 | Navegadores | Los objetivos de compilación por defecto del CLI, sin un `.browserslistrc` propio | Los navegadores que soporta Angular incluyen las dos últimas versiones de Chrome, Edge, Firefox y Safari, en escritorio y en celular, que es lo que pide §6 de los requerimientos. `temporal-polyfill` cubre la API `Temporal` que FullCalendar necesita en los navegadores que aún no la traen. El primer módulo lo confirma en los cuatro navegadores |
+| Publicación | **Cloudflare Pages** (plan gratuito), en `https://sistema-matricula.pages.dev`, por carga directa con **Wrangler** (`cloudflare/wrangler-action`, Wrangler 4.172.1 fijo) | Agregado en `SPEC-21-despliegue` (2026-12-16, decisión del usuario): sirve `index.html` para las rutas de la SPA sin configuración y define los encabezados en `_headers` (§4.5). Wrangler no es una dependencia del proyecto: lo instala la CI, o `pnpm dlx` en local |
+| CI/CD | **GitHub Actions** (`.github/workflows/ci.yml`): `build-test`, `audit` y `deploy` | Como en la API (su `SPEC-16-despliegue`). Los detalles, en §11.4 |
 
 **Lo que no se usa (para mantenerlo simple):**
 
@@ -229,10 +231,10 @@ El contrato lo define la API (`/openapi/v1.json` y las specs del backend). Esta 
 
 ### 3.1 URL base y `HttpClient`
 
-- **URL base por entorno** (§6 de los requerimientos, "Configuración por entorno"). Va en `src/environments/environment.ts` (producción) y `environment.development.ts` (desarrollo: `http://localhost:5022/api/v1`). El build elige uno con `fileReplacements`. `app.config.ts` la entrega con el token `API_URL`, y ningún otro archivo la escribe. La URL de producción se fija al decidir el despliegue (diferido).
-- **CORS:** en desarrollo, el SPA corre en `http://localhost:5173`, el origen que permite la API (§11). No hay proxy de desarrollo.
+- **URL base por entorno** (§6 de los requerimientos, "Configuración por entorno"). Va en `src/environments/environment.ts` (producción) y `environment.development.ts` (desarrollo: `http://localhost:5022/api/v1`). El build elige uno con `fileReplacements`. `app.config.ts` la entrega con el token `API_URL`, y ningún otro archivo la escribe. En producción, `https://sistema-matricula-api.onrender.com/api/v1`, la API publicada en Render (`SPEC-21-despliegue`).
+- **CORS:** en desarrollo, el SPA corre en `http://localhost:5173`, el origen que permite la API (§11). En producción, la API publicada permite `https://sistema-matricula.pages.dev` (`Cors__AllowedOrigins__0` en Render). No hay proxy de desarrollo.
 - **`HttpClient`** se registra con `provideHttpClient(withInterceptors([tokenInterceptor, errorInterceptor]))`. Usa fetch por defecto; `withFetch()` está obsoleto en Angular 22 y no se agrega.
-- **Tiempo de espera:** las peticiones usan la opción `timeout` de `HttpClient` con 30 segundos. Si se agota, cuenta como "sin respuesta" (RUI-03, tabla de §3.5).
+- **Tiempo de espera:** las peticiones a la API usan la opción `timeout` de `HttpClient` con el valor de `requestTimeout` del entorno: 30 segundos en desarrollo y 90 en producción, porque la API publicada tarda cerca de un minuto en despertar después de 15 minutos sin tráfico. `app.config.ts` lo entrega con el token `REQUEST_TIMEOUT` (`core/http/slow-requests.ts`, 30 s si no se configura). Si se agota, cuenta como "sin respuesta" (RUI-03, tabla de §3.5).
 
 ### 3.2 Tipos generados desde el OpenAPI
 
@@ -374,7 +376,7 @@ export interface ApiError {
   - Un `401` sin token es una credencial inválida (lo maneja `V-02`) o el rechazo de la renovación (lo resuelve `refresh()`).
   - **`403 RN-24`:** navega a `/cambio-obligatorio`.
   - Si varias peticiones fallan con `401` a la vez, se hace una sola renovación. Si no se puede renovar, solo la primera navega.
-- **La ruta de vuelta (`volver`)** solo se acepta si es una ruta interna (empieza con `/` y no con `//`). Así nadie puede usar el enlace de inicio de sesión para redirigir a otro sitio. Después del login se usa solo si el rol puede abrir esa ruta (RFF-01).
+  - **El aviso de las peticiones lentas** (`SPEC-21-despliegue`): cada petición a la API, también la renovación y la repetición de un `401`, pasa por `SlowRequests` (`core/http/slow-requests.ts`). Si a los 5 s sigue sin respuesta, cuenta como lenta hasta que responda, falle o se cancele. Mientras haya alguna, `SlowServerNotice` (`core/layout/slow-server-notice/`), arriba del contenido de `main` en el layout y pegado arriba al desplazarse, muestra "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto." con `role="status"`. No bloquea la vista ni reemplaza los estados de carga (RUI-13).- **La ruta de vuelta (`volver`)** solo se acepta si es una ruta interna (empieza con `/` y no con `//`). Así nadie puede usar el enlace de inicio de sesión para redirigir a otro sitio. Después del login se usa solo si el rol puede abrir esa ruta (RFF-01).
 
 ### 4.3 Guardas (§2.5 de los requerimientos)
 
@@ -415,7 +417,8 @@ Funciones en `core/guards/`, una por regla:
 - **Contra XSS:**
   - Nunca se usa `innerHTML` con datos de la API ni `bypassSecurityTrust*`, salvo la excepción de los íconos (§6.6). Angular escapa las interpolaciones por defecto.
   - No se cargan scripts de terceros ni de CDN (§6).
-  - En producción, una Content Security Policy se define con el despliegue (diferido).
+  - En producción, **Content Security Policy** en `public/_headers` (`SPEC-21-despliegue`), que Cloudflare Pages lee de la salida del build: `default-src 'self'`; `script-src 'self'`, sin scripts en línea (el modo oscuro inicial está en `public/theme-init.js`, cargado sin `defer`, y `inlineCritical: false` en la configuración de producción de `angular.json`); `style-src 'self' 'unsafe-inline'`, porque Angular inserta los estilos de los componentes en `<style>` y Material y FullCalendar usan el atributo `style`; `connect-src 'self'` y el origen de la API; `img-src 'self' data:`; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` y `frame-ancestors 'none'`. Un script en línea nuevo en `index.html` o un origen nuevo de la API piden cambiarla.
+  - Con la CSP van `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `Permissions-Policy` sin cámara, micrófono ni ubicación, y la caché: un año (`immutable`) para los archivos con hash del build y revalidación en cada carga para el resto, como `index.html`.
 - **HTTPS en producción** para el SPA y la API (§6 de los requerimientos).
 
 ## 5. Formularios y validación
@@ -776,6 +779,7 @@ Como en el backend, primero lo que es puro y transversal, con pruebas unitarias.
 
 - Las pruebas no llaman a la API real ni dependen de la zona horaria de la máquina: los formateadores reciben la zona por parámetro en las pruebas que la necesitan.
 - Una prueba que falla no se borra ni se salta sin la aprobación del usuario.
+- La CI (§11.4) corre las pruebas unitarias en cada pull request; las e2e no, porque necesitan la API de desarrollo sembrada y nunca van contra la publicada. Siguen locales, antes de cerrar un módulo.
 
 **Pruebas e2e** (`SPEC-19-e2e`, 2026-12-11): el SPA en Chromium, contra la API de desarrollo en marcha y sembrada (`SPEC-10-datos-prueba` del backend).
 
@@ -925,12 +929,22 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
   - Generadores con `changeDetection: "OnPush"` y estilos `scss`.
   - Los presupuestos de §8.3.
   - `fileReplacements` para el entorno de desarrollo.
-- **`src/environments/`:** `apiUrl` (§3.1), `instituteName` ("Instituto de Cursos Libres", RUI-23) y `version`.
+  - En la configuración `production`, `optimization.styles.inlineCritical: false`, para que `index.html` no lleve scripts en línea (§4.5).
+- **`src/environments/`:** `apiUrl` y `requestTimeout` (§3.1), `instituteName` ("Instituto de Cursos Libres", RUI-23) y `version`.
 - **Versión en el pie (RUI-23):**
   - `version` se importa del `package.json` en `environments/`, así que sale del build y no de la API.
   - Empieza en `0.1.0` y la versión menor sube al cerrar cada módulo del mapa. Al cerrar `sistema`, el último, sube a `1.0.0` (decisión 2 de [`SPEC-16-sistema`](../specs/SPEC-16-sistema.md)).
 - **`pnpm-workspace.yaml`:** §10.4.
 - **Sin secretos en el frontend:** todo lo que va en `environments/` es público (llega al navegador).
+- **`public/`:** además de los íconos y el favicon, `_headers` (los encabezados de Cloudflare Pages, §4.5) y `theme-init.js` (el modo oscuro antes del primer pintado, §6.6).
+
+### 11.4 CI/CD y publicación
+
+`.github/workflows/ci.yml` (`SPEC-21-despliegue`; el detalle de la operación, en la sección *Despliegue* del `README`):
+- **`build-test`**, en cada pull request hacia `main` y en cada push a `main`: Node 24, el pnpm de `packageManager`, `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build`. Sube la salida como artefacto `dist`.
+- **`audit`**, igual: `pnpm audit`. Cualquier aviso lo deja en rojo (decisión 8 de la spec). Se corrige con un `override` (§10.4); si no hay versión corregida, se ignora en `auditConfig.ignoreGhsas` solo con la aprobación del usuario.
+- **`deploy`**, solo en un push a `main` con los dos en verde: publica el mismo artefacto en el proyecto `sistema-matricula` de Cloudflare Pages y verifica que el sitio sirve ese build. Los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` van solo en los secretos del repositorio de GitHub.
+- `main` está protegida por el ruleset `proteccion-main`: pull request obligatorio y `build-test` y `audit` en verde. Mezclar un pull request a `main` es publicar.
 
 ---
 
@@ -955,7 +969,7 @@ Fue la base de `specs/mapa-modulos.md`, y se cumplió. Desde el cierre de los pr
 | 11 | `cambios-estado` | Los cambios de estado de los grupos de un periodo en lote (RF-61 de la API), con la acción "Cambiar estados" de `V-23` | `V-39` |
 | 12 | `modo-demo` | Las cuentas protegidas de la API (RF-62, RN-53, RN-54): las acciones de cuenta según `proteccion` en personas y en la cuenta propia (§4.4) | — (cambia `V-06` a `V-08` y `V-11` a `V-19`) |
 
-**Las specs de corrección**, que cambian lo construido sin ser un módulo del mapa (decisión 9 del mapa), en orden: `nombres` (§10.1), `sesiones` (§4.1 y §4.2), `apariencia` (§6.6, modo claro y oscuro), `filtro-estado` (el filtro "Estado", §6.2), `e2e` (las pruebas e2e, §9) y `despliegue` (la publicación y la CI/CD). Los ajustes chicos van como correcciones, en `correcciones/` (`COR-SPA-<nn>`).
+**Las specs de corrección**, que cambian lo construido sin ser un módulo del mapa (decisión 9 del mapa), en orden: `nombres` (§10.1), `sesiones` (§4.1 y §4.2), `apariencia` (§6.6, modo claro y oscuro), `filtro-estado` (el filtro "Estado", §6.2), `e2e` (las pruebas e2e, §9) y `despliegue` (la publicación y la CI/CD, §3.1, §4.5 y §11.4). Los ajustes chicos van como correcciones, en `correcciones/` (`COR-SPA-<nn>`).
 
 - **El orden siguió el de los requerimientos y los wireframes:** primero lo transversal, después las áreas de §3. Las secciones que una vista recibe de un área posterior se completaron con esa área, como hicieron los wireframes (decisión 2 del mapa).
 - **Cada módulo se verifica** con las pruebas de §9, el comando de cierre de §11.2 y la revisión de sus vistas contra los wireframes, con la API en marcha.

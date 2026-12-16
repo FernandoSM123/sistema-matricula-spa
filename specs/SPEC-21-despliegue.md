@@ -4,13 +4,14 @@ Spec de corrección, como [`e2e`](SPEC-19-e2e.md). No es un módulo del [mapa](m
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/21-despliegue/plan.md) | [Aprobadas](../tasks/21-despliegue/todo.md) | 7/8 tareas |
+| **Completada** | [Aprobado](../tasks/21-despliegue/plan.md) | [Aprobadas](../tasks/21-despliegue/todo.md) | 8/8 tareas |
 
 **Historial:**
 - 2026-12-16: v1 en revisión, en la rama `despliegue` (creada desde `cor-spa-04`, que espera su pull request). Antes de redactar, el usuario decidió: Cloudflare como hosting, en lugar de GitHub Pages, porque resuelve de forma nativa la ruta de una SPA y los encabezados; un aviso y un plazo mayor para el arranque en frío de la API; y COR-SPA-04 antes que esta spec. También pidió dos puntos más: forzar `semver` 7.8.6 (el aviso de `pnpm audit` encontrado en COR-SPA-04) y alinear `docs/arquitectura.md` con lo construido. Quedan tres preguntas abiertas.
 - 2026-12-16: COR-SPA-04 integrada a `main` (PR #20); la rama `despliegue` queda al día con `main`. El usuario resuelve las tres preguntas (decisiones 6 a 8): Cloudflare **Pages** por ahora, el proyecto `sistema-matricula` si está libre, y `pnpm audit` **bloquea** la mezcla y la publicación, con la excepción de un aviso sin versión corregida, que se ignora solo con su aprobación. Spec en revisión, sin preguntas abiertas.
 - 2026-12-16: spec aprobada por el usuario. Plan y tareas en revisión (8 tareas). El plan resuelve el riesgo 1 sin *hashes*: el script del modo oscuro pasa a `public/theme-init.js` y `inlineCritical: false`, así que el `index.html` queda sin scripts en línea y la CSP con `script-src 'self'`.
 - 2026-12-16: plan y tareas aprobados. T1 implementada: `docs/arquitectura.md` alineada (§12 con los 12 módulos y las specs de corrección, y once desfases más, anotados en el `todo.md`). T1 completada, revisada por el usuario. T2 completada: `semver` 7.8.6 en `overrides` y `pnpm audit` sin hallazgos. T3 completada: el plazo por entorno (`REQUEST_TIMEOUT`), `SlowRequests` y el aviso `SlowServerNotice` en el layout (516,65 kB), verificado por el usuario con la red limitada; el texto cambia por decisión del usuario (decisión 3). T4 completada: la API publicada en `environment.ts`, `theme-init.js`, `inlineCritical: false` y `public/_headers`, verificada por el usuario contra la API publicada. T5 completada: `.github/workflows/ci.yml` con `build-test` y `audit`, en verde en el pull request #21. T6 completada: el job `deploy` (Cloudflare Pages) y la primera publicación en `https://sistema-matricula.pages.dev` al mezclar el pull request #21. T7 completada: la verificación en producción, por el usuario, y la prueba rota que bloqueó el pull request #22; `audit` quedó en rojo por GHSA-p4f5-76q4-ffq7 (`vite`), resuelto con `vite` 8.3.8 en `overrides`, con la aprobación del usuario. COR-SPA-05 abierta por el aviso de `ResizeObserver`.
+- 2026-12-16: T8 completada y spec completada (8/8, versión 1.4.0): la sección *Despliegue* del README; `docs/arquitectura.md` §1, §3.1, §4.2, §4.5, §9, §11 (con §11.4, la CI/CD) y §12; `docs/requerimientos.md` §6; `AGENTS.md` (la CI como condición para mezclar y los secretos de Cloudflare solo en GitHub) y la decisión 11 del mapa. Los puntos 3 y 6 de esta spec se ajustan a lo construido (el aviso en el layout y la verificación por el `main-*.js`). COR-SPA-05 queda abierta para después del cierre.
 
 ## Objetivo
 
@@ -38,7 +39,7 @@ Es un proyecto personal de aprendizaje: todo debe caber en los planes gratuitos.
 3. **El arranque en frío de la API** (decisión 3). Render gratis duerme la API tras ~15 minutos sin tráfico, y la primera petición tarda cerca de un minuto en despertarla. Hoy `errorInterceptor` corta a los 30 s (`REQUEST_TIMEOUT`) y la primera persona vería "No se pudo conectar…". Se cambia:
    - El plazo pasa a `environment.requestTimeout`: 30 s en desarrollo, como hoy, y **90 s en producción**.
    - Si una petición a la API sigue sin respuesta después de **5 s**, aparece un aviso fijo, no bloqueante, arriba de la vista: "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto." Se quita solo cuando ya no queda ninguna petición lenta en curso. Sirve para todas las vistas, también las de acceso (que no usan el layout con el menú).
-   - Lo calcula un servicio de `core/http` con signals (las peticiones lentas en curso), alimentado por el interceptor, y lo muestra un componente de `core/layout` en `app.html`. Los estados de carga de cada vista (RUI-13) no cambian.
+   - Lo calcula un servicio de `core/http` con signals (las peticiones lentas en curso), alimentado por el interceptor, y lo muestra un componente de `core/layout` en el layout, arriba del contenido de `main` (el layout envuelve todas las vistas, también las de acceso; en T3 se eligió en lugar de `app.html`). Los estados de carga de cada vista (RUI-13) no cambian.
 
 4. **Configuración de producción:**
    - `environment.ts`: `apiUrl` `https://sistema-matricula-api.onrender.com/api/v1` y el plazo del punto 3. Es público, como todo `environments/` (§11.3).
@@ -56,7 +57,7 @@ Es un proyecto personal de aprendizaje: todo debe caber en los planes gratuitos.
 6. **CI/CD con GitHub Actions** (`.github/workflows/ci.yml`):
    - **`build-test`**, en cada pull request hacia `main` y en cada push a `main`: Node 24, pnpm 12.21 (el del `packageManager`), `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build`. Sube la salida del build como artefacto.
    - **`audit`**: `pnpm audit`, en un job aparte para que su falla se vea por separado. **Bloquea** (decisión 8): va en el ruleset de `main` y en el `needs` de `deploy`.
-   - **`deploy`**, solo en un push a `main`, después de `build-test` y `audit` (`needs`): publica en Cloudflare **el mismo artefacto** que se probó, con la acción oficial de Wrangler (`cloudflare/wrangler-action`, `pages deploy`), y verifica que la URL publicada responde `200`, también un enlace directo (`/oferta`), y que el `index.html` publicado trae la versión del commit. Los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` van en los secretos del repositorio.
+   - **`deploy`**, solo en un push a `main`, después de `build-test` y `audit` (`needs`): publica en Cloudflare **el mismo artefacto** que se probó, con la acción oficial de Wrangler (`cloudflare/wrangler-action`, `pages deploy`), y verifica que la URL publicada responde `200`, también un enlace directo (`/oferta`), y que el `index.html` publicado referencia el mismo `main-*.js` que el artefacto. Los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` van en los secretos del repositorio.
    - Una corrida nueva de un mismo pull request cancela la anterior; en `main`, no.
    - El usuario protege `main` con un ruleset: pull request obligatorio y los checks `build-test` y `audit` en verde, como hizo en la API.
    - **Las pruebas e2e no corren en la CI** (decisión 4): siguen locales, antes de cerrar un módulo.
@@ -198,6 +199,8 @@ export class SlowRequests {
 8. La consola no muestra violaciones de la CSP en las vistas de la verificación manual, y los encabezados de seguridad y de caché están presentes.
 9. Las pruebas unitarias, el build (con la meta de 550 kB), las e2e locales y Lighthouse sobre la URL publicada en verde.
 10. README, arquitectura, requerimientos, `AGENTS.md` y el mapa actualizados; versión `1.4.0`.
+
+**Revisión al cerrar (2026-12-16, T8):** los diez se cumplen. 1: T1 y T8. 2: `semver` 7.8.6 (T2) y, por un aviso nuevo, `vite` 8.3.8 (T7). 3: el pull request #22 con la prueba rota y con el aviso de `vite` (T7). 4: la corrida de `main` del pull request #21 (T6). 5 a 8: la verificación del usuario y los encabezados con `curl -I` (T4 y T7). 9: 1859 pruebas, 516,68 kB, 36 e2e y Lighthouse sobre la URL publicada (T7). 10: T8; la versión `1.4.0` en el pie se comprueba al publicarse.
 
 ## Supuestos
 

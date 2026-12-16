@@ -27,7 +27,7 @@ Las dos carpetas deben quedar una al lado de la otra (`sistema-matricula-api` y 
 
 4. Abrir `http://localhost:5173`. Ese es el origen que permite el CORS de la API en desarrollo (`Cors:OrigenesPermitidos` en su `appsettings.Development.json`); con otro puerto, el navegador rechaza las llamadas.
 
-La URL de la API se configura en `src/environments/` (`apiUrl`). Todo lo que va ahí llega al navegador, así que nunca lleva secretos.
+La URL de la API se configura en `src/environments/` (`apiUrl`): `environment.development.ts` apunta a la API local y `environment.ts`, el del build de producción, a la publicada ([Despliegue](#despliegue)). Todo lo que va ahí llega al navegador, así que nunca lleva secretos.
 
 ## Comandos
 
@@ -91,7 +91,75 @@ pnpm audit
 pnpm e2e                          # con la API en marcha y sembrada
 ```
 
-Todo debe pasar, el build debe quedar dentro de los presupuestos, y un hallazgo alto o crítico de `pnpm audit` se resuelve o se anota con su justificación. Después se revisan las vistas del módulo contra sus wireframes, con la API en marcha.
+Todo debe pasar, el build debe quedar dentro de los presupuestos, y `pnpm audit` debe quedar sin hallazgos: cualquier aviso deja en rojo el check `audit` y bloquea el merge ([Despliegue](#despliegue)). Después se revisan las vistas del módulo contra sus wireframes, con la API en marcha.
+
+## Despliegue
+
+El SPA está publicado en **https://sistema-matricula.pages.dev** (Cloudflare Pages, plan gratuito) y usa la API publicada en `https://sistema-matricula-api.onrender.com`. El detalle y las decisiones están en [`specs/SPEC-21-despliegue.md`](specs/SPEC-21-despliegue.md).
+
+```
+GitHub (PR → main) ──► GitHub Actions: build-test ─┬─► deploy ─► Cloudflare Pages (sistema-matricula.pages.dev)
+                                       audit ──────┘                 │ el navegador llama a
+                                                                     ▼
+                                     Cloudflare ─► Render (la API) ─► Neon (PostgreSQL)
+                                                                  └─► Brevo (correo)
+```
+
+### Qué hace la CI/CD (`.github/workflows/ci.yml`)
+
+| Job | Cuándo | Qué hace |
+|---|---|---|
+| `build-test` | Cada PR hacia `main` y cada push a `main` | Node 24 y el pnpm de `packageManager`; `pnpm install --frozen-lockfile`, `format:check`, `lint`, `test --watch=false` y `build`. Sube la salida del build como artefacto `dist` (7 días) |
+| `audit` | Igual que `build-test` | `pnpm audit`. Un aviso **bloquea** el merge y la publicación |
+| `deploy` | Solo en un push a `main`, con los dos anteriores en verde | Publica **el mismo artefacto `dist`** con `cloudflare/wrangler-action` (Wrangler fijo) y verifica que `/` y `/oferta` responden `200` y que `/` sirve el `main-*.js` del build (reintenta hasta 2 minutos) |
+
+`main` está protegida (ruleset `proteccion-main`): solo se cambia con un pull request, y `build-test` y `audit` deben pasar. Los cambios se trabajan en una rama, se abre el PR, se espera la CI en verde y se mezcla: la publicación es automática. Las pruebas e2e **no** corren en la CI: necesitan la API local sembrada y nunca van contra la publicada (ver [Antes de cerrar un módulo](#antes-de-cerrar-un-módulo)).
+
+Si `audit` falla por un aviso nuevo, se fuerza la versión corregida en los `overrides` de `pnpm-workspace.yaml` (como `semver` y `vite`). Si el aviso no tiene corrección, se ignora en `auditConfig.ignoreGhsas` solo con la aprobación del propietario (decisión 8 de la spec).
+
+**Secretos de GitHub** (*Settings → Secrets and variables → Actions*):
+
+| Nombre | Valor |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Un token de Cloudflare (*My Profile → API Tokens → Create Custom Token*) con un solo permiso, **Account · Cloudflare Pages · Edit**, sobre la cuenta, sin filtro de IP y con vencimiento. Cuando vence, `deploy` falla con un error de autenticación: crear otro y reemplazar el secreto |
+| `CLOUDFLARE_ACCOUNT_ID` | El id de la cuenta de Cloudflare (`wrangler whoami` o el panel) |
+
+**Nunca** se ponen en el repositorio, que es público, ni en `src/environments/`, que llega al navegador.
+
+### Lo que se configura en el sitio (`public/_headers`)
+
+Cloudflare Pages lee `_headers` de la salida del build:
+- **Content Security Policy:** `script-src 'self'`, sin scripts en línea (el modo oscuro inicial está en `public/theme-init.js`, y `inlineCritical` está apagado en `angular.json`); `style-src 'self' 'unsafe-inline'`, por los estilos que inserta Angular; `connect-src` solo el sitio y la API publicada. Si la API cambia de origen, se cambia aquí y en `src/environments/environment.ts`.
+- `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`.
+- **Caché:** un año (`immutable`) para los archivos con hash (`main-*`, `chunk-*`, `polyfills-*`, `styles-*`); el resto, como `index.html`, se revalida en cada carga, así que una versión nueva llega al recargar.
+
+Sin un `404.html` en la salida, Pages devuelve `index.html` para cualquier ruta que no sea un archivo: un enlace directo o una recarga abren la vista, y una ruta que no existe muestra `V-10`.
+
+### Montar el despliegue desde cero
+
+1. **Cloudflare:** crear la cuenta y, en esta carpeta, el proyecto por carga directa (sin conectar el repositorio, para que no se publique dos veces):
+   ```bash
+   pnpm dlx wrangler@4.172.1 login
+   pnpm dlx wrangler@4.172.1 pages project create sistema-matricula --production-branch=main
+   ```
+2. **GitHub:** los dos secretos de la tabla anterior y el ruleset de `main`: PR obligatorio con 0 aprobaciones y los checks `build-test` y `audit`. No exigir `deploy`, que en los PR queda *skipped*.
+3. **Render (la API):** `Cors__AllowedOrigins__0=https://sistema-matricula.pages.dev`. Para probar en local la salida de producción contra la API publicada, agregar `Cors__AllowedOrigins__1=http://localhost:5173`.
+4. **La primera publicación:** un push a `main` (mezclar un PR). Comprobar la oferta y el login del propietario en la URL publicada.
+
+### Operación
+
+- **Ver las publicaciones:** Cloudflare → *Workers & Pages* → `sistema-matricula` → *Deployments*. Cada una tiene su propia URL (`https://<id>.sistema-matricula.pages.dev`).
+- **Volver a una versión anterior:** en *Deployments*, el menú de la publicación → *Rollback*. Es inmediato; después, corregir en una rama y mezclar, y la siguiente publicación reemplaza al rollback.
+- **Relanzar una publicación:** en GitHub, la corrida de `main` → *Re-run jobs*.
+- **Probar la salida de producción en local** (con el origen `http://localhost:5173` en el CORS de Render y `pnpm start` detenido):
+  ```bash
+  pnpm build
+  pnpm dlx wrangler@4.172.1 pages dev dist/sistema-matricula-spa/browser --port 5173
+  ```
+
+### El arranque en frío de la API
+
+La API se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. Por eso, en producción las peticiones esperan hasta **90 s** (30 s en desarrollo; `requestTimeout` en `src/environments/`), y si una petición a la API lleva más de **5 s** sin respuesta, aparece arriba de la vista el aviso "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.", que se quita solo.
 
 ## Documentación
 

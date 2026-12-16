@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 5/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 8/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -18,9 +18,9 @@ Cada tarea termina con:
 | T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. La CI | Completada | ✅ | ➖ | ✅ | ✅ |
-| T6. La CD y la primera publicación | Implementada | ✅ | ➖ | ⬜ | ✅ |
-| T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
-| T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. La CD y la primera publicación | Completada | ✅ | ➖ | ✅ | ✅ |
+| T7. La verificación en producción | Completada | ➖ | ✅ | ✅ | ✅ |
+| T8. Documentos y cierre | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -90,7 +90,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - El usuario mezcla el pull request y la corrida de `main` publica y verifica sola.
 - Verify: la corrida de `main` en verde, con los secretos como `***` en el log, y la URL publicada abre la oferta.
 - Files: `.github/workflows/ci.yml`.
-- Resultado (2026-12-16): job `deploy` con `if` de push a `main`, `needs: [build-test, audit]` y su propio grupo de concurrencia sin cancelar. Revisa los dos secretos sin mostrarlos, descarga el artefacto `dist` (`download-artifact@v8`), lee su `main-*.js`, publica con `cloudflare/wrangler-action@v4` (Wrangler 4.172.1 fijo, por npm, con `--commit-hash`) y reintenta hasta 2 minutos que `/` y `/oferta` respondan `200` y que `/` sirva ese `main-*.js`. Faltan los pasos del usuario y la primera publicación al mezclar el pull request #21.
+- Resultado (2026-12-16): job `deploy` con `if` de push a `main`, `needs: [build-test, audit]` y su propio grupo de concurrencia sin cancelar. Revisa los dos secretos sin mostrarlos, descarga el artefacto `dist` (`download-artifact@v8`), lee su `main-*.js`, publica con `cloudflare/wrangler-action@v4` (Wrangler 4.172.1 fijo, por npm, con `--commit-hash`) y reintenta hasta 2 minutos que `/` y `/oferta` respondan `200` y que `/` sirva ese `main-*.js`. El usuario hizo sus cuatro pasos (proyecto por carga directa, token con solo "Cloudflare Pages: Edit" por un año, los secretos, el CORS de Render y el ruleset `proteccion-main` con `build-test` y `audit`, sin bypass y 0 aprobaciones). Primera publicación al mezclar el pull request #21 (2026-12-16): `build-test`, `audit` y `deploy` en verde, secretos como `***` en el log y la verificación sirvió `main-2IAN7SKE.js` al segundo intento. La línea "npx canceled" del log es la acción buscando un Wrangler ya instalado; después instala y usa 4.172.1.
 
 ### T7. La verificación en producción
 - Acceptance (en la rama `despliegue-cierre`, desde `main` publicado):
@@ -98,6 +98,11 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Una prueba unitaria rota a propósito en el pull request de `despliegue-cierre`: `build-test` en rojo, `deploy` sin correr y el pull request bloqueado. Se revierte.
 - Verify: lo anotado en la spec, con las corridas y lo que vio el usuario.
 - Files: ninguno, salvo la prueba rota y su reversión, y este archivo.
+- Resultado (2026-12-16):
+  - Encabezados (`curl -I` sobre la URL publicada): la CSP en todas las respuestas; `index.html`, `theme-init.js` y `fullcalendar.css` con `max-age=0, must-revalidate`; `main-*` y `chunk-*` con un año e `immutable`; `/grupos`, `/estudiantes/21` y `/no-existe` responden la SPA; `/_headers` no se sirve.
+  - Verificación manual del usuario en `https://sistema-matricula.pages.dev`: el arranque en frío, las cuentas, los enlaces directos, la consola sin violaciones de la CSP y Lighthouse, todo bien. En las vistas con el horario aparece el aviso `ResizeObserver loop completed with undelivered notifications`: no es de la CSP ni del despliegue, y se trabaja como COR-SPA-05.
+  - Prueba rota a propósito en el pull request #22: `build-test` en rojo (`expected 'status' to be 'alert'`), `deploy` sin correr y el merge bloqueado. Revertida.
+  - En la misma corrida, `audit` también quedó en rojo por un aviso nuevo, GHSA-p4f5-76q4-ffq7 (crítico, publicado el 2026-12-16 a las 17:26 UTC): `vite` >=8.3.0 <8.3.7, que llega fijo en 8.3.5 por `@angular/build` 22.2.7. Solo afecta al servidor de desarrollo expuesto a la red (`--host`), que el proyecto no usa; aun así bloquea el merge (decisión 8). Resuelto con la aprobación del usuario: `vite` 8.3.8 en los `overrides` de `pnpm-workspace.yaml`, como `semver` en T2. El lockfile solo cambia Vite y lo que trae: `rolldown` 1.2.19 (exacta en Vite 8.3.8; `@angular/build` sigue con la 1.2.16), `@napi-rs/wasm-runtime` 1.2.6, `@emnapi` 2.0.0-beta.2 y los binarios de `rolldown`, todos con más de un mes publicados. `pnpm audit` sin hallazgos; 1859 pruebas, el build (el mismo `main-NY3HM3XI.js` que en T4: Vite no entra en el bundle de producción) y las 36 e2e en verde, con el servidor de desarrollo reiniciado.
 
 ### T8. Documentos y cierre
 - Acceptance:
@@ -110,3 +115,4 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Los 10 criterios de éxito revisados en la spec.
 - Verify: los cuatro comandos de cierre, `pnpm audit`, `pnpm e2e`, y al mezclar, la versión `1.4.0` en el pie del SPA publicado.
 - Files: `README.md`, `docs/arquitectura.md`, `docs/requerimientos.md`, `AGENTS.md`, `specs/mapa-modulos.md`, `specs/SPEC-21-despliegue.md`, `package.json`.
+- Resultado (2026-12-16): README con la sección *Despliegue* (la arquitectura, los jobs, los secretos, `_headers`, montarlo desde cero, la operación con el rollback y el arranque en frío) y dos frases al día (la URL por entorno y `pnpm audit` sin hallazgos). `docs/arquitectura.md`: filas *Publicación* y *CI/CD* en §1, la URL de producción, el CORS y `requestTimeout` en §3.1, el aviso de las peticiones lentas en §4.2, la CSP y los encabezados en §4.5, la CI sin e2e en §9, `inlineCritical`, `requestTimeout` y `public/` en §11.3, §11.4 nueva (CI/CD) y las secciones del despliegue en §12; ya no dice "diferido" en §3.1 ni en §4.5. `docs/requerimientos.md` §6, `AGENTS.md` y la decisión 11 del mapa (y el siguiente número de spec, 22, en la decisión 10). Los diez criterios de éxito, revisados en la spec. Versión 1.4.0. La versión en el pie del sitio publicado se comprueba al mezclar.

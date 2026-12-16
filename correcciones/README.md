@@ -54,3 +54,4 @@ Regla aprobada por el usuario el 2026-12-10 (decisión 9 de [`specs/mapa-modulos
 | [COR-SPA-02](COR-SPA-02-ajustes-interfaz.md) | Ajustes de interfaz: filtros, auditoría, periodo vigente, detalles, ventanas emergentes y favicon | 2026-12-11 | Cerrado | 9 completados |
 | [COR-SPA-03](COR-SPA-03-tipos-eslint-config.md) | Tipos de `eslint.config.js`: los errores que marca el editor con `// @ts-check` | 2026-12-15 | Cerrado | 1 completado |
 | [COR-SPA-04](COR-SPA-04-tope-de-correo.md) | El tope de correos (RN-54) no se distingue de un fallo de envío, por COR-12 de la API | 2026-12-16 | Cerrado | 2 completados |
+| [COR-SPA-05](COR-SPA-05-resize-observer.md) | El aviso de `ResizeObserver` de FullCalendar llega a la consola como `ERROR` | 2026-12-16 | Abierto | 1 pendiente |

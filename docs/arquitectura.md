@@ -1,6 +1,6 @@
 # Arquitectura y buenas prácticas — SPA Sistema de Matrícula
 
-> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-14 en el módulo `modo-demo` T7: `proteccion` en la sesión, `canChange` y el cierre de sesión de una cuenta de demostración (§4.1 y §4.4). Modificado el 2026-12-11 en la spec `e2e` T8: las pruebas e2e con Playwright dejan de estar diferidas (§1, §2.2, §9, §10.4 y §11.2). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
+> **Estado:** aprobado (2026-11-20). Modificado el 2026-12-16 en la spec `despliegue` T1: alineación con lo construido (§1, §2.2, §2.4, §2.6, §3.3, §4.5, §6.6, §8.1, §9, §10.3, §11.2 y §12). Modificado el 2026-12-16 en COR-SPA-04: `ActionFailure` sin reintento (§6.2). Modificado el 2026-12-14 en el módulo `modo-demo` T7: `proteccion` en la sesión, `canChange` y el cierre de sesión de una cuenta de demostración (§4.1 y §4.4). Modificado el 2026-12-11 en la spec `e2e` T8: las pruebas e2e con Playwright dejan de estar diferidas (§1, §2.2, §9, §10.4 y §11.2). Modificado el 2026-12-10 en el módulo `cambios-estado` T5: `cambios-estado-api.ts` (§2.2) y la ruta `/grupos/cambios-estado` de `V-39` (§2.4), por RF-61 de la API. Modificado el 2026-12-10 en la corrección `filtro-estado` T5: el parámetro `estado` en lugar de `incluirInactivos` (§2.2, §3.4, §6.2 y §10.1), por COR-07 de la API. Modificado el 2026-12-05 en la corrección `apariencia` T11: el modo claro y oscuro (§2.2, §2.7, §6.1, §6.3, §6.6, §8.3 y §9), con la paleta morada, sus tablas de contraste y los íconos nuevos. Modificado el 2026-11-26 en la corrección `sesiones` T5: la renovación de la sesión con el refresh token de la API (§2.2, §3.5, §4.1 a §4.3, §4.5 y §9). Modificado el 2026-11-24 en la corrección `nombres` T1: el dominio en español y lo técnico en inglés (§10.1), con los nombres nuevos en todo el documento. Modificado el 2026-11-23: B-05 resuelta en el backend (COR-02); se quita el comportamiento provisional del `429`. Modificado el 2026-11-23 en `fundacion` T1: versiones instaladas (§1), nombre del instituto (§6.6, §11.3) y commits por tarea (§10.3). Modificado el 2026-11-24 en `nucleo` T6: menú de la cuenta en diferido (§8.3). Modificado el 2026-11-24 en `nucleo` T4: precisiones de las guardas (§4.3). Modificado el 2026-11-24 en `nucleo` T3: `name` y `message` en `ErrorApi` (§3.5) y `terminar()` sin motivo (§4.2). Modificado el 2026-11-24 en `nucleo` T1: resultado de la primera generación de tipos (§3.2, B-06 y B-07, resueltas con COR-03) y, por la carga inicial, el adaptador de fechas y la duración de los avisos salen de `app.config.ts` (§6.1, §7.3). Spec: [SPEC-03-arquitectura.md](../specs/SPEC-03-arquitectura.md) · Tareas: [tasks/03-arquitectura/todo.md](../tasks/03-arquitectura/todo.md).
 
 Este documento fija con qué y cómo se construye el frontend del sistema de matrícula: una SPA en Angular que consume la API de `../sistema-matricula-api`. **Qué** hace el frontend está en [`requerimientos.md`](requerimientos.md), y **cómo se ve cada vista**, en [`wireframes/`](wireframes/index.html). Aquí se citan sus códigos (`V-xx`, `RFF-xx`, `RUI-xx`) sin repetirlos.
 
@@ -18,7 +18,7 @@ Busca lo mismo que la [arquitectura del backend](../../sistema-matricula-api/doc
 9. [Pruebas](#9-pruebas)
 10. [Convenciones](#10-convenciones)
 11. [Comandos y configuración](#11-comandos-y-configuración)
-12. [Orden sugerido de implementación](#12-orden-sugerido-de-implementación)
+12. [Orden de implementación](#12-orden-de-implementación)
 
 ---
 
@@ -26,7 +26,7 @@ Busca lo mismo que la [arquitectura del backend](../../sistema-matricula-api/doc
 
 Versiones verificadas el 2026-11-20 (`npm view` y una prueba desechable, T1 de la lista de tareas). Se instalan **exactas**, sin `^` ni `~` (§10). Todas las dependencias tienen licencia MIT, salvo TypeScript y Playwright (Apache-2.0).
 
-**Versiones instaladas en `fundacion` (2026-11-23):** Angular 22.3.0, Vitest 5.1.1 y angular-eslint 22.8.0 tenían menos de una semana y `minimumReleaseAge` (§10.4) las rechaza. Por decisión del usuario se instalaron las anteriores, con más de una semana: Angular 22.2.6 (CLI y `@angular/build` 22.2.7), Material, CDK y el adaptador de date-fns 22.2.7, Vitest 5.1.0 y angular-eslint 22.7.0 (con ESLint 10.15.0, `@eslint/js` 10.0.1 y typescript-eslint 8.72.1). Se sube a 22.3 con `ng update` en un módulo posterior, cuando cumpla la semana.
+**Versiones instaladas en `fundacion` (2026-11-23):** Angular 22.3.0, Vitest 5.1.1 y angular-eslint 22.8.0 tenían menos de una semana y `minimumReleaseAge` (§10.4) las rechaza. Por decisión del usuario se instalaron las anteriores, con más de una semana: Angular 22.2.6 (CLI y `@angular/build` 22.2.7), Material, CDK y el adaptador de date-fns 22.2.7, Vitest 5.1.0 y angular-eslint 22.7.0 (con ESLint 10.15.0, `@eslint/js` 10.0.1 y typescript-eslint 8.72.1, que pasó a 8.73.0 en `matricula` T1). Se sube a 22.3 con `ng update` en un módulo posterior, cuando cumpla la semana.
 
 | Pieza | Elección | Por qué |
 |---|---|---|
@@ -108,7 +108,7 @@ src/
 - Un cliente por recurso de la API: `auth-api.ts`, `me-api.ts`, `administradores-api.ts`, `estudiantes-api.ts`, `profesores-api.ts`, `usuarios-api.ts`, `cursos-api.ts`, `periodos-api.ts`, `aulas-api.ts`, `grupos-api.ts`, `cambios-estado-api.ts`, `matriculas-api.ts`, `oferta-api.ts`, `auditoria-api.ts` y `errores-api.ts`. Cada uno tiene un método por endpoint y devuelve tipos de `models.ts`. No tiene lógica ni estado.
 
 **`core/`**: piezas que existen una sola vez. Las vistas usan sus servicios, pero no sus componentes.
-- `session/`: `SessionService`, con la sesión como signal (token, refresh token, rol, nombre, cambio pendiente) y su renovación. Es el único que lee y escribe `sessionStorage` (§4).
+- `session/`: `SessionService`, con la sesión como signal (token, refresh token, rol, nombre, cambio pendiente, la identidad de `GET /me` y su `proteccion`, §4.1) y su renovación. Es el único que lee y escribe `sessionStorage` (§4).
 - `theme/`: `ThemeService`, el modo claro u oscuro como signal (RUI-24, corrección `apariencia`). Es el único que usa `localStorage`, con la clave `matricula.theme`. Arranca con el modo guardado o, sin él, con el del sistema operativo (`prefers-color-scheme`), que no se guarda; solo `toggle()` guarda. Pone la clase `sm-dark` en `<html>`, que activa la paleta oscura (§6.6). Si el navegador bloquea `localStorage`, el modo funciona sin recordarse.
 - `http/`: los interceptores funcionales. `tokenInterceptor` agrega el token (y lo renueva antes si venció), y `errorInterceptor` convierte las respuestas de error en `ApiError` y maneja el `401` (renovando) y el `403 RN-24` (RFF-03, RUI-03).
 - `guards/`: las guardas funcionales de la §2.5: sesión, invitado, rol, cambio pendiente y cambios sin guardar (§4).
@@ -126,11 +126,13 @@ src/
 - Una carpeta por vista, con el componente de la vista (que carga sus datos) y, si hace falta, sus componentes internos.
 - `index.ts`, solo si otra área la usa (§2.3): exporta lo que se comparte y nada más.
 
+Además, unos pocos archivos sueltos en `features/`, fuera de las áreas, con funciones que usan varias de ellas (§2.3): `route-id.ts` (`toId`, el id de la ruta), `audit-link.ts` (el enlace a `V-36` de "Ver historial de cambios") y `uppercase.ts` (los códigos en mayúscula de los formularios).
+
 **`e2e/`** (en la raíz, fuera de `src/`; spec `e2e`): las pruebas e2e de Playwright (§9). No importa nada de `src/`: los tipos de la API que usa se copian en `support/api.ts`, solo con los campos que necesita. Lo revisan ESLint y Prettier, y TypeScript con `tsconfig.e2e.json`.
 ```
 playwright.config.ts            Navegadores, la URL del SPA, workers: 1, trace y video si falla, y pnpm start si el SPA no corre
 e2e/
-  .env.example                  E2E_PASSWORD, la contraseña de las cuentas de la siembra. e2e/.env no se versiona
+  .env.example                  E2E_PASSWORD (las cuentas de la siembra) y E2E_DEMO_PASSWORD (las de demostración, opcional). e2e/.env no se versiona
   global-setup.ts               Comprueba E2E_PASSWORD y la API, e inicia sesión una vez por rol (playwright/.auth/, no se versiona)
   support/
     api.ts                      apiFetch() y los tipos mínimos de la API
@@ -139,7 +141,7 @@ e2e/
     api-data.ts                 Los datos de cada prueba por la API: cursos, grupos, y la cuenta de estudiante y el profesor de las pruebas
     form-checks.ts              field(), chooseOption() y expectStableRowHeights() (§5.1)
     unique.ts                   Códigos únicos para los datos de las pruebas
-  <flujo>.spec.ts               Una por flujo: acceso, permisos, oferta, catalogos, personas, grupos, matricula, cambios-estado, sistema y humo
+  <flujo>.spec.ts               Una por flujo: acceso, permisos, oferta, catalogos, personas, grupos, matricula, cambios-estado, sistema, modo-demo y humo
 ```
 
 ### 2.3 Dependencias entre carpetas
@@ -181,7 +183,7 @@ Las áreas siguen las secciones del catálogo de vistas (§3 de los requerimient
 | `sistema` | `V-36`, `V-37`, `V-38` | `/auditoria`, `/errores`, `/errores/:id` | Administrador | — |
 | `core/pages` | `V-09`, `V-10` | `/sin-permiso` y cualquier ruta desconocida (`**`). Además, `/componentes`: el catálogo de componentes, que no es una vista de los requerimientos (§2.2) | Todos | — |
 
-En total son 38 vistas: 4 + 1 + 3 + 9 + 8 + 3 + 5 + 3 + 2.
+En total son 39 vistas: 4 + 1 + 3 + 9 + 8 + 4 + 5 + 3 + 2.
 
 - **`matricula` es la única área que se comparte**, porque sus ventanas (`V-32` Matricular, `V-33` Cambiar de grupo) y el retiro se abren desde vistas de otras áreas (§3.7 de los requerimientos y supuesto 2 de los wireframes). Su `index.ts` exporta esas ventanas (`EnrollDialog`, `ChangeGrupoDialog`), la acción de retiro (`WithdrawAction`), "Matricular" del administrador en `V-16` (`EnrollAction`) y las secciones que se repiten en vistas de otras áreas (decisión 1 de [`SPEC-15-matricula`](../specs/SPEC-15-matricula.md)): `MatriculaTable` (`V-31` y `V-16`), `ProfesorGrupos` (`V-35` y `V-19`), `HorarioSection` (`V-34`, `V-16` y `V-19`), `GrupoInscritos` (`V-30`) y `EnrollButton` (`V-01`, `V-22` y `V-30`). Las secciones reciben todo por entradas y no conocen la ruta en que están. Como `matricula` no importa de ninguna otra área, no hay ciclos.
 - La ruta de inicio (`/`) lleva a la página de inicio del rol (§2.2 de los requerimientos): `/oferta` para el visitante, `/mis-matriculas` para el estudiante, `/mis-grupos` para el profesor y `/grupos` para el administrador.
@@ -204,7 +206,7 @@ El estudiante matricula un grupo desde `V-01` (RFF-30):
 2. **Carga de datos.** `OfertaList` crea un `httpResource` con `OfertaApi` a partir de los signals de los filtros y la página. Mientras carga, o si viene vacía o con un error, `ContentState` muestra el estado de RUI-13. Si hay un estudiante con sesión, un segundo recurso pide sus matrículas activas para marcar "Ya matriculado".
 3. **Ventana.** "Matricular" es `EnrollButton`, importado del `index.ts` de `matricula`, que abre `EnrollDialog` (`V-32`) con `MatDialog`. La ventana recibe el id del grupo, lo pide (`GET /grupos/{id}`) y muestra el resumen.
 4. **Acción.** "Matricular" de la ventana deshabilita el botón y muestra "Matriculando…" (RUI-08). La ventana llama a `MeApi.enroll(grupoId)`, que hace `POST /me/matriculas`.
-5. **Interceptores.** `tokenInterceptor` agrega `Authorization: Bearer`. Si la respuesta es un error, `errorInterceptor` lo convierte en un `ApiError`. Si es un `401`, cierra la sesión y lleva al inicio de sesión con la ruta de vuelta (RFF-03). Si es un `403 RN-24`, lleva a `V-03` (RFF-02). Los demás errores siguen hasta la ventana.
+5. **Interceptores.** `tokenInterceptor` agrega `Authorization: Bearer`. Si la respuesta es un error, `errorInterceptor` lo convierte en un `ApiError`. Si es un `401`, renueva la sesión y repite la petición; solo si no se puede renovar, lleva al inicio de sesión con la ruta de vuelta (RFF-03, §4.2). Si es un `403 RN-24`, lleva a `V-03` (RFF-02). Los demás errores siguen hasta la ventana.
 6. **API.** Valida RN-01 a RN-06 y la concurrencia del cupo, y responde.
 7. **Éxito (`201`).** La ventana se cierra, un aviso temporal confirma la matrícula (RUI-21) y la aplicación abre `V-31` (RFF-30).
 8. **Rechazo (`409`).** La ventana sigue abierta y `ActionError` muestra el `detail` junto a la acción, con el título según el `code` (RFF-30). Con `CONCURRENCIA`, ofrece "Intentar de nuevo", que vuelve a cargar el grupo (RUI-04). Un `429`, un `500` o la falta de respuesta se muestran en el mismo lugar, como fija RUI-03 (§3).
@@ -265,7 +267,7 @@ export class CursosApi {
     return httpResource<Page<CursoResponse>>(() => ({ url: this.url, params: toParams(filters()) }));
   }
 
-  create(body: CrearCursoRequest) {
+  create(body: CreateCursoRequest) {
     return this.http.post<CursoResponse>(this.url, body);
   }
 }
@@ -411,7 +413,7 @@ Funciones en `core/guards/`, una por regla:
   - Los campos usan `autocomplete="current-password"` o `"new-password"`, y el botón "Mostrar" solo cambia el `type` del campo.
 - **El token y el refresh token** nunca van en la dirección ni se escriben en la consola. El refresh token solo sale en el cuerpo de `POST /auth/refresh`. **No hay `console.*` en el código de la aplicación** (regla de ESLint, §10).
 - **Contra XSS:**
-  - Nunca se usa `innerHTML` con datos de la API ni `bypassSecurityTrust*`. Angular escapa las interpolaciones por defecto.
+  - Nunca se usa `innerHTML` con datos de la API ni `bypassSecurityTrust*`, salvo la excepción de los íconos (§6.6). Angular escapa las interpolaciones por defecto.
   - No se cargan scripts de terceros ni de CDN (§6).
   - En producción, una Content Security Policy se define con el despliegue (diferido).
 - **HTTPS en producción** para el SPA y la API (§6 de los requerimientos).
@@ -659,8 +661,8 @@ Un color nuevo o cambiado vuelve a calcular su contraste en los dos modos antes 
 
 **Tipografía:** la fuente del sistema (`system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), con la escala de tipos de Material y una base de 16 px. No se descarga ninguna fuente, así que no hay CDN ni dependencia, y la carga inicial no espera una fuente.
 
-**Íconos:** archivos SVG de **Material Symbols** (licencia Apache-2.0) copiados a `public/icons/` y registrados con `MatIconRegistry.addSvgIcon` en `core/config/`. No se usa la fuente de íconos ni un CDN, y no se agrega una dependencia. Solo se copian los que se usan: menú, buscar, cerrar, editar, eliminar, mostrar u ocultar, copiar, calendario, reloj, éxito, aviso, error, información, flechas de paginación, salir; para el menú de acciones de los listados (§6.2), más acciones, desactivar, reactivar, grupos y correo (`mail`, "Reenviar temporal", `personas` T5), y los cambios de estado de un grupo (abrir, cerrar, iniciar clases, finalizar y cancelar, decisión 1 de `SPEC-13-grupos`); para el menú principal (§6.1), matrículas (`assignment`), horario (`event_note`), oferta (`menu_book`), cursos (`school`), periodos (`date_range`), aulas (`meeting_room`), estudiantes (`person`), profesores (`co_present`), administradores (`admin_panel_settings`), auditoría (`history`), errores (`bug_report`), iniciar sesión (`login`) y registrarse (`person_add`); y para la apariencia (`apariencia`), el modo claro y oscuro (`light_mode`, `dark_mode`) los círculos de la card de acceso de `V-03` y `V-04` (`key`, `lock_reset`), y el menú de la cuenta (`account_circle`, `expand_more`; sus opciones usan `person` y `key`). El aviso de la licencia queda junto a los archivos.
-- **Registro (`fundacion` T5, nombres en inglés desde la corrección `nombres`):** `provideIcons()` en `core/config/icons.ts` registra cada ícono con su nombre, que es también el nombre del archivo: `menu`, `search`, `close`, `edit`, `delete`, `visibility`, `visibility-off`, `copy`, `calendar`, `clock`, `success`, `warning`, `error`, `info`, `first-page`, `previous`, `next`, `last-page`, `logout`, `more` (`more_vert`), `deactivate` (`block`), `reactivate` (`restart_alt`), `groups`, `mail`, `lock-open` (`lock_open`), `lock`, `play` (`play_arrow`), `flag`, `cancel`, `light-mode` (`light_mode`), `dark-mode` (`dark_mode`), `key`, `lock-reset` (`lock_reset`), `account-circle` (`account_circle`), `expand-more` (`expand_more`) y `swap-horiz` (`swap_horiz`), además de los del menú principal. Entre paréntesis, el nombre en Material Symbols cuando difiere. Se usan con `<mat-icon svgIcon="search" />`.
+**Íconos:** archivos SVG de **Material Symbols** (licencia Apache-2.0) copiados a `public/icons/` y registrados con `MatIconRegistry.addSvgIcon` en `core/config/`. No se usa la fuente de íconos ni un CDN, y no se agrega una dependencia. Solo se copian los que se usan: menú, buscar, cerrar, editar, eliminar, mostrar u ocultar, copiar, calendario, reloj, éxito, aviso, error, información, flechas de paginación, salir; para el menú de acciones de los listados (§6.2), más acciones, desactivar, reactivar, grupos y correo (`mail`, "Reenviar temporal", `personas` T5), y los cambios de estado de un grupo (abrir, cerrar, iniciar clases, finalizar y cancelar, decisión 1 de `SPEC-13-grupos`); para el menú principal (§6.1), matrículas (`assignment`), horario (`event_note`), oferta (`menu_book`), cursos (`school`), periodos (`date_range`), aulas (`meeting_room`), estudiantes (`person`), profesores (`co_present`), administradores (`admin_panel_settings`), auditoría (`history`), errores (`bug_report`), iniciar sesión (`login`) y registrarse (`person_add`); y para la apariencia (`apariencia`), el modo claro y oscuro (`light_mode`, `dark_mode`) los círculos de la card de acceso de `V-03` y `V-04` (`key`, `lock_reset`), y el menú de la cuenta (`account_circle`, `expand_more`; sus opciones usan `person` y `key`); cambiar de grupo (`swap_horiz`, `matricula`); y los cambios de estado de un periodo (`published_with_changes`, decisión 3 de `SPEC-18-cambios-estado`). El aviso de la licencia queda junto a los archivos.
+- **Registro (`fundacion` T5, nombres en inglés desde la corrección `nombres`):** `provideIcons()` en `core/config/icons.ts` registra cada ícono con su nombre, que es también el nombre del archivo: `menu`, `search`, `close`, `edit`, `delete`, `visibility`, `visibility-off`, `copy`, `calendar`, `clock`, `success`, `warning`, `error`, `info`, `first-page`, `previous`, `next`, `last-page`, `logout`, `more` (`more_vert`), `deactivate` (`block`), `reactivate` (`restart_alt`), `groups`, `mail`, `lock-open` (`lock_open`), `lock`, `play` (`play_arrow`), `flag`, `cancel`, `light-mode` (`light_mode`), `dark-mode` (`dark_mode`), `key`, `lock-reset` (`lock_reset`), `account-circle` (`account_circle`), `expand-more` (`expand_more`), `swap-horiz` (`swap_horiz`) y `published-with-changes` (`published_with_changes`), además de los del menú principal. Entre paréntesis, el nombre en Material Symbols cuando difiere. Se usan con `<mat-icon svgIcon="search" />`.
 - **Excepción a `bypassSecurityTrust*`** (decisión del usuario, 2026-11-23): `addSvgIcon` exige un `SafeResourceUrl`, que solo se obtiene con `bypassSecurityTrustResourceUrl`. Se usa solo en `icons.ts` y sobre rutas fijas del propio sitio. Material descarga los SVG con `HttpClient`, así que `app.config.ts` registra `provideHttpClient()` desde `fundacion`; `nucleo` le agrega los interceptores.
 
 **Espaciado:** una escala de 4, 8, 16, 24 y 32 px (`--sm-space-1` a `--sm-space-5`). Ningún componente usa medidas sueltas.
@@ -719,7 +721,7 @@ Lo estándar de Angular 22 se nombra sin explicarlo. Lo que sigue es lo que este
 - **`inject()`** en lugar de inyectar por el constructor. Los enlaces del host van en `host: {}`, no en `@HostBinding` ni `@HostListener`.
 - **Guardas, interceptores y resolvers son funciones**, no clases (§4).
 - **RxJS solo donde Angular lo da:** las acciones de `HttpClient` (§3.3) y algún evento del router. Las acciones se consumen con `firstValueFrom`. Si hace falta una suscripción, se cierra con `takeUntilDestroyed()`. No hay `subscribe` sin cerrar.
-- **Estilos:** cada componente tiene su `.scss`, sin `::ng-deep` ni `ViewEncapsulation.None`. Lo global (paleta, tema, tipografía) vive en `src/styles/` (§6.6).
+- **Estilos:** cada componente tiene su `.scss`, sin `::ng-deep` ni `ViewEncapsulation.None`. Única excepción: `WeeklyScheduleCalendar`, con `ViewEncapsulation.None` para alcanzar lo que dibuja FullCalendar con las clases propias de sus opciones (§6.3). Lo global (paleta, tema, tipografía) vive en `src/styles/` (§6.6).
 
 ### 8.2 TypeScript estricto
 
@@ -779,14 +781,14 @@ Como en el backend, primero lo que es puro y transversal, con pruebas unitarias.
 
 | Qué | Cómo |
 |---|---|
-| Qué cubren | Por flujo, un archivo: el acceso (`V-02`, `V-03`, `V-05` y el cierre de sesión), el menú y las rutas de cada rol, la oferta (filtros y páginas en la URL), el ciclo de un curso, un estudiante y un grupo como administrador, la matrícula y el retiro, la vista previa de los cambios de estado (sin ejecutar) y la auditoría y los errores. En cada formulario que prueban, el alto de las filas con un error (`expectStableRowHeights`, §5.1) |
+| Qué cubren | Por flujo, un archivo: el acceso (`V-02`, `V-03`, `V-05` y el cierre de sesión), el menú y las rutas de cada rol, la oferta (filtros y páginas en la URL), el ciclo de un curso, un estudiante y un grupo como administrador, la matrícula y el retiro, la vista previa de los cambios de estado (sin ejecutar), la auditoría y los errores, y las cuentas de demostración (`modo-demo`: las acciones ocultas y el cierre de sesión de una cuenta demo, RN-52). En cada formulario que prueban, el alto de las filas con un error (`expectStableRowHeights`, §5.1) |
 | Cómo se corren | `pnpm e2e` (todas), `pnpm e2e:ui` (elegir una y verla correr paso a paso), `pnpm e2e catalogos` (un archivo), `pnpm e2e -g "texto"` (una prueba), `--headed`, `--debug`, `--project=firefox` o `webkit`, y `pnpm e2e:report` (el reporte de la última corrida, con el trace, la captura y el video de lo que falló). El filtro se busca en la ruta completa: `matricula` y `sistema` solas coinciden con todas, por la carpeta `sistema-matricula-spa`; se usa `matricula.spec` |
 | Sesiones | Una por rol, iniciada por la API en la preparación global y escrita en `sessionStorage` antes de cargar la página. Solo las pruebas de `V-02` inician sesión por la pantalla |
 | Datos | Cada prueba crea lo suyo por la API, con códigos únicos, así que la suite se repite sin volver a sembrar. Una cuenta de estudiante y un profesor propios de las pruebas se registran la primera vez y se reutilizan; los grupos de las pruebas se cancelan al terminar. Lo que gasta la siembra (el cambio obligatorio de `estudiante2`) lleva `@semilla` y no corre por defecto |
 | Selectores | Por rol y nombre accesible (`getByRole`, `getByText`), como los usa una persona o un lector de pantalla. Sin `data-testid`: si una prueba no encuentra un control, se le agrega un nombre accesible a la aplicación. Sin `waitForTimeout`: se espera una condición |
 | Reintento | Un reintento por prueba (decisión 7 de `SPEC-19-e2e`): la API de desarrollo a veces tarda 8 s o más. Una prueba que pasa al segundo intento queda como "flaky" en la salida y en el reporte, y se revisa si se repite. Las comprobaciones esperan hasta 10 s |
 | Límites de la API | El inicio de sesión acepta 10 por minuto, y una corrida usa unos 10; el registro público, 10 cada 15 minutos, y una corrida usa 2. Ante el `429`, las pruebas esperan lo que pide `Retry-After`. Dos corridas seguidas tardan más por esa espera |
-| Seguridad | La contraseña de las cuentas de la siembra viene de `E2E_PASSWORD` (o de `e2e/.env`, que no se versiona). `test-results/`, `playwright-report/` y `playwright/.auth/` tienen tokens y lo escrito en los formularios, y no se versionan |
+| Seguridad | La contraseña de las cuentas de la siembra viene de `E2E_PASSWORD`, y la de las cuentas de demostración, de `E2E_DEMO_PASSWORD` (sin ella, `modo-demo.spec.ts` se salta), o de `e2e/.env`, que no se versiona. `test-results/`, `playwright-report/` y `playwright/.auth/` tienen tokens y lo escrito en los formularios, y no se versionan |
 
 ---
 
@@ -853,7 +855,7 @@ Regla fijada por el usuario el 2026-11-24 ([`SPEC-06-nombres`](../specs/SPEC-06-
 - **Un archivo por pieza.** Pocos comentarios, en español, solo para explicar **por qué** se hace algo, por ejemplo citando la RUI o la RN que lo justifica.
 - **Las reglas se citan, no se repiten:** si un código implementa una RUI o un RFF, lo nombra en un comentario corto o en el nombre de la prueba.
 - **`README.md`** con los requisitos, los pasos para levantar el SPA junto a la API y los comandos de §11. Se crea en el primer módulo.
-- **Commits:** en la fase 0 hubo un solo commit por entregable. En los módulos del mapa, un commit después de cada tarea, en la rama del módulo, y un pull request a `main` al cerrarlo (decisión 5 de `specs/mapa-modulos.md`, 2026-11-23). Mensajes en español, con prefijo (`feat:`, `docs:`, `fix:`).
+- **Commits:** en la fase 0 hubo un solo commit por entregable. En los módulos del mapa y en las specs de corrección, un commit después de cada tarea, en su rama, y un pull request a `main` al cerrarlo (decisión 5 de `specs/mapa-modulos.md`, 2026-11-23). En las correcciones (`correcciones/COR-SPA-<nn>-<tema>.md`), un commit por punto (decisión 9 del mapa). Mensajes en español, con prefijo (`feat:`, `docs:`, `fix:`).
 
 ### 10.4 Dependencias
 
@@ -910,7 +912,7 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
 | `pnpm exec playwright install chromium` | — | Descargar el navegador de las pruebas, una vez (`firefox` y `webkit` si se van a usar) |
 | `pnpm audit` | — | Revisar las dependencias (§10.4) |
 
-**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, y `pnpm e2e` con la API en marcha.
+**Antes de cerrar un módulo:** `pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build`, `pnpm audit` y `pnpm e2e` con la API en marcha.
 
 ### 11.3 Configuración
 
@@ -928,24 +930,30 @@ allowBuilds:                 # scripts de instalación: denegados salvo que se a
 
 ---
 
-## 12. Orden sugerido de implementación
+## 12. Orden de implementación
 
-Es la base de `specs/mapa-modulos.md`. Cada paso depende de los anteriores, y los ids son una propuesta para el mapa:
+Fue la base de `specs/mapa-modulos.md`, y se cumplió. Desde el cierre de los primeros módulos, el orden, el estado y las decisiones los lleva el **mapa**; esta sección queda como resumen de lo construido.
 
-| # | Módulo (id propuesto) | Contenido | Vistas |
+**Los módulos del mapa**, en el orden en que se construyeron:
+
+| # | Módulo | Contenido | Vistas |
 |---|---|---|---|
 | 1 | `fundacion` | Crear el proyecto con el CLI y pnpm (§11); `pnpm-workspace.yaml`, ESLint, Prettier y carpetas de §2.2; `environments/`; tema, paleta, tipografía e íconos (§6.6); locale, `AppDateAdapter`, formateadores y pipes (§7), con sus pruebas | — |
 | 2 | `nucleo` | `api/` base (tipos generados, `models.ts`, paginación, `ApiError`, `API_URL`); `SessionService`, interceptores y guardas (§4); layout con el menú por rol, el menú de la cuenta y el pie; páginas del sistema | `V-09`, `V-10` |
-| 3 | `componentes` | `shared/ui` y `shared/forms`: `ContentState`, `ActionError`, `NotificationService`, `Banner`, `ConfirmService`, `SubmitButton`, `PasswordField`, validadores, `applyServerErrors`, `PaginatedList`, `FilterBar`, `StatusBadge`, `DetailHeader`, `SearchSelect` (§5, §6) | — |
+| 3 | `componentes` | `shared/ui` y `shared/forms`: `ContentState`, `ActionError`, `NotificationService`, `Banner`, `ConfirmService`, `SubmitButton`, `PasswordField`, validadores, `applyServerErrors`, `PaginatedList`, `FilterBar`, `StatusBadge`, `DetailHeader`, `SearchSelect` (§5, §6), y el catálogo de componentes | — |
 | 4 | `acceso` | Inicio de sesión, cambio obligatorio, olvido y registro; el perfil, el cambio de contraseña y los datos de contacto | `V-02` a `V-08` |
-| 5 | `oferta` | La oferta académica, sin la acción "Matricular" (se completa en el paso 9) | `V-01` |
-| 6 | `catalogos` | Cursos, periodos y aulas. La ocupación del aula se completa en el paso 8 | `V-20` a `V-27` |
-| 7 | `personas` | Administradores, estudiantes y profesores. Las secciones de matrícula, grupos y horario de `V-16` y `V-19` se completan en el paso 9 | `V-11` a `V-19` |
+| 5 | `oferta` | La oferta académica, sin la acción "Matricular" (la agregó `matricula`) | `V-01` |
+| 6 | `catalogos` | Cursos, periodos y aulas. La ocupación del aula la agregó `grupos` | `V-20` a `V-27` |
+| 7 | `personas` | Administradores, estudiantes y profesores. Las secciones de matrícula, grupos y horario de `V-16` y `V-19` las agregó `matricula` | `V-11` a `V-19` |
 | 8 | `grupos` | Grupos y horarios; `WeeklySchedule` y `PeriodoSelect` (§6.3), y con ellos la ocupación de `V-27` | `V-28` a `V-30` |
 | 9 | `matricula` | Mis matrículas, mi horario y mis grupos; las ventanas `V-32` y `V-33` y el retiro; y las secciones que §3.7 de los requerimientos agrega a `V-01`, `V-16`, `V-19`, `V-22` y `V-30` | `V-31` a `V-35` |
-| 10 | `sistema` | Auditoría y errores, y los enlaces "Ver historial de cambios" de los detalles (RFF-40) | `V-36` a `V-38` |
+| 10 | `sistema` | Auditoría y errores, y los enlaces "Ver historial de cambios" de los detalles (RFF-40). Versión `1.0.0` | `V-36` a `V-38` |
+| 11 | `cambios-estado` | Los cambios de estado de los grupos de un periodo en lote (RF-61 de la API), con la acción "Cambiar estados" de `V-23` | `V-39` |
+| 12 | `modo-demo` | Las cuentas protegidas de la API (RF-62, RN-53, RN-54): las acciones de cuenta según `proteccion` en personas y en la cuenta propia (§4.4) | — (cambia `V-06` a `V-08` y `V-11` a `V-19`) |
 
-- **El orden sigue el de los requerimientos y los wireframes:** primero lo transversal, después las áreas de §3. Las secciones que una vista recibe de un área posterior se completan con esa área, como hicieron los wireframes (T4 y T7 de su lista de tareas).
+**Las specs de corrección**, que cambian lo construido sin ser un módulo del mapa (decisión 9 del mapa), en orden: `nombres` (§10.1), `sesiones` (§4.1 y §4.2), `apariencia` (§6.6, modo claro y oscuro), `filtro-estado` (el filtro "Estado", §6.2), `e2e` (las pruebas e2e, §9) y `despliegue` (la publicación y la CI/CD). Los ajustes chicos van como correcciones, en `correcciones/` (`COR-SPA-<nn>`).
+
+- **El orden siguió el de los requerimientos y los wireframes:** primero lo transversal, después las áreas de §3. Las secciones que una vista recibe de un área posterior se completaron con esa área, como hicieron los wireframes (decisión 2 del mapa).
 - **Cada módulo se verifica** con las pruebas de §9, el comando de cierre de §11.2 y la revisión de sus vistas contra los wireframes, con la API en marcha.
-- **Lighthouse (§8.3)** se mide al cerrar `nucleo` y `componentes`, y otra vez al final.
-- **`Retry-After` y `Location` (COR-02):** la API ya los expone por CORS. El módulo `acceso`, el primero que maneja un `429`, comprueba desde el navegador que `ApiError.retryAfter` trae el valor, como pide la verificación pendiente de COR-02.
+- **Lighthouse (§8.3)** se midió al cerrar `nucleo`, `componentes` y `sistema` (LCP de 1,0 s, `sistema` T8).
+- **`Retry-After` y `Location` (COR-02 de la API):** la API los expone por CORS; `acceso` lo comprobó desde el navegador.

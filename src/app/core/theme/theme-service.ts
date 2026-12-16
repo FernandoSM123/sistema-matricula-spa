@@ -14,7 +14,7 @@ const DARK_CLASS = 'sm-dark';
  * guarda la elección del usuario con `toggle()`. Si el navegador bloquea `localStorage`, el modo
  * funciona igual sin recordarse.
  *
- * Antes de Angular, el script en línea de `src/index.html` pone la misma clase con las mismas reglas,
+ * Antes de Angular, `public/theme-init.js` (cargado desde `src/index.html`) pone la misma clase con las mismas reglas,
  * para que al cargar en modo oscuro no se vea un destello del claro (decisión 15).
  */
 @Injectable({ providedIn: 'root' })

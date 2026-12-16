@@ -15,7 +15,8 @@ import { API_URL } from '../../api/api-url';
 import { ApiError } from '../../api/api-error';
 import { CLOCK } from '../session/clock';
 import { SESSION_KEY, SessionService } from '../session/session-service';
-import { errorInterceptor, REQUEST_TIMEOUT } from './error-interceptor';
+import { errorInterceptor } from './error-interceptor';
+import { REQUEST_TIMEOUT, SlowRequests } from './slow-requests';
 import { tokenInterceptor } from './token-interceptor';
 
 const API = 'http://api.prueba/api/v1';
@@ -69,12 +70,40 @@ describe('errorInterceptor (§3.5, §4.2)', () => {
     return result;
   }
 
-  it('fija el tiempo de espera de 30 s en las peticiones a la API (§3.1)', () => {
+  it('sin configurar, fija el tiempo de espera de 30 s en las peticiones a la API (§3.1)', () => {
     void firstValueFrom(http().get(`${API}/cursos`)).catch(() => undefined);
     const request = controller().expectOne(`${API}/cursos`);
-    expect(request.request.timeout).toBe(REQUEST_TIMEOUT);
-    expect(REQUEST_TIMEOUT).toBe(30_000);
+    expect(request.request.timeout).toBe(30_000);
     request.flush([]);
+  });
+
+  it('usa el tiempo de espera del entorno (REQUEST_TIMEOUT, SPEC-21-despliegue)', () => {
+    // Un módulo propio: el de beforeEach ya se creó al espiar el router.
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: API_URL, useValue: API },
+        { provide: REQUEST_TIMEOUT, useValue: 90_000 },
+      ],
+    });
+    void firstValueFrom(http().get(`${API}/cursos`)).catch(() => undefined);
+    const request = controller().expectOne(`${API}/cursos`);
+    expect(request.request.timeout).toBe(90_000);
+    request.flush([]);
+  });
+
+  it('vigila las peticiones a la API con SlowRequests, y no las de otros orígenes', () => {
+    const track = vi.spyOn(TestBed.inject(SlowRequests), 'track');
+    void firstValueFrom(http().get('/icons/menu.svg', { responseType: 'text' })).catch(() => undefined);
+    controller().expectOne('/icons/menu.svg').flush('<svg></svg>');
+    expect(track).not.toHaveBeenCalled();
+
+    void firstValueFrom(http().get(`${API}/cursos`)).catch(() => undefined);
+    controller().expectOne(`${API}/cursos`).flush([]);
+    expect(track).toHaveBeenCalledTimes(1);
   });
 
   it('respeta un tiempo de espera propio y no toca las peticiones a otros orígenes', () => {

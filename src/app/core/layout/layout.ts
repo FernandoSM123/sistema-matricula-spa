@@ -11,6 +11,7 @@ import { filter, map } from 'rxjs';
 import { homeRoute } from '../session/home-route';
 import { SessionService } from '../session/session-service';
 import { Footer } from './footer/footer';
+import { SlowServerNotice } from './slow-server-notice/slow-server-notice';
 import { activeNavPath, navFor } from './nav-items';
 import { ThemeService } from '../theme/theme-service';
 import { ThemeToggle } from './theme-toggle/theme-toggle';
@@ -46,6 +47,7 @@ export type LayoutVariant = 'guest' | 'rol' | 'password-change';
     ThemeToggle,
     UserMenu,
     Footer,
+    SlowServerNotice,
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',

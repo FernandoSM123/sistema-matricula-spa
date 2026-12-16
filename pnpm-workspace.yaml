@@ -5,6 +5,8 @@ packages:
 saveExact: true # versiones exactas en package.json, sin ^ ni ~
 minimumReleaseAge: 10080 # no instalar versiones publicadas hace menos de una semana
 trustPolicy: no-downgrade # fallar si un paquete perdió evidencia de confianza respecto de versiones anteriores
+overrides: # versiones forzadas en todo el árbol, por un aviso de pnpm audit (docs/arquitectura.md §10.4)
+  semver: 7.8.6 # GHSA-rfgr-cjwv-66j6: < 7.8.6, por @angular/cli y @angular/build (SPEC-21-despliegue, T2)
 allowBuilds: # scripts de instalación: denegados salvo que se autoricen aquí
   '@parcel/watcher': false
   esbuild: false

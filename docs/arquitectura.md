@@ -870,6 +870,7 @@ minimumReleaseAge: 10080     # no instalar versiones publicadas hace menos de un
 trustPolicy: no-downgrade    # fallar si un paquete perdió evidencia de confianza respecto de versiones anteriores
 overrides:                   # versiones forzadas en todo el árbol, por un aviso de pnpm audit
   semver: 7.8.6              # GHSA-rfgr-cjwv-66j6 (`despliegue` T2)
+  vite: 8.3.8                 # GHSA-p4f5-76q4-ffq7 (`despliegue` T7)
 allowBuilds:                 # scripts de instalación: denegados salvo que se autoricen aquí
   '@parcel/watcher': false
   esbuild: false

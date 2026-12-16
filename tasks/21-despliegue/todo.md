@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 6/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 7/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. La CI | Completada | ✅ | ➖ | ✅ | ✅ |
 | T6. La CD y la primera publicación | Completada | ✅ | ➖ | ✅ | ✅ |
-| T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
+| T7. La verificación en producción | Completada | ➖ | ✅ | ✅ | ✅ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -98,6 +98,11 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - Una prueba unitaria rota a propósito en el pull request de `despliegue-cierre`: `build-test` en rojo, `deploy` sin correr y el pull request bloqueado. Se revierte.
 - Verify: lo anotado en la spec, con las corridas y lo que vio el usuario.
 - Files: ninguno, salvo la prueba rota y su reversión, y este archivo.
+- Resultado (2026-12-16):
+  - Encabezados (`curl -I` sobre la URL publicada): la CSP en todas las respuestas; `index.html`, `theme-init.js` y `fullcalendar.css` con `max-age=0, must-revalidate`; `main-*` y `chunk-*` con un año e `immutable`; `/grupos`, `/estudiantes/21` y `/no-existe` responden la SPA; `/_headers` no se sirve.
+  - Verificación manual del usuario en `https://sistema-matricula.pages.dev`: el arranque en frío, las cuentas, los enlaces directos, la consola sin violaciones de la CSP y Lighthouse, todo bien. En las vistas con el horario aparece el aviso `ResizeObserver loop completed with undelivered notifications`: no es de la CSP ni del despliegue, y se trabaja como COR-SPA-05.
+  - Prueba rota a propósito en el pull request #22: `build-test` en rojo (`expected 'status' to be 'alert'`), `deploy` sin correr y el merge bloqueado. Revertida.
+  - En la misma corrida, `audit` también quedó en rojo por un aviso nuevo, GHSA-p4f5-76q4-ffq7 (crítico, publicado el 2026-12-16 a las 17:26 UTC): `vite` >=8.3.0 <8.3.7, que llega fijo en 8.3.5 por `@angular/build` 22.2.7. Solo afecta al servidor de desarrollo expuesto a la red (`--host`), que el proyecto no usa; aun así bloquea el merge (decisión 8). Se resuelve antes de cerrar.
 
 ### T8. Documentos y cierre
 - Acceptance:

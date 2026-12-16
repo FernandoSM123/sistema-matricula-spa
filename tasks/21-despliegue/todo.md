@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. La CI | Completada | ✅ | ➖ | ✅ | ✅ |
-| T6. La CD y la primera publicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. La CD y la primera publicación | Implementada | ✅ | ➖ | ⬜ | ✅ |
 | T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -90,6 +90,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - El usuario mezcla el pull request y la corrida de `main` publica y verifica sola.
 - Verify: la corrida de `main` en verde, con los secretos como `***` en el log, y la URL publicada abre la oferta.
 - Files: `.github/workflows/ci.yml`.
+- Resultado (2026-12-16): job `deploy` con `if` de push a `main`, `needs: [build-test, audit]` y su propio grupo de concurrencia sin cancelar. Revisa los dos secretos sin mostrarlos, descarga el artefacto `dist` (`download-artifact@v8`), lee su `main-*.js`, publica con `cloudflare/wrangler-action@v4` (Wrangler 4.172.1 fijo, por npm, con `--commit-hash`) y reintenta hasta 2 minutos que `/` y `/oferta` respondan `200` y que `/` sirva ese `main-*.js`. Faltan los pasos del usuario y la primera publicación al mezclar el pull request #21.
 
 ### T7. La verificación en producción
 - Acceptance (en la rama `despliegue-cierre`, desde `main` publicado):

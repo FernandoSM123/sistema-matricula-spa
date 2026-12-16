@@ -1,7 +1,8 @@
-# CI del SPA (SPEC-21-despliegue, punto 6): en cada pull request hacia main y en cada push a main,
+# CI/CD del SPA (SPEC-21-despliegue, punto 6): en cada pull request hacia main y en cada push a main,
 # revisa el formato, el lint, las pruebas unitarias y el build de producción (build-test) y las
-# dependencias (audit). Los dos bloquean el merge (decisión 8). Las pruebas e2e no corren aquí:
-# necesitan la API local sembrada y nunca van contra la publicada.
+# dependencias (audit). Los dos bloquean el merge (decisión 8). En un push a main con los dos en
+# verde, deploy publica la salida del build en Cloudflare Pages y verifica el sitio publicado.
+# Las pruebas e2e no corren aquí: necesitan la API local sembrada y nunca van contra la publicada.
 name: CI
 
 on:
@@ -78,3 +79,79 @@ jobs:
 
       - name: Revisar las dependencias
         run: pnpm audit
+
+  # Publica en Cloudflare Pages (subida directa; la integración con Git de Pages queda apagada) la
+  # misma salida que se probó en build-test, y verifica el sitio publicado. Los secretos viven solo
+  # en los secretos del repositorio en GitHub, nunca en el código ni en el log.
+  deploy:
+    name: deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-test, audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Dos pushes seguidos a main publican en orden, sin cancelar una publicación en curso.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    env:
+      SITE_URL: https://sistema-matricula.pages.dev
+
+    steps:
+      - name: Revisar los secretos
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name del repositorio."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Descargar la salida del build
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      # El main-*.js del build: la verificación comprueba que el sitio publicado lo sirve.
+      - name: Leer el bundle del build
+        id: bundle
+        run: |
+          main=$(grep -o 'main-[A-Z0-9]*\.js' dist/index.html | head -n 1)
+          if [ -z "$main" ]; then
+            echo "::error::El index.html del artefacto no referencia un main-*.js."
+            exit 1
+          fi
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar en Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.172.1
+          packageManager: npm
+          command: pages deploy dist --project-name=sistema-matricula --branch=main --commit-hash=${{ github.sha }}
+
+      # Pages tarda unos segundos en servir la versión nueva: reintenta hasta 2 minutos.
+      - name: Verificar el sitio publicado
+        env:
+          MAIN_JS: ${{ steps.bundle.outputs.main }}
+        run: |
+          for i in $(seq 1 24); do
+            home=$(curl -s -o home.html -w '%{http_code}' "$SITE_URL/") || home=000
+            oferta=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/oferta") || oferta=000
+            if [ "$home" = 200 ] && [ "$oferta" = 200 ] && grep -q "$MAIN_JS" home.html; then
+              echo "Publicado: $SITE_URL sirve $MAIN_JS, y / y /oferta responden 200."
+              exit 0
+            fi
+            echo "Intento $i: / $home, /oferta $oferta; esperando $MAIN_JS."
+            sleep 5
+          done
+          echo "::error::$SITE_URL no sirve la versión recién publicada después de 2 minutos."
+          exit 1

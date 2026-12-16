@@ -39,7 +39,7 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { toId } from '../../route-id';
 import { confirmCorreoChange, correoChanged } from '../correo-change';
-import type { PersonaDetailState } from '../persona-detail-state';
+import { createdState, type PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
 import { protectedNote } from '../protected-note';
 
@@ -212,11 +212,11 @@ export class AdministradorForm implements HasUnsavedChanges {
         if (this.self()) this.session.updateNombre(nombreCompleto(updated));
         await this.leave(this.backLink(), 'Cambios guardados');
       } else {
-        const { administrador, correoEnviado } = await firstValueFrom(this.administradoresApi.create(body));
+        const created = await firstValueFrom(this.administradoresApi.create(body));
         await this.leave(
-          ['/administradores', administrador.id],
+          ['/administradores', created.administrador.id],
           'Administrador registrado',
-          correoEnviado ? undefined : { correoNoEnviado: true },
+          createdState(created),
         );
       }
     } catch (e) {

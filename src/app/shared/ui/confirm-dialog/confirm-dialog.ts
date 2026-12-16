@@ -54,11 +54,17 @@ export interface ConfirmOptions {
  * SPEC-12-personas). Por ejemplo, `POST /usuarios/{id}/reenviar-temporal` responde `200` con
  * `correoEnviado: false`: `run` rechaza con `new ActionFailure('No se pudo enviar el correo…')`, y
  * la ventana lo muestra sin cerrarse, con "Intentar de nuevo".
+ *
+ * Con `{ retry: false }`, repetir no serviría (el tope de correos de RN-54, COR-SPA-04 C-01): la
+ * ventana muestra el texto sin el botón de confirmar, y solo queda "Cerrar".
  */
 export class ActionFailure extends Error {
-  constructor(message: string) {
+  readonly retry: boolean;
+
+  constructor(message: string, options: { retry?: boolean } = {}) {
     super(message);
     this.name = 'ActionFailure';
+    this.retry = options.retry ?? true;
   }
 }
 
@@ -86,9 +92,12 @@ export class ConfirmDialog {
   protected readonly error = signal<ApiError | null>(null);
   /** El texto de un `ActionFailure`: se puede reintentar, con "Intentar de nuevo". */
   protected readonly failure = signal<string | null>(null);
+  /** Un `ActionFailure` con `{ retry: false }`: sin el botón de confirmar (COR-SPA-04 C-01). */
+  private readonly failureIsFinal = signal(false);
   protected readonly waitSeconds = retryCountdown(this.error);
 
   protected readonly final = computed(() => {
+    if (this.failureIsFinal()) return true;
     const status = this.error()?.status;
     return status !== undefined && FINAL_STATUSES.has(status);
   });
@@ -101,7 +110,7 @@ export class ConfirmDialog {
     return error === null || this.options.errorHeading === undefined ? null : this.options.errorHeading(error);
   });
   protected readonly cancelLabel = computed(() =>
-    this.error() === null ? (this.options.cancel ?? 'Cancelar') : 'Cerrar',
+    this.error() === null && !this.failureIsFinal() ? (this.options.cancel ?? 'Cancelar') : 'Cerrar',
   );
 
   protected confirm(): void {
@@ -126,6 +135,7 @@ export class ConfirmDialog {
       if (error instanceof ActionFailure) {
         this.error.set(null);
         this.failure.set(error.message);
+        this.failureIsFinal.set(!error.retry);
       } else {
         this.error.set(asApiError(error));
       }

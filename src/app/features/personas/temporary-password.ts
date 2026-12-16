@@ -7,10 +7,14 @@ import { NotificationService } from '../../shared/ui/notification-service';
 /** El texto de la ventana cuando la API no pudo enviar el correo (decisión 2 de SPEC-12-personas). */
 export const RESEND_FAILED = 'No se pudo enviar el correo con la contraseña temporal. Intente de nuevo.';
 
+/** El texto de la ventana cuando el destinatario agotó su tope diario de correos (RN-54, COR-SPA-04 C-01). */
+export const RESEND_QUOTA = 'Se alcanzó el límite diario de correos para este destinatario. Intente mañana.';
+
 /**
  * Reenviar la contraseña temporal (RFF-15), igual para las tres personas: la confirmación simple con
  * el correo y, con `correoEnviado: false`, la ventana abierta con "Intentar de nuevo"
- * (`ActionFailure`). `409 RN-29` muestra el `detail`. Lo usan `EstudianteActions`,
+ * (`ActionFailure`). Con `topeCorreoAlcanzado: true` (RN-54), el texto del tope sin reintento
+ * (COR-SPA-04 C-01). `409 RN-29` muestra el `detail`. Lo usan `EstudianteActions`,
  * `ProfesorActions` y `AdministradorActions`.
  */
 @Injectable({ providedIn: 'root' })
@@ -29,7 +33,10 @@ export class TemporaryPassword {
       action: 'Reenviar temporal',
       running: 'Reenviando…',
       run: async () => {
-        const { correoEnviado } = await firstValueFrom(this.usuariosApi.resendTemporaryPassword(persona.usuarioId));
+        const { correoEnviado, topeCorreoAlcanzado } = await firstValueFrom(
+          this.usuariosApi.resendTemporaryPassword(persona.usuarioId),
+        );
+        if (topeCorreoAlcanzado) throw new ActionFailure(RESEND_QUOTA, { retry: false });
         if (!correoEnviado) throw new ActionFailure(RESEND_FAILED);
       },
     });

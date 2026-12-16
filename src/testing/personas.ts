@@ -160,13 +160,13 @@ export const ADMINISTRADORES_PAGE = pageOf([ADMINISTRADOR_ACTIVO, ADMINISTRADOR_
 export const ESTUDIANTES_PAGE = pageOf([ESTUDIANTE_ACTIVO, ESTUDIANTE_INACTIVO]);
 export const PROFESORES_PAGE = pageOf([PROFESOR_ACTIVO, PROFESOR_INACTIVO]);
 
-/** Respuestas de registro (`201`), con el correo de la temporal enviado o no (RFF-12). */
-export function administradorCreated(correoEnviado = true): AdministradorCreatedResponse {
-  return { administrador: ADMINISTRADOR_ACTIVO, correoEnviado };
+/** Respuestas de registro (`201`), con el correo de la temporal enviado o no (RFF-12) y el tope de RN-54 (COR-SPA-04). */
+export function administradorCreated(correoEnviado = true, topeCorreoAlcanzado = false): AdministradorCreatedResponse {
+  return { administrador: ADMINISTRADOR_ACTIVO, correoEnviado, topeCorreoAlcanzado };
 }
-export function estudianteCreated(correoEnviado = true): EstudianteCreatedResponse {
-  return { estudiante: ESTUDIANTE_ACTIVO, correoEnviado };
+export function estudianteCreated(correoEnviado = true, topeCorreoAlcanzado = false): EstudianteCreatedResponse {
+  return { estudiante: ESTUDIANTE_ACTIVO, correoEnviado, topeCorreoAlcanzado };
 }
-export function profesorCreated(correoEnviado = true): ProfesorCreatedResponse {
-  return { profesor: PROFESOR_ACTIVO, correoEnviado };
+export function profesorCreated(correoEnviado = true, topeCorreoAlcanzado = false): ProfesorCreatedResponse {
+  return { profesor: PROFESOR_ACTIVO, correoEnviado, topeCorreoAlcanzado };
 }

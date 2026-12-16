@@ -242,6 +242,19 @@ describe('EstudianteForm (V-15, RFF-12, RFF-13)', () => {
       expect(router().lastSuccessfulNavigation()?.extras.state).toEqual({ correoNoEnviado: true });
     });
 
+    it('con el tope de correos (RN-54), el detalle recibe el estado del aviso del tope (COR-SPA-04 C-02)', async () => {
+      await open('/estudiantes/nuevo');
+      fillValid();
+      await submit();
+      await respond(http().expectOne(`${API}/estudiantes`), estudianteCreated(false, true), 201);
+
+      expect(url()).toBe('/estudiantes/21');
+      expect(router().lastSuccessfulNavigation()?.extras.state).toEqual({
+        correoNoEnviado: true,
+        topeCorreoAlcanzado: true,
+      });
+    });
+
     it('sin datos no envía nada y marca los obligatorios (RUI-06)', async () => {
       await open('/estudiantes/nuevo');
       await submit();

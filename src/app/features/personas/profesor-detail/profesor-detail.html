@@ -64,7 +64,16 @@
           <sm-banner tone="info" [message]="text" />
         }
 
-        @if (correoNoEnviado()) {
+        @if (correoNoEnviado() && topeCorreoAlcanzado) {
+          <!-- El tope de correos de RN-54: reenviar hoy no serviría (COR-SPA-04 C-02). -->
+          <sm-banner
+            tone="warning"
+            heading="La cuenta se creó, pero no se envió la contraseña temporal."
+            message="Se alcanzó el límite diario de correos para este destinatario. Reenvíela mañana desde «Reenviar temporal»."
+            closable
+            (closed)="correoNoEnviado.set(false)"
+          />
+        } @else if (correoNoEnviado()) {
           <sm-banner
             tone="warning"
             heading="La cuenta se creó, pero no se pudo enviar la contraseña temporal."

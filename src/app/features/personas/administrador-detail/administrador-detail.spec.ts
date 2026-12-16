@@ -266,6 +266,24 @@ describe('AdministradorDetail (V-13, RFF-14 a RFF-16)', () => {
     );
   });
 
+  it('con el tope de correos (RN-54), el aviso del tope solo con "Cerrar" (COR-SPA-04 C-02)', async () => {
+    harness = await RouterTestingHarness.create('/origen');
+    await TestBed.inject(Router).navigate(['/administradores', 3], {
+      state: { correoNoEnviado: true, topeCorreoAlcanzado: true },
+    });
+    TestBed.tick();
+    http().expectOne(`${API}/administradores/3`).flush(OTRO);
+    await settle();
+
+    expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+      'La cuenta se creó, pero no se envió la contraseña temporal.',
+    );
+    expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+      'Se alcanzó el límite diario de correos para este destinatario. Reenvíela mañana desde «Reenviar temporal».',
+    );
+    expect([...banner()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Cerrar']);
+  });
+
   describe('no existe (RUI-03)', () => {
     it('404: "El administrador que busca no existe." con "Ir a Administradores"', async () => {
       harness = await RouterTestingHarness.create('/administradores/999');

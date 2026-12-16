@@ -106,9 +106,12 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
   }
 
   /** Llega al detalle como desde el registro, con el aviso de `correoEnviado: false` (supuesto 4). */
-  async function openAfterSignUp(profesor: ProfesorResponse = PROFESOR_ACTIVO) {
+  async function openAfterSignUp(
+    profesor: ProfesorResponse = PROFESOR_ACTIVO,
+    state: object = { correoNoEnviado: true },
+  ) {
     harness = await RouterTestingHarness.create('/origen');
-    await TestBed.inject(Router).navigate(['/profesores', profesor.id], { state: { correoNoEnviado: true } });
+    await TestBed.inject(Router).navigate(['/profesores', profesor.id], { state });
     TestBed.tick();
     http().expectOne(`${API}/profesores/${profesor.id}`).flush(profesor);
     await settle();
@@ -265,6 +268,18 @@ describe('ProfesorDetail (V-19, RFF-14 a RFF-17)', () => {
         'Reenviar temporal',
         'Cerrar',
       ]);
+    });
+
+    it('con el tope de correos (RN-54), el aviso del tope solo con "Cerrar" (COR-SPA-04 C-02)', async () => {
+      await openAfterSignUp(PROFESOR_ACTIVO, { correoNoEnviado: true, topeCorreoAlcanzado: true });
+
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'La cuenta se creó, pero no se envió la contraseña temporal.',
+      );
+      expect(normalizeWhitespace(banner()?.textContent ?? '')).toContain(
+        'Se alcanzó el límite diario de correos para este destinatario. Reenvíela mañana desde «Reenviar temporal».',
+      );
+      expect([...banner()!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Cerrar']);
     });
 
     it('"Cerrar" lo quita', async () => {

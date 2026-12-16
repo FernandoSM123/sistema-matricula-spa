@@ -104,6 +104,21 @@ export class ConfirmExample {
         }),
     },
     {
+      // COR-SPA-04 C-01: el tope de correos (RN-54). Repetir no serviría: solo queda "Cerrar".
+      label: 'Reenviar temporal con el tope agotado (sin reintento)',
+      title: '¿Reenviar la contraseña temporal?',
+      message:
+        'Se enviará una contraseña temporal nueva a maria.quesada@correo.test. Vence en 72 horas y reemplaza a cualquier otra pendiente. Antes de reenviar, confirme que el estudiante todavía usa ese correo.',
+      action: 'Reenviar temporal',
+      running: 'Reenviando…',
+      run: () =>
+        delay(1500).then(() => {
+          throw new ActionFailure('Se alcanzó el límite diario de correos para este destinatario. Intente mañana.', {
+            retry: false,
+          });
+        }),
+    },
+    {
       label: 'Cambios sin guardar',
       title: '¿Descartar los cambios?',
       message: 'Hay cambios sin guardar en el formulario. Si sale, se perderán.',

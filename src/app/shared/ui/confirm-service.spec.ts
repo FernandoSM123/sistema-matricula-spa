@@ -273,6 +273,22 @@ describe('ConfirmService (RUI-07)', () => {
         ]);
       });
 
+      it('con { retry: false }, muestra su texto solo con "Cerrar", sin el botón de confirmar (COR-SPA-04 C-01)', async () => {
+        const QUOTA = 'Se alcanzó el límite diario de correos para este destinatario. Intente mañana.';
+        const run = vi.fn(() => Promise.reject(new ActionFailure(QUOTA, { retry: false })));
+        const { result, dialog, button } = await open({ ...RESEND, run });
+
+        button('Reenviar temporal').click();
+        await settle();
+        expect(dialog.querySelector('sm-action-error [role="alert"]')?.textContent).toContain(QUOTA);
+        expect(buttonsOf(dialog)).toEqual([{ text: 'Cerrar', disabled: false }]);
+
+        button('Cerrar').click();
+        await settle();
+        expect(run).toHaveBeenCalledTimes(1);
+        await expect(result).resolves.toBe(false);
+      });
+
       it('"Intentar de nuevo" repite la acción, limpia el error mientras trabaja y cierra con true', async () => {
         const action = pending();
         const run = vi

@@ -81,10 +81,12 @@ export class AdministradorDetail {
     return { registro: auditLink('Administrador', e.id, name), cuenta: auditLink('Usuario', e.usuarioId, name) };
   });
 
+  /** El estado de la navegación, si se llegó desde el registro (RFF-12). */
+  private readonly created = this.router.currentNavigation()?.extras.state as PersonaDetailState | undefined;
   /** El aviso de `correoEnviado: false`, solo si se llegó desde el registro con él. */
-  protected readonly correoNoEnviado = signal(
-    (this.router.currentNavigation()?.extras.state as PersonaDetailState | undefined)?.correoNoEnviado === true,
-  );
+  protected readonly correoNoEnviado = signal(this.created?.correoNoEnviado === true);
+  /** El correo no salió por el tope de RN-54: el aviso va sin "Reenviar temporal" (COR-SPA-04 C-02). */
+  protected readonly topeCorreoAlcanzado = this.created?.topeCorreoAlcanzado === true;
 
   /** Reenviar con éxito resuelve el aviso fijo (RUI-21). */
   protected async resend(administrador: AdministradorResponse): Promise<void> {

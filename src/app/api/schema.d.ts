@@ -4858,6 +4858,7 @@ export interface components {
         AdministradorCreatedResponse: {
             administrador: components["schemas"]["AdministradorResponse"];
             correoEnviado: boolean;
+            topeCorreoAlcanzado: boolean;
         };
         AdministradorResponse: {
             /** Format: int32 */
@@ -5082,6 +5083,7 @@ export interface components {
         EstudianteCreatedResponse: {
             estudiante: components["schemas"]["EstudianteResponse"];
             correoEnviado: boolean;
+            topeCorreoAlcanzado: boolean;
         };
         EstudianteGrupoResponse: {
             /** Format: int32 */
@@ -5414,6 +5416,7 @@ export interface components {
         ProfesorCreatedResponse: {
             profesor: components["schemas"]["ProfesorResponse"];
             correoEnviado: boolean;
+            topeCorreoAlcanzado: boolean;
         };
         ProfesorResponse: {
             /** Format: int32 */
@@ -5512,6 +5515,7 @@ export interface components {
         };
         ResendTemporaryPasswordResponse: {
             correoEnviado: boolean;
+            topeCorreoAlcanzado: boolean;
         };
         /** @enum {unknown} */
         Rol: "Administrador" | "Profesor" | "Estudiante";

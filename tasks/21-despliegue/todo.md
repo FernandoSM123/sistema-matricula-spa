@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 3/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 4/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Alineación de `docs/arquitectura.md` | Completada | ✅ | ➖ | ✅ | ✅ |
 | T2. `semver` 7.8.6 | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. La configuración de producción | Implementada | ✅ | ✅ | ⬜ | ✅ |
+| T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. La CI | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. La CD y la primera publicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
@@ -72,7 +72,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - `public/_headers`: la CSP de la spec (punto 5) con `script-src 'self'`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, y caché inmutable de un año para `main-*`, `chunk-*`, `polyfills-*` y `styles-*`.
 - Verify: los cuatro comandos de cierre y `pnpm e2e`. Manual: `pnpm build` y `pnpm dlx wrangler pages dev dist/sistema-matricula-spa/browser --port 5173`, contra la API publicada: la oferta, el login de una cuenta demo, un enlace directo recargado, una ruta que no existe (`V-10`), el selector de fecha, FullCalendar y el modo oscuro sin destello, todo sin violaciones de la CSP en la consola; los encabezados con las herramientas del navegador.
 - Files: `src/environments/environment.ts`, `src/index.html`, `public/theme-init.js`, `public/_headers`, `angular.json`.
-- Resultado (2026-12-16): el `index.html` del build queda sin scripts ni `<style>` en línea (`theme-init.js` y `inlineCritical: false`), así que la CSP lleva `script-src 'self'`. Con `wrangler@4.172.1 pages dev` en local: la CSP y los demás encabezados en todas las respuestas, caché de un año solo en `main-*`, `chunk-*`, `polyfills-*` y `styles-*`, las rutas profundas (`/oferta`, `/grupos/5?pestana=horario`) responden `index.html` y `/_headers` no se sirve. `.wrangler/` (carpeta local de Wrangler) va al `.gitignore`. 1859 pruebas y las 36 e2e en verde. Carga inicial: 516,68 kB. Falta la verificación manual en el navegador contra la API publicada.
+- Resultado (2026-12-16): el `index.html` del build queda sin scripts ni `<style>` en línea (`theme-init.js` y `inlineCritical: false`), así que la CSP lleva `script-src 'self'`. Con `wrangler@4.172.1 pages dev` en local: la CSP y los demás encabezados en todas las respuestas, caché de un año solo en `main-*`, `chunk-*`, `polyfills-*` y `styles-*`, las rutas profundas (`/oferta`, `/grupos/5?pestana=horario`) responden `index.html` y `/_headers` no se sirve. `.wrangler/` (carpeta local de Wrangler) va al `.gitignore`. 1859 pruebas y las 36 e2e en verde. Carga inicial: 516,68 kB. Verificado por el usuario en el navegador, con Wrangler en el puerto 5173 contra la API publicada (2026-12-16).
 
 ### T5. La CI
 - Acceptance:

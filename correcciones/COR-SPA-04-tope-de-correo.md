@@ -15,7 +15,7 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 | Punto | Tema | Decisión | Estado |
 |---|---|---|---|
 | C-01 | "Reenviar temporal" con el tope agotado ofrece "Intentar de nuevo" | Tipos regenerados; un `ActionFailure` sin reintento en `ConfirmDialog` y el mensaje del tope en `TemporaryPassword` | Implementado |
-| C-02 | El aviso fijo del detalle, al registrar una persona con el tope agotado, invita a reenviar | Un aviso propio del tope en los tres detalles, sin "Reenviar temporal" | Pendiente |
+| C-02 | El aviso fijo del detalle, al registrar una persona con el tope agotado, invita a reenviar | Un aviso propio del tope en los tres detalles, sin "Reenviar temporal" | Implementado |
 
 ---
 
@@ -54,11 +54,11 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 - Con el tope, el detalle muestra otro aviso fijo, de tono `warning` y que se puede cerrar: "La cuenta se creó, pero no se envió la contraseña temporal." y "Se alcanzó el límite diario de correos para este destinatario. Reenvíela mañana desde «Reenviar temporal».", sin el botón.
 - Sin el tope, el aviso de hoy.
 
-**Cambio.** `persona-detail-state.ts`, los tres formularios, los tres detalles (`.ts` y `.html`) y sus pruebas.
+**Cambio.** `persona-detail-state.ts` (el campo y la función `createdState`, que arma el estado desde la respuesta y usan los tres formularios), los tres formularios, los tres detalles (`.ts`: la lectura del estado; `.html`: el aviso del tope antes del de hoy) y sus pruebas (`persona-detail-state.spec.ts` nueva, los tres detalles y el formulario de estudiante).
 
 **Documentos afectados.** `docs/requerimientos.md` RFF-12 y RUI-21.
 
-**Estado:** Pendiente.
+**Estado:** Implementado. Falta la verificación manual.
 
 ## Verificación
 
@@ -80,3 +80,4 @@ Va como corrección, en la rama `cor-spa-04` (no hay un módulo en curso), con u
 
 - 2026-12-16: redactada a partir de COR-12 de la API. Puntos en revisión.
 - 2026-12-16: el usuario aprueba los dos puntos (Pendiente). C-01 implementado en la rama `cor-spa-04`: tipos regenerados, `ActionFailure` con `{ retry: false }` y el texto del tope en `TemporaryPassword`. `pnpm format:check`, `pnpm lint`, las 1843 pruebas unitarias y `pnpm build` en verde (carga inicial: 515,07 kB, sin cambios). Falta su verificación manual, que se hace con la de C-02.
+- 2026-12-16: C-02 implementado: `createdState` en los tres formularios y el aviso del tope, sin "Reenviar temporal", en los tres detalles. `pnpm format:check`, `pnpm lint`, las 1850 pruebas unitarias, `pnpm build` (515,07 kB) y las 36 pruebas e2e en verde. `pnpm audit` muestra un aviso moderado nuevo, ajeno a esta corrección: `semver` < 7.8.6 (GHSA-rfgr-cjwv-66j6), que traen `@angular/cli` y `@angular/build`. Falta la verificación manual de los dos puntos.

@@ -306,7 +306,7 @@ Lo que la interfaz hace además de llamar a los endpoints. Las reglas de negocio
 - **RFF-12 Registrar una persona** (`V-12`, `V-15`, `V-18`):
   - Campos comunes: cédula, nombre, apellidos, teléfono y correo. Estudiante: además, fecha de nacimiento y dirección (opcionales). Profesor: además, especialidad y fecha de contratación (opcionales). No hay campo de contraseña: la API genera una temporal y la envía al correo (RF-05, RN-23); el formulario lo explica.
   - Con un registro correcto (`201`), abre el detalle del registro creado y muestra un mensaje de éxito.
-  - Si la respuesta trae `correoEnviado: false`, el detalle muestra un aviso persistente: "La cuenta se creó, pero no se pudo enviar la contraseña temporal", con la acción "Reenviar temporal" (RFF-15).
+  - Si la respuesta trae `correoEnviado: false`, el detalle muestra un aviso persistente: "La cuenta se creó, pero no se pudo enviar la contraseña temporal", con la acción "Reenviar temporal" (RFF-15). Si además trae `topeCorreoAlcanzado: true` (RN-54), el aviso dice que se alcanzó el límite diario de correos para ese destinatario y que la reenvíe mañana, sin la acción ([COR-SPA-04](../correcciones/COR-SPA-04-tope-de-correo.md) C-02).
   - Cédula o correo ya registrados en un registro activo (`409 RN-13`): muestra el mensaje de la API en el formulario, sin perder los datos escritos.
   - Cédula de un registro inactivo (`409 RN-39`): muestra el mensaje de la API y ofrece "Reactivar", con los ids que trae la respuesta:
     - Estudiante o profesor: llama a `POST /estudiantes/{estudianteId}/reactivar` o `POST /profesores/{profesorId}/reactivar` y abre su detalle.
@@ -706,7 +706,7 @@ Todas las respuestas de error de la API son `ProblemDetails` (RFC 9457) con `tit
 
 ### 5.5 Mensajes y textos
 
-- **RUI-21 Mensajes de éxito:** breves y no bloqueantes ("Estudiante registrado"), visibles unos segundos sin que el usuario deba cerrarlos. Los avisos que requieren una acción, como `correoEnviado: false`, quedan fijos hasta que se resuelven o se cierran.
+- **RUI-21 Mensajes de éxito:** breves y no bloqueantes ("Estudiante registrado"), visibles unos segundos sin que el usuario deba cerrarlos. Los avisos que requieren una acción, como `correoEnviado: false` (también con el tope de correos de RN-54, que no ofrece reenviar), quedan fijos hasta que se resuelven o se cierran.
 
 - **RUI-22 Trato y tono:** la interfaz trata al usuario de **usted**, como los mensajes de la API. Los textos son cortos, en lenguaje del instituto y no técnico ("matrícula", "grupo", "cupo"; no "registro" ni "entidad"), salvo en `V-36` a `V-38`, que son vistas técnicas del administrador.
 

@@ -40,7 +40,7 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { toId } from '../../route-id';
 import { confirmCorreoChange, correoChanged } from '../correo-change';
-import type { PersonaDetailState } from '../persona-detail-state';
+import { createdState, type PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
 import { protectedNote } from '../protected-note';
 
@@ -224,8 +224,8 @@ export class ProfesorForm implements HasUnsavedChanges {
         await firstValueFrom(this.profesoresApi.update(id, body));
         await this.leave(id, 'Cambios guardados');
       } else {
-        const { profesor, correoEnviado } = await firstValueFrom(this.profesoresApi.create(body));
-        await this.leave(profesor.id, 'Profesor registrado', correoEnviado ? undefined : { correoNoEnviado: true });
+        const created = await firstValueFrom(this.profesoresApi.create(body));
+        await this.leave(created.profesor.id, 'Profesor registrado', createdState(created));
       }
     } catch (e) {
       const error = e as ApiError;

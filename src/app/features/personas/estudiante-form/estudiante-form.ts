@@ -40,7 +40,7 @@ import { NotificationService } from '../../../shared/ui/notification-service';
 import { SubmitButton } from '../../../shared/ui/submit-button/submit-button';
 import { toId } from '../../route-id';
 import { confirmCorreoChange, correoChanged } from '../correo-change';
-import type { PersonaDetailState } from '../persona-detail-state';
+import { createdState, type PersonaDetailState } from '../persona-detail-state';
 import { nombreCompleto } from '../persona-name';
 import { protectedNote } from '../protected-note';
 
@@ -222,8 +222,8 @@ export class EstudianteForm implements HasUnsavedChanges {
         await firstValueFrom(this.estudiantesApi.update(id, body));
         await this.leave(id, 'Cambios guardados');
       } else {
-        const { estudiante, correoEnviado } = await firstValueFrom(this.estudiantesApi.create(body));
-        await this.leave(estudiante.id, 'Estudiante registrado', correoEnviado ? undefined : { correoNoEnviado: true });
+        const created = await firstValueFrom(this.estudiantesApi.create(body));
+        await this.leave(created.estudiante.id, 'Estudiante registrado', createdState(created));
       }
     } catch (e) {
       const error = e as ApiError;

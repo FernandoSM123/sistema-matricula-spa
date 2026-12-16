@@ -2,7 +2,7 @@
 
 Spec de corrección `despliegue` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-21-despliegue.md`](../../specs/SPEC-21-despliegue.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-16). Completadas: 5/8 tareas
+**Estado de la lista:** Aprobada (2026-12-16). Completadas: 6/8 tareas
 
 Cada tarea termina con:
 - `pnpm format:check`, `pnpm lint`, `pnpm test --watch=false` y `pnpm build` en verde, y `pnpm audit` sin hallazgos desde T2;
@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. La CI | Completada | ✅ | ➖ | ✅ | ✅ |
-| T6. La CD y la primera publicación | Implementada | ✅ | ➖ | ⬜ | ✅ |
+| T6. La CD y la primera publicación | Completada | ✅ | ➖ | ✅ | ✅ |
 | T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -90,7 +90,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - El usuario mezcla el pull request y la corrida de `main` publica y verifica sola.
 - Verify: la corrida de `main` en verde, con los secretos como `***` en el log, y la URL publicada abre la oferta.
 - Files: `.github/workflows/ci.yml`.
-- Resultado (2026-12-16): job `deploy` con `if` de push a `main`, `needs: [build-test, audit]` y su propio grupo de concurrencia sin cancelar. Revisa los dos secretos sin mostrarlos, descarga el artefacto `dist` (`download-artifact@v8`), lee su `main-*.js`, publica con `cloudflare/wrangler-action@v4` (Wrangler 4.172.1 fijo, por npm, con `--commit-hash`) y reintenta hasta 2 minutos que `/` y `/oferta` respondan `200` y que `/` sirva ese `main-*.js`. Faltan los pasos del usuario y la primera publicación al mezclar el pull request #21.
+- Resultado (2026-12-16): job `deploy` con `if` de push a `main`, `needs: [build-test, audit]` y su propio grupo de concurrencia sin cancelar. Revisa los dos secretos sin mostrarlos, descarga el artefacto `dist` (`download-artifact@v8`), lee su `main-*.js`, publica con `cloudflare/wrangler-action@v4` (Wrangler 4.172.1 fijo, por npm, con `--commit-hash`) y reintenta hasta 2 minutos que `/` y `/oferta` respondan `200` y que `/` sirva ese `main-*.js`. El usuario hizo sus cuatro pasos (proyecto por carga directa, token con solo "Cloudflare Pages: Edit" por un año, los secretos, el CORS de Render y el ruleset `proteccion-main` con `build-test` y `audit`, sin bypass y 0 aprobaciones). Primera publicación al mezclar el pull request #21 (2026-12-16): `build-test`, `audit` y `deploy` en verde, secretos como `***` en el log y la verificación sirvió `main-2IAN7SKE.js` al segundo intento. La línea "npx canceled" del log es la acción buscando un Wrangler ya instalado; después instala y usa 4.172.1.
 
 ### T7. La verificación en producción
 - Acceptance (en la rama `despliegue-cierre`, desde `main` publicado):

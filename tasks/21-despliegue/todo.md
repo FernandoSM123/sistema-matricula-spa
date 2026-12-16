@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. `semver` 7.8.6 | Completada | ✅ | ✅ | ➖ | ✅ |
 | T3. El aviso del arranque en frío | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. La configuración de producción | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. La CI | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. La CI | Implementada | ✅ | ➖ | ⬜ | ✅ |
 | T6. La CD y la primera publicación | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. La verificación en producción | Pendiente | ➖ | ⬜ | ⬜ | ⬜ |
 | T8. Documentos y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -81,6 +81,7 @@ Ninguna: el mapa no tiene verificaciones heredadas.
   - El usuario abre el pull request de `despliegue` y los dos checks quedan en verde.
 - Verify: la corrida del pull request en verde, con el artefacto `dist` descargable.
 - Files: `.github/workflows/ci.yml`.
+- Resultado (2026-12-16): `checkout@v7`, `pnpm/action-setup@v6` (la versión de pnpm sale de `packageManager`), `setup-node@v7` (Node 24, caché de pnpm) y `upload-artifact@v7`, las cuatro vigentes y con Node 24; checkout y upload-artifact, las mismas que la API. La salida del build se sube como artefacto `dist` (7 días), que usará `deploy` en T6. `audit` no instala: `pnpm audit` lee el lockfile. Las e2e no corren en la CI (necesitan la API local sembrada). Falta la primera corrida en el pull request de `despliegue`.
 
 ### T6. La CD y la primera publicación
 - Acceptance:

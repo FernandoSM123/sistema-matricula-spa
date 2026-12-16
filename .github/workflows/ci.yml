@@ -1,0 +1,80 @@
+# CI del SPA (SPEC-21-despliegue, punto 6): en cada pull request hacia main y en cada push a main,
+# revisa el formato, el lint, las pruebas unitarias y el build de producción (build-test) y las
+# dependencias (audit). Los dos bloquean el merge (decisión 8). Las pruebas e2e no corren aquí:
+# necesitan la API local sembrada y nunca van contra la publicada.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# En un PR, una corrida nueva cancela la anterior. En main no: cancelarla cortaría una publicación
+# en curso.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # La versión de pnpm sale de packageManager en package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar (exactamente lo del lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Formato
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Pruebas unitarias
+        run: pnpm test --watch=false
+
+      - name: Build de producción (con presupuestos de tamaño)
+        run: pnpm build
+
+      # La salida que publica el job deploy (T6), también para revisarla desde la corrida.
+      - name: Subir la salida del build
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/sistema-matricula-spa/browser
+          if-no-files-found: error
+          retention-days: 7
+
+  # Un aviso de pnpm audit bloquea el merge. Si no tiene corrección, se ignora en
+  # pnpm-workspace.yaml (auditConfig.ignoreGhsas) solo con la aprobación del usuario (decisión 8).
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Revisar las dependencias
+        run: pnpm audit

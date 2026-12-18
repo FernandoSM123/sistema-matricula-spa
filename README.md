@@ -1,18 +1,16 @@
 # SPA — Sistema de Matrícula
 
-Frontend web del sistema de matrícula de un instituto de cursos libres. Es una SPA en Angular 22 con Angular Material, que consume la API de [`sistema-matricula-api`](../sistema-matricula-api).
+Frontend web del sistema de matrícula de un instituto de cursos libres. Es una SPA en Angular 22 con Angular Material, que consume la API de [`sistema-matricula-api`](https://github.com/FernandoSM123/sistema-matricula-api).
 
-## Requisitos
+## 1. Requisitos
 
 - **Node 24 LTS.**
 - **pnpm 12.21**, instalado con `npm install -g pnpm@12.21.0`. El campo `packageManager` del `package.json` avisa si la versión no coincide.
-- **La API en marcha** en `http://localhost:5022`. Sus requisitos (.NET 10, PostgreSQL y smtp4dev) y cómo levantarla están en el [`README` de la API](../sistema-matricula-api/README.md).
+- **La API en marcha** en `http://localhost:5022`. Sus requisitos (.NET 10, PostgreSQL y smtp4dev) y cómo levantarla están en el [`README` de la API](https://github.com/FernandoSM123/sistema-matricula-api#readme).
 
-Las dos carpetas deben quedar una al lado de la otra (`sistema-matricula-api` y `sistema-matricula-spa`), porque los documentos del SPA citan los de la API con rutas relativas.
+## 2. Levantar el SPA junto a la API
 
-## Levantar el SPA junto a la API
-
-1. Levantar la API, siguiendo su `README`. En Windows, `dev.cmd`, en la raíz de la API, abre smtp4dev y la API. Comprobar que responde en `http://localhost:5022/health`.
+1. Levantar la API, siguiendo la sección [Levantar el entorno](https://github.com/FernandoSM123/sistema-matricula-api#3-levantar-el-entorno) de su `README`. En Windows, `dev.cmd`, en la raíz de la API, abre smtp4dev y la API. Comprobar que responde en `http://localhost:5022/health`.
 2. Instalar las dependencias del SPA, exactamente las del lockfile:
 
    ```bash
@@ -27,9 +25,9 @@ Las dos carpetas deben quedar una al lado de la otra (`sistema-matricula-api` y 
 
 4. Abrir `http://localhost:5173`. Ese es el origen que permite el CORS de la API en desarrollo (`Cors:OrigenesPermitidos` en su `appsettings.Development.json`); con otro puerto, el navegador rechaza las llamadas.
 
-La URL de la API se configura en `src/environments/` (`apiUrl`): `environment.development.ts` apunta a la API local y `environment.ts`, el del build de producción, a la publicada ([Despliegue](#despliegue)). Todo lo que va ahí llega al navegador, así que nunca lleva secretos.
+La URL de la API se configura en `src/environments/` (`apiUrl`): `environment.development.ts` apunta a la API local y `environment.ts`, el del build de producción, a la API publicada. Todo lo que va ahí llega al navegador, así que nunca lleva secretos.
 
-## Comandos
+## 3. Comandos
 
 | Comando | Para qué |
 |---|---|
@@ -40,22 +38,22 @@ La URL de la API se configura en `src/environments/` (`apiUrl`): `environment.de
 | `pnpm lint` | ESLint, incluidas las reglas de dependencias entre carpetas |
 | `pnpm format` | Formatear con Prettier |
 | `pnpm format:check` | Revisar el formato sin cambiar archivos |
-| `pnpm e2e` | Pruebas e2e (Playwright), con la API en marcha y sembrada (ver "Pruebas e2e") |
+| `pnpm e2e` | Pruebas e2e (Playwright), con la API en marcha y con los datos de la seed (ver [Pruebas e2e](#4-pruebas-e2e)) |
 | `pnpm e2e:ui` | Pruebas e2e en el modo UI: elegir una, verla correr y recorrer sus pasos |
 | `pnpm e2e:report` | El reporte de la última corrida de las e2e |
 | `pnpm audit` | Revisar las dependencias |
 
 `pnpm api:types`, que regenera los tipos de la API desde su OpenAPI, llega con el módulo `nucleo`.
 
-## Pruebas e2e
+## 4. Pruebas e2e
 
 Las pruebas e2e abren el SPA en un navegador real (Chromium) y recorren sus flujos contra la API de desarrollo. Están en `e2e/`; qué cubren y sus reglas, en `docs/arquitectura.md` §9.
 
 **Preparar, una vez:**
 
-1. La API en marcha con los datos de prueba sembrados (`TestData:Enabled` en sus user-secrets; ver "Datos de prueba" en el [`README` de la API](../sistema-matricula-api/README.md)).
+1. La API en marcha con los datos de la seed (`TestData:Enabled` en sus user-secrets; ver [Datos de prueba](https://github.com/FernandoSM123/sistema-matricula-api#47-datos-de-prueba) en el `README` de la API).
 2. La contraseña de las cuentas de prueba, la de `TestData:Password`, en `e2e/.env` (copiar `e2e/.env.example`), o en la variable de entorno `E2E_PASSWORD`. `e2e/.env` no se versiona. Sin comillas, salvo que la contraseña tenga `#`, espacios al principio o al final, o comillas dobles: entonces entre comillas simples.
-   - Con ella entra también `admin@instituto.local`, el propietario del sistema, que la API crea con `AdminSeed:Password` y no con `TestData:Password`: en desarrollo, las dos claves deben llevar el mismo valor. Si no, las pruebas se detienen al empezar con un mensaje que lo explica (decisión 3 de `SPEC-20-modo-demo`).
+   - Con ella entra también el propietario del sistema (el administrador inicial, con el correo de `AdminSeed:Correo` en la API), que la API crea con `AdminSeed:Password` y no con `TestData:Password`: en desarrollo, las dos claves deben llevar el mismo valor. Si no, las pruebas se detienen al empezar con un mensaje que lo explica (decisión 3 de `SPEC-20-modo-demo`).
    - Opcional: la de las cuentas de demostración, la de `Demo:Password` (con `Demo:Enabled` en la API), en `E2E_DEMO_PASSWORD`. Sin ella, `e2e/modo-demo.spec.ts` se salta.
 3. El navegador de las pruebas:
 
@@ -77,23 +75,23 @@ pnpm e2e --project=firefox        # en otro navegador (también webkit)
 pnpm e2e:report                   # el reporte: trace, captura y video de lo que falló
 ```
 
-- **Cada prueba crea sus datos por la API,** con códigos únicos, así que la suite se repite sin volver a sembrar. La primera corrida registra una cuenta de estudiante (`e2e.estudiante@prueba.test`) y un profesor (`e2e.profesor@prueba.test`) propios de las pruebas, que después se reutilizan.
-- **`@semilla`:** las pruebas que gastan algo de la siembra, como el cambio obligatorio de `estudiante2@prueba.test`, no corren por defecto. Se corren con `pnpm e2e --grep @semilla`, después de volver a sembrar ("Empezar de cero" en el `README` de la API).
+- **Cada prueba crea sus datos por la API,** con códigos únicos, así que la suite se repite sin volver a ejecutar la seed. La primera corrida registra una cuenta de estudiante y un profesor propios de las pruebas (`E2E_ESTUDIANTE` y `E2E_PROFESOR`, en `e2e/support/api-data.ts`), que después se reutilizan.
+- **`@semilla`:** las pruebas que gastan algo de los datos de la seed, como el cambio obligatorio del estudiante que tiene una contraseña temporal, no corren por defecto. Se corren con `pnpm e2e --grep @semilla`, después de volver a ejecutar la seed ("Empezar de cero" en [Datos de prueba](https://github.com/FernandoSM123/sistema-matricula-api#47-datos-de-prueba), en el `README` de la API).
 - **Límites de la API:** 10 inicios de sesión por minuto y 10 registros públicos cada 15 minutos. Una corrida usa unos 10 y 2. Si se alcanzan, las pruebas esperan lo que pide la API, así que dos corridas seguidas tardan más; más de unas 5 corridas en 15 minutos hacen fallar el registro de `V-05`, con un mensaje que dice cuánto esperar.
 - **Un reintento:** la API de desarrollo a veces tarda varios segundos en responder, así que una prueba que falla se repite una vez. Si pasa, la salida la marca "flaky": conviene mirar su trace en el reporte si se repite.
 - **`test-results/` y `playwright-report/`** guardan tokens y lo escrito en los formularios: no se versionan ni se comparten.
 
-## Antes de cerrar un módulo
+## 5. Antes de cerrar un módulo
 
 ```bash
 pnpm format:check && pnpm lint && pnpm test --watch=false && pnpm build
 pnpm audit
-pnpm e2e                          # con la API en marcha y sembrada
+pnpm e2e                          # con la API en marcha y con los datos de la seed
 ```
 
-Todo debe pasar, el build debe quedar dentro de los presupuestos, y `pnpm audit` debe quedar sin hallazgos: cualquier aviso deja en rojo el check `audit` y bloquea el merge ([Despliegue](#despliegue)). Después se revisan las vistas del módulo contra sus wireframes, con la API en marcha.
+Todo debe pasar, el build debe quedar dentro de los presupuestos, y `pnpm audit` debe quedar sin hallazgos: cualquier aviso deja en rojo el check `audit` y bloquea el merge ([Despliegue](#6-despliegue)). Después se revisan las vistas del módulo contra sus wireframes, con la API en marcha.
 
-## Despliegue
+## 6. Despliegue
 
 El SPA está publicado en **https://sistema-matricula.pages.dev** (Cloudflare Pages, plan gratuito) y usa la API publicada en `https://sistema-matricula-api.onrender.com`. El detalle y las decisiones están en [`specs/SPEC-21-despliegue.md`](specs/SPEC-21-despliegue.md).
 
@@ -105,7 +103,7 @@ GitHub (PR → main) ──► GitHub Actions: build-test ─┬─► deploy �
                                                                   └─► Brevo (correo)
 ```
 
-### Qué hace la CI/CD (`.github/workflows/ci.yml`)
+### 6.1. Qué hace la CI/CD (`.github/workflows/ci.yml`)
 
 | Job | Cuándo | Qué hace |
 |---|---|---|
@@ -113,7 +111,7 @@ GitHub (PR → main) ──► GitHub Actions: build-test ─┬─► deploy �
 | `audit` | Igual que `build-test` | `pnpm audit`. Un aviso **bloquea** el merge y la publicación |
 | `deploy` | Solo en un push a `main`, con los dos anteriores en verde | Publica **el mismo artefacto `dist`** con `cloudflare/wrangler-action` (Wrangler fijo) y verifica que `/` y `/oferta` responden `200` y que `/` sirve el `main-*.js` del build (reintenta hasta 2 minutos) |
 
-`main` está protegida (ruleset `proteccion-main`): solo se cambia con un pull request, y `build-test` y `audit` deben pasar. Los cambios se trabajan en una rama, se abre el PR, se espera la CI en verde y se mezcla: la publicación es automática. Las pruebas e2e **no** corren en la CI: necesitan la API local sembrada y nunca van contra la publicada (ver [Antes de cerrar un módulo](#antes-de-cerrar-un-módulo)).
+`main` está protegida (ruleset `proteccion-main`): solo se cambia con un pull request, y `build-test` y `audit` deben pasar. Los cambios se trabajan en una rama, se abre el PR, se espera la CI en verde y se mezcla: la publicación es automática. Las pruebas e2e **no** corren en la CI: necesitan la API local con los datos de la seed y nunca van contra la publicada (ver [Antes de cerrar un módulo](#5-antes-de-cerrar-un-módulo)).
 
 Si `audit` falla por un aviso nuevo, se fuerza la versión corregida en los `overrides` de `pnpm-workspace.yaml` (como `semver` y `vite`). Si el aviso no tiene corrección, se ignora en `auditConfig.ignoreGhsas` solo con la aprobación del propietario (decisión 8 de la spec).
 
@@ -126,7 +124,7 @@ Si `audit` falla por un aviso nuevo, se fuerza la versión corregida en los `ove
 
 **Nunca** se ponen en el repositorio, que es público, ni en `src/environments/`, que llega al navegador.
 
-### Lo que se configura en el sitio (`public/_headers`)
+### 6.2. Lo que se configura en el sitio (`public/_headers`)
 
 Cloudflare Pages lee `_headers` de la salida del build:
 - **Content Security Policy:** `script-src 'self'`, sin scripts en línea (el modo oscuro inicial está en `public/theme-init.js`, y `inlineCritical` está apagado en `angular.json`); `style-src 'self' 'unsafe-inline'`, por los estilos que inserta Angular; `connect-src` solo el sitio y la API publicada. Si la API cambia de origen, se cambia aquí y en `src/environments/environment.ts`.
@@ -135,7 +133,7 @@ Cloudflare Pages lee `_headers` de la salida del build:
 
 Sin un `404.html` en la salida, Pages devuelve `index.html` para cualquier ruta que no sea un archivo: un enlace directo o una recarga abren la vista, y una ruta que no existe muestra `V-10`.
 
-### Montar el despliegue desde cero
+### 6.3. Montar el despliegue desde cero
 
 1. **Cloudflare:** crear la cuenta y, en esta carpeta, el proyecto por carga directa (sin conectar el repositorio, para que no se publique dos veces):
    ```bash
@@ -146,7 +144,7 @@ Sin un `404.html` en la salida, Pages devuelve `index.html` para cualquier ruta 
 3. **Render (la API):** `Cors__AllowedOrigins__0=https://sistema-matricula.pages.dev`. Para probar en local la salida de producción contra la API publicada, agregar `Cors__AllowedOrigins__1=http://localhost:5173`.
 4. **La primera publicación:** un push a `main` (mezclar un PR). Comprobar la oferta y el login del propietario en la URL publicada.
 
-### Operación
+### 6.4. Operación
 
 - **Ver las publicaciones:** Cloudflare → *Workers & Pages* → `sistema-matricula` → *Deployments*. Cada una tiene su propia URL (`https://<id>.sistema-matricula.pages.dev`).
 - **Volver a una versión anterior:** en *Deployments*, el menú de la publicación → *Rollback*. Es inmediato; después, corregir en una rama y mezclar, y la siguiente publicación reemplaza al rollback.
@@ -157,14 +155,18 @@ Sin un `404.html` en la salida, Pages devuelve `index.html` para cualquier ruta 
   pnpm dlx wrangler@4.172.1 pages dev dist/sistema-matricula-spa/browser --port 5173
   ```
 
-### El arranque en frío de la API
+### 6.5. El arranque en frío de la API
 
 La API se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. Por eso, en producción las peticiones esperan hasta **90 s** (30 s en desarrollo; `requestTimeout` en `src/environments/`), y si una petición a la API lleva más de **5 s** sin respuesta, aparece arriba de la vista el aviso "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.", que se quita solo.
 
-## Documentación
+## 7. Documentación
 
 - **Qué construir:** `docs/requerimientos.md`, con las vistas, los requerimientos y las brechas con la API.
 - **Cómo se ven las vistas:** `docs/wireframes/`.
 - **Cómo construirlo:** `docs/arquitectura.md`.
 - **Módulos y su avance:** `specs/mapa-modulos.md`, con una spec por módulo en `specs/` y sus tareas en `tasks/`.
 - **Para agentes de IA:** `AGENTS.md`.
+
+## 8. Licencia
+
+Copyright (c) 2026 Fernando Sánchez Monge. Este proyecto se distribuye bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md): se puede ver, estudiar, modificar y usar con fines no comerciales. Cualquier uso comercial requiere el permiso previo y por escrito del autor.

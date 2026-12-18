@@ -256,9 +256,91 @@ Funciona como el del estudiante (ver [Mi horario](#55-mi-horario)), con los grup
 
 ## 7. Administrador
 
+El administrador es el personal administrativo del instituto, y tiene control total del sistema. Registra los cursos, los periodos, las aulas y los grupos, decide cuándo se abre y se cierra cada grupo, registra a las personas y puede matricular, retirar o cambiar de grupo a cualquier estudiante. También consulta la auditoría y los errores del sistema.
+
+Su menú tiene tres partes: **Académico**, que se explica en esta sección, y **Personas** y **Sistema**, en la [siguiente](#72-personas-y-sistema).
+
+**Cómo funcionan los listados del administrador.** Todos los listados (grupos, cursos, aulas, periodos y personas) siguen la misma forma:
+- Arriba, la búsqueda y los filtros; el botón para registrar uno nuevo, como **Registrar curso**.
+- En cada fila, el botón de **Acciones**, con las acciones que permite ese registro: **Ver detalle**, **Editar**, **Desactivar** o **Reactivar**, y **Eliminar**, siempre al final.
+- En los de cursos, aulas y personas, el filtro **Estado** (Activos, Inactivos o Todos) permite ver también los registros desactivados.
+
+**Desactivar o eliminar.** Lo normal es **desactivar** un registro que ya no se usa: deja de ofrecerse para lo nuevo, pero conserva su historial y se puede reactivar. **Eliminar** lo borra para siempre, y solo se permite si no tiene datos relacionados, por ejemplo un curso registrado por error que nunca tuvo grupos. Si no se puede eliminar, el sistema lo explica y ofrece desactivarlo. Las dos acciones piden confirmación.
+
 ### 7.1. Académico
 
-*Pendiente.*
+#### Grupos
+
+Es la página de inicio del administrador. Lista los grupos, con su NRC, curso, profesor, periodo, modalidad, aula, cupos ocupados de su cupo total y estado.
+- **Empieza en el periodo vigente** (o en todos, si no hay uno vigente). Se puede filtrar por periodo, curso, profesor, estado y modalidad, y buscar por NRC.
+- **Registrar grupo** abre el formulario de un grupo nuevo.
+
+**Registrar o editar un grupo.** El formulario pide el NRC (único en todo el sistema), el curso, el profesor, el periodo, la modalidad, el aula y el cupo.
+- El curso, el profesor, el periodo y el aula se eligen de listas con búsqueda. Solo se ofrecen los cursos, profesores y aulas activos.
+- El aula solo se pide en modalidad presencial o híbrida; un grupo virtual no tiene aula.
+- Junto al cupo se muestra la capacidad del aula elegida: el cupo no puede superarla.
+- El sistema no acepta un profesor o un aula que ya tienen otro grupo a la misma hora en el periodo.
+- Un grupo nuevo nace **Planificado**, y necesita al menos un horario para poder abrirse.
+
+Lo que se puede editar depende del estado del grupo:
+
+| Estado | Qué se puede editar |
+|---|---|
+| Planificado | Todo |
+| Abierto, Cerrado o En curso | El profesor, el aula, la modalidad y el cupo. El cupo no puede bajar de los cupos ya ocupados |
+| Finalizado o Cancelado | Nada |
+
+**El detalle de un grupo** muestra sus datos, su estado, sus horarios y sus cupos (total, ocupados y disponibles), y la lista de **Estudiantes inscritos**. Desde ahí el administrador:
+- **Agrega horarios:** un bloque con el día, la hora de inicio y la hora de fin. Se pueden agregar en cualquier estado salvo Finalizado y Cancelado, y quitar solo mientras el grupo está Planificado. El sistema no acepta un bloque que choque con otro del mismo grupo, con otro grupo del profesor o del aula, o con otros grupos de los estudiantes ya matriculados, y dice con cuál choca.
+- **Cambia el estado,** un paso a la vez: **Abrir grupo** (si tiene horarios), **Cerrar grupo**, **Iniciar clases** y **Finalizar grupo**. Cada cambio pide confirmación, porque no se puede volver al estado anterior.
+- **Cancela el grupo** (**Cancelar grupo**), en cualquier estado antes de finalizar. La confirmación indica cuántas matrículas activas se retirarán, porque todas pasan a retiradas con el motivo "Cancelación del grupo". No se puede deshacer.
+- **Elimina el grupo,** solo si nunca tuvo matrículas, por ejemplo si se creó por error. Si tuvo, el sistema ofrece cancelarlo en su lugar.
+- **Retira a un estudiante** o abre su detalle desde **Estudiantes inscritos** (ver [Estudiantes](#estudiantes)).
+
+#### Cambios de estado
+
+Cambia de estado, de una sola vez, los grupos de un periodo, en lugar de hacerlo uno por uno. Se llega desde el menú o desde **Cambiar estados** en un periodo.
+
+1. **Se elige el periodo y el proceso.** Hay cuatro procesos, uno por cada paso del ciclo de un grupo:
+
+   | Proceso | Qué hace |
+   |---|---|
+   | **Abrir matrícula** | Los grupos Planificados pasan a Abiertos. Los que no tienen horarios no cambian |
+   | **Cerrar matrícula** | Los grupos Abiertos pasan a Cerrados |
+   | **Iniciar clases** | Los grupos Cerrados pasan a En curso. Los que no tienen estudiantes matriculados se cancelan |
+   | **Finalizar** | Los grupos En curso pasan a Finalizados |
+
+   El sistema sugiere el proceso que corresponde a las fechas del periodo, pero se puede elegir cualquiera.
+2. **Se revisa la vista previa:** los grupos que cambiarán, los que se cancelarán y los que no pueden cambiar, con el motivo. Si todavía no llegó la fecha del periodo que corresponde al proceso (por ejemplo, el inicio de clases), el sistema lo avisa, pero permite ejecutarlo igual.
+3. **Se quitan los grupos que no se quieran incluir:** todos empiezan marcados, y cada uno tiene su casilla.
+4. **Se ejecuta.** El botón dice qué hará, por ejemplo "Abrir 12 grupos", y pide confirmación. El sistema vuelve a revisar cada grupo: si alguno cambió mientras tanto, lo omite e indica el motivo. Al terminar, muestra un resumen de los que cambiaron, los que se cancelaron y los omitidos.
+
+Nada cambia de estado por sí solo: aunque lleguen las fechas del periodo, los grupos solo cambian cuando un administrador lo hace, uno por uno o con este proceso.
+
+#### Cursos
+
+El listado de cursos es el mismo que ven los demás roles (ver [Cursos y oferta académica](#56-cursos-y-oferta-académica)), con el filtro **Estado**, **Registrar curso** y las acciones de cada curso.
+- **Registrar o editar un curso:** el código (único, se guarda en mayúsculas), el nombre, la descripción (opcional), la duración en horas, el costo (en colones) y el nivel. Si el código pertenece a un curso desactivado, el sistema ofrece reactivarlo en lugar de crear otro.
+- **El detalle de un curso** muestra sus datos y todos sus grupos, de cualquier estado, con filtros por periodo y estado.
+- **No se puede desactivar** un curso que tiene grupos Planificados, Abiertos, Cerrados o En curso: primero hay que cancelarlos o esperar a que finalicen. El detalle muestra cuáles son.
+
+#### Periodos
+
+Lista los periodos, del más reciente al más antiguo, con sus fechas de clases, de matrícula y la fecha límite de retiro. El periodo vigente aparece marcado como **Vigente**.
+- **Registrar o editar un periodo:** el nombre (único) y cinco fechas: el inicio y el fin de la matrícula, el inicio y el fin de clases, y la fecha límite de retiro. Las fechas deben ser coherentes: cada fin después de su inicio, la matrícula no puede terminar después del fin de clases (sí después del inicio, para permitir la matrícula tardía), y la fecha límite de retiro debe caer entre el inicio de la matrícula y el fin de clases.
+- **Acciones de cada periodo:** **Editar**, **Ver grupos** (los grupos de ese periodo), **Cambiar estados** (ver [Cambios de estado](#cambios-de-estado)) y **Eliminar**.
+- **Los periodos no se desactivan:** los pasados se conservan como historial. Solo se puede eliminar un periodo sin grupos.
+
+#### Aulas
+
+El listado de aulas es el mismo que ve el profesor (ver [Cursos, aulas y oferta académica](#64-cursos-aulas-y-oferta-académica)), con el filtro **Estado**, **Registrar aula** y las acciones de cada aula.
+- **Registrar o editar un aula:** el código (único, se guarda en mayúsculas), la ubicación (opcional) y la capacidad. La capacidad no puede quedar por debajo del cupo de los grupos del aula. Como en los cursos, un código desactivado ofrece reactivar el aula.
+- **El detalle de un aula** agrega la **Ocupación:** el horario semanal del aula en el periodo elegido, con los grupos que la usan (NRC, curso y profesor).
+- **No se puede desactivar** un aula con grupos Planificados, Abiertos, Cerrados o En curso: primero hay que pasar esos grupos a otra aula o cancelarlos.
+
+#### Oferta académica
+
+El administrador ve la misma oferta que los demás roles, solo para consultar. Para matricular a un estudiante, lo hace desde el detalle del estudiante (ver [Estudiantes](#estudiantes)).
 
 ### 7.2. Personas y sistema
 

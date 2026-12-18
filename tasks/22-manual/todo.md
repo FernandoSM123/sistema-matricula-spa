@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 4/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 5/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -17,7 +17,7 @@ Cada tarea termina con:
 | T2. Visitante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Profesor | Completada | ✅ | ✅ | ✅ | ✅ |
-| T5. Administrador: académico | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T5. Administrador: académico | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. Administrador: personas y sistema | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. Lo común, preguntas frecuentes y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
@@ -83,6 +83,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Oferta académica:** lo que cambia para el administrador.
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §3.5, §3.6, §4.5 y §4.6 y las reglas de grupos de la API. El usuario recorre las vistas con la cuenta del administrador inicial.
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): la introducción de la sección 7 (el rol, cómo funcionan los listados y la diferencia entre desactivar y eliminar, que vale también para T6) y la 7.1 con grupos (registrar y editar según el estado, horarios, cambios de estado, cancelar y eliminar), cambios de estado, cursos, periodos, aulas y oferta. Fuentes: `docs/requerimientos.md` §3.5, §3.6, §4.5 y §4.6 (RFF-18 a RFF-29 y RFF-42), y las reglas de catálogos y grupos de la API (§3.6 a §3.9, §4.2 de sus requerimientos). Los textos, de las plantillas de `features/grupos/` y `features/catalogos/`, de `grupo-actions.ts`, `cambio-estado/procesos.ts` y `periodo-form/periodo-dates.ts` (las cuatro condiciones de las fechas de un periodo). Las subsecciones de la 7.1 van en encabezados de cuarto nivel, sin número, para no alargar el índice. Los enlaces a `#estudiantes` (matricular y retirar desde el detalle del estudiante) apuntan a la subsección de T6. El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Aprobada por el usuario.
 
 ### T6. Administrador: personas y sistema
 - Acceptance:

@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 3/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 4/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -16,7 +16,7 @@ Cada tarea termina con:
 | T1. Esqueleto, introducción, conceptos y roles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Visitante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
-| T4. Profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T4. Profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Administrador: académico | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Administrador: personas y sistema | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T7. Lo común, preguntas frecuentes y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -73,6 +73,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Mi horario**, y la oferta, los cursos y las aulas (solo lo que cambia respecto de T2 y T3).
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §3.7 y §4.8. El usuario recorre las vistas con la cuenta de profesor de la seed.
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): sección 6 con cuatro subsecciones: mis grupos, el detalle de sus grupos y sus estudiantes, mi horario, y cursos, aulas y oferta. Fuentes: `docs/requerimientos.md` §3.5, §3.7 y §4.8 (RFF-36 a RFF-38), RFF-18, RFF-20, RFF-22 y RFF-25. Los textos, de las plantillas de `features/matricula/` (`my-grupos`, `profesor-grupos`, `grupo-inscritos`) y `features/catalogos/aula-list`, y de `shared/ui/periodo-select`. Mi horario y los cursos remiten a la sección del Estudiante y solo dicen lo que cambia (riesgo 3 de la spec). El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Aprobada por el usuario.
 
 ### T5. Administrador: académico
 - Acceptance:

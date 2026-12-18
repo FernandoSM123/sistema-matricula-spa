@@ -225,7 +225,34 @@ En **Mi perfil**, el estudiante consulta sus datos y, con **Editar mis datos de 
 
 ## 6. Profesor
 
-*Pendiente.*
+El profesor es un docente del instituto. Su cuenta la crea un administrador, y entra la primera vez con una contraseña temporal que recibe por correo (ver [El cambio obligatorio de la contraseña](#45-el-cambio-obligatorio-de-la-contraseña)). Consulta sus grupos, su horario y los estudiantes de cada grupo. No modifica datos: los grupos, los horarios y las matrículas los gestiona un administrador.
+
+### 6.1. Mis grupos
+
+Es la página de inicio del profesor. Lista los grupos que tiene asignados, con su NRC, curso, periodo, modalidad, aula, horario, cupos ocupados de su cupo total y estado.
+
+- **Empieza en el periodo vigente.** El filtro de periodo permite ver otro, o **Todos los periodos** para ver los grupos que impartió antes.
+- **Ver grupo**, en el botón de **Acciones**, abre el detalle del grupo.
+- **Ver mi horario** lleva a su horario semanal.
+
+### 6.2. El detalle de sus grupos y sus estudiantes
+
+El detalle de un grupo muestra su curso, profesor, periodo, modalidad, aula, estado, horario y cupos (total, ocupados y disponibles). El profesor solo puede abrir los grupos que imparte.
+
+Debajo, **Estudiantes inscritos** lista a los estudiantes del grupo, con su cédula, nombre, apellidos, correo y la fecha en que se matricularon.
+- Empieza con las matrículas **activas**. El filtro permite ver las **retiradas**, con la fecha y el motivo del retiro.
+- Se puede buscar por nombre, apellidos o cédula.
+- El profesor solo consulta: no puede matricular ni retirar estudiantes.
+
+### 6.3. Mi horario
+
+Funciona como el del estudiante (ver [Mi horario](#55-mi-horario)), con los grupos que imparte el profesor. Cada bloque indica el NRC, el curso y el aula.
+
+### 6.4. Cursos, aulas y oferta académica
+
+- **Oferta académica:** la misma que ve el visitante (ver [Oferta académica](#41-oferta-académica)), solo para consultar.
+- **Cursos:** el mismo catálogo que ve el estudiante (ver [Cursos y oferta académica](#56-cursos-y-oferta-académica)). En el detalle de un curso ve sus grupos abiertos, sin **Matricular**.
+- **Aulas:** el catálogo de aulas activas, con su código, ubicación y capacidad. Se puede buscar por código o ubicación, y el detalle de un aula muestra sus datos. La ocupación de un aula (qué grupos la usan y a qué hora) solo la ve el administrador.
 
 ## 7. Administrador
 

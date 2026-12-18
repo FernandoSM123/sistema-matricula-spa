@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 1/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 2/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -14,7 +14,7 @@ Cada tarea termina con:
 | Tarea | Estado | Redacción | Revisión contra las fuentes | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Esqueleto, introducción, conceptos y roles | Completada | ✅ | ✅ | ✅ | ✅ |
-| T2. Visitante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T2. Visitante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T3. Estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Administrador: académico | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -56,6 +56,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Acceso:** iniciar sesión, registrarse como estudiante (qué pide y qué pasa después), olvidé mi contraseña y el cambio obligatorio de la contraseña temporal. Los límites que el usuario puede encontrar (intentos, correo ya registrado), en lenguaje común.
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §3.1, §3.2, §4.1 y §4.2. El usuario recorre la oferta sin sesión, el registro y el olvido de contraseña.
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): sección 4 con cinco subsecciones: la oferta académica, registrarse como estudiante, iniciar sesión, olvidó su contraseña y el cambio obligatorio. Fuentes: `docs/requerimientos.md` §3.1, §3.2, §4.1 y §4.2, y las reglas de acceso de la API (§4.1 de sus requerimientos). Los textos de los botones, enlaces y títulos, de las plantillas de `features/acceso/` y `features/oferta/`. Los límites de peticiones (registros e intentos de inicio de sesión) se describen sin cifras, porque son configuración de la API. El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Aprobada por el usuario.
 
 ### T3. Estudiante
 - Acceptance:

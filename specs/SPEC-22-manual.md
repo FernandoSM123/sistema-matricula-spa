@@ -4,12 +4,12 @@ Spec de documentación, como [`requerimientos`](SPEC-01-requerimientos.md), [`wi
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/22-manual/plan.md) | [Aprobadas](../tasks/22-manual/todo.md) | 1/7 tareas |
+| **Aprobada** | [Aprobado](../tasks/22-manual/plan.md) | [Aprobadas](../tasks/22-manual/todo.md) | 2/7 tareas |
 
 **Historial:**
 - 2026-12-18: v1 en revisión, en la rama `correciones-documentacion`. Antes de redactarla, el usuario decidió que el manual se haga con una spec, y que esta deje como preguntas abiertas las siete decisiones de diseño. Quedan siete preguntas abiertas.
 - 2026-12-18: el usuario resuelve las siete preguntas (decisiones 1 a 7): un manual para quien quiere conocer qué hace el sistema, sin nada técnico; organizado por rol, con el alcance de cada módulo dentro de cada rol; sin capturas; en un solo archivo; las reglas en lenguaje común, sin códigos; y el producto completo, con enlaces a los repositorios de la API y del SPA. v2 en revisión, sin preguntas abiertas.
-- 2026-12-18: el usuario confirma `docs/manual.md`, junto a `requerimientos.md` y `arquitectura.md` (supuesto 5), y aprueba la spec. Plan y tareas en revisión (7 tareas: el esqueleto, un rol por tarea, con el Administrador en dos, y lo común con el cierre). Plan y tareas aprobados; T1 en progreso. T1 completada: el índice, la introducción, los conceptos y los roles.
+- 2026-12-18: el usuario confirma `docs/manual.md`, junto a `requerimientos.md` y `arquitectura.md` (supuesto 5), y aprueba la spec. Plan y tareas en revisión (7 tareas: el esqueleto, un rol por tarea, con el Administrador en dos, y lo común con el cierre). Plan y tareas aprobados; T1 en progreso. T1 completada: el índice, la introducción, los conceptos y los roles. T2 completada: el Visitante.
 
 ## Objetivo
 

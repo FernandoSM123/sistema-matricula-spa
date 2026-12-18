@@ -102,7 +102,59 @@ Las secciones siguientes recorren cada rol, del que menos hace al que más. Cuan
 
 ## 4. Visitante
 
-*Pendiente.*
+El visitante es cualquier persona que abre el sistema sin haber iniciado sesión. Puede consultar la oferta académica, crear su cuenta de estudiante, iniciar sesión y pedir una contraseña temporal si olvidó la suya. Cualquier otra pantalla le pide iniciar sesión primero.
+
+### 4.1. Oferta académica
+
+Es la página de inicio del visitante. Muestra los grupos **abiertos** del periodo vigente, que son los que se pueden matricular en ese momento.
+
+- **Arriba,** el nombre del periodo vigente y sus fechas de matrícula, para saber hasta cuándo se puede matricular.
+- **De cada grupo:** el curso (código y nombre), el NRC, el profesor, la modalidad, el aula (si es presencial o híbrido), el horario y los cupos disponibles de su cupo total, por ejemplo "12 de 25". Un grupo lleno se sigue mostrando, marcado como **Sin cupo**.
+- **Para buscar:** un cuadro de texto que busca por el nombre o el código del curso, o por el NRC, y un filtro por modalidad. La lista se muestra por páginas.
+- **Para matricular:** cada grupo ofrece **Inicie sesión para matricular**, que lleva al inicio de sesión y, después de entrar, vuelve a la oferta. Para matricular hace falta una cuenta de estudiante (ver [Estudiante](#5-estudiante)).
+
+Si no hay un periodo vigente o ningún grupo está abierto, la oferta dice "No hay oferta disponible en este momento".
+
+### 4.2. Registrarse como estudiante
+
+Desde **Registrarse**, en el menú o en la oferta, una persona crea su propia cuenta de estudiante. El registro siempre crea una cuenta de estudiante: las cuentas de profesor y de administrador solo las crea un administrador.
+
+- **Pide:** cédula, nombre, apellidos, teléfono, correo y contraseña (dos veces). La fecha de nacimiento y la dirección son opcionales.
+- **La contraseña** debe tener al menos 8 caracteres, una letra mayúscula y un número. La define la misma persona, así que no recibe una contraseña temporal.
+- **Al terminar** con **Crear cuenta**, el sistema lleva al inicio de sesión con el correo ya escrito. El registro no inicia la sesión: la persona entra con su correo y su contraseña.
+- **Si la cédula o el correo ya están registrados,** el sistema no crea otra cuenta. Ofrece **Iniciar sesión** o **Recuperar contraseña**, por si la persona ya tenía cuenta, o contactar a la administración.
+
+Para evitar abusos, el sistema acepta una cantidad limitada de registros seguidos desde un mismo lugar. Si se pasa, indica cuánto esperar antes de intentarlo de nuevo.
+
+### 4.3. Iniciar sesión
+
+Desde **Iniciar sesión**, la persona entra con su correo y su contraseña. El sistema reconoce su rol y la lleva a su página de inicio (ver [Roles](#3-roles)) o, si venía de otra pantalla, de vuelta a esa pantalla.
+
+- **Si el correo o la contraseña no son correctos,** el sistema muestra un solo mensaje, sin decir cuál de los dos falló, para no revelar qué correos están registrados.
+- **Si la cuenta está desactivada,** indica que debe contactar a la administración.
+- **Si se hacen demasiados intentos seguidos,** pide esperar e indica cuánto.
+- **Si entra con una contraseña temporal,** pasa directamente al [cambio obligatorio](#45-el-cambio-obligatorio-de-la-contraseña).
+
+La pantalla también ofrece **¿Olvidó su contraseña?** y **¿No tiene cuenta? Regístrese**.
+
+### 4.4. Olvidó su contraseña
+
+Desde **¿Olvidó su contraseña?**, en el inicio de sesión, la persona escribe su correo y elige **Enviar contraseña temporal**.
+
+- **El sistema envía una contraseña temporal** a ese correo, si pertenece a una cuenta activa. Por seguridad, siempre muestra el mismo mensaje, exista o no el correo.
+- **La temporal vence en 1 hora.** Al entrar con ella, la persona debe definir una contraseña nueva.
+- **La contraseña actual sigue funcionando** mientras tanto: pedir una temporal no la anula. Si la persona la recuerda y entra con ella, la temporal deja de servir.
+- **Cada cuenta tiene una sola temporal vigente:** si la persona pide otra, la anterior deja de servir.
+
+### 4.5. El cambio obligatorio de la contraseña
+
+Quien entra con una contraseña temporal (porque un administrador le creó la cuenta o le reenvió una, o porque olvidó la suya) ve **Defina su contraseña** antes que cualquier otra pantalla. Mientras no la defina, solo puede hacer eso o cerrar sesión.
+
+- **Pide** la contraseña nueva y su confirmación, con las mismas reglas del registro: al menos 8 caracteres, una letra mayúscula y un número.
+- **La nueva debe ser distinta** de la temporal y de la que tenía antes.
+- **Al elegir Guardar contraseña,** la persona sigue a su página de inicio, y el sistema le envía un correo avisando que su contraseña cambió. Ese aviso se envía cada vez que cambia la contraseña de una cuenta.
+
+Una sesión iniciada con una contraseña temporal dura poco (unos 15 minutos). Si se vence antes de definir la nueva, hay que volver a entrar con la temporal, mientras esta no haya vencido.
 
 ## 5. Estudiante
 

@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 0/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 1/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -13,7 +13,7 @@ Cada tarea termina con:
 
 | Tarea | Estado | Redacción | Revisión contra las fuentes | Verificación manual | Commit |
 |---|---|:---:|:---:|:---:|:---:|
-| T1. Esqueleto, introducción, conceptos y roles | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T1. Esqueleto, introducción, conceptos y roles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Visitante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T3. Estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T4. Profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -48,6 +48,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Roles:** los cuatro, con su página de inicio y su menú, y que cada cuenta tiene un solo rol.
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §1 y §2 y con los estados de la API. Revisión del usuario del índice, el tono y el nivel de detalle (punto de verificación del plan).
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): `docs/manual.md` con el índice de nueve secciones (Administrador en dos subsecciones, 7.1 y 7.2), la introducción (qué es, qué resuelve, cómo está compuesto y qué no incluye), los conceptos con los estados de un grupo, y los roles. Fuentes: `docs/requerimientos.md` §1 y §2, los requerimientos de la API (§1, §2, §3.9, §3.10, §4.1, §5 y el glosario), el periodo vigente de su `SPEC-05-catalogos` y las excepciones del administrador de su `SPEC-07-matriculas` (supuesto 1: sin las restricciones de estado ni de fechas, salvo en grupos Finalizados o Cancelados, y con el cupo y los choques). Los nombres del menú, de `core/layout/nav-items.ts`. El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Revisada y aprobada por el usuario, sin el enlace al sitio publicado.
 
 ### T2. Visitante
 - Acceptance:

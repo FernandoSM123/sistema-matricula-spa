@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 5/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 6/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -18,7 +18,7 @@ Cada tarea termina con:
 | T3. Estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Administrador: académico | Completada | ✅ | ✅ | ✅ | ✅ |
-| T6. Administrador: personas y sistema | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T6. Administrador: personas y sistema | Completada | ✅ | ✅ | ✅ | ✅ |
 | T7. Lo común, preguntas frecuentes y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 
 **Estados de tarea:**
@@ -91,6 +91,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Auditoría y errores:** qué registra el sistema, quién lo consulta y para qué; el historial de cambios desde un detalle.
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §3.4, §3.8, §4.4 y §4.9. El usuario recorre las vistas con la cuenta del administrador inicial.
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): la 7.2 con lo común a las tres personas (listado, registrar con la temporal, cédula y correo únicos, reactivar, editar, reenviar temporal, desactivar, eliminar y el límite de correos), estudiantes (con la matrícula del administrador y sus excepciones), profesores, administradores, cuentas protegidas (Propietario y Demo), auditoría y errores (con el código que copia el usuario). Fuentes: `docs/requerimientos.md` §3.4, §3.8, §4.4, §4.9 y RFF-31, RFF-35 y RFF-37, y las reglas de la API (§3.3 a §3.5, §3.11, §3.12, §4.1 a §4.4 de sus requerimientos: RN-13, RN-23, RN-30, RN-35 a RN-37, RN-53, RN-54). Los textos, de las plantillas de `features/personas/`, `features/sistema/`, `features/cuenta/profile`, `shared/ui/action-error` y de `protected-note.ts`. El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Aprobada por el usuario.
 
 ### T7. Lo común, preguntas frecuentes y cierre
 - Acceptance:

@@ -344,7 +344,73 @@ El administrador ve la misma oferta que los demás roles, solo para consultar. P
 
 ### 7.2. Personas y sistema
 
-*Pendiente.*
+#### Lo común a estudiantes, profesores y administradores
+
+Las tres listas de personas (**Estudiantes**, **Profesores** y **Administradores**) funcionan igual:
+- **El listado** muestra la cédula, el nombre, el correo, el teléfono y el estado (en profesores, también la especialidad). Se puede buscar por nombre, apellidos, cédula o correo, y el filtro **Estado** empieza en los activos.
+- **Registrar** (**Registrar estudiante**, **Registrar profesor** o **Registrar administrador**) pide la cédula, el nombre, los apellidos, el teléfono y el correo. El formulario no pide contraseña: el sistema crea la cuenta y envía una contraseña temporal al correo de la persona, que vence en 72 horas. Al entrar con ella, la persona define la suya (ver [El cambio obligatorio de la contraseña](#45-el-cambio-obligatorio-de-la-contraseña)). Nadie, ni siquiera el administrador, ve esa contraseña.
+- **La cédula no se repite** dentro de cada tipo de persona, y **el correo no se repite** en todo el sistema. Si la cédula pertenece a una persona desactivada, el sistema ofrece **Reactivar** esa persona, con sus datos anteriores, en lugar de crear otra.
+- **El detalle** muestra los datos personales, el correo, el estado, la fecha de creación de la cuenta y el último ingreso.
+
+Desde el detalle de una persona, el administrador puede:
+- **Editar** los datos. Si cambia el correo, el sistema advierte que la persona entrará con el correo nuevo y que las contraseñas temporales le llegarán ahí.
+- **Reenviar temporal,** si la persona no recibió la suya, la perdió o se le venció. La nueva vence en 72 horas y reemplaza a cualquier otra pendiente. Conviene revisar antes que el correo esté bien escrito.
+- **Desactivar** la cuenta, cuando la persona deja el instituto: no podrá iniciar sesión, sus sesiones abiertas se cierran y su historial se conserva. Se puede **Reactivar** después.
+- **Eliminar** a un estudiante o a un profesor, solo si nunca tuvo matrículas o grupos, por ejemplo si se registró por error. También se borra su cuenta. Los administradores nunca se eliminan: se desactivan.
+- **Ver historial de cambios** del registro (ver [Auditoría](#auditoría)).
+
+Si una cuenta se creó pero el correo con la temporal no salió, el detalle lo avisa y ofrece reenviarla. El sistema también limita la cantidad de correos que envía al día, en total y a una misma persona: si se alcanzó el límite, lo indica, y la temporal se reenvía al día siguiente.
+
+#### Estudiantes
+
+Además de lo común, el detalle de un estudiante muestra la fecha de nacimiento, la dirección y la fecha de registro, y dos secciones:
+- **Matrículas:** todas las del estudiante, con los mismos filtros de su **Historial** (ver [Mis matrículas](#51-mis-matrículas)). Desde aquí el administrador matricula al estudiante con **Matricular**, y retira o cambia de grupo cada matrícula activa.
+- **Horario:** el horario semanal del estudiante, como lo ve él mismo.
+
+**Matricular a un estudiante.** El administrador elige el grupo con un buscador por NRC o curso, que empieza en el periodo vigente y permite elegir otro, y ve el mismo resumen del grupo que el estudiante. A diferencia del estudiante, puede matricular, retirar o cambiar de grupo en un grupo que no está abierto (salvo Finalizado o Cancelado) y fuera de las fechas del periodo, por ejemplo para corregir un error (ver [Los estados de un grupo](#21-los-estados-de-un-grupo)). El cupo, los choques de horario y el curso repetido sí se le aplican.
+
+**No se puede desactivar** a un estudiante con matrículas activas en el periodo vigente: primero hay que retirarlas. El sistema lo explica con un enlace a sus matrículas.
+
+#### Profesores
+
+Además de lo común, el profesor tiene la especialidad y la fecha de contratación (opcionales). Su detalle muestra dos secciones:
+- **Grupos:** los grupos que imparte, como en su propia vista **Mis grupos** (ver [Mis grupos](#61-mis-grupos)).
+- **Horario:** su horario semanal.
+
+**No se puede desactivar** a un profesor con grupos Planificados, Abiertos, Cerrados o En curso: primero hay que asignarlos a otro profesor o cancelarlos. El sistema lo explica con un enlace a sus grupos.
+
+#### Administradores
+
+- **Siempre debe quedar al menos un administrador activo:** el sistema no permite desactivar al último.
+- **Un administrador puede desactivarse a sí mismo;** la confirmación advierte que su sesión terminará.
+- **Un administrador edita sus propios datos** desde **Mi perfil**, con **Editar mis datos**.
+
+#### Cuentas protegidas
+
+Algunas cuentas llevan una marca junto al nombre, y en su detalle una nota en lugar de las acciones:
+- **Propietario:** la cuenta del administrador inicial, que se crea al instalar el sistema. Solo él mismo puede modificarla, desactivarla, reactivarla o reenviarse una temporal. Los demás administradores la ven con la nota "Esta es la cuenta del propietario del sistema: solo la puede modificar él mismo".
+- **Demo:** las cuentas de demostración, una por rol, que el instituto puede activar para mostrar el sistema a otras personas. Nadie puede modificarlas, desactivarlas ni cambiar su contraseña, ni siquiera desde la propia cuenta. Al cerrar sesión, una cuenta de demostración cierra solo esa sesión, para no sacar a otras personas que la estén usando.
+
+#### Auditoría
+
+El sistema registra automáticamente cada cambio de datos: cada creación, modificación y eliminación, quién la hizo y cuándo. Los registros no se pueden modificar ni borrar. **Auditoría** los muestra, del más reciente al más antiguo.
+
+- **De cada cambio:** la fecha y hora, la acción (creación, modificación o eliminación), el registro afectado (por ejemplo, un grupo o un estudiante), el autor (con el correo y el rol que tenía en ese momento) y la operación. Un cambio que ocurrió sin una sesión, como un registro público, aparece con el autor **Sistema**.
+- **Al expandir un cambio,** se ven sus valores: en una modificación, cada dato con su valor anterior y el nuevo; en una creación o eliminación, los valores del registro. Las contraseñas nunca se muestran: aparecen como "Valor protegido".
+- **Filtros:** el tipo de registro y su número, la acción, un rango de fechas, la operación y el correo del autor. Elegir el autor o la operación de una fila filtra por ese valor.
+- **Desde un registro:** los detalles de las personas, los cursos, las aulas y los grupos ofrecen **Ver historial de cambios**, que abre la auditoría de ese registro.
+
+Una **operación** agrupa los cambios que se hicieron juntos, por ejemplo un cambio de grupo (que retira una matrícula y crea otra) o un cambio de estado en lote.
+
+#### Errores
+
+**Errores** registra los fallos inesperados del sistema y los correos que no se pudieron enviar, para que el administrador los investigue.
+- **De cada error:** la fecha y hora, el origen (una solicitud o un correo), la descripción, el tipo de error, lo que se estaba haciendo y el rol de la persona que lo encontró.
+- **Filtros:** un rango de fechas, el origen, el código del error y una búsqueda por texto.
+- **El código del error:** cuando una persona encuentra un error inesperado, el mensaje le ofrece **Copiar código**. Si lo envía a la administración, el administrador lo busca en el filtro **Código de error** y encuentra exactamente ese error.
+- **El detalle** muestra todos los datos y el detalle técnico, con un botón para copiarlo, y **Ver cambios de esta operación**, que abre la auditoría de esa operación.
+
+Los errores se conservan 90 días y después se borran solos. No se pueden marcar como revisados ni eliminar a mano.
 
 ## 8. Lo común a todos los roles
 

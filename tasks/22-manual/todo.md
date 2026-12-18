@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 2/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 3/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -15,7 +15,7 @@ Cada tarea termina con:
 |---|---|:---:|:---:|:---:|:---:|
 | T1. Esqueleto, introducción, conceptos y roles | Completada | ✅ | ✅ | ✅ | ✅ |
 | T2. Visitante | Completada | ✅ | ✅ | ✅ | ✅ |
-| T3. Estudiante | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T3. Estudiante | Completada | ✅ | ✅ | ✅ | ✅ |
 | T4. Profesor | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T5. Administrador: académico | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
 | T6. Administrador: personas y sistema | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -65,6 +65,7 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - **Mi horario**, y la oferta y los cursos (solo lo que cambia con sesión respecto de T2).
 - Verify: el `grep` de códigos; comparar con `docs/requerimientos.md` §3.7, §4.7 y §4.8 y las reglas de matrícula de la API. El usuario recorre las vistas con la cuenta de estudiante de la seed.
 - Files: `docs/manual.md`.
+- Resultado (2026-12-18): sección 5 con siete subsecciones: mis matrículas, matricular, cambiar de grupo, retirarse, mi horario, cursos y oferta, y sus datos. La 5.7 (editar el teléfono y la dirección) se agrega aquí porque solo la tiene el estudiante; el resto de la cuenta queda para T7. Fuentes: `docs/requerimientos.md` §3.7, §4.7 y §4.8 (RFF-30, RFF-32 a RFF-34, RFF-36), RFF-18, RFF-20, RFF-25 y RFF-29, y las reglas de matrícula de la API (§4 de sus requerimientos y su `SPEC-07-matriculas`: en un cambio de grupo, el origen sigue las reglas del retiro y el destino las de matricular, salvo las fechas de matrícula). Los textos, de las plantillas de `features/matricula/` y `features/cuenta/`, y de `shared/formatting/labels.ts` (motivos de retiro). El `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. Sin desfases. Aprobada por el usuario.
 
 ### T4. Profesor
 - Acceptance:

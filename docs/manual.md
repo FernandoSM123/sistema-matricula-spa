@@ -158,7 +158,70 @@ Una sesión iniciada con una contraseña temporal dura poco (unos 15 minutos). S
 
 ## 5. Estudiante
 
-*Pendiente.*
+El estudiante es una persona registrada en el instituto para llevar cursos. Consulta la oferta, se matricula, se retira o cambia de grupo, y ve sus matrículas y su horario. Solo ve su propia información: nunca la de otros estudiantes.
+
+### 5.1. Mis matrículas
+
+Es la página de inicio del estudiante. Arriba muestra el periodo vigente, con sus fechas de matrícula y su fecha límite de retiro. Tiene dos pestañas:
+- **Actuales:** los cursos que lleva en el periodo vigente.
+- **Historial:** todas sus matrículas, activas y retiradas, de cualquier periodo. Se puede filtrar por periodo y por estado, y buscar por curso o NRC.
+
+De cada matrícula muestra el curso, el NRC, el periodo, el profesor, la modalidad, el estado del grupo, la fecha en que se matriculó y si está activa o retirada. En una retirada, también la fecha y el motivo: retiro voluntario, cambio de grupo o cancelación del grupo.
+
+En cada matrícula activa, el botón de **Acciones** ofrece **Ver grupo**, **Cambiar de grupo** y **Retirarme**. Si todavía no tiene matrículas, la pantalla ofrece **Ver la oferta académica**.
+
+### 5.2. Matricular un grupo
+
+El estudiante matricula desde la **Oferta académica**, que con sesión muestra **Matricular** en cada grupo con cupo. También puede hacerlo desde los grupos de un curso o desde el detalle de un grupo abierto.
+
+1. Elige **Matricular** en el grupo.
+2. El sistema muestra un resumen del grupo (curso, NRC, profesor, modalidad, aula, horario y cupos disponibles) y pide confirmar.
+3. Al confirmar, la matrícula queda activa y aparece en **Mis matrículas** y en **Mi horario**.
+
+En la oferta, los grupos en los que ya está matriculado aparecen como **Ya matriculado**, sin el botón.
+
+El sistema no permite la matrícula, y explica el motivo, si:
+- el grupo no está abierto o ya no tiene cupo;
+- el periodo no está en sus fechas de matrícula;
+- ya tiene una matrícula activa en otro grupo del mismo curso en ese periodo;
+- el horario del grupo choca con el de otro grupo que ya tiene matriculado (el mensaje indica con cuál);
+- su cuenta está desactivada.
+
+Si otra persona tomó el último cupo al mismo tiempo, el sistema lo indica y ofrece **Intentar de nuevo**, con los cupos actualizados.
+
+### 5.3. Cambiar de grupo
+
+Desde una matrícula activa, **Cambiar de grupo** pasa al estudiante a otro grupo del mismo curso y periodo, por ejemplo para cambiar de horario.
+
+- La pantalla muestra el grupo actual y los otros grupos abiertos del mismo curso y periodo, con sus horarios y cupos disponibles.
+- El cambio se hace completo o no se hace: si el grupo nuevo no cumple las reglas (cupo, choque de horario, estado), el estudiante conserva su matrícula actual.
+- Al cambiar, la matrícula anterior queda retirada con el motivo "Cambio de grupo", y la nueva, activa.
+- Se puede cambiar de grupo hasta la fecha límite de retiro del periodo, aunque ya haya terminado la matrícula, mientras el grupo actual siga abierto.
+
+### 5.4. Retirarse de un grupo
+
+Desde una matrícula activa, **Retirarme** cancela la matrícula.
+
+- El sistema pide confirmar, y aclara que el cupo queda libre y que, para volver, tendría que matricularse de nuevo, si todavía hay cupo y está en fechas de matrícula.
+- La matrícula queda retirada, con la fecha y el motivo "Retiro voluntario", y sigue en el **Historial**.
+- Solo se puede hasta la fecha límite de retiro del periodo y mientras el grupo esté abierto.
+
+### 5.5. Mi horario
+
+Muestra el horario semanal del estudiante: los grupos en los que tiene una matrícula activa, en una grilla con los días como columnas y las horas como filas. Cada bloque indica el NRC, el curso, el aula y el profesor, y abre el detalle del grupo.
+
+- Empieza en el periodo vigente, y tiene un selector para ver otro periodo. Si no hay un periodo vigente, pide elegir uno.
+- En el celular, el horario se muestra como una lista agrupada por día.
+
+### 5.6. Cursos y oferta académica
+
+- **Oferta académica:** la misma que ve el visitante (ver [Oferta académica](#41-oferta-académica)), con **Matricular** en lugar de **Inicie sesión para matricular**.
+- **Cursos:** el catálogo de cursos activos del instituto, con su código, nombre, nivel, duración en horas y costo. Se puede buscar por nombre o código y filtrar por nivel. El detalle de un curso muestra su descripción y sus grupos abiertos, con **Matricular** en los que tienen cupo.
+- **Detalle de un grupo:** el estudiante puede abrir los grupos abiertos y aquellos en los que tiene o tuvo una matrícula. Muestra su curso, profesor, periodo, modalidad, aula, estado, horario y cupos.
+
+### 5.7. Sus datos
+
+En **Mi perfil**, el estudiante consulta sus datos y, con **Editar mis datos de contacto**, puede cambiar su teléfono y su dirección. Los demás datos, como el nombre, la cédula o el correo, solo los cambia un administrador. El menú de la cuenta se explica en [Lo común a todos los roles](#8-lo-común-a-todos-los-roles).
 
 ## 6. Profesor
 

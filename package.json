@@ -1,6 +1,7 @@
 {
   "name": "sistema-matricula-spa",
   "version": "1.4.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --port 5173",

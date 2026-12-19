@@ -161,6 +161,7 @@ La API se duerme tras 15 minutos sin tráfico y tarda cerca de un minuto en desp
 
 ## 7. Documentación
 
+- **Qué hace el sistema:** [`docs/manual.md`](docs/manual.md), el manual para cualquier persona que quiera conocerlo: los roles, qué puede hacer cada uno en cada módulo y las preguntas frecuentes, sin nada técnico.
 - **Qué construir:** `docs/requerimientos.md`, con las vistas, los requerimientos y las brechas con la API.
 - **Cómo se ven las vistas:** `docs/wireframes/`.
 - **Cómo construirlo:** `docs/arquitectura.md`.

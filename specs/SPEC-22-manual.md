@@ -4,12 +4,13 @@ Spec de documentación, como [`requerimientos`](SPEC-01-requerimientos.md), [`wi
 
 | Estado | Plan | Tareas | Avance |
 |---|---|---|---|
-| **Aprobada** | [Aprobado](../tasks/22-manual/plan.md) | [Aprobadas](../tasks/22-manual/todo.md) | 6/7 tareas |
+| **Completada** | [Aprobado](../tasks/22-manual/plan.md) | [Aprobadas](../tasks/22-manual/todo.md) | 7/7 tareas |
 
 **Historial:**
 - 2026-12-18: v1 en revisión, en la rama `correciones-documentacion`. Antes de redactarla, el usuario decidió que el manual se haga con una spec, y que esta deje como preguntas abiertas las siete decisiones de diseño. Quedan siete preguntas abiertas.
 - 2026-12-18: el usuario resuelve las siete preguntas (decisiones 1 a 7): un manual para quien quiere conocer qué hace el sistema, sin nada técnico; organizado por rol, con el alcance de cada módulo dentro de cada rol; sin capturas; en un solo archivo; las reglas en lenguaje común, sin códigos; y el producto completo, con enlaces a los repositorios de la API y del SPA. v2 en revisión, sin preguntas abiertas.
 - 2026-12-18: el usuario confirma `docs/manual.md`, junto a `requerimientos.md` y `arquitectura.md` (supuesto 5), y aprueba la spec. Plan y tareas en revisión (7 tareas: el esqueleto, un rol por tarea, con el Administrador en dos, y lo común con el cierre). Plan y tareas aprobados; T1 en progreso. T1 completada: el índice, la introducción, los conceptos y los roles. T2 completada: el Visitante. T3 completada: el Estudiante. T4 completada: el Profesor. T5 completada: el Administrador, lo académico. T6 completada: el Administrador, personas y sistema.
+- 2026-12-19: T7 completada (lo común a todos los roles, las preguntas frecuentes y el enlace en el README) y spec completada (7/7): el usuario aprueba el manual completo. `docs/manual.md`, con unas 7400 palabras y nueve secciones.
 
 ## Objetivo
 
@@ -102,6 +103,8 @@ Para matricular, elige un grupo en la **Oferta académica**. El sistema no lo pe
 5. No contiene códigos de los documentos, capturas, vocabulario técnico, datos reales, credenciales ni la URL de la API publicada.
 6. Enlaza los repositorios del SPA y de la API, y sus enlaces funcionan.
 7. El usuario aprueba el manual completo.
+
+**Revisión al cerrar (2026-12-19, T7):** los siete se cumplen. 1: `docs/manual.md` con índice, enlazado en "7. Documentación" del README. 2: secciones 4 a 7, con todas las entradas del menú de `docs/requerimientos.md` §2.3. 3: cada subsección de módulo, comparada con las plantillas del SPA, sin desfases. 4: la sección 2. 5: el `grep` de códigos y la búsqueda de datos y vocabulario técnico, sin resultados. 6: los dos repositorios en la introducción y los 39 enlaces internos, comprobados. 7: la aprobación del usuario.
 
 ## Supuestos
 

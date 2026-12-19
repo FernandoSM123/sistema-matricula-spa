@@ -414,8 +414,91 @@ Los errores se conservan 90 días y después se borran solos. No se pueden marca
 
 ## 8. Lo común a todos los roles
 
-*Pendiente.*
+### 8.1. El menú de la cuenta
+
+Cualquier persona con sesión tiene, arriba a la derecha, el menú de su cuenta, con su nombre y su rol:
+- **Mi perfil:** los datos de la cuenta (el correo, el rol, la fecha de creación, el último ingreso y el último cambio de contraseña) y los datos personales. Lo que cada rol puede cambiar ahí:
+  - el estudiante, su teléfono y su dirección (ver [Sus datos](#57-sus-datos));
+  - el profesor, nada: sus datos los cambia un administrador;
+  - el administrador, todos sus datos, con **Editar mis datos**.
+- **Cambiar contraseña:** pide la contraseña actual, la nueva y su confirmación. La nueva sigue las mismas reglas del registro (al menos 8 caracteres, una mayúscula y un número) y debe ser distinta de la actual. Al cambiarla, el sistema envía un correo de aviso y cierra las sesiones abiertas en otros dispositivos.
+- **Modo oscuro:** el interruptor entre el modo claro y el oscuro (ver [Modo claro y oscuro](#82-modo-claro-y-oscuro)).
+- **Cerrar sesión:** termina la sesión en todos los dispositivos donde la cuenta estaba abierta, y vuelve a la oferta académica.
+
+En una cuenta de demostración, **Mi perfil** no ofrece cambios y el menú no tiene **Cambiar contraseña** (ver [Cuentas protegidas](#cuentas-protegidas)).
+
+### 8.2. Modo claro y oscuro
+
+Todas las pantallas se pueden ver en modo claro o en modo oscuro. Con sesión, se cambia con el interruptor **Modo oscuro** del menú de la cuenta; sin sesión, con el botón del sol o la luna de la barra superior. La elección se recuerda en ese navegador para las próximas visitas. Si nunca se eligió, el sistema usa la preferencia del dispositivo.
+
+### 8.3. La sesión
+
+- **Una sesión dura hasta 8 horas** desde que se inicia. Mientras tanto, el sistema la mantiene activa sin pedir de nuevo la contraseña.
+- **Termina antes** si la persona cierra sesión (en cualquier dispositivo), cambia su contraseña o un administrador desactiva su cuenta.
+- **Cuando termina,** el sistema avisa "Su sesión terminó. Inicie sesión de nuevo." y, al volver a entrar, regresa a la pantalla donde estaba. Lo que se estaba escribiendo en un formulario se pierde.
+- **Cada pestaña del navegador tiene su propia sesión:** una pestaña nueva empieza sin sesión.
+
+### 8.4. Listados
+
+Todos los listados (la oferta, los grupos, las matrículas, las personas y los demás) funcionan igual:
+- **Por páginas,** de 20 filas por defecto (o 10 o 50), con el rango y el total, por ejemplo "21–40 de 134".
+- **Con búsqueda y filtros** arriba, y un botón para quitarlos. Si un filtro no encuentra nada, el listado lo dice y ofrece quitar los filtros.
+- **La dirección de la página guarda la búsqueda, los filtros y la página:** se puede guardar o compartir, y el botón de volver del navegador regresa al listado como estaba.
+- **En el celular,** cada fila se muestra como una tarjeta.
+
+### 8.5. Formularios y confirmaciones
+
+- **Los campos obligatorios** llevan un asterisco (*). El formulario avisa de un dato incompleto o mal escrito antes de enviarlo, junto al campo.
+- **Si el sistema rechaza un dato** (por ejemplo, un correo ya registrado), lo explica sin borrar lo escrito.
+- **Si se sale de un formulario con cambios sin guardar,** el sistema pregunta "¿Descartar los cambios?".
+- **Las acciones importantes piden confirmación** en una ventana que explica sus consecuencias. El botón de confirmar repite la acción, por ejemplo **Desactivar estudiante**, nunca un simple "Aceptar". Las que no se pueden deshacer, como cancelar un grupo, lo advierten.
+
+### 8.6. Mensajes de error
+
+- **Cuando una regla impide una acción,** el sistema explica el motivo con un mensaje claro, por ejemplo que el grupo no tiene cupo o con qué grupo choca un horario.
+- **Si no hay conexión,** dice "No se pudo conectar con el servidor. Revise su conexión e intente de nuevo." y ofrece reintentar.
+- **Si ocurre un error inesperado,** muestra un mensaje con un código y el botón **Copiar código**. Ese código permite a la administración encontrar el error exacto (ver [Errores](#errores)).
+- **Si se abre una pantalla de otro rol,** dice "No tiene permiso para ver esta página"; si la dirección no existe, "No encontramos esta página". Las dos ofrecen volver a la página de inicio.
+
+### 8.7. El aviso del servidor
+
+Si el servidor tarda más de unos segundos en responder, aparece arriba de la pantalla el aviso "El servidor está tardando en responder. Si estuvo inactivo, puede tardar hasta un minuto.", que se quita solo cuando llega la respuesta. Ocurre sobre todo con la primera visita después de un rato sin uso, mientras el servidor se activa.
+
+### 8.8. El pie de página
+
+Todas las pantallas terminan con el nombre del sistema, el del instituto, el año y la versión del sistema. La versión sirve para indicarla al reportar un problema.
 
 ## 9. Preguntas frecuentes
 
-*Pendiente.*
+**¿Por qué el sistema me pide iniciar sesión otra vez?**
+La sesión terminó: pasaron 8 horas desde que entró, cerró sesión en otro dispositivo, cambió su contraseña o su cuenta se desactivó. Vuelva a entrar y el sistema lo llevará a la pantalla donde estaba (ver [La sesión](#83-la-sesión)).
+
+**Olvidé mi contraseña. ¿Qué hago?**
+En el inicio de sesión, elija **¿Olvidó su contraseña?** y escriba su correo. Recibirá una contraseña temporal que vence en 1 hora (ver [Olvidó su contraseña](#44-olvidó-su-contraseña)).
+
+**Mi contraseña temporal venció. ¿Qué hago?**
+Pida otra con **¿Olvidó su contraseña?**, o pídale a la administración que le reenvíe una. La nueva reemplaza a la anterior.
+
+**No me llegó el correo con la contraseña temporal.**
+Revise la carpeta de correo no deseado. Si no está, la administración puede revisar que su correo esté bien escrito y reenviarle la temporal. El sistema envía una cantidad limitada de correos al día a una misma persona: si se alcanzó, habrá que esperar al día siguiente.
+
+**¿Por qué no puedo matricular un grupo?**
+El grupo debe estar abierto, tener cupo y estar dentro de las fechas de matrícula del periodo. Tampoco se puede matricular dos grupos del mismo curso en un periodo, ni dos grupos cuyos horarios choquen. El mensaje del sistema dice cuál de estas reglas impidió la matrícula (ver [Matricular un grupo](#52-matricular-un-grupo)).
+
+**No veo el botón Matricular en un grupo.**
+El grupo no tiene cupo, no está abierto o usted ya está matriculado en él (en ese caso aparece **Ya matriculado**).
+
+**Ya pasó la fecha límite de retiro y necesito retirarme o cambiar de grupo.**
+Después de esa fecha, el estudiante ya no puede hacerlo por su cuenta. Contacte a la administración: un administrador puede hacerlo por usted.
+
+**¿Puedo cambiar mi nombre o mi correo?**
+El estudiante solo puede cambiar su teléfono y su dirección; el profesor, ninguno de sus datos. Los demás cambios los hace la administración. El administrador sí puede cambiar todos sus datos.
+
+**Soy profesor y también administrador. ¿Uso la misma cuenta?**
+No. Cada cuenta tiene un solo rol, así que necesita una cuenta para cada rol, cada una con un correo distinto.
+
+**Apareció un error inesperado. ¿Qué hago?**
+Intente de nuevo más tarde. Si se repite, elija **Copiar código** y envíe ese código a la administración, junto con lo que estaba haciendo y la versión que aparece en el pie de página.
+
+**El sistema tarda mucho en cargar.**
+Si el servidor estuvo un rato sin uso, la primera carga puede tardar hasta un minuto mientras se activa. El sistema lo avisa arriba de la pantalla (ver [El aviso del servidor](#87-el-aviso-del-servidor)).

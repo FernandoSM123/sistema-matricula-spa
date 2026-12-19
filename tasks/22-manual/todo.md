@@ -2,7 +2,7 @@
 
 Spec de documentación `manual` (ver el [mapa](../../specs/mapa-modulos.md)). Spec: [`specs/SPEC-22-manual.md`](../../specs/SPEC-22-manual.md) · Plan: [`plan.md`](plan.md)
 
-**Estado de la lista:** Aprobada (2026-12-18). Completadas: 6/7 tareas
+**Estado de la lista:** Aprobada (2026-12-18). Completadas: 7/7 tareas
 
 Cada tarea termina con:
 - `grep -nE '\b(RN|RF|RFF|RUI|V)-[0-9]+' docs/manual.md` sin resultados, y sin datos de la seed, credenciales, la URL de la API publicada ni vocabulario técnico;
@@ -19,7 +19,7 @@ Cada tarea termina con:
 | T4. Profesor | Completada | ✅ | ✅ | ✅ | ✅ |
 | T5. Administrador: académico | Completada | ✅ | ✅ | ✅ | ✅ |
 | T6. Administrador: personas y sistema | Completada | ✅ | ✅ | ✅ | ✅ |
-| T7. Lo común, preguntas frecuentes y cierre | Pendiente | ⬜ | ⬜ | ⬜ | ⬜ |
+| T7. Lo común, preguntas frecuentes y cierre | Completada | ✅ | ✅ | ✅ | ✅ |
 
 **Estados de tarea:**
 - **Pendiente:** no se ha empezado.
@@ -101,3 +101,5 @@ Lo que no coincide entre los documentos y el SPA, para decidirlo aparte (plan, s
   - Revisión completa contra los siete criterios de éxito de la spec; spec, lista y mapa en "Completada".
 - Verify: el `grep` de códigos y la búsqueda de datos y vocabulario técnico en todo el archivo; los enlaces en GitHub (o en la vista previa de Markdown). Lectura completa del usuario.
 - Files: `docs/manual.md`, `README.md`, `specs/SPEC-22-manual.md`, `specs/mapa-modulos.md`.
+- Resultado (2026-12-18): la sección 8 con ocho subsecciones (el menú de la cuenta, modo claro y oscuro, la sesión, listados, formularios y confirmaciones, mensajes de error, el aviso del servidor y el pie de página) y la 9 con once preguntas frecuentes. El README enlaza el manual en "7. Documentación". Fuentes: `docs/requerimientos.md` §2.5, RFF-03, RFF-04, RFF-08 a RFF-10 y §5 (RUI-01 a RUI-24). Los textos, de `core/layout/` (menú de la cuenta, aviso del servidor, pie), `core/pages/` (sin permiso y no encontrada), `shared/ui/action-error` y del aviso de cierre de sesión. Revisión de todo el archivo (unas 7400 palabras): el `grep` de códigos y la búsqueda de datos, vocabulario técnico y "Pendiente", sin resultados (el único "pendiente" es parte de una frase); los 39 enlaces internos apuntan a un título que existe (comprobado con un script, con la regla de GitHub para los anclas). Sin desfases.
+  - Criterios de éxito de la spec: 1 (`docs/manual.md` con índice, enlazado en el README), 2 (los cuatro roles, con todas las entradas del menú de `docs/requerimientos.md` §2.3), 3 (cada módulo con lo que se consulta, se hace y sus límites, comparado con las plantillas del SPA), 4 (la sección de conceptos), 5 (sin códigos, capturas, vocabulario técnico, datos reales ni la URL de la API publicada) y 6 (los enlaces a los dos repositorios y los internos) se cumplen. El 7 se cumple: el usuario aprueba el manual completo (2026-12-19).
